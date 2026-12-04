@@ -1,0 +1,30 @@
+{
+  "name": "video-margins",
+  "displayName": "Video Margins",
+  "version": "0.1.0",
+  "description": "Time-linked notes for lecture and lab videos, with Markdown and WebVTT export.",
+  "publisher": "DamienHarry",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
+  "license": "MIT",
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onCommand:videoMargins.open"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "videoMargins.open",
+        "title": "Video Margins: Open Local Video"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test extension.test.cjs"
+  }
+}
