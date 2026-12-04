@@ -1,15 +1,4 @@
-## Hi there 👋
-
-<!--
-**DamienHarry/DamienHarry** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...# DamienHarry
+# DamienHarry
 
 Small open-source tools for working with study notes, datasets, subtitles, notebooks and model streams. The browser tools run on your own device. Open a demo to try one, or download its source from the repository.
 
@@ -33,8 +22,3 @@ Small open-source tools for working with study notes, datasets, subtitles, noteb
 | [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV | [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
 
 Issues with a small reproducible example are welcome in each project.
-
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
