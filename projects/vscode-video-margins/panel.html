@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src {{source}}; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'"><style nonce="{{nonce}}">body{max-width:64rem;margin:1rem auto;padding:0 1rem;font:var(--vscode-font-size)/1.5 var(--vscode-font-family);color:var(--vscode-foreground)}video{display:block;width:100%;max-height:54vh;background:#172123}textarea{display:block;width:100%;box-sizing:border-box;min-height:4rem;background:var(--vscode-input-background);color:var(--vscode-input-foreground)}button{font:inherit;margin:.3rem .3rem .3rem 0;padding:.35rem .65rem}li{margin:.45rem 0;white-space:pre-wrap}#status{min-height:1.4rem}</style></head><body><h1>Video Margins</h1><video id="video" controls preload="metadata" src="{{media}}"></video><label for="note">Note at the current playhead · 当前画面的笔记</label><textarea id="note" maxlength="5000"></textarea><button id="add" disabled>Save timestamped note</button><button id="md">Export Markdown</button><button id="vtt">Export WebVTT</button><p id="status" role="status"></p><h2>Notes</h2><ol id="list"></ol><script nonce="{{nonce}}">
+const api=acquireVsCodeApi(), $=id=>document.getElementById(id), player=$("video");
+const show=s=>$("status").textContent=s;
+function canAdd(){return Number.isFinite(player.duration)&&player.duration>0&&$("note").value.trim()!==""&&Math.round(player.currentTime*1000)<Math.round(player.duration*1000);}
+function sync(){$("add").disabled=saving||!canAdd();}
+let saving=false;player.onloadedmetadata=player.ontimeupdate=$("note").oninput=sync;
+player.onerror=()=>show("Playback failed. Try a WebM VP8/VP9 + Opus file supported by this VS Code build.");
+$("add").onclick=()=>{if(!canAdd()||saving)return;saving=true;sync();api.postMessage({kind:"add",ms:Math.round(player.currentTime*1000),text:$("note").value});};
+for(const format of ["md","vtt"])$(format).onclick=()=>api.postMessage({kind:"export",format,endMs:Math.round(player.duration*1000)});
+window.addEventListener("message",e=>{const m=e.data;if(m.kind==="notes"){
+ const list=$("list");list.replaceChildren();for(const n of m.notes){const li=document.createElement("li"),jump=document.createElement("button");jump.textContent=(n.ms/1000).toFixed(3)+" s";jump.onclick=()=>{player.currentTime=n.ms/1000;};li.append(jump,document.createTextNode(n.text));list.append(li);}
+ }else if(m.kind==="saved"){saving=false;$("note").value="";sync();show("Saved in this workspace.");}else if(m.kind==="failure"){saving=false;sync();show(m.message);}});
+api.postMessage({kind:"ready"});
+</script></body></html>
