@@ -6,18 +6,18 @@ Small open-source tools for working with study notes, datasets, subtitles, noteb
 
 | Project | What you can reproduce |
 | --- | --- |
-| [Phase Loom](./projects/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. |
-| [YieldTrace](./projects/yieldtrace) | Recover an offset proof stress and the two measured strain points that bracket it. |
-| [Duet Evidence](./projects/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
-| [CloseCast](./projects/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
-| [Canopy Census](./projects/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
-| [Cutline Conform](./projects/cutline-conform) | Retimestamp SubRip captions after a video is cut, reordered or repeated. |
+| [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
+| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | Recover an offset proof stress and the two measured strain points that bracket it. |
+| [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
+| [CloseCast](https://github.com/DamienHarry/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
+| [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
+| [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Retimestamp SubRip captions after a video is cut, reordered or repeated. |
 
 ## More research and editor tools
 
-- [Source Shelf Browser](./projects/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
+- [Source Shelf Browser](https://github.com/DamienHarry/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
 - [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked physics notes into a prerequisite map.
-- [Deep Brain Research](./projects/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
+- [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
 - [Video Margins for VS Code](./projects/vscode-video-margins) attaches notes to local video timestamps.
 - [Matrix Witness](./projects/matrix-witness) verifies exact linear systems, including certificates of inconsistency.
 - [Alloy Tie-Line Audit](./projects/alloy-tie-line-audit) calculates phase fractions and bounded reading errors.
@@ -38,6 +38,7 @@ Small open-source tools for working with study notes, datasets, subtitles, noteb
 
 | Project | Use it for | Try it |
 | --- | --- | --- |
+| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes | [Notebook and example](https://github.com/DamienHarry/fieldatlas#try-it) |
 | [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Search study sessions, total minutes and export notes | [Open journal](https://damienharry.github.io/study-session-ledger/) |
 | [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events | [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
 | [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript | [Try the outline](https://damienharry.github.io/article-heading-map/) |
