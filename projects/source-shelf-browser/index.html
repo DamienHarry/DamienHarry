@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Source Shelf</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><h1>Source Shelf</h1><p>Read a source, keep the passage that matters, and take its address with you.</p></header>
+<form id="open"><label for="url">Source URL</label><div class="row"><input type="url" id="url" placeholder="https://…" required><button>Open reader</button></div></form>
+<section><h2>Reading note</h2><button type="button" id="capture">Use the open page</button><p id="source">Select a source before saving.</p>
+<label for="body">Passage or observation</label><textarea id="body" rows="4" maxlength="20000"></textarea><button id="save">Save note</button></section>
+<section><div class="row"><h2>Notebook</h2><button id="export">Export Markdown</button></div><label for="search">Search notes</label><input type="search" id="search"><ul id="notes"></ul></section>
+<p id="status" role="status"></p></main><script src="renderer.js"></script></body></html>

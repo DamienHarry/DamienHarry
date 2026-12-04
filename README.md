@@ -15,6 +15,7 @@ Small open-source tools for working with study notes, datasets, subtitles, noteb
 
 ## More research and editor tools
 
+- [Source Shelf Browser](./projects/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
 - [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked physics notes into a prerequisite map.
 - [Deep Brain Research](./projects/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
 - [Video Margins for VS Code](./projects/vscode-video-margins) attaches notes to local video timestamps.
