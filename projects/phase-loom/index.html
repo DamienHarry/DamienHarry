@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase Loom · Harmonic oscillator</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap"><p class="mark">Phase Loom</p><p>Numerical physics notebook</p></div></header>
+<main class="wrap"><h1>Where does the energy go?</h1>
+<p class="lede">Evolve one spring with three numerical methods. Watch the orbit, then measure how much energy the solver adds or loses.</p>
+<form id="controls"><label>Integrator<select id="method"><option>Velocity Verlet</option><option>Symplectic Euler</option><option>Euler</option></select></label>
+<label>Steps per period <output id="stepsLabel" for="steps">48</output><input id="steps" type="range" min="8" max="240" step="1" value="48"></label>
+<label>Periods <output id="periodsLabel" for="periods">3</output><input id="periods" type="range" min="1" max="10" value="3"></label>
+<button type="button" id="download">Export trajectory CSV</button></form>
+<section class="grid"><article><h2>Phase portrait</h2><p><span class="swatch teal"></span> Numerical orbit <span class="swatch gray"></span> Exact orbit</p>
+<svg id="plot" viewBox="0 0 420 380" role="img" aria-label="Position versus velocity; numerical and exact orbit on equal axes"></svg></article>
+<article><h2>Energy error</h2><p>Relative change from the initial energy over time.</p><svg id="energy" viewBox="0 0 420 220" role="img" aria-label="Relative energy error versus time"></svg>
+<dl><div><dt>Largest absolute energy error</dt><dd id="de"></dd></div><div><dt>Final phase-space distance to exact</dt><dd id="dx"></dd></div><div><dt>Distance with half-size steps</dt><dd id="half"></dd></div></dl></article></section>
+<details><summary>Equations and a first experiment</summary><p>Use x′ = v and v′ = −x, starting at x = 1 and v = 0. The exact orbit has energy (x² + v²)/2 = 0.5. Compare Euler with Velocity Verlet at 24 steps per period. Doubling the steps keeps the elapsed physical time fixed. The phase portrait uses the same scale on both axes for each run.</p></details>
+</main><script src="orbit.js"></script><script src="ui.js"></script></body></html>

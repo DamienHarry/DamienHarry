@@ -2,6 +2,28 @@
 
 Small open-source tools for working with study notes, datasets, subtitles, notebooks and model streams. The browser tools run on your own device. Open a demo to try one, or download its source from the repository.
 
+## Research and media workbench
+
+| Project | What you can reproduce |
+| --- | --- |
+| [Phase Loom](./projects/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. |
+| [YieldTrace](./projects/yieldtrace) | Recover an offset proof stress and the two measured strain points that bracket it. |
+| [Duet Evidence](./projects/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
+| [CloseCast](./projects/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
+| [Canopy Census](./projects/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
+| [Cutline Conform](./projects/cutline-conform) | Retimestamp SubRip captions after a video is cut, reordered or repeated. |
+
+## More research and editor tools
+
+- [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked physics notes into a prerequisite map.
+- [Deep Brain Research](./projects/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
+- [Video Margins for VS Code](./projects/vscode-video-margins) attaches notes to local video timestamps.
+- [Matrix Witness](./projects/matrix-witness) verifies exact linear systems, including certificates of inconsistency.
+- [Alloy Tie-Line Audit](./projects/alloy-tie-line-audit) calculates phase fractions and bounded reading errors.
+- [CC Switch provider inventory](./projects/cc-switch-inventory) compares provider counts across local configuration snapshots.
+- [Transect Diversity](./projects/transect-diversity) compares sampling effort and community dissimilarity.
+- [Close-to-Close Audit](./projects/close-to-close-audit) records when each trading signal can be executed.
+
 ## Developer tools
 
 | Project | Use it for | Try it |

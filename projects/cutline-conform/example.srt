@@ -1,0 +1,12 @@
+1
+00:00:00,500 --> 00:00:02,500
+Release the spring.
+
+2
+00:00:03,000 --> 00:00:06,000
+Measure the peak
+on each cycle.
+
+3
+00:00:06,500 --> 00:00:08,500
+Compare the traces.
