@@ -1,0 +1,15 @@
+{
+  "name": "source-shelf-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Chromium research browser for source-linked reading notes",
+  "main": "main.cjs",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test shelf.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}
