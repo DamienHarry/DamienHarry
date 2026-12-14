@@ -23,6 +23,18 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet_spec({"question": "Why?", "sources": {"S 1": "First"}})
 
+    def test_blank_quotes_never_match_even_with_an_unknown_source(self):
+        answers = {"kimi": '“   ” [S9] and " " [S1]', "deepseek": "None"}
+        result = audit(self.packet, answers)["responses"]["kimi"]
+        self.assertEqual(result["unknown"], ["S9"])
+        self.assertEqual([q["exact_text_found"] for q in result["quote_checks"]], [False, False])
+
+    def test_quote_checks_still_normalize_internal_whitespace(self):
+        packet = {"question": "Why?", "sources": {"S1": "First   sample"}}
+        answers = {"kimi": '“First sample” [S1] and "First sample" [S9]', "deepseek": "None"}
+        rows = audit(packet, answers)["responses"]["kimi"]["quote_checks"]
+        self.assertEqual([q["exact_text_found"] for q in rows], [True, False])
+
     def test_verbatim_quotes_use_the_cited_source(self):
         report = audit(self.packet, {"kimi": '“First” [S1] and "First" [S2]', "deepseek": "None"})
         rows = report["responses"]["kimi"]["quote_checks"]
