@@ -2,6 +2,20 @@
 
 I build small tools for checking research results, tracing physics prerequisites and editing media. The [projects directory](https://github.com/DamienHarry/DamienHarry/tree/main/projects) contains runnable source and examples. The tables below also link to standalone repositories.
 
+[**Find a tool by task or file type · 按用途查找工具**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline downloads](https://damienharry.github.io/DamienHarry/tools.html#all/offline)
+
+## Try it with sample data
+
+Open a demo first, or download one HTML file and open it in a browser. 这三款工具均支持中文界面，可用内置示例试用。处理私人文件时，建议先下载离线版。
+
+| Project | Try this | Open | Download |
+| --- | --- | --- | --- |
+| [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader) | Search for `Lantern Bay` in a chat archive and export just the alternate route. | [Demo](https://damienharry.github.io/chat-export-branch-reader/) | [HTML](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.0.0/chat-export-branch-reader.html) |
+| [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) | Align six English cues with four Chinese cues and save bilingual SRT or VTT. | [Demo](https://damienharry.github.io/bilingual-subtitle-weaver/) | [HTML](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.0.0/bilingual-subtitle-weaver.html) |
+| [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) | Find a moved Jupyter chart and review code edits without the output noise. | [Demo](https://damienharry.github.io/ipynb-diff-desk/) | [HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) |
+
+## Reproduce a research result
+
 - **Try a physics experiment** — [compare integration methods in Phase Loom](https://damienharry.github.io/phase-loom/) or [trace missing prerequisites in FieldAtlas](https://github.com/DamienHarry/fieldatlas#try-it).
 - **Check a citation offline** — run the bundled [Duet Evidence example](https://github.com/DamienHarry/DamienHarry/tree/main/projects/duet-evidence) with Python 3.9 or later. It uses synthetic data and needs no API key.
 
