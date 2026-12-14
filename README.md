@@ -1,6 +1,18 @@
 # DamienHarry
 
-Small open-source tools for working with study notes, datasets, subtitles, notebooks and model streams. The browser tools run on your own device. Open a demo to try one, or download its source from the repository.
+I build small tools for checking research results, tracing physics prerequisites and editing media. The [projects directory](https://github.com/DamienHarry/DamienHarry/tree/main/projects) contains runnable source and examples. The tables below also link to standalone repositories.
+
+- **Try a physics experiment** — [compare integration methods in Phase Loom](https://damienharry.github.io/phase-loom/) or [trace missing prerequisites in FieldAtlas](https://github.com/DamienHarry/fieldatlas#try-it).
+- **Check a citation offline** — run the bundled [Duet Evidence example](https://github.com/DamienHarry/DamienHarry/tree/main/projects/duet-evidence) with Python 3.9 or later. It uses synthetic data and needs no API key.
+
+```sh
+git clone https://github.com/DamienHarry/DamienHarry.git
+cd DamienHarry/projects/duet-evidence
+python duet.py example-packet.json --replay example-replay.json
+python -m unittest -v
+```
+
+Both answers cite `S1`. Only one cites `S2`. The Kimi sample cites `S3`, which is missing from the packet. Look for it under `responses.kimi.unknown`. A citation match alone cannot establish that an answer is correct.
 
 ## Research and media workbench
 
@@ -45,4 +57,21 @@ Small open-source tools for working with study notes, datasets, subtitles, noteb
 | [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | Shift SRT and WebVTT timings and trim cues crossing zero | [Adjust subtitles](https://damienharry.github.io/subtitle-offset-studio/) |
 | [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV | [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
 
-Issues with a small reproducible example are welcome in each project.
+## Additional offline tools
+
+| Project | What you can check |
+| --- | --- |
+| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | Replay saved research drafts in Duet Evidence and export selected references. |
+| [StreamLoom](https://github.com/DamienHarry/streamloom) | Find incomplete tool calls in recorded event streams without running the calls. |
+| [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
+| [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |
+| [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
+| [Session Lens](https://github.com/DamienHarry/session-lens) | Check trading-session coverage and rolling windows in price data. |
+| [CueHarbor](https://github.com/DamienHarry/cueharbor) | Convert legacy Chinese subtitles or select WebVTT voices for UTF-8 SRT. |
+| [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | Find moved, added and removed rehearsals in calendar exports. |
+
+## Reporting a problem
+
+For a bundled tool, [open an issue here](https://github.com/DamienHarry/DamienHarry/issues) with the project path, runtime version, smallest synthetic input, expected result and actual output. For a standalone repository, use its own issue tracker. Remove keys, private notes and real captures before sharing.
+
+[MIT license](https://github.com/DamienHarry/DamienHarry/blob/main/LICENSE)
