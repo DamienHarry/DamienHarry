@@ -46,7 +46,9 @@ def audit(packet, outputs):
         for quote, source_id in QUOTED.findall(answer):
             clean_quote = " ".join(quote.split())
             excerpt = " ".join(packet["sources"].get(source_id, "").split())
-            quotes.append({"quote": quote, "source": source_id, "exact_text_found": clean_quote in excerpt})
+            # An empty string is a substring of every excerpt, even a missing one.
+            matched = bool(clean_quote) and clean_quote in excerpt
+            quotes.append({"quote": quote, "source": source_id, "exact_text_found": matched})
         coverage[provider] = {"cited": sorted(seen & valid), "unknown": sorted(seen - valid),
                               "unused": sorted(valid - seen), "quote_checks": quotes, "answer": answer}
     left, right = (set(item["cited"]) for item in coverage.values())
