@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Find DamienHarry’s open-source tools by task or file format. Try Jupyter notebook diffs, bilingual subtitle alignment and chat archive search. Browse in English or Chinese.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tool finder · DamienHarry 开源工具索引</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23005750'/%3E%3Cpath d='M10 11H30M10 20H26M10 29H21' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--fg:#1b2929;--muted:#516667;--rule:#d4dfdc;--green:#005e53;--mint:#e1f3e9;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f7f9f7;color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+button,select,input{font:inherit;color:inherit}
+button,select{background:#fff;border:1px solid #c2d0cd;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:40px;font-size:14px}
+button:hover,select:hover{border-color:var(--green);background:#f2f8f4}
+:focus-visible{outline:3px solid #176ec5;outline-offset:3px}
+.frame{max-width:1200px;padding:0 34px;margin:auto}
+header{border-bottom:1px solid var(--rule);background:white}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.balance{justify-content:space-between}
+nav{min-height:68px}
+nav a{text-decoration:none}
+.brand{font-weight:670;letter-spacing:-.4px;color:var(--fg);font-size:18px;gap:10px}
+.brand svg{display:block}
+.meta{font-size:14px;gap:22px}
+.hero{padding:42px 0 28px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4.8vw,53px);line-height:1.16;letter-spacing:-.048em;font-weight:680;text-wrap:balance}
+:lang(zh) h1{letter-spacing:-.02em}
+.hero p{font-size:16px;color:var(--muted);max-width:73ch;margin-top:12px}
+.find{display:flex;gap:13px;align-items:center}
+.search{border:1px solid #a9bfbb;border-radius:12px;padding:0 14px 0 18px;box-shadow:0 2px 4px #16372f08;background:#fff;display:flex;gap:12px;align-items:center;flex:1;min-width:0}
+.search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
+.search svg{flex-shrink:0;color:var(--green)}
+.search input{min-width:0;width:100%;height:54px;font-size:17px;border:none;padding:0;outline:none}
+.search input::placeholder{color:#68797d;opacity:1}
+kbd{border:1px solid var(--rule);font:14px var(--mono);padding:2px 7px;color:var(--muted);border-radius:6px}
+#mode{min-height:56px;border-radius:12px;padding-right:24px;font-size:15px}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:17px}
+.filters button{border:1px solid transparent;background:transparent;border-radius:40px;font-weight:550;padding:7px 14px;min-height:38px;color:#3f5355}
+.filters button:hover{background:white;border-color:var(--rule)}
+.filters button[aria-pressed=true]{background:#173b38;color:#fff}
+.stats{border-top:1px solid var(--rule);margin:23px 0 16px;padding-top:15px;min-height:46px;color:var(--muted);font-size:14px}
+.text{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:var(--green);min-height:30px;padding:2px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{padding:21px 22px 17px;border:1px solid var(--rule);border-radius:16px;background:#fff;display:flex;flex-direction:column;box-shadow:0 2px 2px #1c352903;min-width:0}
+article:focus-within{border-color:#50857b}
+article.feature{border-color:#a4cabe}
+.info{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px;color:var(--muted);font-size:13px}
+.icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#e8f4ee;color:#006354;}
+.icon[data-kind="media"]{background:#fff0e0;color:#8d460d}
+.icon[data-kind="ai"]{background:#f2edff;color:#6744ab}
+.icon[data-kind="code"]{background:#e7f1fa;color:#165486}
+.flag{margin-left:auto;color:var(--green);font-weight:580;font-size:12px;padding:3px 8px;background:#e8f6f0;border-radius:5px}
+article h2{line-height:1.32;font-size:20px;font-weight:670;letter-spacing:-.03em;overflow-wrap:anywhere}
+article h2 a{color:var(--fg);text-decoration:none}
+article h2 a:hover{text-decoration:underline}
+article p{font-size:15px;color:var(--muted);margin:9px 0 21px;overflow-wrap:anywhere}
+.actions{border-top:1px solid #e0e9e6;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:auto;padding-top:15px}
+.actions a{font-size:14px;font-weight:590;display:inline-flex;align-items:center;min-height:36px}
+.actions .go{background:var(--green);padding:6px 14px;border-radius:8px;text-decoration:none;color:white}
+.actions .go:hover{background:#123f39}
+.actions a:last-child{margin-left:auto;color:#435958;font-weight:480}
+.actions .just a{margin-left:0}
+.nb{font-size:13px;color:var(--muted);margin:0}
+.empty{padding:48px 26px;background:#fff;border:1px dashed #aabeb7;border-radius:15px;text-align:center}
+.empty h2{font-size:21px}
+.empty p{color:var(--muted);margin:8px 0 18px}
+footer{border-top:1px solid var(--rule);margin:32px 0 45px;padding-top:19px;color:var(--muted);font-size:14px}
+footer p{max-width:88ch}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.frame{padding:0 24px}.filters{gap:4px}.filters button{padding:6px 10px}}
+@media(max-width:690px){
+.frame{padding:0 16px}nav{min-height:62px}.meta{gap:10px}.meta a{display:none}
+.hero{padding:28px 0 20px}.hero p{font-size:15px}
+.grid{grid-template-columns:minmax(0,1fr);gap:13px}article{padding:17px 18px}
+.find{flex-wrap:wrap;gap:10px}.search{flex:1 1 100%;padding:0 12px}
+.search input{font-size:16px;height:49px}kbd{display:none}#mode{width:100%;min-height:42px;padding:7px 10px}
+.filters{margin-top:12px}.filters button{font-size:14px;min-height:37px;padding:6px 9px}
+.stats{margin:12px 0 10px;padding-top:10px}.info{margin-bottom:9px}article p{margin-bottom:14px}.actions{gap:12px;padding-top:12px}.actions a{min-height:40px}
+}
+</style>
+</head>
+<body>
+<header><nav class="frame row">
+<a class="brand row" href="https://github.com/DamienHarry"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#005750"/><path d="M10 11H30M10 20H26M10 29H21" stroke="white" stroke-width="4"/></svg>DamienHarry</a>
+<div class="row meta"><a id="guide" href="https://github.com/DamienHarry/DamienHarry">GitHub ↗</a><button id="lang" type="button">中文</button></div>
+</nav></header>
+<main class="frame">
+<section class="hero"><h1 id="intro">Find a tool for your task</h1>
+<p id="desc">Search by task or file type. Try a demo with sample data or open the source on GitHub.</p></section>
+<noscript><p>Search requires JavaScript. <a href="https://github.com/DamienHarry/DamienHarry">Browse the plain project index on GitHub · 查看项目清单</a></p></noscript>
+<div class="find">
+<label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search tools" maxlength="160" placeholder="Search for SRT, notebook, citations…"><kbd aria-hidden="true">/</kbd></label>
+<select id="mode" aria-label="Access"><option value="any">All formats</option><option value="browser">Online demos</option><option value="offline">Single HTML download</option></select>
+</div>
+<div class="filters" id="chips" role="group" aria-label="Category"></div>
+<div class="row balance stats"><div role="status" id="summary" aria-live="polite"></div><button id="reset" type="button" class="text">Clear filters</button></div>
+<section class="grid" id="tools" aria-label="Tools"></section>
+<section class="empty" id="empty" hidden><h2 id="missing"></h2><p id="suggest"></p><button type="button" id="again"></button></section>
+<footer class="row balance"><p id="note"></p><a href="https://github.com/DamienHarry/DamienHarry/issues" id="feedback">Suggest a correction ↗</a></footer>
+</main>
+<script id="catalog">
+const collection=[
+  // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
+  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Find a different ChatGPT answer in exported JSON and save one conversation path.","在 ChatGPT 对话 JSON 中搜到另一条回答，单独导出这条分支。","conversation history chat archive markdown md txt export 对话 跨分支 导出 对话记录 聊天记录 分卷 备份","v1.0.0"],
+  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Combine two subtitle tracks even when their lines break at different times.","两种语言分句不同也能合并。用双点校准偏移和漂移，再导出双语字幕。","srt webvtt vtt align merge sync subtitles 字幕合并 时间轴 校准 中英","v1.0.0"],
+  ["code","ipynb-diff-desk","Notebook Diff Desk","Review Jupyter source edits and moved cells without comparing outputs.","对比两份 Jupyter 笔记本，跳过运行输出，找出改写和移动的单元格。","ipynb notebook diff compare code review 代码审查 笔记本比较 差异","v1.0.0"],
+  ["research","phase-loom","Phase Loom","Compare three numerical methods with an exact spring model.","用弹簧解析解检验三种数值积分方法，观察相图与能量漂移。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
+  ["ai","duet-evidence","Duet Evidence","Check citations and quotations in two model drafts against one source packet.","用同一份资料核对两份模型草稿的来源编号和直接引文。","deepseek kimi llm evidence quotes citations python 引用 引文 证据核查"],
+  ["code","json-pointer-diff","JSON Pointer Diff","Compare JSON values and recover their paths, including escaped keys.","比较两份 JSON，根据路径找到不同的值，也支持转义键名。","compare diff path 比较 数据差异","demo"],
+  ["media","subtitle-offset-studio","Subtitle Offset Studio","Shift one subtitle track and trim cues crossing zero.","整体平移一条字幕轨，裁掉超出时间零点的部分。","srt webvtt vtt delay sync subtitle subtitles timing 偏移 延迟","demo"],
+  ["code","csv-markdown-workbench","CSV Markdown Workbench","Convert comma- or tab-separated data into a GitHub Markdown table.","把 CSV 或 TSV 数据整理成 GitHub Markdown 表格。","csv tsv md table 转换 表格","demo"],
+  ["ai","llm-stream-inspector","LLM Stream Inspector","Read a server-sent event stream and reconstruct the assistant’s text.","检查服务器发送的事件流，把分段返回的模型回答还原为文本。","sse events streaming chat 流式响应 大模型","demo"],
+  ["study","review-calendar-ics","Review Calendar","Turn a spaced review plan into all-day calendar events.","根据间隔复习计划生成可导入日历的全天事件。","ics iCal schedule repetition 复习计划 日程","demo"],
+  ["research","fieldatlas","FieldAtlas","Find missing prerequisites in a set of physics notes.","从物理笔记追溯尚未掌握的前置概念。","physics concepts graph atlas notebook 知识图谱 先修"],
+  ["media","cutline-conform","Cutline Conform","Retimestamp captions when video segments move, repeat or get cut.","视频片段剪掉、调序或重复后，重新计算相应字幕的时间。","subrip srt edit subtitles video 剪辑 字幕"],
+  ["code","notebook-output-cleaner","Notebook Output Cleaner","Remove outputs, execution timing and widget state before sharing a Jupyter notebook.","分享 Jupyter 笔记本前清理输出、执行计时和组件状态。","python ipynb clear 清除 运行结果"],
+  ["media","cueharbor","CueHarbor","Convert legacy Chinese subtitles or selected WebVTT voices to UTF-8 SRT.","转换旧编码中文字幕，也可选取 WebVTT 的指定说话人并输出 UTF-8 SRT。","encoding vtt speaker captions subtitles 转码 字幕"],
+  ["study","study-session-ledger","Study Session Ledger","Search study sessions, add up minutes and export notes.","检索学习记录、汇总学习分钟数并导出笔记。","log study time tracking 学习时长","demo"],
+  ["ai","papertrail-bridge","PaperTrail Bridge","Replay research drafts in Duet Evidence and export selected references.","把研究草稿送入 Duet Evidence 复核，导出选中的参考资料。","citations references llm evidence 论文 引用"],
+  ["research","yieldtrace","YieldTrace","Find offset proof stress and the data points on either side of it.","求规定塑性延伸强度，并定位交点两侧的实测应变数据。","mechanics materials stress strain 拉伸试验 材料力学"],
+  ["research","canopy-census","Canopy Census","Separate species replacement from nestedness and see which taxa differ.","区分物种替代与嵌套性，查看各样地的差异物种。","ecology diversity species 生态学 多样性"],
+  ["study","article-heading-map","Article Heading Map","Navigate long MDN, Wikipedia and Python articles by heading.","通过标题大纲在 MDN、维基百科和 Python 长文中跳转。","userscript outline reading 导航 阅读 脚本","demo"],
+  ["ai","streamloom","StreamLoom","Locate incomplete tool calls in recorded event streams without executing them.","检查记录的事件流，找出不完整的工具调用，不执行调用。","llm sse streaming event tool calls 模型 流式响应"],
+  ["data","close-price-lab","Close Price Lab","Inspect historical drawdowns, moving averages and returns from CSV.","用 CSV 检查历史回撤、移动平均值和持有期收益。","csv prices close price data 时间序列 历史价格","demo"],
+  ["data","session-lens","Session Lens","Check session coverage and gaps before comparing market time series.","比较市场时间序列前，先找出交易时段和缺失数据。","trading sessions price data 交易日 缺口"],
+  ["data","closecast","CloseCast","Compare chronological errors for three next-session price forecasts.","按时间顺序检查三种下一交易时段价格预测的误差。","time series forecasts error price 时间序列 预测误差"],
+  ["study","source-shelf-browser","Source Shelf Browser","Save a note with the final page title and address in a Chromium reader.","在 Chromium 阅读器里把笔记、最终网址和标题存放在一起。","research read browser bookmarks 书签 阅读 摘录"],
+  ["research","matrix-witness-check","Matrix Witness Check","Check a rational linear system certificate independently.","独立验证有理数线性方程组的证明。","matrix algebra maths 线性代数 矩阵"],
+  ["research","strain-ledger","Strain Ledger","Find out-of-order tensile measurements while preserving source order.","保留原始数据顺序，查找错序的拉伸试验测量点。","strain stress material tensile 应力 应变"],
+  ["research","quadrat-lens","Quadrat Lens","Compare species richness across two sampling designs.","比较两种采样方案下的物种丰富度。","species sampling ecology biodiversity 生态 采样 多样性"],
+  ["study","rehearsal-delta","Rehearsal Delta","Find moved, added and removed rehearsals in calendar exports.","对比两次日历导出，找出改期、新增和取消的排练。","calendar diff rehearsal schedule 日程 比较"],
+  ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes 知识图谱"],
+  ["ai","deep-brain-research","Deep Brain Research","Find papers with Crossref and review an evidence packet with two models.","用 Crossref 检索论文，交给两个模型分别审阅证据。","research paper models citations llm 文献 大模型 引用"],
+  ["media","@vscode-video-margins","Video Margins","Attach notes to local video timestamps inside VS Code.","在 VS Code 中按本地视频时间点记录笔记。","vscode editor video notes 注释 时间戳"],
+  ["research","@matrix-witness","Matrix Witness","Solve exact linear systems and inspect certificates of inconsistency.","精确求解线性方程组，查看方程组无解的证明。","algebra matrix rational 线性代数 矩阵"],
+  ["research","@alloy-tie-line-audit","Alloy Tie-Line Audit","Calculate phase fractions with bounds on diagram reading error.","从相图估算相分数和读图误差范围。","alloy materials lever rule 材料 杠杆定律 合金"],
+  ["code","@cc-switch-inventory","CC Switch Provider Inventory","Compare provider counts in local CC Switch configuration snapshots.","比较本地 CC Switch 配置快照里的服务提供商数量。","config snapshots inventory 配置对比"],
+  ["research","@transect-diversity","Transect Diversity","Compare sampling effort and dissimilarity across communities.","比较不同群落的采样力度与群落差异。","ecology samples biodiversity 多样性 生态"],
+  ["data","@close-to-close-audit","Close-to-Close Audit","Check when a historical trading signal first became actionable.","核对历史信号最早能在哪个交易时点执行。","historical time series timing price 回测 时间序列"]
+];
+const categories = {
+  all:["All tools","全部工具"], ai:["AI & sources","对话与文献"],
+  media:["Media","影音"], code:["Developer tools","开发工具"],
+  research:["Science","科学计算"], study:["Study","学习与阅读"],
+  data:["Market data","市场数据"]
+};
+
+function prepare(row,position){
+  const [section,id,name,en,cn,terms,version]=row;
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(id.replace(/^@/,""))||
+    !Object.hasOwn(categories,section)||section==="all"||
+    (version && version!=="demo" && !/^v\d+\.\d+\.\d+$/.test(version)))throw Error("Invalid catalog row");
+  const embedded=id.startsWith("@");
+  const slug=embedded?id.slice(1):id;
+  const repo="https://github.com/DamienHarry/"+(embedded?"DamienHarry/tree/main/projects/":"")+slug;
+  const live=version&&!embedded?"https://damienharry.github.io/"+slug+"/":"";
+  const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
+  const file=release?repo+"/releases/download/"+version+"/"+slug+".html":"";
+  const index=normalize([slug,name,en,cn,terms,...categories[section]].join(" "));
+  return {section,id,name,en,cn,position,embedded,repo,live,release,file,index};
+}
+function normalize(value) {
+  return String(value).normalize("NFKC").toLowerCase().replace(/[-_./\s]+/g," ").trim();
+}
+const catalog=collection.map(prepare);
+
+const shortTags=new Set(["ai","diff","csv","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
+function search(text,section="all",kind="any"){
+  const phrase=normalize(text);
+  const terms=phrase.split(" ").filter(Boolean);
+  const found=catalog.filter(p=>
+    (section==="all"||p.section===section) &&
+    (kind!=="browser"||p.live) && (kind!=="offline"||p.file) &&
+    terms.every(term=>shortTags.has(term)?(" "+p.index+" ").includes(" "+term+" "):p.index.includes(term)));
+  const score=p=>Number(normalize(p.name).includes(phrase))*2+Number(p.index.includes(phrase));
+  if(terms.length)found.sort((a,b)=>score(b)-score(a)||a.position-b.position);
+  return found;
+}
+function readFilter(hash) {
+  const [key,mode]=hash.replace(/^#/,"").split("/");
+  const section=Object.hasOwn(categories,key)?key:"all";
+  return {section,kind:mode==="offline"||mode==="browser"?mode:"any"};
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let zh=/^zh/i.test(navigator.language);
+let {section,kind}=readFilter(location.hash);
+const label=(en,cn)=>zh?cn:en;
+const icons={
+  ai:"M4 4h16v12H9l-5 4V4Zm4 4h8M8 12h5",
+  media:"M3 5h18v14H3zM6 12h3m3 0h5M6 15h10",
+  code:"m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+  research:"M8 3h8M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2L14 9V3M8 13h8",
+  study:"M12 6q-5-3-10-1v13q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v13",
+  data:"M3 4v16h18M7 15l4-6 4 4 5-8"
+};
+function el(tag,cls,value){
+  const item=document.createElement(tag);
+  if(cls)item.className=cls;
+  if(value!==undefined)item.textContent=value;
+  return item;
+}
+function icon(section){
+  const wrap=el("span","icon");wrap.dataset.kind=section;wrap.setAttribute("aria-hidden","true");
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","20");svg.setAttribute("height","20");
+  path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");
+  path.setAttribute("stroke-width","1.8");path.setAttribute("d",icons[section]);
+  path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
+  svg.append(path);wrap.append(svg);return wrap;
+}
+function link(href,txt,item,cls){
+  const a=el("a",cls,txt);a.href=href;
+  a.setAttribute("aria-label",txt+" · "+item.name);return a;
+}
+function card(p){
+  const outer=el("article",p.file?"feature":"");
+  const info=el("div","info");
+  info.append(icon(p.section),el("span",null,categories[p.section][+zh]));
+  if(p.file)info.append(el("span","flag",label("Offline HTML","单文件离线版")));
+  const h2=el("h2");
+  const title=el("a",null,p.name);title.href=p.repo;h2.append(title);
+  const links=el("div","actions");
+  if(p.live)links.append(link(p.live,label("Try demo","试用"),p,"go"));
+  if(p.file)links.append(link(p.file,label("↓ HTML","↓ 下载"),p));
+  if(p.release)links.append(link(p.release,label("Release","版本"),p));
+  if(!p.live)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
+  links.append(link(p.repo,label("Source ↗","源码 ↗"),p));
+  outer.append(info,h2,el("p",null,zh?p.cn:p.en),links);return outer;
+}
+function draw(){
+  const records=search($("q").value,section,kind);
+  const total=records.length, examples=records.filter(p=>p.live).length, files=records.filter(p=>p.file).length;
+  $("summary").textContent=zh?
+    "匹配 "+total+" / "+catalog.length+" 项  ·  "+examples+" 个演示  ·  "+files+" 个离线版":
+    total+" of "+catalog.length+" tools  ·  "+examples+(examples===1?" demo":" demos")+"  ·  "+files+(files===1?" download":" downloads");
+  $("mode").value=kind;
+  for(const b of $("chips").children)b.setAttribute("aria-pressed",String(b.dataset.id===section));
+  $("reset").hidden=section==="all"&&kind==="any"&&!$("q").value;
+  $("empty").hidden=total>0;
+  $("tools").replaceChildren(...records.map(card));
+}
+function choose(cat,mode){
+  section=cat;kind=mode;
+  const hash="#"+section+(kind==="any"?"":"/"+kind);
+  if(location.hash!==hash)location.hash=hash;
+  draw();
+}
+function reset(){
+  $("q").value="";choose("all","any");$("q").focus();
+}
+function translate(){
+  document.documentElement.lang=zh?"zh":"en";
+  $("lang").textContent=label("中文","English");
+  $("intro").textContent=label("Find a tool for your task","按用途查找开源工具");
+  $("desc").textContent=label("Search by task or file type. Try a browser demo, download a single HTML file or read the source on GitHub.","输入用途或文件格式，例如“双语字幕”“引用”或“ipynb”。可在线试用、下载离线版，或在 GitHub 上查看源码。");
+  $("q").placeholder=label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");
+  $("q").setAttribute("aria-label",label("Search tools","搜索工具"));
+  $("mode").setAttribute("aria-label",label("Access","使用方式"));
+  const modes=[label("All formats","全部使用方式"),label("Online demos","可在线试用"),label("Single HTML download","可下载单文件")];
+  Array.from($("mode").options).forEach((opt,i)=>opt.textContent=modes[i]);
+  $("chips").setAttribute("aria-label",label("Category","类别"));
+  $("tools").setAttribute("aria-label",label("Tools","工具列表"));
+  $("chips").replaceChildren(...Object.keys(categories).map(key=>{
+    const b=el("button",null,categories[key][+zh]);
+    b.type="button";b.dataset.id=key;b.onclick=()=>choose(key,kind);return b;
+  }));
+  $("reset").textContent=label("Clear filters","清除筛选");
+  $("missing").textContent=label("No matching tools","没有匹配的工具");
+  $("suggest").textContent=label("Try a shorter term or remove a filter.","试试更短的词，或清除使用方式和分类筛选。");
+  $("again").textContent=label("Show all tools","查看全部工具");
+  $("note").textContent=label("Search runs in this tab. Bookmarks keep the category and format only. Open downloaded HTML files in a browser. See each repository for setup and limitations.","搜索词只在当前页面使用。书签保留分类和使用方式。下载的 HTML 用浏览器打开，具体用法与限制见各项目说明。");
+  $("feedback").textContent=label("Suggest a correction ↗","反馈问题 ↗");
+  draw();
+}
+$("q").oninput=draw;
+$("mode").onchange=()=>choose(section,$("mode").value);
+$("lang").onclick=()=>{zh=!zh;translate();};
+$("reset").onclick=reset;$("again").onclick=reset;
+window.addEventListener("hashchange",()=>{({section,kind}=readFilter(location.hash));draw();});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.matches("input,textarea,select,[contenteditable]"))return;
+  e.preventDefault();$("q").focus();$("q").select();
+});
+translate();
+</script>
+</body>
+</html>
