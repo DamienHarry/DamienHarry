@@ -6,10 +6,10 @@
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Compare two CSV or TSV files by key. Review reordered rows, changed cells and duplicate IDs locally, then reuse the rules in CI.">
+<meta name="description" content="Compare CSV, TSV and XLSX tables by key. Review reordered rows, changed cells and duplicate IDs locally, then reuse the rules in CI.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>RowTrail · CSV diff by key</title>
+<title>RowTrail · CSV and Excel diff by key</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%230e3437'/%3E%3Cpath d='M10 13h7c6 0 4 18 11 18h6M10 31h7c6 0 4-18 11-18h6' stroke='%239cf3ce' fill='none' stroke-width='4'/%3E%3C/svg%3E">
 <style>
 @@CSS@@
@@ -31,7 +31,7 @@
   <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-14v6h6"/></symbol>
 </svg>
 <header><nav class="wrap bar">
-  <div class="flex"><div class="brand"><svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><path d="M3 10h8c9 0 7 18 16 18h8" stroke="#e9fff7"/><path d="M3 28h8c9 0 7-18 16-18h8" stroke="#68e4b1"/><path d="m30 5 5 5-5 5m0 8 5 5-5 5" stroke="#68e4b1"/></svg>RowTrail</div><span class="product">CSV DIFF</span></div>
+  <div class="flex"><div class="brand"><svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><path d="M3 10h8c9 0 7 18 16 18h8" stroke="#e9fff7"/><path d="M3 28h8c9 0 7-18 16-18h8" stroke="#68e4b1"/><path d="m30 5 5 5-5 5m0 8 5 5-5 5" stroke="#68e4b1"/></svg>RowTrail</div><span class="product">CSV + XLSX</span></div>
   <div class="flex"><span class="private flex"><svg><use href="#i-shield"/></svg><span data-t="local"></span></span>
   <button id="guide" data-t="help"></button><button id="lang"></button></div>
 </nav></header>
@@ -46,6 +46,7 @@
     </div>
   </section>
   <div id="notice" role="alert" hidden></div>
+  <p id="sheetInfo" role="status" hidden></p>
   <p id="caseInfo" data-t="caseInfo" hidden></p>
   <div class="inputs">
     <section id="slot0" class="slot bar">
@@ -55,7 +56,7 @@
       <div class="flex">
         <button id="paste0" class="link" data-t="paste"></button>
         <button id="open0"><svg><use href="#i-folder"/></svg><span data-t="open"></span></button>
-        <input type="file" id="input0" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json" hidden>
+        <input type="file" id="input0" accept=".xlsx,.csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json" hidden>
       </div>
     </section>
     <button class="swap" id="swap"><svg><use href="#i-switch"/></svg></button>
@@ -66,7 +67,7 @@
       <div class="flex">
         <button id="paste1" class="link" data-t="paste"></button>
         <button id="open1"><svg><use href="#i-folder"/></svg><span data-t="open"></span></button>
-        <input type="file" id="input1" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json" hidden>
+        <input type="file" id="input1" accept=".xlsx,.csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json" hidden>
       </div>
     </section>
   </div>
@@ -112,7 +113,7 @@
     <div class="bar tips"><span id="totals"></span><span><kbd>J</kbd> <kbd>K</kbd> <span data-t="navigate"></span></span></div>
   </div>
   <footer class="bar"><div class="flex"><svg><use href="#i-shield"/></svg><span data-t="privacy"></span></div>
-    <div class="flex"><button id="saveApp" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/DamienHarry/tree/main/projects/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
+    <div class="flex"><button id="saveApp" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="bar"><h2 id="modalTitle"></h2><button class="link" id="close"><svg><use href="#i-close"/></svg></button></div>
@@ -122,6 +123,9 @@
 <noscript>Enable JavaScript to compare files locally. 请启用 JavaScript。</noscript>
 <script id="engine">
 @@CORE@@
+</script>
+<script id="sheets">
+@@SHEETS@@
 </script>
 <script id="examples" type="application/json">@@EXAMPLES@@</script>
 <script>

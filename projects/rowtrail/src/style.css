@@ -180,3 +180,15 @@ dialog h2{font-size:22px}dialog p{margin:10px 0;line-height:1.6;font-size:14px}
 .fieldBar:focus-visible{outline-offset:-3px}
 #pin{margin:0 15px 10px;max-width:calc(100% - 30px);overflow-wrap:anywhere;color:#174685;background:#eaf1fc;font:13px var(--mono);padding:5px 9px;min-height:28px}
 @media(max-width:570px){#fields{padding:12px}#bars{grid-template-columns:1fr}}
+
+.sheetPanel{margin-top:13px}
+.sheetCheck{display:flex;align-items:center;gap:10px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer}
+.sheetCheck input{flex:none;width:19px;height:19px;margin:0;accent-color:var(--accent)}
+.sheetPickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;margin:10px 0}
+.sheetPicker{min-width:0;background:#f1f6f6;border:1px solid var(--line);padding:13px;border-radius:11px;display:flex;flex-direction:column;gap:5px}
+.sheetPicker label{font-weight:650}
+.sheetPicker .small{overflow-wrap:anywhere}
+.sheetPicker select{display:block;width:100%;font-weight:540;margin-top:4px}
+.sheetPanel p.small{margin-top:1px}
+#sheetInfo,.storedHint{padding:10px 13px;border-radius:9px;font-size:13px;color:#544420;background:#fff6dc}
+#sheetInfo{margin-bottom:12px}

@@ -10,7 +10,7 @@
 
 | 要做的事 | 在示例里试什么 | 源码与用法 |
 | --- | --- | --- |
-| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
+| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。也可打开[双工作表示例](projects/rowtrail/examples/inventory.xlsx)。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
 | 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，点「对比两次记录」。430 毫秒的增加中，空闲占 200 毫秒，单请求等待占 230 毫秒。 | [项目](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
 | 分享两张界面截图 | 在 [MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) 的虚构订单里，收件人已同步遮住。按 J 或 K 核对运费和总价，再打开「变化位置图」，在两张图上定位 O7。 | [项目](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
 | 找出不再稳定通过的测试 | 打开 [SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/)。稳定通过从 18 项增加到 21 项，为什么还有 4 项丢失？点「稳定 → 重试」的数字，展开后核对两次执行记录。 | [项目](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |

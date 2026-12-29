@@ -65,6 +65,10 @@ const RowTrail = (() => {
     if (quoted) throw new DataError("quote",table.length+1);
     if (!text.endsWith("\n")) { endField(text.length); endRow(); }
     const [header,...rows]=table;
+    return makeTable(header,rows,delimiter);
+  }
+
+  function makeTable(header,rows,delimiter) {
     const index=new Map();
     for(const [i,name] of header.entries()) {
       if (!name.trim() || index.has(name)) throw new DataError("header",i+1);
@@ -351,7 +355,7 @@ const RowTrail = (() => {
       c.unresolved+" unresolved key groups ("+c.blockedBefore+" before, "+c.blockedAfter+" after).",
       "Matching excludes unresolved records. Structural changes are counted separately.",""].join("\n");
   }
-  return Object.freeze({limits,separators,DataError,parse,decode,shared,suggest,recipe,readRecipe,
+  return Object.freeze({limits,separators,DataError,parse,makeTable,decode,shared,suggest,recipe,readRecipe,
     compare,summary,detail,different,markdown,prepareCase,writeCase,readCase});
 })();
 if (typeof module!=="undefined" && module.exports) module.exports=RowTrail;

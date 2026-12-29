@@ -1,8 +1,8 @@
 # RowTrail
 
-**Diff two CSV files by key, even when someone sorted the spreadsheet.** Find the cells that changed, set aside ambiguous IDs, and replay a problem with substitute data.
+**Compare CSV files or Excel sheets by key, even after a sort.** Find the cells that changed, set aside ambiguous IDs, and replay a problem with substitute data.
 
-[Open the demo](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Single HTML file](./index.html) · [中文说明](./README.zh-CN.md) · [CLI](#use-it-in-ci) · [Sample data](./examples/)
+[Open the demo](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Single HTML file](./index.html) · [中文说明](./README.zh-CN.md) · [CLI](#use-it-in-ci) · [Excel](#compare-excel-sheets) · [Sample data](./examples/)
 
 [![RowTrail compares two inventory CSVs. Studio shelf moved from record 3 to 2, lost 12 units and dropped in price.](docs/en.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/)
 
@@ -16,6 +16,24 @@ Download [index.html](./index.html) with GitHub’s **Download raw file** button
 4. Try your own files. The first import clears the samples. Drop both files together in before/after order, or paste a tab-separated range into each side.
 
 **Review the suggested key.** A unique column can be a poor identifier. The browser ranks up to 24 shared columns and some two-column combinations using up to 1,200 initial records per table. Comparison always checks every record. The CLI requires an explicit key or rules file.
+
+## Compare Excel sheets
+
+**One workbook, two tabs.** Drop [inventory.xlsx](./examples/inventory.xlsx) on the page, or select **Examples → Two tabs in one Excel file**. Select **Before** and **After**, then **Import selection**. Both versions are in the workbook. The seven cell edits match the CSV example. [See the sheet picker](./docs/sheets-en.png).
+
+You can also select one worksheet from each of two workbooks, or compare a sheet to a CSV. Uncheck **Compare two sheets** to replace just one side. Cancel or correct an import without losing the current comparison.
+
+```sh
+node rowtrail.cjs --list-sheets examples/inventory.xlsx
+node rowtrail.cjs examples/inventory.xlsx examples/inventory.xlsx --sheet-before Before --sheet-after After --key sku
+node rowtrail.cjs examples/before.csv examples/inventory.xlsx --sheet-after After --key sku
+```
+
+- Start at A1 with a single header row. Use one rectangular table per tab. Hidden rows and columns count. Hidden sheets are unavailable. Blank rows between values keep their original row numbers. Unmerge cells before importing.
+- RowTrail compares **stored values**. Dates can be serial numbers. A number formatted as `00042` may be stored as `42`. Use text for identifiers, and standardize date representations and numeric formatting before comparing with a CSV.
+- No formula is evaluated. By default a formula stops the import. After recalculating and saving in your spreadsheet app, you can explicitly allow cached results with the checkbox or `--cached`. Results could still be stale. Missing results or error cells stop the import. Two different formulas with the same cached value compare equal.
+- Some writers save the literal identifier `_x0041_` in a form that can also mean `A`. For ambiguous printable codes, select how to read them, or pass `--escapes literal` or `--escapes decode`. An escaped underscore is unwrapped once.
+- Use standard unencrypted `.xlsx`. The reader limits ZIP entries to 2,048, each selected worksheet XML to 24 MiB and shared strings XML to 12 MiB and 300,000 entries. Older `.xls`, macro-enabled files, the 1904 date system and strict OOXML are outside this reader's scope. Try pasting a range if a workbook is unsupported. [Format and library notes](./THIRD_PARTY.md).
 
 ## Use it in CI
 
@@ -64,7 +82,7 @@ The last command exits **1** for the four changed records, two additions and one
 - Changed cells cover shared, compared columns. Schema additions and removals have independent counts. Numbers and dates stay strings. `--trim` removes outer whitespace for value comparison only. CRLF and CR are normalized to LF.
 - UTF-8 CSV, TSV, semicolon and pipe delimiters work. Auto-detection uses unquoted separators in the header. If ambiguous, select a delimiter explicitly. Rules store column choices and trimming. Set the delimiter separately for each run.
 - Up to 12 MiB per file, 100,000 data rows, 256 columns and one million total cells per side. Headers are nonempty, unique and at most 256 UTF-16 code units. Very large comparisons can use hundreds of megabytes of memory. Split larger datasets by complete key groups.
-- The program does not read Excel workbooks, run formulas, infer renames, perform fuzzy joins or generate patches. Export your sheet to CSV first.
+- RowTrail does not infer renames, perform fuzzy joins or generate patches. Sheet comparisons follow the same matching rules as CSV. Verify the values and selected key.
 
 ## Choose an export
 
@@ -92,13 +110,13 @@ Edit files in [src](./src/), then run the following. The checked-in page is gene
 ```sh
 node build.cjs
 node build.cjs --check
-node --test core.test.cjs cli.test.cjs case.test.cjs
+node --test core.test.cjs cli.test.cjs case.test.cjs workbook.test.cjs
 ```
 
-Tests include 600 independently matched table pairs, 200 CSV round trips, 700 randomized case replays, and parity between the shipped HTML and CLI. The optional [browser check](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed. Set `CHROMIUM_PATH` for a system browser. All content is served from memory and external requests fail the test.
+Tests include 600 independently matched table pairs, 200 CSV round trips, 150 generated worksheets, 700 randomized case replays, and parity between the shipped HTML and CLI. The optional [browser check](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed. Set `CHROMIUM_PATH` for a system browser. All content is served from memory and external requests fail the test.
 
 Chromium is the default. Install the other Playwright engines with `python -m playwright install firefox webkit`. Set `TEST_ENGINE` to `firefox` or `webkit` to run the same offline suite in each engine. These are development checks only.
 
-Related tools include [daff](https://github.com/paulfitz/daff) for tabular patches and [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) for publishing selected columns. RowTrail uses its own parser and matching logic.
+Related tools include [daff](https://github.com/paulfitz/daff) for tabular patches and [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) for publishing selected columns. RowTrail implements its own text parsing, worksheet import and matching. Its offline XML parser includes [saxes and xmlchars](./THIRD_PARTY.md).
 
 [MIT](./LICENSE) · [Contributing](./CONTRIBUTING.md)

@@ -5,11 +5,28 @@ const standalone="<!doctype html>\n"+document.documentElement.outerHTML;
 const fixtures=JSON.parse($("examples").textContent);
 let zh=/^zh/i.test(navigator.language);
 const words={
+  tabs:["Choose worksheets","选择工作表"],workbook:["Two tabs in one Excel file","一个 Excel 文件中的两张表"],
+  tabsTip:["Compare Before and After in the sample inventory workbook.","直接对比示例库存工作簿里的 Before 和 After。"],
+  saveBook:["Save sample .xlsx","保存示例 .xlsx"],
+  bookHelp:["Use a table beginning at A1. Hidden rows and columns are included. Hidden sheets are skipped.","表头从 A1 开始。导入包含隐藏的行和列，跳过隐藏的工作表。"],
+  pairTabs:["Compare two sheets from this workbook","在这个工作簿中选择两张表进行对比"],
+  sameSheet:["Choose two different worksheets.","请选择两张不同的工作表。"],
+  codes:["How should printable _xHHHH_ codes be read?","如何读取可打印的 _xHHHH_ 编码？"],
+  chooseCode:["Choose a policy","请选择处理方法"],
+  literal:["Keep _x0041_ as text","保留原文 _x0041_"],
+  decode:["Decode _x0041_ as A","将 _x0041_ 解码为 A"],
+  cached:["Allow saved formula results","允许使用已缓存的公式结果"],
+  cachedNote:["Formulas never run here. Cached values can be stale. Recalculate and save first.","这里不会运行公式。缓存结果可能过期，请先重新计算并保存。"],
+  stored:["XLSX uses stored values. Dates may be serial numbers and number formats are ignored.","XLSX 读取存储值，忽略数字格式。日期可能显示为序列号。"],
+  hasHidden:["Includes hidden rows or columns.","包含隐藏的行或列。"],
+  hiddenSheets:["Hidden sheets skipped","已跳过的隐藏工作表"],
+  useCache:["Cached formula results","已用缓存的公式结果"],
+  readTabs:["Import selection","导入所选工作表"],
   byField:["Edits by column","各列修改次数"],unpin:["Clear column","取消列筛选"],
   matchHint:["Review each key or choose a different combination.","请核对每个主键，或选择其他组合。"],
   title:["Compare two tables","对比两份表格"],local:["On this device","仅在本机处理"],
   sample:["Sample data","示例数据"],examples:["Examples","载入示例"],clear:["Clear","清空"],help:["Guide","指南"],
-  sub:["Match rows by key, even when the order changes.","按主键匹配记录，行和列打乱顺序也能找出变化。"],
+  sub:["Match CSV or Excel rows by key, even after sorting.","按主键对比 CSV 或 Excel，行列顺序打乱也能找到改动。"],
   export:["Export","导出"],paste:["Paste","粘贴"],open:["Open","打开"],
   rules:["Match rules","匹配规则"],auto:["Auto","自动识别"],delimiter:["Delimiter","分隔符"],
   key:["Row key","主键"],suggested:["Suggested key","建议主键"],verify:["Verify before sharing","请核对"],
@@ -25,7 +42,7 @@ const words={
   swap:["Swap before and after","交换前后版本"],close:["Close","关闭"],saveApp:["Save offline app","下载离线版"],
   privacy:["No uploads, storage or tracking.","只在本机比较，不上传、不保存、不追踪。"],
   drop:["Drop a file or paste text","拖入文件或粘贴文本"],waiting:["Add both tables to compare","请载入两份表格"],
-  waitText:["Drop two UTF-8 files in before / after order, or use the Open buttons.","按修改前、修改后的顺序拖入两份 UTF-8 文件，也可分别点击「打开」。"],
+  waitText:["Drop one XLSX with two tabs, or two tables in before / after order.","拖入一个含两张表的 XLSX 文件，或按修改前、修改后的顺序拖入两份表格。"],
   noKey:["Choose a shared column","请设置主键"],noShared:["No matching column names. Check headers and delimiters.","没有同名列，请检查表头和分隔符。"],
   needKey:["Open Match rules to choose one or more columns.","打开「匹配规则」选择一列或多列。"],
   split:["Try another key","换个主键"],blank:["At least one part of this key is empty. No match was inferred.","主键中存在空值，未自行配对。"],
@@ -57,7 +74,7 @@ const words={
   mainTip:["Find a stock change, a price cut and a new status for RB-408.","查看 RB-408 的库存变化、降价和状态变动。"],
   secondTip:["Open Match rules and combine order_id with line to resolve the duplicate.","打开「匹配规则」，把 order_id 和 line 合成主键，消除重复。"],
   guide1:["1. Match by identity","1. 按主键匹配"],guide2:["2. Read the counts","2. 看懂统计"],guide3:["3. Reuse or share","3. 复用与分享"],
-  step1:["Open two UTF-8 files or paste from a spreadsheet. Confirm the suggested key. Blank or duplicate keys on either side form unresolved groups. Record 1 is the header, even when a cell spans lines.","打开两份 UTF-8 文本或粘贴表格。核对建议主键。任一边出现空白或重复主键都会列为待核对。表头是第 1 条记录，多行字段只算一条记录。"],
+  step1:["Open an XLSX workbook, load two UTF-8 tables or paste spreadsheet ranges. Confirm the suggested key. Blank or duplicate keys on either side form unresolved groups. Record 1 is the header, even when a cell spans lines.","打开 XLSX 工作簿、两份 UTF-8 文本，或粘贴表格。核对建议主键。任一边出现空白或重复主键都会列为待核对。表头是第 1 条记录，多行字段只算一条记录。"],
   step2:["Select a count to filter, then select it again to return to all differences. Row order and column order are ignored. Only shared columns affect cell edits. Added and removed columns are listed separately.","点击统计项筛选，再点一次恢复全部差异。行序和列序不影响结果。仅比较共有列中的值，新增及删除的列单独列出。"],
   step3:["Choose Markdown or Counts JSON for aggregates. Detailed JSON includes values. Load saved rules from Match rules. Limits per file are 12 MiB, 256 columns, 100,000 rows and one million cells.","Markdown 与统计 JSON 只含汇总，明细 JSON 含原文。可在「匹配规则」导入已保存选项。每份文件限 12 MiB、256 列、10 万行数据及 100 万个单元格。"]
 };
@@ -82,7 +99,7 @@ function icon(id) {
 function aria(n,message) { n.setAttribute("aria-label",message);n.title=message; }
 function status(msg="") { $("notice").textContent=msg;$("notice").hidden=!msg; }
 function warn(msg="") { $("warning").textContent=msg;$("warning").hidden=!msg; }
-const errorText=e=>e instanceof rt.DataError?e.local(zh):t("io");
+const errorText=e=>(e instanceof rt.DataError || e instanceof SheetBook.BookError)?e.local(zh):t("io");
 function save(name,text,type="application/json") {
   const href=URL.createObjectURL(new Blob([text],{type:type+";charset=utf-8"}));
   const a=el("a");a.download=name;a.href=href;
@@ -120,7 +137,7 @@ function resetView(){
 }
 function invalidateReads(){generation++;tickets=[0,0];}
 function setPair(incoming,sample=false,keys=null) {
-  const next=incoming.map(x=>x?rt.parse(x.text,$("dialect").value):null);
+  const next=incoming.map(x=>x?x.table??rt.parse(x.text,$("dialect").value):null);
   let newRules=null;
   if (next.every(Boolean)) {
     const pick=keys || rt.suggest(...next)[0]?.keys;
@@ -148,10 +165,18 @@ function paint() {
   $("sampleTag").hidden=!demo;
   $("sampleTag").textContent=t(replay?"caseBadge":"sample");
   $("caseInfo").hidden=!replay;
-  $("dialect").disabled=replay;
+  $("dialect").disabled=replay||sources.every(x=>x?.sheet);
+  const imported=sources.filter(x=>x?.sheet);
+  const messages=imported.length?[t("stored")]:[];
+  if(imported.some(x=>x.hidden))messages.push(t("hasHidden"));
+  for(const policy of new Set(imported.map(x=>x.escapes).filter(Boolean)))messages.push(t(policy));
+  const cached=imported.reduce((sum,x)=>sum+x.formulaCount,0);
+  if(cached)messages.push(t("useCache")+" · "+fmt(cached));
+  $("sheetInfo").hidden=!messages.length;
+  $("sheetInfo").textContent=messages.join(" ");
   for(const [i,tab] of tables.entries()) {
     const file=sources[i];
-    const name=file?(file.pasted?t("pasted"):file.name):t(i?"after":"before");
+    const name=file?(file.pasted?t("pasted"):file.sheet?file.sheet+" · "+file.name:file.name):t(i?"after":"before");
     $("name"+i).textContent=name;$("name"+i).title=name;
     $("info"+i).textContent=tab?(zh?fmt(tab.rows.length)+" 行 · "+tab.header.length+" 列":
       fmt(tab.rows.length)+" rows · "+tab.header.length+" columns"):t("drop");
@@ -497,7 +522,8 @@ async function readFiles(files,slot) {
   const both=files.length===2;
   const isCase=files.some(f=>/\.json$/i.test(f.name));
   if (both && isCase) {invalidateReads();status(t("caseRead"));return;}
-  if(both||isCase)invalidateReads();
+  const containsBook=files.some(f=>/\.xlsx$/i.test(f.name));
+  if(both||isCase||containsBook)invalidateReads();
   const generationAtStart=generation;
   const ids=(both||isCase)?[0,1]:[slot];
   const values=ids.map(i=>++tickets[i]);
@@ -506,12 +532,15 @@ async function readFiles(files,slot) {
   try{
     const batch=await Promise.all(files.map(async f=>{
       if(f.size>rt.limits.bytes)throw new rt.DataError("large");
-      return {name:f.name,text:rt.decode(await f.arrayBuffer())};
+      const data=await f.arrayBuffer();
+      if(/\.xlsx$/i.test(f.name))return {name:f.name,book:await SheetBook.open(new Uint8Array(data))};
+      return {name:f.name,text:rt.decode(data)};
     }));
     if(!fresh())return;
     const next=demo?[null,null]:sources.slice();
     if(isCase){replayCase(batch[0].text);return;}
     ids.forEach((i,j)=>{next[i]=batch[j];});
+    if(containsBook){if(!$("modal").open)chooseSheets(next,both);return;}
     setPair(next);
   }catch(e){if(fresh())status(errorText(e)+(tables.some(Boolean)?" "+t("retained"):""));}
 }
@@ -560,6 +589,7 @@ $("example").onclick=()=>{
   for(const kind of ["main","second"])container.append(choice(t(kind+"Sample"),t(kind+"Tip"),()=>{
     $("modal").close();sample(kind);
   }));
+  container.append(choice(t("workbook"),t("tabsTip"),tryWorkbook));
   container.append(choice(t("caseOpen"),t("caseRead"),()=>{
     $("modal").close();$("input0").click();
   }));

@@ -312,7 +312,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 <script id="catalog">
 const collection=[
   // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
-  ["code","@rowtrail","RowTrail","Compare two CSVs by key. Find changed cells even after a sort and set duplicate IDs aside.","按主键比较两个 CSV，排序后仍能定位改动，重复编号单独列出。","csv tsv diff spreadsheet comparison rows keys merge join replay structural case 表格对比 数据差异 对账 主键 复合键 排序 结构复现 样例","demo"],
+  ["code","@rowtrail","RowTrail","Compare two Excel tabs or CSVs by key, even after a sort. Set duplicate IDs aside.","按主键对比 Excel 工作表或 CSV。排序后仍能定位改动，重复编号单独列出。","csv tsv xlsx excel workbook worksheet sheets 工作簿 工作表 diff spreadsheet comparison rows keys merge join replay structural case 表格对比 数据差异 对账 主键 复合键 排序 结构复现 样例","demo"],
   ["code","@har-silhouette","HAR Silhouette","Compare two HAR files. Split elapsed time into idle, solo and parallel intervals without sharing URLs or headers.","对比两份 HAR，拆分空闲、单请求和并行时间。导出时省略网址、请求头与正文。","har network waterfall performance browser timing trace chrome devtools baseline compare p95 性能 网络 瀑布图 请求 报告 隐私 对比 基准 等待","demo"],
   ["code","maskpair","MaskPair","Cover both screenshots at once. Share flattened PNGs or just a grid of changed areas.","同步遮挡两张截图，只比较可见像素。可以导出扁平化 PNG，也可以只分享变化位置图。","png screenshot difference diff pixel visual testing masks redact before after change map grid 位置图 网格 截图对比 遮挡 像素 视觉差异","demo"],
   ["code","suite-delta","SuiteDelta","Find lost Playwright checks even when more tests pass. Inspect retries or add a GitHub Action.","通过数增加，哪些测试却消失、被跳过或重试了？对比两份 Playwright 报告，也能接入 GitHub Actions。","playwright json test report flaky skip expected failed ci github actions comparison diff 测试报告 自动化测试 回归 重试 跳过 单测","demo"],
@@ -390,6 +390,7 @@ const catalog=collection.map(prepare);
 // Only these public type labels are retained. Never store user filenames.
 const formats={
   csv:["@rowtrail","csv-markdown-workbench","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform","@transect-diversity","@close-to-close-audit"],
+  xlsx:["@rowtrail"],
   tsv:["@rowtrail","csv-markdown-workbench"],
   har:["@har-silhouette"],
   png:["maskpair"],
@@ -439,7 +440,7 @@ function rankFormats(list,types) {
   });
   return list.filter(p=>score.has(p.id)).sort((a,b)=>score.get(b.id)-score.get(a.id));
 }
-const shortTags=new Set(["har","png","ai","diff","csv","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
+const shortTags=new Set(["har","png","ai","diff","csv","xlsx","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
 function search(text,section="all",kind="any"){
   const phrase=normalize(text);
   const terms=phrase.split(" ").filter(Boolean);
@@ -588,7 +589,7 @@ function matchFiles(files){
 $("names").onchange=()=>{matchFiles($("names").files);$("names").value="";};
 $("pick").onclick=()=>$("names").click();
 $("clearFormats").onclick=()=>{routing=null;draw();$("pick").focus();};
-for(const type of ["csv","har","png","ipynb","srt","json","ics"]){
+for(const type of ["csv","xlsx","har","png","ipynb","srt","json","ics"]){
   const b=el("button",null,"."+type);b.dataset.type=type;b.type="button";
   b.onclick=()=>{
     if(routing?.types.length===1&&routing.types[0]===type){routing=null;draw();}

@@ -83,6 +83,14 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="rowtrail":
+                tool.locator("#example").click()
+                tool.locator("#content .choice").nth(2).click()
+                tool.locator("#twoTabs").wait_for()
+                tool.locator(".sheetPanel .primary").click()
+                tool.locator("#sheetInfo").wait_for()
+                assert tool.locator("#rows button").count()==7
+                assert tool.locator("#name1").inner_text().startswith("After")
             if name=="buildslip":
                 assert tool.locator("#track i.passed").count()==4
                 assert tool.locator("#track i.over").count()==2

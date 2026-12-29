@@ -13,3 +13,6 @@ rowtrail.md
 !examples/before.csv
 !examples/after.csv
 !examples/inventory.case.json
+
+*.xlsx
+!examples/inventory.xlsx

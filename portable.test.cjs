@@ -29,6 +29,7 @@ test("every standalone download appears once, with its exact source, size and li
     assert.equal(digest(raw),p.sha256);
     assert.equal(digest(license),p.license);
     assert.match(license,/^MIT License[\s\S]*Copyright/);
+    if(p.id==="rowtrail")assert.match(Buffer.from(raw).toString("utf8"),/saxes 6\.0\.0[\s\S]+ISC License[\s\S]+xmlchars 2\.2\.0[\s\S]+Louis-Dominique Dubeau/);
     if(p.id==="maskpair")assert.match(Buffer.from(raw).toString("utf8"),/ISC License[\s\S]+Mapbox/);
   }
 });

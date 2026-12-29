@@ -96,8 +96,8 @@
     "project": "https://github.com/DamienHarry/review-calendar-ics"
   },
   "rowtrail": {
-    "bytes": 75376,
-    "html_sha256": "37a44f8550badd62e9422ee6102989ac134d9f19503683e58f05848a4bc47e20",
+    "bytes": 199658,
+    "html_sha256": "9b854e59d5efc99546dbf31a944d99a7328174de82e4d14a7d5da5720c5b4ee7",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/rowtrail"
   },

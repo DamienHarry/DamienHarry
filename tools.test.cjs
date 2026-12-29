@@ -116,6 +116,9 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   const recommend=(keys,q="",group="all",where="any")=>Array.from(rankFormats(search(q,group,where),keys),p=>p.id);
   assert.equal(recommend(["srt","vtt"])[0],"bilingual-subtitle-weaver");
   assert.equal(recommend(["csv","tsv"])[0],"@rowtrail");
+  assert.deepEqual(recommend([classify("库存.XLSX")]),["@rowtrail"]);
+  assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail"]);
+  assert.equal(classify("report.xlsm"),null);
   assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
   assert.deepEqual(recommend([classify("pair-A.PNG")]),["maskpair"]);
   assert.equal(ids("截图对比")[0],"maskpair");
