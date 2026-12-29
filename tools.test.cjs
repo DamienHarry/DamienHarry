@@ -36,13 +36,15 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+p.id+"/");
-    if(p.file){
-      assert.ok(p.live);
-      assert.match(p.release,/\/releases\/tag\/v\d+\.\d+\.\d+$/);
-      const tag=p.release.split("/").pop();
-      assert.equal(p.file,p.repo+"/releases/download/"+tag+"/"+p.id+".html");
-    }
+    const gallery=["fieldatlas","cueharbor","streamloom"].includes(p.id);
+    if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":"")+p.id+"/");
+    if(gallery||p.id==="phase-loom"){
+      assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
+      const raw=readFileSync(join(__dirname,"demos",p.id,"index.html"),"utf8");
+      assert.ok(raw.includes("<html"));
+      assert.doesNotMatch(raw,/<script[^>]*\bsrc=|<link rel="stylesheet"/i);
+    }else if(p.file)assert.equal(p.file,p.live+"index.html");
+    if(p.release)assert.match(p.release,/\/releases\/tag\/v\d+\.\d+\.\d+$/);
   }
   for(const bad of ["https://example.org","@../../oops","a?x","@","a b","/x","x#ref"])
     assert.throws(()=>prepare(["ai",bad,"name","description","标题","terms"]));
@@ -69,7 +71,7 @@ test("each access filter is the intersection of task, category and access",()=>{
     assert.deepEqual(ids(input,group,"browser"),expected("live"));
   }
   assert.ok(ids("","media","offline").includes("bilingual-subtitle-weaver"));
-  assert.deepEqual(ids("","media","offline").filter(x=>x==="subtitle-offset-studio"),[]);
+  assert.ok(ids("","media","offline").includes("subtitle-offset-studio"));
 });
 test("bookmarks accept known categories and modes only",()=>{
   const values=hash=>Object.values(readFilter(hash));
@@ -115,7 +117,7 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(recommend(["csv","tsv"])[0],"@rowtrail");
   assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
   assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
-  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail"]);
+  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","close-price-lab"]);
   assert.deepEqual(recommend(["chat"],"","ai"),["chat-export-branch-reader"]);
   assert.deepEqual(recommend(["har"],"","media"),[]);
   assert.deepEqual(recommend(["unknown","constructor"]),ids(""));

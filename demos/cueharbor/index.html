@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jVTVcDyamAl4kR4UDUhyfQ1C63ZmH1sW43Rqf8XiRnY=' 'sha256-Dtl8lvCrHhmJUClQp2IvAsjTxjMhhoImJESmW3XxONI='; style-src 'sha256-AbWeW1XK8SzkSxLbG7WloF5YI9+rS8Oaac9EpCHsH4c='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>曲笺 CueHarbor｜戏曲字幕转码台</title>
+<style>:root {color-scheme:light dark; --bg:#f6efe4; --paper:#fffaf2; --ink:#27241e; --muted:#67584e; --accent:#872d29; --line:#d8c8b6}
+@media (prefers-color-scheme:dark) {
+  :root {--bg:#1c1817; --paper:#27201e; --ink:#fff1df; --muted:#d6beaa; --accent:#ffb7a6; --line:#665045}
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--bg); color:var(--ink); font:1rem/1.55 system-ui,sans-serif}
+main {width:min(48rem,100% - 2rem); margin:2.5rem auto 3rem}
+header {border-top:.26rem solid var(--accent); margin-bottom:1.4rem; padding-top:1.2rem}
+h1,h2,p {margin:0 0 .6rem}
+h1 {font-size:clamp(1.8rem,6vw,3rem); line-height:1.2}
+h2 {font-size:1.2rem}
+.mark {color:var(--accent); font-weight:750; letter-spacing:.14em}
+.panel {background:var(--paper); border:1px solid var(--line); border-radius:1rem; margin:1rem 0; padding:clamp(1rem,4vw,1.55rem)}
+label {display:grid; gap:.28rem; margin:.45rem 0}
+input,select,button {font:inherit; max-width:100%}
+input,select {min-width:0; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:.5rem; padding:.45rem}
+button {padding:.45rem .8rem; border-radius:.5rem; border:1px solid var(--accent); background:var(--accent); color:var(--paper); font-weight:650}
+button.quiet {background:transparent; color:var(--accent)}
+button:disabled {opacity:.54}
+.actions {display:flex; flex-wrap:wrap; gap:.5rem; align-items:end}
+#status {margin:.85rem 0 0; overflow-wrap:anywhere}
+.note {color:var(--muted); font-size:.9rem; margin-top:.6rem}
+pre {white-space:pre-wrap; overflow-wrap:anywhere; padding:.9rem; background:var(--bg); border-radius:.55rem; max-height:19rem; overflow:auto}
+button:not(:disabled){cursor:pointer}
+.actions label{min-width:0;flex:1 1 10.5rem}
+.actions input{width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:500px){main{width:calc(100% - 1.2rem);margin-top:1rem}.actions button{min-height:44px}}
+</style>
+
+
+</head>
+<body>
+<main>
+  <header>
+    <p class="mark">CUEHARBOR · 曲笺</p>
+    <h1>戏曲字幕转码台</h1>
+    <p>转码旧字幕，按行当筛选，保留同场对白。全程在本机处理，不上传文件。</p>
+  </header>
+  <section class="panel" aria-labelledby="import-title">
+    <h2 id="import-title">1. 导入字幕</h2>
+    <form id="import">
+      <label>字幕文件（最大 6 MB）<input id="file" type="file" accept=".srt,.vtt"></label>
+      <label>读取方式<select id="encoding">
+        <option value="">自动识别 UTF-8 / 带 BOM 的 UTF-16 SRT</option>
+        <option value="gb18030">旧字幕 SRT · GB18030 / GBK</option>
+        <option value="big5">旧字幕 SRT · Big5</option>
+      </select></label>
+      <div class="actions">
+        <button type="submit">读取文件</button>
+        <button type="button" class="quiet" id="sample">试用虚构对白</button>
+        <button type="button" class="quiet" id="clear">清空</button>
+      </div>
+    </form>
+    <p id="status" role="status">请选择文件，或先试用示例。</p>
+  </section>
+  <section class="panel" aria-labelledby="export-title">
+    <h2 id="export-title">2. 筛选并导出</h2>
+    <div class="actions">
+      <label>行当<select id="role" disabled><option value="">全部字幕</option></select></label>
+      <button id="export" disabled>下载 UTF-8 SRT</button>
+    </div>
+    <p class="note">筛中一位行当时，保留整条字幕，不拆分同一时间段的其他对白。预览最多 25 条，下载包含所有匹配条目。</p>
+    <pre id="preview" tabindex="0" aria-label="字幕预览">尚无字幕。</pre>
+  </section>
+  <section class="panel" aria-labelledby="clip-title">
+    <h2 id="clip-title">3. 导出排练片段</h2>
+    <p>按当前行当生成剪辑区间。可在唱词前后留白，重叠或相接的片段会合并。</p>
+    <div class="actions">
+      <label>提前（毫秒）<input id="lead" type="number" min="0" max="60000" step="1" value="0"></label>
+      <label>延后（毫秒）<input id="tail" type="number" min="0" max="60000" step="1" value="0"></label>
+      <button id="cuts" disabled>下载剪辑 CSV</button>
+    </div>
+    <p id="cutsInfo" role="status" class="note">导入后即可预览片段。</p>
+    <pre id="cutsPreview" hidden tabindex="0" aria-label="剪辑区间预览"></pre>
+    <p class="note">CSV 只有起止毫秒数，可配合 <a href="https://github.com/DamienHarry/cutline-conform" rel="noreferrer">Cutline Conform</a> 重排字幕。延后时间可能超过片尾，请核对媒体时长。本工具不会剪辑音视频。</p>
+  </section>
+</main>
+<script>'use strict';
+
+const MAX_BYTES = 6_000_000;
+const MAX_CHARS = 1_500_000;
+const LEGACY = new Set(['gb18030', 'big5']);
+
+function decodeCaption(bytes, {format='srt', legacy}={}) {
+  if (!(bytes instanceof Uint8Array)) throw new TypeError('Expected subtitle bytes.');
+  if (bytes.length > MAX_BYTES) throw new RangeError('Subtitle file exceeds 6 MB.');
+  if (format !== 'srt' && format !== 'vtt') throw new RangeError('Choose SRT or WebVTT.');
+  if (legacy !== undefined && !LEGACY.has(legacy)) throw new RangeError('Choose GB18030 or Big5.');
+  if (format === 'vtt' && legacy !== undefined) throw new RangeError('WebVTT requires UTF-8.');
+  const bom = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
+    : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be'
+    : bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 'utf-8'
+    : null;
+  if (format === 'vtt' && bom && bom !== 'utf-8') throw Error('WebVTT requires UTF-8.');
+  const encoding = bom || legacy || 'utf-8';
+  let text;
+  try {
+    text = new TextDecoder(encoding, {fatal:true}).decode(bytes);
+  } catch {
+    const retry = format === 'srt' && !bom && !legacy ? ' Retry this SRT as GB18030 or Big5 if you know its encoding.' : '';
+    throw Error('Subtitle bytes could not be decoded as ' + encoding + '.' + retry);
+  }
+  if (text.length > MAX_CHARS) throw new RangeError('Subtitle exceeds 1,500,000 characters.');
+  if (text.includes('\0')) throw Error('Subtitle contains a NUL character; check its format and encoding.');
+  const vtt = /^WEBVTT(?:[ \t\r\n]|$)/.test(text);
+  if (vtt && encoding !== 'utf-8') throw Error('WebVTT requires UTF-8 regardless of filename.');
+  if (format === 'vtt' && !vtt) throw Error('Expected a WEBVTT header.');
+  return {text, encoding};
+}
+
+function stamp(ms) {
+  const pad = (x,n=2) => String(x).padStart(n,'0');
+  return pad(Math.floor(ms / 3600000)) + ':' + pad(Math.floor(ms / 60000) % 60) + ':' +
+    pad(Math.floor(ms / 1000) % 60) + ',' + pad(ms % 1000,3);
+}
+function toSrt(cues) {
+  if (!Array.isArray(cues) || cues.length > 5000) throw Error('Expected up to 5000 subtitle cues.');
+  return cues.map(({start,end,words},i)=>{
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start)
+      throw Error('Invalid timestamp in cue ' + (i+1) + '.');
+    const text = typeof words === 'string' ? words.replace(/\r\n?/g,'\n').trim() : '';
+    if (!text || /\n[ \t]*\n|\0/.test(text)) throw Error('Cue text cannot be blank or contain an empty line.');
+    return (i+1) + '\n' + stamp(start) + ' --> ' + stamp(end) + '\n' + text + '\n';
+  }).join('\n');
+}
+
+const MAX_CUES = 5000;
+const SAMPLE = 'WEBVTT\n\n00:00.500 --> 00:03.000\n<v 旦>听风</v>\n<v 生>应一声</v>\n\n00:03.200 --> 00:05.000\n<v 旦>再唱一遍</v>\n';
+
+function millis(stamp, vtt) {
+  const m = (vtt ? /^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})$/
+    : /^(\d{2,}):([0-5]\d):([0-5]\d),(\d{3})$/).exec(stamp);
+  if (!m) throw Error('Invalid timestamp: ' + stamp);
+  const result = ((Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3])) * 1000 + Number(m[4]);
+  if (!Number.isSafeInteger(result)) throw Error('Timestamp is too large.');
+  return result;
+}
+
+// Only rewrite a whole line of closed sibling voice spans. Mixed narration
+// and open/nested spans fall back to the original text normalization.
+function splitSiblingVoices(line) {
+  const tags = /<v(?:\.[^\s<>]+)*[ \t]+[^<>\r\n]+>|<\/v>/g;
+  let start = -1, cursor = 0;
+  const spans = [];
+  for (const tag of line.matchAll(tags)) {
+    if (tag[0] === '</v>') {
+      if (start < 0) return line;
+      cursor = tag.index + tag[0].length;
+      spans.push(line.slice(start,cursor));
+      start = -1;
+    } else {
+      if (start >= 0 || line.slice(cursor,tag.index).trim()) return line;
+      start = tag.index;
+    }
+  }
+  if (start >= 0 || spans.length < 2 || line.slice(cursor).trim()) return line;
+  return spans.join('\n');
+}
+function voiceLabels(text) {
+  text = text.split('\n').map(splitSiblingVoices).join('\n');
+  return text.replace(/<v(?:\.[^\s<>]+)*[ \t]+([^<>\r\n]+)>/g, (_, name) => {
+    const label = name.trim();
+    if (!label || /[【】]/.test(label)) throw Error('Invalid WebVTT voice label.');
+    return '【' + label + '】';
+  }).replace(/<\/v>/g, '');
+}
+function cueRoles(text) {
+  const roles = new Set();
+  for (const line of text.split('\n')) {
+    // Only treat a leading bracket label as a role, never brackets in dialogue.
+    const label = /^\s*【([^】]+)】/.exec(line);
+    const role = label?.[1].split(/[·・]/, 1)[0].trim();
+    if (role) roles.add(role);
+  }
+  return [...roles];
+}
+function readCaptions(bytes, {format = 'srt', legacy} = {}) {
+  const {text, encoding} = decodeCaption(bytes, {format, legacy});
+  const src = text.replace(/\r\n?/g, '\n');
+  const vtt = /^WEBVTT(?:[ \t\n]|$)/.test(src);
+  const blocks = src.split(/\n(?:[ \t]*\n)+/).filter(b => b.trim());
+  if (vtt) {
+    const header = blocks.shift();
+    if (header.includes('\n') || header.includes('-->')) throw Error('Separate the WEBVTT header from cues with a blank line.');
+  }
+  const cues = [];
+  for (const block of blocks) {
+    const lines = block.split('\n');
+    const nestedTime = line => /^[ \t]*(?:\d{2,}:)?\d{2}:\d{2}[.,]\d{3}[ \t]+-->/.test(line);
+    if (vtt && /^(?:NOTE(?:[ \t]|$)|(?:STYLE|REGION)$)/.test(lines[0])) {
+      if (lines.slice(1).some(nestedTime)) throw Error('Separate comments or styles from cues with a blank line.');
+      continue;
+    }
+    if (cues.length >= MAX_CUES) throw Error('Subtitle contains more than 5000 cues.');
+    if (!lines[0].includes('-->') && (vtt || /^\s*\d+\s*$/.test(lines[0]))) lines.shift();
+    const heading = lines.shift()?.trim() ?? '';
+    const timing = (vtt ? /^(\S+)[ \t]+-->[ \t]+(\S+)(?:[ \t]+.*)?$/
+      : /^(\S+)[ \t]+-->[ \t]+(\S+)$/).exec(heading);
+    try {
+      if (!timing) throw Error('Expected a timestamp line.');
+      const start = millis(timing[1], vtt), end = millis(timing[2], vtt);
+      if (end <= start) throw Error('End must be after start.');
+      if (lines.some(nestedTime)) throw Error('A blank line is missing between cues.');
+      const payload = lines.join('\n').trim();
+      const words = vtt ? voiceLabels(payload).split('\n').filter(line => line.trim()).join('\n').trim() : payload;
+      if (!words) throw Error('Cue is empty.');
+      cues.push({start, end, words, roles: cueRoles(words)});
+    } catch (e) { throw Error('Cue ' + (cues.length + 1) + ': ' + e.message); }
+  }
+  if (!cues.length) throw Error('No timed cues found.');
+  return {format: vtt ? 'vtt' : 'srt', encoding, cues: cues.sort((a,b) => a.start - b.start)};
+}
+function selectRole(cues, role) {
+  return role === undefined ? cues : cues.filter(cue => cue.roles.includes(role));
+}
+// Build a chronological union of half-open rehearsal intervals. No dialogue leaves this path.
+function rehearsalCuts(cues, lead=0, tail=0) {
+  if (!Array.isArray(cues) || !cues.length || cues.length > MAX_CUES) throw Error('Choose 1 to 5000 cues.');
+  const padding = value => {
+    if (!/^[0-9]{1,5}$/.test(String(value)) || Number(value)>60000)
+      throw Error('Use whole milliseconds from 0 to 60000.');
+    return Number(value);
+  };
+  lead=padding(lead);tail=padding(tail);
+  const intervals=cues.map(({start,end})=>{
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=end||!Number.isSafeInteger(end+tail))
+      throw Error('Invalid source interval.');
+    return {start:Math.max(0,start-lead),end:end+tail};
+  }).sort((a,b)=>a.start-b.start||a.end-b.end);
+  const merged=[];
+  for(const span of intervals){
+    const prev=merged.at(-1);
+    if(prev && span.start<=prev.end)prev.end=Math.max(prev.end,span.end);
+    else merged.push(span);
+  }
+  return merged;
+}
+function cutsCsv(spans) {
+  return 'in_ms,out_ms\n'+spans.map(s=>s.start+','+s.end+'\n').join('');
+}
+const CueHarbor = {readCaptions, selectRole, toSrt, rehearsalCuts, cutsCsv, SAMPLE, MAX_BYTES};
+if (typeof module !== 'undefined') module.exports = CueHarbor;
+</script><script>'use strict';
+const el = id => document.getElementById(id);
+const file = el('file'), encoding = el('encoding'), roles = el('role'), download = el('export');
+let current = null, filename = '', ticket = 0;
+const show = message => { el('status').textContent = message; };
+function render() {
+  const matching = CueHarbor.selectRole(current.cues, roles.value || undefined);
+  el('preview').textContent = matching.length ? CueHarbor.toSrt(matching.slice(0, 25)) : '没有匹配的字幕。';
+  download.disabled = !matching.length;
+  showCuts();
+  show(filename + ' · ' + current.encoding.toUpperCase() + ' · ' + matching.length + ' / ' + current.cues.length + ' 条');
+}
+function showCuts(){
+  el('cuts').disabled=true;
+  el('cutsPreview').hidden=true;el('cutsPreview').textContent='';
+  if(!current){el('cutsInfo').textContent='导入后即可预览片段。';return;}
+  try{
+    const selected=CueHarbor.selectRole(current.cues, roles.value||undefined);
+    const clips=CueHarbor.rehearsalCuts(selected,el('lead').value,el('tail').value);
+    const length=clips.reduce((total,cue)=>total+cue.end-cue.start,0);
+    el('cutsInfo').textContent=clips.length+' 段 · 共 '+(length/1000).toFixed(3)+' 秒'+
+      (clips.length>25?' · 仅预览前 25 段':'');
+    el('cutsPreview').textContent=CueHarbor.cutsCsv(clips.slice(0,25));
+    el('cutsPreview').hidden=false;el('cuts').disabled=false;
+    return clips;
+  }catch{el('cutsInfo').textContent='请输入 0 到 60000 之间的整数毫秒，并检查时间范围。';}
+}
+function saveText(text,type,name){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const link=document.createElement('a');
+  link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+for(const id of ['lead','tail'])el(id).addEventListener('input',showCuts);
+el('cuts').addEventListener('click',()=>{
+  const clips=showCuts();
+  if(clips)saveText(CueHarbor.cutsCsv(clips),'text/csv;charset=utf-8','cueharbor-keep.csv');
+});
+el('clear').addEventListener('click',()=>{
+  ticket++;current=null;filename='';file.value='';encoding.value='';
+  el('lead').value=el('tail').value='0';
+  const initial=document.createDocumentFragment();
+  initial.append(new Option('全部字幕',''));roles.replaceChildren(initial);
+  roles.disabled=download.disabled=true;
+  el('preview').textContent='尚无字幕。';show('已清空。');showCuts();
+});
+function loadCaptions(bytes, name, options) {
+  const next = CueHarbor.readCaptions(bytes, options);
+  const allRoles = [...new Set(next.cues.flatMap(c => c.roles))];
+  if (allRoles.length > 5000) throw Error('行当标签过多，最多可显示 5000 个。');
+  const compare = new Intl.Collator('zh');
+  const optionsFragment = document.createDocumentFragment();
+  optionsFragment.append(new Option('全部字幕', ''));
+  for (const role of allRoles.sort(compare.compare)) optionsFragment.append(new Option(role, role));
+  roles.replaceChildren(optionsFragment);
+  roles.disabled = false;
+  current = next;
+  filename = name;
+  render();
+}
+el('sample').addEventListener('click', () => {
+  ++ticket;
+  loadCaptions(new TextEncoder().encode(CueHarbor.SAMPLE), '虚构唱词.vtt', {format:'vtt'});
+});
+el('import').addEventListener('submit', async event => {
+  event.preventDefault();
+  const key = ++ticket;
+  const selected = file.files[0];
+  if (!selected) return show('请先选择字幕文件。');
+  if (selected.size > CueHarbor.MAX_BYTES) return show('文件超过 6 MB；未替换已加载的字幕。');
+  const options = {format: /\.vtt$/i.test(selected.name) ? 'vtt' : 'srt', legacy: encoding.value || undefined};
+  show('正在读取 ' + selected.name + '…');
+  try {
+    const bytes = new Uint8Array(await selected.arrayBuffer());
+    if (key === ticket) loadCaptions(bytes, selected.name, options);
+  } catch (error) {
+    if (key === ticket) show('读取失败：' + error.message + (current ? '；仍保留 ' + filename + '。' : ''));
+  }
+});
+roles.addEventListener('change', render);
+download.addEventListener('click', () => {
+  const srt = CueHarbor.toSrt(CueHarbor.selectRole(current.cues, roles.value || undefined));
+  saveText(srt,'application/x-subrip;charset=utf-8',(filename.replace(/\.[^.]*$/, '')||'cueharbor')+'.utf8.srt');
+});
+</script></body>
+</html>

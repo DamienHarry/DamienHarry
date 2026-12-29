@@ -12,6 +12,7 @@ def stages():
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Install Node.js 22 or later")
+    yield ROOT, [sys.executable, "-B", "scripts/demos.py", "--check"]
     yield ROOT, [node, "scripts/cards.cjs", "--check"]
     yield ROOT, [node, "--test", "tools.test.cjs"]
     for folder in sorted((ROOT / "projects").iterdir()):

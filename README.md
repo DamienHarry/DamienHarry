@@ -8,7 +8,7 @@ I build tools for checking what changed in data, code and media. Try a sample, i
 | --- | --- |
 | [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | Match by one or more keys, even after a sort. Find seven changed cells in the inventory and isolate duplicate order IDs. | Locate 280 ms with no active requests. Export a timing report that omits URLs, headers and bodies. |
-| [**Open example**](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Source and CLI](./projects/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Source and CLI](./projects/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
+| [**Open example**](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Source and CLI](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Source and CLI](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
 
 Both run in a single HTML file or from the command line. The examples are synthetic. Keep original browser captures private and review timing reports before sharing.
 
@@ -30,7 +30,7 @@ Both run in a single HTML file or from the command line. The examples are synthe
 | Project | What you can reproduce |
 | --- | --- |
 | [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
-| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | Recover an offset proof stress and the two measured strain points that bracket it. |
+| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | [Plot a proof stress and locate its measurement bracket](./projects/yieldtrace/docs/example.svg). |
 | [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
 | [CloseCast](https://github.com/DamienHarry/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
 | [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
@@ -61,7 +61,7 @@ Both run in a single HTML file or from the command line. The examples are synthe
 
 | Project | Use it for | Try it |
 | --- | --- | --- |
-| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes | [Notebook and example](https://github.com/DamienHarry/fieldatlas#try-it) |
+| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes | [Map the example](https://damienharry.github.io/DamienHarry/demos/fieldatlas/) |
 | [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Filter study sessions by date, compare subject totals and export notes | [Open journal](https://damienharry.github.io/study-session-ledger/) |
 | [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events | [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
 | [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript | [Try the outline](https://damienharry.github.io/article-heading-map/) |
@@ -73,12 +73,12 @@ Both run in a single HTML file or from the command line. The examples are synthe
 | Project | What you can check |
 | --- | --- |
 | [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | Replay saved research drafts in Duet Evidence and export selected references. |
-| [StreamLoom](https://github.com/DamienHarry/streamloom) | Find incomplete tool calls in recorded event streams without running the calls. |
+| [StreamLoom](https://github.com/DamienHarry/streamloom) | [Jump from a tool-call fragment to its original data line](https://damienharry.github.io/DamienHarry/demos/streamloom/). |
 | [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
 | [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |
 | [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
 | [Session Lens](https://github.com/DamienHarry/session-lens) | Check trading-session coverage and rolling windows in price data. |
-| [CueHarbor](https://github.com/DamienHarry/cueharbor) | Convert legacy Chinese subtitles or select WebVTT voices for UTF-8 SRT. |
+| [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Select a role and export subtitle cuts](https://damienharry.github.io/DamienHarry/demos/cueharbor/). |
 | [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | Find moved, added and removed rehearsals in calendar exports. |
 
 ### Community fork
@@ -109,7 +109,7 @@ Both answers cite `S1`. Only one cites `S2`. The Kimi sample cites `S3`, which i
 <details>
 <summary>Original standalone HTML releases · 早期离线版</summary>
 
-The following v1.0.0 snapshots predate the latest review, comparison and timing features. Choose **Save app** in the examples above for current builds.
+The following v1.0.0 snapshots predate the latest review, comparison and timing features. Use [the current HTML downloads](https://damienharry.github.io/DamienHarry/tools.html#all/offline) for the latest builds.
 
 - [Chat Export Branch Reader v1.0.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.0.0/chat-export-branch-reader.html)
 - [Bilingual Subtitle Weaver v1.0.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.0.0/bilingual-subtitle-weaver.html)

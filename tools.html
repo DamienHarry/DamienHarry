@@ -214,34 +214,34 @@ const collection=[
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare alternate ChatGPT answers side by side and export a single path from your JSON archive.","跨分支搜索 ChatGPT 导出的 JSON，并排比较不同回答，单独保存所选路径。","conversation history chat archive markdown md txt export 对话 跨分支 导出 对话记录 聊天记录 分卷 备份","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Estimate the timing offset, fix drift and merge two subtitle tracks into SRT or WebVTT.","估算时间偏移，用双点校准漂移。分句不同也能合并双语字幕。","srt webvtt vtt align merge sync subtitles 字幕合并 时间轴 校准 中英","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Review Jupyter source, locate moves and export a Markdown checklist without the code.","对比 Jupyter 笔记本、搜索改动，导出不含源码的审阅清单。","ipynb notebook diff compare code review 代码审查 笔记本比较 差异","v1.0.0"],
-  ["research","phase-loom","Phase Loom","Compare three numerical methods with an exact spring model.","用弹簧解析解检验三种数值积分方法，观察相图与能量漂移。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
-  ["ai","duet-evidence","Duet Evidence","Check citations and quotations in two model drafts against one source packet.","用同一份资料核对两份模型草稿的来源编号和直接引文。","deepseek kimi llm evidence quotes citations python 引用 引文 证据核查"],
+  ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
+  ["ai","duet-evidence","Duet Evidence","Find quoted text in a source and distinguish unknown references from missing excerpts.","定位直接引文，区分未知编号和没有摘录的文献。","deepseek kimi llm evidence quotes citations python 引用 引文 证据核查"],
   ["code","json-pointer-diff","JSON Pointer Diff","Compare JSON values and export a JSON Patch or its inverse, including escaped keys.","比较 JSON 值，生成正向和撤销补丁，支持带转义字符的路径。","compare diff path 比较 数据差异","demo"],
-  ["media","subtitle-offset-studio","Subtitle Offset Studio","Shift one subtitle track and trim cues crossing zero.","整体平移一条字幕轨，裁掉超出时间零点的部分。","srt webvtt vtt delay sync subtitle subtitles timing 偏移 延迟","demo"],
+  ["media","subtitle-offset-studio","Subtitle Offset Studio","Shift subtitles or correct clock drift using two measured points.","整体平移字幕，或用两个实测时间点修复逐渐加重的漂移。","srt webvtt vtt delay sync subtitle subtitles timing 偏移 延迟","demo"],
   ["code","csv-markdown-workbench","CSV Markdown Workbench","Convert comma- or tab-separated data into a GitHub Markdown table.","把 CSV 或 TSV 数据整理成 GitHub Markdown 表格。","csv tsv md table 转换 表格","demo"],
   ["ai","llm-stream-inspector","LLM Stream Inspector","Read a server-sent event stream and reconstruct the assistant’s text.","检查服务器发送的事件流，把分段返回的模型回答还原为文本。","sse events streaming chat 流式响应 大模型","demo"],
-  ["study","review-calendar-ics","Review Calendar","Turn a spaced review plan into all-day calendar events.","根据间隔复习计划生成可导入日历的全天事件。","ics iCal schedule repetition 复习计划 日程","demo"],
-  ["research","fieldatlas","FieldAtlas","Find missing prerequisites in a set of physics notes.","从物理笔记追溯尚未掌握的前置概念。","physics concepts graph atlas notebook 知识图谱 先修"],
+  ["study","review-calendar-ics","Review Calendar","Plan spaced reviews around unavailable dates and export an all-day calendar.","避开不便日期，设置间隔复习计划并导出全天日历。","ics iCal schedule repetition 复习计划 日程","demo"],
+  ["research","fieldatlas","FieldAtlas","Find missing prerequisites, trace cycles and see which topics depend on a physics note.","从物理笔记追溯缺少的先修概念，定位循环和受影响的主题。","physics concepts graph atlas notebook 知识图谱 先修","demo"],
   ["media","cutline-conform","Cutline Conform","Retimestamp captions when video segments move, repeat or get cut.","视频片段剪掉、调序或重复后，重新计算相应字幕的时间。","subrip srt edit subtitles video 剪辑 字幕"],
   ["code","notebook-output-cleaner","Notebook Output Cleaner","Remove outputs, execution timing and widget state before sharing a Jupyter notebook.","分享 Jupyter 笔记本前清理输出、执行计时和组件状态。","python ipynb clear 清除 运行结果"],
-  ["media","cueharbor","CueHarbor","Convert legacy Chinese subtitles or selected WebVTT voices to UTF-8 SRT.","转换旧编码中文字幕，也可选取 WebVTT 的指定说话人并输出 UTF-8 SRT。","encoding vtt speaker captions subtitles 转码 字幕"],
+  ["media","cueharbor","CueHarbor","Convert legacy Chinese subtitles, select a role and export the time spans to keep.","转换旧编码中文字幕，按行当筛选并导出要保留的剪辑区间。","encoding vtt speaker captions subtitles 转码 字幕","demo"],
   ["study","study-session-ledger","Study Session Ledger","Search study sessions, add up minutes and export notes.","检索学习记录、汇总学习分钟数并导出笔记。","log study time tracking 学习时长","demo"],
-  ["ai","papertrail-bridge","PaperTrail Bridge","Replay research drafts in Duet Evidence and export selected references.","把研究草稿送入 Duet Evidence 复核，导出选中的参考资料。","citations references llm evidence 论文 引用"],
-  ["research","yieldtrace","YieldTrace","Find offset proof stress and the data points on either side of it.","求规定塑性延伸强度，并定位交点两侧的实测应变数据。","mechanics materials stress strain 拉伸试验 材料力学"],
-  ["research","canopy-census","Canopy Census","Separate species replacement from nestedness and see which taxa differ.","区分物种替代与嵌套性，查看各样地的差异物种。","ecology diversity species 生态学 多样性"],
+  ["ai","papertrail-bridge","PaperTrail Bridge","Compare citations in a draft and its peer critique. Check saved publication notices.","对比草稿和互审意见的引文，检查已保存的更正和撤稿记录。","citations references llm evidence 论文 引用"],
+  ["research","yieldtrace","YieldTrace","Plot offset proof stress, compare fitted intervals and locate the two original measurements.","绘制规定塑性延伸强度，对比拟合区间，追溯两条原始测量记录。","mechanics materials stress strain 拉伸试验 材料力学"],
+  ["research","canopy-census","Canopy Census","Compare species lists and find which changes in counts or proportions explain the difference.","比较物种组成，定位数量和占比发生变化的物种。","ecology diversity species 生态学 多样性"],
   ["study","article-heading-map","Article Heading Map","Navigate long MDN, Wikipedia and Python articles by heading.","通过标题大纲在 MDN、维基百科和 Python 长文中跳转。","userscript outline reading 导航 阅读 脚本","demo"],
-  ["ai","streamloom","StreamLoom","Locate incomplete tool calls in recorded event streams without executing them.","检查记录的事件流，找出不完整的工具调用，不执行调用。","llm sse streaming event tool calls 模型 流式响应"],
+  ["ai","streamloom","StreamLoom","Reassemble tool calls and jump from any argument fragment to the event that supplied it.","从工具调用的参数片段跳回原始事件行，排查截断或冲突。","llm sse streaming event tool calls 模型 流式响应","demo"],
   ["data","close-price-lab","Close Price Lab","Inspect historical drawdowns, moving averages and returns from CSV.","用 CSV 检查历史回撤、移动平均值和持有期收益。","csv prices close price data 时间序列 历史价格","demo"],
-  ["data","session-lens","Session Lens","Check session coverage and gaps before comparing market time series.","比较市场时间序列前，先找出交易时段和缺失数据。","trading sessions price data 交易日 缺口"],
-  ["data","closecast","CloseCast","Compare chronological errors for three next-session price forecasts.","按时间顺序检查三种下一交易时段价格预测的误差。","time series forecasts error price 时间序列 预测误差"],
-  ["study","source-shelf-browser","Source Shelf Browser","Save a note with the final page title and address in a Chromium reader.","在 Chromium 阅读器里把笔记、最终网址和标题存放在一起。","research read browser bookmarks 书签 阅读 摘录"],
-  ["research","matrix-witness-check","Matrix Witness Check","Check a rational linear system certificate independently.","独立验证有理数线性方程组的证明。","matrix algebra maths 线性代数 矩阵"],
-  ["research","strain-ledger","Strain Ledger","Find out-of-order tensile measurements while preserving source order.","保留原始数据顺序，查找错序的拉伸试验测量点。","strain stress material tensile 应力 应变"],
-  ["research","quadrat-lens","Quadrat Lens","Compare species richness across two sampling designs.","比较两种采样方案下的物种丰富度。","species sampling ecology biodiversity 生态 采样 多样性"],
+  ["data","session-lens","Session Lens","See which forecast windows are affected by missing sessions. Export a date plan.","找出因缺少交易日而受影响的预测窗口，导出日期计划。","trading sessions price data 交易日 缺口"],
+  ["data","closecast","CloseCast","Compare three price baselines on the same eligible trading dates.","在同一组数据完整的交易日上比较三种价格基线。","time series forecasts error price 时间序列 预测误差"],
+  ["study","source-shelf-browser","Source Shelf Browser","Save notes with sources and select excerpts for an offline research packet.","为笔记保留来源，选择摘录组成可离线复核的资料包。","research read browser bookmarks 书签 阅读 摘录"],
+  ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
+  ["research","strain-ledger","Strain Ledger","Flag out-of-order readings and warn when distinct strains become equal at floating-point precision.","标出错序读数，提前发现浮点精度会合并的应变点。","strain stress material tensile 应力 应变"],
+  ["research","quadrat-lens","Quadrat Lens","Compare exact richness means and variances under two sampling designs.","精确比较两种抽样方案下物种丰富度的均值和方差。","species sampling ecology biodiversity 生态 采样 多样性"],
   ["study","rehearsal-delta","Rehearsal Delta","Find moved, added and removed rehearsals in calendar exports.","对比两次日历导出，找出改期、新增和取消的排练。","calendar diff rehearsal schedule 日程 比较"],
   ["ai","antigravity-family-pulse","Antigravity Family Pulse","Explore a simulated usage dashboard in a community fork of xy-tuoren/agy-family.","星衡手机看板演示，使用虚构数据。基于 xy-tuoren/agy-family 的社区分支。","quota dashboard preview family usage mobile simulator 星衡 家庭组 用量 看板","demo"],
   ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes markdown md 知识图谱 学习清单","demo"],
-  ["ai","deep-brain-research","Deep Brain Research","Find papers with Crossref and review an evidence packet with two models.","用 Crossref 检索论文，交给两个模型分别审阅证据。","research paper models citations llm 文献 大模型 引用"],
+  ["ai","deep-brain-research","Deep Brain Research","Inspect papers, preview the data a review would send and recheck saved answers offline.","审查文献，预览模型请求涉及的字段，离线重放已保存的回答。","research paper models citations llm 文献 大模型 引用"],
   ["media","@vscode-video-margins","Video Margins","Attach notes to local video timestamps inside VS Code.","在 VS Code 中按本地视频时间点记录笔记。","vscode editor video notes 注释 时间戳"],
   ["research","@matrix-witness","Matrix Witness","Solve exact linear systems and inspect certificates of inconsistency.","精确求解线性方程组，查看方程组无解的证明。","algebra matrix rational 线性代数 矩阵"],
   ["research","@alloy-tie-line-audit","Alloy Tie-Line Audit","Calculate phase fractions with bounds on diagram reading error.","从相图估算相分数和读图误差范围。","alloy materials lever rule 材料 杠杆定律 合金","demo"],
@@ -265,9 +265,13 @@ function prepare(row,position){
   const slug=embedded?id.slice(1):id;
   const repo="https://github.com/DamienHarry/"+(embedded?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const live=version?"https://damienharry.github.io/"+(embedded?"DamienHarry/projects/":"")+slug+"/":"";
+  const inGallery=["fieldatlas","streamloom","cueharbor"].includes(slug);
+  const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
+  const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
-  const file=release?repo+"/releases/download/"+version+"/"+slug+".html":embedded&&live?live+"index.html":"";
+  // The release notes stay available, but the download is the current page.
+  const file=slug==="phase-loom"?"https://damienharry.github.io/DamienHarry/demos/phase-loom/index.html":
+    live&&!["article-heading-map","antigravity-family-pulse"].includes(slug)?live+"index.html":"";
   const index=normalize([slug,name,en,cn,terms,...categories[section]].join(" "));
   return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,index,version};
 }
@@ -389,12 +393,12 @@ function card(p){
   const links=el("div","actions");
   if(p.live)links.append(link(p.live,label("Try demo","试用"),p,"go"));
   if(p.file){
-    const title=p.release?"↓ "+p.version+" HTML":label("↓ HTML","↓ 下载");
+    const title=label("↓ HTML","↓ 下载");
     const download=link(p.file,title,p);
-    if(p.embedded)download.download=p.slug+".html";
+    download.download=p.slug+".html";
     links.append(download);
   }
-  if(p.release)links.append(link(p.release,label("Notes","说明"),p,"version"));
+  if(p.release)links.append(link(p.release,p.version,p,"version"));
   if(!p.live)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
   links.append(link(p.repo,label("Source","源码"),p));
   outer.append(info,h2,el("p",null,zh?p.cn:p.en),links);return outer;

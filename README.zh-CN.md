@@ -8,8 +8,8 @@
 
 | 要做的事 | 在示例里试什么 | 源码与用法 |
 | --- | --- | --- |
-| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。再切到订单示例，用订单号和行号组成联合主键。 | [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
-| 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，检查 280 毫秒的空档。报告省略网址、请求头和正文。 | [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
+| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。再切到订单示例，用订单号和行号组成联合主键。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
+| 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，检查 280 毫秒的空档。报告省略网址、请求头和正文。 | [项目](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
 | 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |
 | 合并中英文字幕 | [双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/)里重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。 | [对齐与校准](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明) |
 | 审阅 Jupyter 笔记本 | 在[笔记本对比](https://damienharry.github.io/ipynb-diff-desk/)中搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。 | [审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明) |
@@ -18,9 +18,9 @@
 
 ## 可以组合使用的项目
 
-- **研究复核**　先用 [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) 转换两份研究草稿，再由 [Duet Evidence](projects/duet-evidence) 核对引用编号和直接引文。引用一致也可能得出错误结论，需要回到证据本身核实。
+- **研究复核**　从 [Source Shelf](projects/source-shelf-browser) 勾选摘录，交给 [Deep Brain Research](projects/deep-brain-research) 离线复核保存的回答。用 [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) 转换两份研究草稿，再由 [Duet Evidence](projects/duet-evidence) 核对引用编号和直接引文。引用一致也可能得出错误结论，需要回到证据本身核实。
 - **笔记本提交**　用 [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) 的 `--check` 找出带运行结果的文件，清理到新文件，再在笔记本对比工具中检查源码是否保持一致。
-- **旧字幕整理**　[曲笺](https://github.com/DamienHarry/cueharbor) 将旧编码字幕转换为 UTF-8。[单轨偏移工具](https://damienharry.github.io/subtitle-offset-studio/) 可校准时间，双语字幕工具再合并两条轨道。
+- **旧字幕整理**　[曲笺](https://damienharry.github.io/DamienHarry/demos/cueharbor/) 转换旧编码字幕，也能导出角色的剪辑区间，交给 [Cutline Conform](https://github.com/DamienHarry/cutline-conform) 重算时间轴。[单轨偏移工具](https://damienharry.github.io/subtitle-offset-studio/) 可校准时间，双语字幕工具再合并两条轨道。
 - **理科学习**　[物理笔记图谱](projects/physics-notebook-atlas/README.zh-CN.md) 导出先修清单，[Phase Loom](https://damienharry.github.io/phase-loom/) 观察数值计算的能量误差，[合金系线核算](projects/alloy-tie-line-audit/README.zh-CN.md) 复核质量和读数区间。
 - **社区分支**　[星衡](https://github.com/DamienHarry/antigravity-family-pulse) 基于 [xy-tuoren/agy-family](https://github.com/xy-tuoren/agy-family)。[手机演示](https://damienharry.github.io/antigravity-family-pulse/)使用虚构数据。
 

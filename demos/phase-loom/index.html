@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tqlaqoL49gFb97ZzoStZtTTYeBrhyErsJvws/jJgo7o=' 'sha256-YUzpQLh+ySzWLFFT0Oi8QCmjBsgi/ud8De8c0qMnsIk='; style-src 'sha256-Dotpu7qr1VTiqqUmuQvsAOYehzqzQ8W8xezX35KGLT0='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Inspect harmonic oscillator errors at any sample. Compare Euler, symplectic Euler and velocity Verlet as the time step halves.">
+<title>Phase Loom · Harmonic oscillator</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#102438;font:16px/1.5 "Source Sans 3",system-ui,sans-serif}.wrap{width:min(1100px,92%);margin:auto}header{background:#102438;color:#f5f9fa}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}header p{font-size:.95rem}.mark{font:600 1.45rem Georgia,serif;letter-spacing:-.04em}main{padding:2.4rem 0 3rem}h1,h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em}h1{font-size:clamp(2.7rem,6vw,5rem);line-height:1.07;margin:.25rem 0 1rem}h2{font-size:1.8rem;margin:0}.lede{max-width:650px;font-size:1.1rem}form{background:#dfe9ed;display:flex;align-items:center;flex-wrap:wrap;gap:1.4rem;padding:1.3rem;margin:2rem 0 1rem;border-radius:.6rem}label{font-weight:650}input,select{display:block;margin-top:.4rem;width:100%;accent-color:#086e6a}select,button{font:inherit;padding:.45rem .75rem;border:1px solid #718793;border-radius:.3rem}button{background:#123b48;color:white;cursor:pointer;margin-left:auto}output{color:#06605f;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}article,details{background:white;border:1px solid #cbd6df;border-radius:.6rem;padding:1.4rem}article p{color:#45566a;margin:.3rem 0}.swatch{display:inline-block;width:1.4rem;border-top:3px solid;vertical-align:middle;margin:.3rem}.teal{color:#047a70}.gray{color:#8794a0;border-top-style:dashed}svg{display:block;width:100%;font:13px system-ui;fill:#364857}dl{margin-bottom:0}dl div{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border-top:1px solid #d9e1e5;padding:.55rem 0}dd{margin:0;font-family:monospace;font-size:1.1rem}details{margin-top:1rem}summary{cursor:pointer;font-weight:650}@media(max-width:740px){.grid{grid-template-columns:1fr}form{align-items:stretch}button{margin:0}h1{font-size:3rem}}
+
+#inspector,#compare{border:1px solid #cbd6df;background:white;padding:1.2rem;border-radius:.6rem}
+#inspector{margin-bottom:1rem;padding:1rem 1.3rem}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.toolbar button{margin:0}.toolbar #play{min-width:5.7rem}
+#frame{margin:0;min-width:130px;flex:1}
+#position{display:inline-block;min-width:6.7rem}
+#compare{margin-top:1rem}#compare .toolbar{justify-content:space-between}
+.readout{margin-top:.6rem;line-height:1.6;font:14px/1.6 ui-monospace,monospace;color:#334e58;overflow-wrap:anywhere}
+.light{background:#f5f8f9;color:#123b48}
+:focus-visible{outline:3px solid #b25716;outline-offset:3px}
+#compare a{color:#06605f;text-underline-offset:.2rem}
+.scroll{max-width:100%;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.7rem .6rem;white-space:nowrap;border-bottom:1px solid #dce5e9}
+th:first-child,td:first-child{text-align:left}
+th{color:#405363;font-weight:600;background:#f5f9fa}
+tr.current{background:#e7f6f1;color:#084a48}
+td button{color:#065c57;background:transparent;border:none;text-decoration:underline;text-underline-offset:3px;padding:0}
+#observation{color:#69441b;border-left:3px solid #bc7425;padding:.5rem .9rem;background:#fff8ee}
+.grid>*{min-width:0}
+#plot text,#energy text{font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+form label{min-width:0;width:100%}form{gap:.8rem;margin-top:1rem;padding:1rem}
+h1{font-size:2.5rem}main{padding:1.2rem 0}article,#inspector,#compare{padding:.95rem}
+.toolbar{gap:.6rem}.toolbar #frame{order:5;flex-basis:100%}.toolbar button{font-size:.9rem}
+.readout{font-size:12px}th,td{font-size:.85rem}dd{font-size:.87rem;overflow-wrap:anywhere}
+#compare td:first-child,#compare th:first-child{position:sticky;left:0;background:#eef5f5}
+header .wrap>p:last-child{font-size:.78rem}dl div{gap:.5rem}
+}
+@media(min-width:741px){main{padding-top:1.55rem}h1{font-size:clamp(2.5rem,5.5vw,4.1rem);margin-bottom:.55rem}.lede{margin:.7rem 0;max-width:90ch}form{margin-top:1.1rem;padding:1rem 1.25rem}#inspector{padding:.75rem 1.2rem}}
+</style></head>
+<body><header><div class="wrap"><p class="mark">Phase Loom</p><p>Numerical physics notebook</p></div></header>
+<main class="wrap"><h1>Where does the energy go?</h1>
+<p class="lede">Evolve one spring with three numerical methods. Watch the orbit, then measure how much energy the solver adds or loses.</p>
+<form id="controls"><label>Integrator<select id="method"><option>Velocity Verlet</option><option>Symplectic Euler</option><option>Euler</option></select></label>
+<label>Steps per period <output id="stepsLabel" for="steps">48</output><input id="steps" type="range" min="8" max="240" step="1" value="48"></label>
+<label>Periods <output id="periodsLabel" for="periods">3</output><input id="periods" type="range" min="1" max="10" value="3"></label>
+<button type="button" id="download">Export trajectory CSV</button></form>
+<section id="inspector" aria-label="Inspect the orbit">
+  <div class="toolbar">
+    <button id="play" type="button">Play</button>
+    <label for="frame">Sample <output id="position" for="frame"></output></label>
+    <input id="frame" type="range" min="0" step="1" value="12">
+    <button class="light" id="quarter">First quarter</button>
+    <button class="light" id="end">End</button>
+  </div>
+  <div class="readout" id="readout"></div>
+</section>
+<section class="grid"><article><h2>Phase portrait</h2><p><span class="swatch teal"></span> Numerical orbit <span class="swatch gray"></span> Exact orbit</p>
+<svg id="plot" viewBox="0 0 420 380" role="img" aria-label="Position versus velocity; numerical and exact orbit on equal axes"></svg></article>
+<article><h2>Energy error</h2><p>Relative change from the initial energy over time.</p><svg id="energy" viewBox="0 0 420 220" role="img" aria-label="Relative energy error versus time"></svg>
+<dl><div><dt>Largest absolute energy error</dt><dd id="de"></dd></div><div><dt>Final phase-space distance to exact</dt><dd id="dx"></dd></div><div><dt>Distance with half-size steps</dt><dd id="half"></dd></div></dl></article></section>
+<section id="compare">
+<div class="toolbar"><h2>Does halving the step help?</h2><button class="light" id="lesson">Try the 32-step lesson</button></div>
+<p>Each ratio divides the state error by the error after doubling the resolution. The sample and endpoint columns compare the same physical instant. Peak values come from each complete grid.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Method</th><th>State error</th><th>Half step</th><th>Sample ratio</th><th>Final ratio</th><th>Peak ratio</th></tr></thead>
+  <tbody id="methods"></tbody>
+</table></div>
+<p id="observation"></p>
+<div class="toolbar"><a href="https://github.com/DamienHarry/fieldatlas/tree/main/examples/oscillator" rel="noreferrer">Reproduce the lesson in FieldAtlas</a><button id="compareCsv">Export comparison CSV</button></div>
+</section>
+<details><summary>Equations and a first experiment</summary><p>Use x′ = v and v′ = −x, starting at x = 1 and v = 0. The exact orbit has energy (x² + v²)/2 = 0.5. Compare Euler with Velocity Verlet at 24 steps per period. Doubling the steps keeps the elapsed physical time fixed. The phase portrait uses the same scale on both axes for each run. The orange dots identify the current numerical state and energy. The hollow circle marks the exact state. The first-quarter control uses the closest available grid point. Choose a multiple of four for the exact quarter period.</p></details>
+</main><script>"use strict";
+function simulate(method, stepsPerPeriod, periods) {
+  if (!["Euler", "Symplectic Euler", "Velocity Verlet", "Exact"].includes(method)) {
+    throw new Error("Unknown integrator");
+  }
+  if (!Number.isInteger(stepsPerPeriod) || stepsPerPeriod < 8 || stepsPerPeriod > 512 ||
+      !Number.isInteger(periods) || periods < 1 || periods > 10) {
+    throw new Error("Use 8–512 steps per period and 1–10 periods");
+  }
+  const h = 2 * Math.PI / stepsPerPeriod;
+  let x = 1, v = 0;
+  let maxEnergyError = 0;
+  const points = [];
+  for (let i = 0; i <= periods * stepsPerPeriod; i++) {
+    const t = i * h;
+    const energy = (x * x + v * v) / 2;
+    points.push({t, x, v, energy});
+    maxEnergyError = Math.max(maxEnergyError, Math.abs(energy / 0.5 - 1));
+    if (i === periods * stepsPerPeriod) break;
+    if (method === "Euler") {
+      [x, v] = [x + h * v, v - h * x];
+    } else if (method === "Symplectic Euler") {
+      v -= h * x;
+      x += h * v;
+    } else if (method === "Velocity Verlet") {
+      const halfVelocity = v - 0.5 * h * x;
+      x += h * halfVelocity;
+      v = halfVelocity - 0.5 * h * x;
+    } else {
+      x = Math.cos((i + 1) * h);
+      v = -Math.sin((i + 1) * h);
+    }
+  }
+  const t = points[points.length - 1].t;
+  return {points, maxEnergyError, endError: Math.hypot(x - Math.cos(t), v + Math.sin(t))};
+}
+function csv(result) {
+  return ["t,x,v,energy", ...result.points.map(p => [p.t, p.x, p.v, p.energy].join(","))].join("\n") + "\n";
+}
+
+const METHODS = ["Euler", "Symplectic Euler", "Velocity Verlet"];
+const distance = ({x,v,t}) => Math.hypot(x - Math.cos(t), v + Math.sin(t));
+const ratio = (coarse,fine) => fine > 0 ? coarse/fine : null;
+
+// Pair index i with 2i at exactly the same elapsed time. Peaks are computed on
+// each native grid to reproduce the independent FieldAtlas oscillator lesson.
+function comparison(steps,periods) {
+  if (!Number.isInteger(steps) || steps < 8 || steps > 256)
+    throw Error("Choose 8–256 steps for a paired run.");
+  return METHODS.map(method => {
+    const coarse=simulate(method,steps,periods), fine=simulate(method,2*steps,periods);
+    const coarseError=coarse.points.map(distance), fineError=fine.points.map(distance);
+    return {method,coarse,fine,coarseError,fineError,
+      finalRatio:ratio(coarse.endError,fine.endError),
+      peakRatio:ratio(Math.max(...coarseError),Math.max(...fineError))};
+  });
+}
+function sampleRun(run,index) {
+  if(!Number.isInteger(index)||index<0||index>=run.coarse.points.length)throw Error("Sample outside trajectory.");
+  const current=run.coarse.points[index];
+  const {t}=current;
+  return {current, exact:{x:Math.cos(t),v:-Math.sin(t),t,energy:0.5},
+    coarseError:run.coarseError[index],fineError:run.fineError[2*index],
+    sampleRatio:ratio(run.coarseError[index],run.fineError[2*index])};
+}
+function comparisonCsv(runs) {
+  const out=["method,step,t,coarse_error,half_step_error,ratio,relative_energy_error"];
+  for(const run of runs)run.coarse.points.forEach((p,i)=>{
+    const here=sampleRun(run,i);
+    out.push([run.method,i,p.t,here.coarseError,here.fineError,here.sampleRatio??"",p.energy/0.5-1].join(","));
+  });
+  return out.join("\n")+"\n";
+}
+if (typeof module !== "undefined") module.exports = {simulate,csv,comparison,sampleRun,comparisonCsv};
+</script><script>"use strict";
+const get = id => document.getElementById(id);
+const ns = "http://www.w3.org/2000/svg";
+const fmt = n => n==null ? "—" : Math.abs(n)<1e-15 ? "0" :
+  Math.abs(n)>=1e5||Math.abs(n)<1e-3 ? n.toExponential(2) : Number(n.toPrecision(4)).toString();
+function attrs(el,values){
+  for(const [k,v] of Object.entries(values))el.setAttribute(k,v);
+  return el;
+}
+function draw(svg,tag,props,label) {
+  const element=attrs(document.createElementNS(ns,tag),props);
+  if(label!==undefined)element.textContent=label;
+  svg.append(element);
+  return element;
+}
+function line(svg,x1,y1,x2,y2) {
+  return draw(svg,"line",{x1,y1,x2,y2,stroke:"#b5c3cc"});
+}
+function curve(svg,points,color,dashed=false) {
+  draw(svg,"polyline",{points:points.map(p=>p.join(",")).join(" "),fill:"none",stroke:color,
+    "stroke-width":dashed?2.8:1.8,"stroke-dasharray":dashed?"5 4":"none"});
+}
+function save(name,text) {
+  const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+let steps=48,periods=3,index=12,request=0,runs,active,updatePlot,rows;
+function drawCharts(result){
+  const exact=simulate("Exact",Math.max(steps,160),1);
+  const plot=get("plot");plot.replaceChildren();
+  const bound=Math.max(1,...result.points.map(p=>Math.max(Math.abs(p.x),Math.abs(p.v))))*1.08;
+  const project=p=>[210+151*p.x/bound,182-151*p.v/bound];
+  line(plot,45,182,375,182);line(plot,210,22,210,342);
+  draw(plot,"text",{x:250,y:366},"position x");
+  draw(plot,"text",{x:216,y:22},"velocity v");
+  draw(plot,"text",{x:48,y:202},fmt(-bound));
+  draw(plot,"text",{x:362,y:202,"text-anchor":"end"},fmt(bound));
+  curve(plot,exact.points.map(project),"#81929e",true);
+  curve(plot,result.points.map(project),"#007468");
+  const exactMark=draw(plot,"circle",{r:8,fill:"white",stroke:"#203b5b","stroke-width":2});
+  const pointMark=draw(plot,"circle",{r:5,fill:"#cc541d",stroke:"#fff","stroke-width":1});
+
+  const energy=get("energy");energy.replaceChildren();
+  const last=result.points.at(-1),amp=Math.max(result.maxEnergyError,1e-12);
+  const energyPoint=p=>[82+317*p.t/last.t,100-70*(p.energy/0.5-1)/amp];
+  line(energy,82,100,402,100);line(energy,82,24,82,177);
+  draw(energy,"text",{x:77,y:30,"text-anchor":"end"},fmt(amp));
+  draw(energy,"text",{x:77,y:173,"text-anchor":"end"},fmt(-amp));
+  draw(energy,"text",{x:82,y:203},"0");
+  draw(energy,"text",{x:402,y:203,"text-anchor":"end"},periods+(periods===1?" period":" periods"));
+  curve(energy,result.points.map(energyPoint),"#007468");
+  const cursor=line(energy,0,24,0,177);
+  attrs(cursor,{stroke:"#b0542b","stroke-dasharray":"3 3"});
+  const energyMark=draw(energy,"circle",{r:5,fill:"#cc541d",stroke:"#fff","stroke-width":1});
+  return ({exact,current})=>{
+    const [x,y]=project(current),[u,v]=project(exact),[ex,ey]=energyPoint(current);
+    attrs(exactMark,{cx:u,cy:v});attrs(pointMark,{cx:x,cy:y});
+    attrs(cursor,{x1:ex,x2:ex});attrs(energyMark,{cx:ex,cy:ey});
+  };
+}
+function buildRows(){
+  const body=get("methods");body.replaceChildren();
+  rows=runs.map(run=>{
+    const row=body.insertRow();
+    const button=document.createElement("button");button.textContent=run.method;
+    button.onclick=()=>{
+      pause();
+      get("method").value=run.method;
+      selectRun();
+    };
+    row.insertCell().append(button);
+    const cells=Array.from({length:3},()=>row.insertCell());
+    row.insertCell().textContent=fmt(run.finalRatio);
+    row.insertCell().textContent=fmt(run.peakRatio);
+    return {run,row,cells,button};
+  });
+}
+function seek(next){
+  index=Math.min(steps*periods,Math.max(0,Math.round(next)));
+  get("frame").value=index;
+  get("position").textContent=index+" / "+steps*periods;
+  get("frame").setAttribute("aria-valuetext",fmt(index/steps)+" periods");
+  const here=sampleRun(active,index);
+  const p=here.current;
+  get("readout").textContent="t = "+fmt(p.t)+"  ·  x = "+fmt(p.x)+"  ·  v = "+fmt(p.v)+
+    "  ·  E = "+fmt(p.energy)+"  ·  state error = "+fmt(here.coarseError);
+  updatePlot(here);
+  for(const {run,cells} of rows) {
+    const sample=sampleRun(run,index);
+    [sample.coarseError,sample.fineError,sample.sampleRatio].forEach((value,i)=>{
+      cells[i].textContent=fmt(value);
+    });
+  }
+}
+function selectRun(){
+  active=runs.find(run=>run.method===get("method").value);
+  updatePlot=drawCharts(active.coarse);
+  get("de").textContent=fmt(active.coarse.maxEnergyError*100)+"%";
+  get("dx").textContent=fmt(active.coarse.endError);
+  get("half").textContent=fmt(active.fine.endError);
+  for(const {run,row,button} of rows){
+    row.classList.toggle("current",run===active);
+    button.setAttribute("aria-pressed",String(run===active));
+  }
+  const symplectic=runs[1],i=Math.round(steps/4);
+  get("observation").textContent="For symplectic Euler, the ratio "+(steps%4?"near":"at")+
+    " a quarter period is "+fmt(sampleRun(symplectic,i).sampleRatio)+". At the final whole period it is "+
+    fmt(symplectic.finalRatio)+". One endpoint can hide the leading error. Try increasing the resolution.";
+  seek(index);
+}
+function update(reset=false){
+  pause();
+  const time=index/steps;
+  steps=Number(get("steps").value);periods=Number(get("periods").value);
+  index=Math.round((reset ? 0.25 : time)*steps);
+  get("stepsLabel").value=steps;get("periodsLabel").value=periods;
+  get("frame").max=steps*periods;
+  runs=comparison(steps,periods);
+  buildRows();selectRun();
+}
+function pause(){
+  cancelAnimationFrame(request);request=0;
+  get("play").textContent="Play";get("play").setAttribute("aria-pressed","false");
+}
+get("play").onclick=()=>{
+  if(request){pause();return;}
+  if(index>=steps*periods)seek(0);
+  const start=performance.now(),first=index;
+  get("play").textContent="Pause";get("play").setAttribute("aria-pressed","true");
+  function tick(now){
+    const next=Math.min(steps*periods,first+Math.floor(Math.max(0,now-start)*steps/3400));
+    if(next!==index)seek(next);
+    if(index===steps*periods)pause();else request=requestAnimationFrame(tick);
+  }
+  request=requestAnimationFrame(tick);
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+get("frame").oninput=()=>{pause();seek(Number(get("frame").value));};
+get("quarter").onclick=()=>{pause();seek(steps/4);};
+get("end").onclick=()=>{pause();seek(steps*periods);};
+get("lesson").onclick=()=>{
+  get("steps").value=32;get("periods").value=3;get("method").value="Symplectic Euler";update(true);
+};
+get("controls").addEventListener("input",()=>update());
+get("download").addEventListener("click",()=>save("phase-loom.csv",csv(active.coarse)));
+get("compareCsv").onclick=()=>save("phase-loom-comparison.csv",comparisonCsv(runs));
+update(true);
+</script></body></html>

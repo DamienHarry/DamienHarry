@@ -1,0 +1,22 @@
+{
+  "cueharbor": {
+    "source": "https://github.com/DamienHarry/cueharbor",
+    "html_sha256": "2c91f9ae3cfd78f150961b3d99147ed925bb38a36a0aa22c63a1beeaa56bc9a2",
+    "license_sha256": "f17b2defddfe353afc18f23118bfb009b582ae334aa11c956c495b86e3a0b832"
+  },
+  "fieldatlas": {
+    "source": "https://github.com/DamienHarry/fieldatlas",
+    "html_sha256": "92478556785153a7e2214bc165d40423981cc3cdfb366f47bb7a50bedda307c8",
+    "license_sha256": "3d666bfac86c4b5ea27de93cb0fde611a607ce9b97aa0bd8627c5a9fd53a56b5"
+  },
+  "phase-loom": {
+    "source": "https://github.com/DamienHarry/phase-loom",
+    "html_sha256": "773c4be7564e215b168b34b2d05659b3397a303ace2520563eb2cc39389b812f",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
+  },
+  "streamloom": {
+    "source": "https://github.com/DamienHarry/streamloom",
+    "html_sha256": "e15eb3fc4e0e64a634453d3f70ad802e2178920270eeea193ede458ab2467ea9",
+    "license_sha256": "416044054ecbac6a6a5a1bc3bef8706a8326ddd264e5b9bfb7f8642a87d200fa"
+  }
+}
