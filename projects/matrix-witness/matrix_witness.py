@@ -1,8 +1,42 @@
 """Solve small rational systems Ax=b and return an independently checkable witness."""
 import argparse
 import json
+import re
 import sys
 from fractions import Fraction as F
+
+
+MAX_BYTES = 256 * 1024
+CELL = re.compile(r"[+-]?(?:[0-9]+/[0-9]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?)")
+
+
+def parse_cell(value):
+    if type(value) is str:
+        value = value.strip()
+        match = CELL.fullmatch(value) if len(value) <= 320 else None
+        if not match or (match[1] and abs(int(match[1])) > 150):
+            raise ValueError("Use bounded integer, decimal, or fraction text")
+    elif type(value) is not int:
+        raise ValueError("Use integers or quoted exact values such as 1/3 or 0.1.")
+    result = F(value)
+    if max(result.numerator.bit_length(), result.denominator.bit_length()) > 512:
+        raise ValueError("Each input value must fit a 512-bit numerator and denominator")
+    return result
+
+
+def read_matrix(inline, path):
+    if path is not None and inline is not None:
+        raise ValueError("Use a matrix argument or --file, not both")
+    if path is not None:
+        with open(path, "rb") as stream:
+            raw = stream.read(MAX_BYTES + 1)
+    elif inline is not None:
+        raw = inline.encode("utf-8")
+    else:
+        raw = sys.stdin.buffer.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("Use a matrix file no larger than 256 KiB")
+    return json.loads(raw.decode("utf-8-sig"))
 
 
 def solve(rows):
@@ -14,9 +48,7 @@ def solve(rows):
         raise ValueError("Use 1–32 equations and variables.")
     if any(not isinstance(row,list) or len(row)!=width for row in rows):
         raise ValueError("Rows must have equal length.")
-    if any(type(x) not in (int,str) for row in rows for x in row):
-        raise ValueError("Use integers or quoted exact values such as 1/3 or 0.1.")
-    a = [[F(x) for x in row] for row in rows]
+    a = [[parse_cell(x) for x in row] for row in rows]
     transform = [[F(i==j) for j in range(m)] for i in range(m)]
     trace, pivots = [], []
     for col in range(n):
@@ -64,8 +96,9 @@ def solve(rows):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("matrix",nargs="?",help="JSON augmented matrix, otherwise read standard input")
+    parser.add_argument("--file", help="Read an augmented matrix JSON file")
     args=parser.parse_args()
     try:
-        print(json.dumps(solve(json.loads(args.matrix) if args.matrix else json.load(sys.stdin)),indent=2))
-    except (ValueError,TypeError,ZeroDivisionError) as e:
+        print(json.dumps(solve(read_matrix(args.matrix, args.file)),indent=2))
+    except (OSError,ValueError,TypeError,ZeroDivisionError,RecursionError) as e:
         parser.exit(1,str(e)+"\n")

@@ -25,5 +25,32 @@ class CertificateTests(unittest.TestCase):
         self.assertEqual(solve([[0,1]])["left_witness"],["1"])
         with self.assertRaises(ValueError):
             solve([[0.2,1]])
+
+    def test_file_input_matches_stdin_and_reproduces_a_swap(self):
+        import json
+        from pathlib import Path
+        import subprocess
+        import sys
+        import tempfile
+        data = b"\xef\xbb\xbf[[0,1,3],[2,0,10]]"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"matrix.json"
+            path.write_bytes(data)
+            cli = [sys.executable,str(Path(__file__).with_name("matrix_witness.py"))]
+            from_path = subprocess.run(cli+["--file",str(path)],capture_output=True)
+            from_stdin = subprocess.run(cli,input=data,capture_output=True)
+            self.assertEqual(from_path.returncode,0)
+            self.assertEqual(from_stdin.stdout,from_path.stdout)
+            report=json.loads(from_path.stdout)
+            self.assertEqual(report["particular"],["5","3"])
+            self.assertEqual(report["row_operations"][0],["swap",0,1])
+            self.assertEqual(subprocess.run(cli+["--file",str(path),"[]"],capture_output=True).returncode,1)
+
+    def test_bounded_exact_values(self):
+        for value in ["1e151", "1e-99999", "1_2", "1"*321, True, 2**512]:
+            with self.assertRaises(ValueError):
+                solve([[value,0]])
+        self.assertEqual(solve([["0.1","1/3"]])["particular"],["10/3"])
+
 if __name__=="__main__":
     unittest.main()
