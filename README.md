@@ -60,7 +60,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | Project | What to try |
 | --- | --- |
 | [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Inspect SSE framing and UTF-8 splits. [Try three HAR responses](https://damienharry.github.io/llm-stream-inspector/#har) |
-| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Generate a JSON Patch and its inverse, including escaped keys. [Compare documents](https://damienharry.github.io/json-pointer-diff/) |
+| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Follow records by ID and export a JSON Patch or its inverse. [See why 12 differences need only 5 steps](https://damienharry.github.io/json-pointer-diff/#stops). |
 | [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | Clear Jupyter output, execution timing and widget state before sharing. [Python CLI and tests](https://github.com/DamienHarry/notebook-output-cleaner) |
 | [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Choose CSV or TSV columns to share in a GitHub Markdown table. [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |
 

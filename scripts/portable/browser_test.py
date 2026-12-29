@@ -105,6 +105,14 @@ def main():
                 tool.locator("#shiftResult").wait_for()
                 assert tool.locator("#shiftVector").inner_text()=="x +6 · y +4 px"
                 assert tool.locator("#alignedGrid .on").count()==6
+            if name=="json-pointer-diff":
+                assert tool.locator("#rows tr").count()==5
+                tool.locator("#positional").click()
+                assert tool.locator("#rows tr").count()==12
+                tool.locator("#keyed").click()
+                tool.locator(".item.moved").first.click()
+                assert "A[2] → B[0]" in tool.locator("#traced").inner_text()
+                assert tool.locator("#rows tr").count()==3
             if name=="ipynb-diff-desk":
                 tool.locator("#savedHeading").click()
                 tool.locator('[data-mode="newError"]').click()

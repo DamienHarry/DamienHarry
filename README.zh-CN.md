@@ -8,7 +8,7 @@
 
 ## 先用示例试一遍
 
-以下九款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -69,6 +69,12 @@
 [打开流式响应检查器](https://damienharry.github.io/llm-stream-inspector/) · [中文用法](https://github.com/DamienHarry/llm-stream-inspector/blob/main/README.zh-CN.md)
 
 点「定位未发出的数据」。第 5 行有 `[DONE]`，末尾少了空行，3 条事件中只有 2 条满足派发条件。再把 🌊 从第 2 个字节后切开，比较逐块解码与连续解码。可保存只含合成内容的复现样例。
+
+### 10. 接口记录换了顺序，哪些字段真的变了？
+
+[打开 JSON 站点示例](https://damienharry.github.io/json-pointer-diff/#stops) · [源码与指南](https://github.com/DamienHarry/json-pointer-diff)
+
+点「按位置」，会看到 12 处差异。再点「按编号」，只剩 5 步。选中 HILL，它从第 3 站移到了第 1 站，站台和时间也改了。可导出正向、撤销补丁，或只分享不含原始值的统计。
 
 ## 可以组合使用的项目
 
