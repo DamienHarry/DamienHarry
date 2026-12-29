@@ -1,0 +1,14 @@
+sku,item,warehouse,stock,price,state
+RB-408,Studio shelf,Kyoto,8,169.00,Low
+RB-105,Oak stool,Lisbon,14,69.00,Available
+RB-723,Canvas chair,Kyoto,18,120.00,Available
+RB-904,Folded clock,Oslo,10,49.00,Available
+RB-302,Desk mat,Helsinki,56,24.00,Available
+RB-210,Daylight lamp,Helsinki,36,45.00,Available
+RB-980,Print tray,Bergen,24,15.00,Available
+RB-640,Wall hook,Bergen,8,19.00,Low
+RB-051,Glass carafe,Lisbon,32,34.00,Available
+RB-417,Paperweight,Oslo,20,8.00,Available
+RB-228,Cedar candle,Oslo,64,15.00,Available
+RB-602,Travel mug,Bergen,15,10.00,Available
+RB-618,Floor lamp,Helsinki,16,85.00,Available

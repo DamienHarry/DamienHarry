@@ -1,0 +1,40 @@
+# HAR Silhouette · 网络请求瀑布图
+
+排查网页变慢时，可以分享请求时序，把含有隐私的 HAR 原件留在本机。工具在本地统计并发、等待和空闲区间，可导出不带脚本的 HTML 报告。
+
+[打开示例](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [单文件离线版](./index.html) · [English](./README.md)
+
+[![示例瀑布图中，两次密集请求之间有 280 毫秒的空档。](docs/zh-CN.png)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)
+
+## 看懂一次加载
+
+在 GitHub 打开 `index.html` 后点击下载原始文件按钮。用浏览器打开保存的 HTML 即可离线运行。也可以先看内置的虚构记录。
+
+1. 选择「查看空闲区间」。第一个请求群在 1,260 毫秒时结束，等了 280 毫秒，第 11 个请求开始。
+2. 选择第 11 个请求。总时长 840 毫秒，其中等待服务器响应 710 毫秒，有 610 毫秒只有这一个请求在运行。等待和单独占用可能重叠，不能相加。
+3. 返回「完整时间轴」，点击「HTTP 错误」可定位唯一的 4xx 响应。按 J 或 K 逐项切换。
+4. 打开「导出报告」。Markdown 适合反馈问题，静态 HTML 适合直接查看，JSON 可重开时序或只导出汇总。
+
+示例跨度共 2,840 毫秒，单请求占 1,015 毫秒，多请求并行 1,545 毫秒，空闲 280 毫秒。这只能说明当前记录中的网络活动，无法据此推断页面渲染的关键路径或承诺具体加速幅度。
+
+## 隐私范围
+
+**请勿公开真实 HAR。** 原始文件可能包含账号信息、Cookie 和请求正文。工具仅保留白名单中的相对时间、请求序号、临时站点分组、资源类别、状态码分组和计时质量。应用不保存会话，不会访问捕获的网址。在线演示加载时会访问 GitHub Pages，敏感场景请使用可信离线副本。
+
+各类导出均不复制原网址、域名、IP、绝对时间、请求头、Cookie、文件名、请求或响应正文。静态 HTML 最多显示耗时最长的 300 个请求，汇总涵盖全部有效请求。所有导出均忽略当前筛选。**相对时序、站点分组和数量仍可能暴露业务特征。** 分享前请检查报告。
+
+## 在持续集成中使用
+
+需要 Node.js 22 或更高版本，无需安装运行依赖。
+
+```sh
+node silhouette.cjs examples/demo.har --format markdown --zh
+node silhouette.cjs examples/demo.har --max-wait 750 --max-errors 1 --strict
+node silhouette.cjs examples/demo.har --format html --zh > report.html
+```
+
+重定向请用新的文件名。正常退出码为 0，超出阈值或所需数据不足为 1，输入错误为 2。等待时间按有效记录的最近秩取 p95。严格模式会检查跳过的记录、缺失或冲突的计时、未知状态码。
+
+支持最长 24 小时、最多 1 万个请求、32 MiB 以内的 UTF-8 文件。可用记录必须有带时区的开始时间和非负持续时间。时间精度为毫秒。连接计时已经包含 TLS。无法归入具体阶段的时间计入「其他」。
+
+[格式与边界](./docs/format.md) · [开发测试](./README.md#develop) · [MIT 许可证](./LICENSE)

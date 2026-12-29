@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+@@LICENSE@@
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Turn a local HAR into a timing-only waterfall. Find gaps, measure request overlap, and share a static report without URLs, headers or bodies.">
+<title>HAR Silhouette · Network waterfall</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230f1723' rx='9'/%3E%3Cpath d='M7 11h15M12 20h20M19 29h13' stroke='%236bdcf2' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5h6l3 3h9v3M3 19l3-8h16l-3 8z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 13h4l4-10 4 18 4-12 2 4h2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5m-10 5h6m-6 4h6"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 1 0 16 0V6M4 12a8 3 0 1 0 16 0"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4q4-2 7 0t7 0v10q-4 2-7 0t-7 0"/></symbol>
+</svg>
+<header><nav class="wrap pair">
+  <div class="flex brand"><svg class="logo" viewBox="0 0 38 36" aria-hidden="true"><path d="M3 7h15m2 11h14M14 29h10" stroke="#74e1e7"/><path d="M24 7h6M8 18h6m16 11h4" stroke="#a797fb"/></svg><b>Silhouette</b><span>HAR</span></div>
+  <div class="flex navButtons"><span class="flex device"><svg><use href="#i-lock"/></svg><span data-t="local"></span></span><button class="plain" id="guide" data-t="guide"></button><button id="lang"></button></div>
+</nav></header>
+<main class="wrap">
+  <section class="pair intro">
+    <div>
+      <div class="flex"><h1 data-t="title"></h1><span class="example" id="tag" data-t="sample"></span></div>
+      <p id="desc" data-t="desc"></p>
+    </div>
+    <div class="flex actions">
+      <input type="file" hidden id="file" accept=".har,.json,application/json">
+      <button id="load"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
+      <button id="share" class="primary"><svg><use href="#i-download"/></svg><span data-t="export"></span></button>
+    </div>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <div id="landing" class="panel" hidden>
+    <svg><use href="#i-pulse"/></svg>
+    <h2 data-t="landing"></h2><p data-t="types"></p>
+    <button id="demo" data-t="loadSample"></button>
+  </div>
+  <section id="results" hidden>
+    <div class="panel metrics">
+      <div class="stat"><span data-t="span"></span><b id="span"></b></div>
+      <div class="stat"><span data-t="requests"></span><b id="count"></b></div>
+      <div class="stat"><span data-t="peak"></span><b id="peak"></b></div>
+      <div class="stat"><span data-t="wait95"></span><b id="wait95"></b></div>
+      <div class="stat"><span>HTTP 4xx / 5xx</span><b id="errors"></b></div>
+      <div class="spark"><div class="pair"><span class="flex"><svg><use href="#i-pulse"/></svg><span data-t="active"></span></span><small id="sampleEnd"></small></div>
+        <svg id="plot" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#65d9e8" stop-opacity=".37"/><stop offset="100%" stop-color="#65d9e8" stop-opacity=".02"/></linearGradient></defs>
+          <path id="area" fill="url(#fade)"/><path id="line" fill="none" stroke="#72dce9" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+        </svg>
+      </div>
+    </div>
+    <div class="workspace">
+      <section id="waterfall" class="panel">
+        <div class="pair toolbar">
+          <div class="flex"><h2 data-t="requests"></h2><span class="counter" id="found" role="status"></span></div>
+          <div class="flex filters">
+            <select id="kind"></select>
+            <select id="sort"></select>
+          </div>
+        </div>
+        <div class="filters2 flex" id="filters"></div>
+        <div class="legend flex" id="legend"></div>
+        <div class="line guide">
+          <span>#</span><span data-t="type"></span><span data-t="site"></span>
+          <span id="axis"></span><span data-t="duration"></span>
+        </div>
+        <div id="rows"></div>
+        <div class="pair page" id="pager" hidden><button id="prevPage">←</button><span id="range"></span><button id="nextPage">→</button></div>
+        <div class="pair footnote">
+          <p id="gap"></p><button class="plain" id="zoomGap" data-t="zoom"></button>
+        </div>
+      </section>
+      <aside>
+        <section class="panel focus">
+          <div class="pair">
+            <h2 id="selection"></h2>
+            <div class="flex arrows"><button id="prev"><svg><use href="#i-left"/></svg></button><button id="next"><svg><use href="#i-right"/></svg></button></div>
+          </div>
+          <div id="detail"></div>
+        </section>
+        <section class="panel allocation">
+          <h2 data-t="allocation"></h2>
+          <div id="occupancy"></div>
+          <div id="timeRows"></div>
+          <p data-t="soloNote"></p>
+        </section>
+      </aside>
+    </div>
+    <div class="pair below"><span id="quality"></span><span><kbd>J</kbd> <kbd>K</kbd> <span data-t="navigate"></span></span></div>
+  </section>
+  <footer class="pair">
+    <div class="flex"><svg><use href="#i-lock"/></svg><span data-t="privacy"></span></div>
+    <div class="flex links"><button id="clear" data-t="clear" class="plain"></button><button class="plain" id="offline" data-t="saveApp"></button><a href="https://github.com/DamienHarry/DamienHarry/tree/main/projects/har-silhouette" rel="noreferrer">GitHub ↗</a></div>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="pair"><h2 id="modalTitle"></h2><button class="plain" id="close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="content"></div>
+</dialog>
+<noscript>Enable JavaScript to process files locally. 请启用 JavaScript。</noscript>
+<script id="engine">
+@@CORE@@
+</script>
+<script id="reports">
+@@REPORTS@@
+</script>
+<script type="application/json" id="sample">@@SAMPLE@@</script>
+<script>
+@@APP@@
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "format": "rowtrail-rules/1",
+  "keys": ["sku"],
+  "ignore": ["price"],
+  "trim": false
+}

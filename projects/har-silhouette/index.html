@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+MIT License
+
+Copyright (c) 2026 DamienHarry
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Turn a local HAR into a timing-only waterfall. Find gaps, measure request overlap, and share a static report without URLs, headers or bodies.">
+<title>HAR Silhouette · Network waterfall</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230f1723' rx='9'/%3E%3Cpath d='M7 11h15M12 20h20M19 29h13' stroke='%236bdcf2' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--bg:#0c111c;--panel:#141d2b;--rail:#1d293a;--line:#283548;--text:#ecf2fa;--sub:#a5b3c8;--cyan:#76e2eb;--peach:#ffad81;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body{background:var(--bg);color:var(--text);margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+body.dragging{outline:3px dashed var(--cyan);outline-offset:-7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3.1vw,37px);line-height:1.24;letter-spacing:-.045em;font-weight:660}
+h2{font-size:17px;font-weight:630;letter-spacing:-.025em}
+:lang(zh) h1,:lang(zh) h2{letter-spacing:0}
+h3{font-size:15px;margin-top:18px}
+p{color:var(--sub)}
+a{color:var(--cyan);text-underline-offset:3px}
+button,select{color:inherit;background:#1a2637;border:1px solid #35465c;border-radius:8px;line-height:1.4;font-family:inherit;font-size:14px;font-weight:550;min-width:0;padding:9px 14px;min-height:38px;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover:not(:disabled),select:hover{background:#25354b;border-color:#4f6480}
+button.primary{color:#082c36;background:var(--cyan);border-color:var(--cyan);font-weight:660}
+button.primary:hover:not(:disabled){background:#a5f0f6;border-color:#a5f0f6}
+button:disabled{opacity:.43;cursor:default}
+button.plain{border-color:transparent;color:var(--cyan);background:none;padding:6px 8px}
+:focus-visible{outline:3px solid #f1bc77;outline-offset:3px}
+svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icons{position:absolute;width:0;height:0}
+.wrap{width:min(93%,1300px);margin-inline:auto}
+.flex,.pair{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.pair{justify-content:space-between}
+header{border-bottom:1px solid #212e3e;background:#101825}
+nav{min-height:65px}
+.brand b{font-weight:670;font-size:22px;letter-spacing:-.8px}
+.brand .logo{width:35px;height:35px;stroke-width:4.3}
+.brand span,.counter,.example{font:600 12px/1.25 var(--mono);letter-spacing:.045em;background:#26334b;border-radius:5px;padding:4px 7px;color:#bdcbdf}
+.brand span{color:#9bdfed;background:#1b3846;font-size:11px}
+.device{font-size:13px;color:#b2c2d6;margin-right:10px;gap:6px}
+.device svg,footer svg{color:#76d9bc}
+.navButtons button{font-size:13px;min-height:33px;padding:6px 12px}
+.navButtons .plain{color:#d3dcea}
+.intro{padding:29px 0 24px}
+.intro p{margin-top:6px;font-size:14px}
+.example{background:#2f2b4e;color:#cbbcff;font:600 12px/1.45 system-ui,sans-serif;letter-spacing:0;margin-left:2px}
+.actions button{min-height:41px;padding-inline:16px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}
+.metrics{display:grid;grid-template-columns:1.05fr .9fr 1fr 1.08fr 1.22fr 2.5fr;align-items:center;padding:18px 0}
+.stat,.spark{padding:0 22px}
+.stat+.stat,.spark{border-left:1px solid #324055}
+.stat span,.spark .pair{display:block;font-size:13px;color:var(--sub);font-weight:490}
+.stat b{display:block;font-size:clamp(24px,2.15vw,30px);line-height:1.16;letter-spacing:-.045em;font-weight:610;font-variant-numeric:tabular-nums;margin-top:8px;white-space:nowrap}
+.stat b small{font-size:16px;margin-left:3px;font-weight:490;color:#bbc9dc;letter-spacing:-.015em}
+.stat .warn{color:var(--peach)}
+.spark .pair{display:flex;gap:4px}
+.spark .flex{gap:6px}
+.spark svg{color:var(--cyan)}
+.spark small{font:12px var(--mono)}
+#plot{width:100%;height:49px;margin-top:4px;stroke:none;border-bottom:1px solid #394e62}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:17px;align-items:start;margin:18px 0 0}
+.toolbar{padding:17px 19px 13px}
+.filters select{font-size:13px;min-height:34px;padding:6px 10px}
+.filters2{padding:0 19px 14px;border-bottom:1px solid var(--line);gap:6px}
+.filters2 button{background:transparent;border:1px solid transparent;min-height:32px;padding:6px 12px;color:var(--sub);font-size:13px}
+.filters2 button[aria-pressed=true]{color:var(--cyan);background:#193b47;border-color:#245363}
+.legend{font-size:12px;color:#b9c6d9;gap:8px 16px;padding:13px 20px}
+.legend span,.phase span,.time span{display:flex;gap:6px;align-items:center}
+i.swatch{display:inline-block;width:9px;height:9px;flex-shrink:0;border-radius:3px;background:var(--color)}
+.line{display:grid;grid-template-columns:42px 110px 56px minmax(0,1fr) 78px;gap:5px;align-items:center;width:100%;padding:0 19px;font-size:13px;text-align:left}
+.guide{font-size:12px;line-height:34px;background:#111a28;color:#9aacc4;border-block:1px solid var(--line)}
+.line>span:last-child{text-align:right}
+#axis{display:flex;justify-content:space-between;gap:3px;font:11px var(--mono)}
+#rows{overflow:auto;max-height:615px}
+button.line{position:relative;min-height:39px;border-radius:0;border:0;border-bottom:1px solid #222e40;background:transparent;font-weight:450}
+button.line:hover:not(:disabled){background:#1b2a3d}
+button.line[aria-current=true]{background:#1e3546;box-shadow:inset 3px 0 0 var(--cyan)}
+button.line:focus-visible{outline-offset:-3px}
+.number,.origin,.ms{font:12px var(--mono);color:#aebdd2}
+.ms{font-size:13px;color:#e0e9f7}
+.resource{display:flex;gap:6px;align-items:center;min-width:0}
+.resource .error{color:#ffac8c;font:600 11px var(--mono)}
+.water{height:100%;min-height:38px;position:relative;background:repeating-linear-gradient(to right,#90afd620 0px,#90afd620 1px,transparent 1px,transparent 25%);border-right:1px solid #90afd620}
+.water .band{position:absolute;height:100%;background:repeating-linear-gradient(120deg,#f7bd6020 0px,#f7bd6020 1.3px,#ffca6607 1.3px,#ffca6607 7px);border-inline:1px dashed #c98b4166}
+.water .strip{position:absolute;height:11px;display:flex;overflow:hidden;top:calc(50% - 5.5px);border-radius:3px;min-width:2px}
+.strip i{background:var(--color);min-width:0}
+.strip.zero{background:var(--sub);height:4px;top:calc(50% - 2px)}
+#pager{padding:8px 18px;font-size:13px}
+#pager button,.arrows button{min-height:31px;padding:5px 8px}
+.footnote{padding:9px 15px 9px 19px;background:#101927;border-top:1px solid var(--line);font-size:13px;min-height:50px}
+#gap:before{content:"";display:inline-block;width:14px;height:9px;background:repeating-linear-gradient(120deg,#dfa66588 0px,#dfa66588 1px,#f9bd5610 1px,#f9bd5610 4px);margin-right:8px;border-radius:2px}
+.footnote button{min-height:31px;font-size:13px}
+aside{display:grid;gap:16px;min-width:0}
+.focus,.allocation{padding:18px 19px}
+.focus .arrows{gap:6px}
+#selection{font-size:17px}
+.meta{margin-top:11px;font:13px var(--mono);color:#b5c3d8}
+.code{padding:3px 6px;border-radius:5px;background:#2d3b50;color:#ced9e9}
+.code.success{background:#173e37;color:#84e8ba}
+.code.fail{background:#4b2e28;color:#ffba99}
+.donut{width:128px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;margin:20px auto}
+.donut>div{border-radius:50%;background:var(--panel);display:grid;align-content:center;justify-items:center;width:calc(100% - 22px);aspect-ratio:1}
+.donut strong{font-size:23px;font-weight:650;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.donut small{color:var(--sub)}
+.phase,.time{font-size:13px;color:#c5d1e3;padding:4px 0}
+.phase b,.time b{font:13px var(--mono);color:var(--text)}
+.hint{background:#1b3040;color:#b9d5e7;border-radius:9px;margin-top:15px;padding:13px;font-size:13px}
+.hint b{color:var(--cyan);display:block;font-size:16px;margin-bottom:4px;font-weight:630}
+#occupancy{height:10px;border-radius:4px;overflow:hidden;display:flex;gap:2px;background:#293749;margin:16px 0 11px}
+#occupancy span{background:var(--color)}
+.allocation p{font-size:13px;margin-top:10px}
+.below,footer{padding:13px 0;color:var(--sub);font-size:12px}
+.below kbd{padding:2px 5px;border-radius:4px;border:1px solid #34465e;font:12px var(--mono)}
+footer{border-top:1px solid var(--line);margin:13px 0 20px;font-size:13px}
+footer button.plain{font-size:13px;padding-inline:6px}
+#notice{padding:12px 16px;border-radius:10px;border:1px solid #65483a;background:#30251f;color:#ffd1a9;margin-bottom:16px;font-size:14px}
+#landing,.empty{text-align:center;padding:56px 20px}
+#landing p,.empty p{margin:.6em 0 1.4em}
+#landing>svg{margin:0 auto 18px;width:42px;height:42px;color:var(--cyan)}
+dialog{width:min(92%,560px);color:var(--text);background:#151f2e;border:1px solid #354860;border-radius:16px;max-height:87vh;padding:19px 22px 24px}
+dialog::backdrop{background:#040916b8;backdrop-filter:blur(4px)}
+dialog h2{font-size:21px}dialog p{font-size:14px;line-height:1.6;margin:9px 0}
+dialog button.choice{width:100%;text-align:start;align-items:flex-start;flex-direction:column;gap:4px;padding:14px;margin-top:11px}
+.choice b{font-size:15px}.choice small{color:#b4c1d5;font-weight:430;font-size:13px}
+@media(max-width:1140px){
+  .wrap{width:95%}.workspace{grid-template-columns:minmax(0,1fr) 280px;gap:13px}
+  .line{grid-template-columns:35px 95px 42px minmax(0,1fr) 70px;padding-inline:13px}
+  .stat,.spark{padding-inline:13px}.metrics{grid-template-columns:1.05fr .9fr 1fr 1fr 1.1fr 2fr}
+  .legend{gap:8px 13px;padding-inline:15px}
+}
+@media(max-width:930px){
+  .workspace{display:block}aside{grid-template-columns:1fr 1fr;margin-top:15px;align-items:start}
+  .metrics{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:14px}.spark{grid-column:1/-1;border:0;padding-inline:20px}
+  .stat{padding-inline:15px}.stat span{font-size:12px}
+  .intro{padding-block:21px}.intro .actions{gap:8px}.device{display:none}#rows{max-height:460px}
+}
+@media(max-width:660px){
+  .wrap{width:94%}.brand b{font-size:19px}.brand .logo{width:29px}.brand span{font-size:10px}
+  .flex,.pair{gap:7px}.navButtons button{padding:6px 9px}nav{min-height:57px}
+  .intro p{font-size:13px}.intro .actions{width:100%;margin-top:8px}.actions button{flex:1;min-width:115px;padding-inline:7px;font-size:13px}
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:13px;row-gap:16px}
+  .stat{padding-inline:12px}.stat span,.spark .pair{font-size:12px}.stat b{font-size:21px;margin-top:5px}
+  .stat b small{font-size:12px}.stat:nth-child(4){border:0}
+  .spark{grid-column:auto;border-left:1px solid var(--line);padding:0 11px}.spark small,.spark .flex svg{display:none}
+  #plot{height:27px;margin-top:2px}
+  .toolbar{padding:13px 12px 10px}.filters{width:100%}.filters select{flex:1;font-size:12px;padding-inline:7px}
+  .filters2{padding:2px 10px 12px;gap:4px}.filters2 button{font-size:12px;padding:5px 8px}
+  .legend{padding:9px 12px;gap:6px 10px;font-size:11px}.legend span{gap:4px}
+  .workspace{margin-top:12px}.line{grid-template-columns:27px 70px minmax(0,1fr) 55px;padding-inline:9px;gap:4px;font-size:11px}
+  .line>span:nth-child(3){display:none}.number,.ms,#axis,.resource .error{font-size:10px}
+  .resource{gap:4px}.water .strip{height:9px;top:calc(50% - 4.5px)}
+  #axis span:nth-child(even){display:none}
+  aside{grid-template-columns:1fr}.footnote{padding:10px 12px;font-size:12px}.below span:last-child{display:none}
+  footer{font-size:12px}.links{width:100%;justify-content:space-between}
+  .donut{width:105px;margin:15px auto}#rows{max-height:390px}
+}
+@media(max-width:370px){.brand span{display:none}.stat,.spark{padding-inline:8px}.line{grid-template-columns:25px 60px minmax(0,1fr) 49px}.resource .error{display:none}.resource:has(.error){color:var(--peach)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5h6l3 3h9v3M3 19l3-8h16l-3 8z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 13h4l4-10 4 18 4-12 2 4h2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5m-10 5h6m-6 4h6"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 1 0 16 0V6M4 12a8 3 0 1 0 16 0"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4q4-2 7 0t7 0v10q-4 2-7 0t-7 0"/></symbol>
+</svg>
+<header><nav class="wrap pair">
+  <div class="flex brand"><svg class="logo" viewBox="0 0 38 36" aria-hidden="true"><path d="M3 7h15m2 11h14M14 29h10" stroke="#74e1e7"/><path d="M24 7h6M8 18h6m16 11h4" stroke="#a797fb"/></svg><b>Silhouette</b><span>HAR</span></div>
+  <div class="flex navButtons"><span class="flex device"><svg><use href="#i-lock"/></svg><span data-t="local"></span></span><button class="plain" id="guide" data-t="guide"></button><button id="lang"></button></div>
+</nav></header>
+<main class="wrap">
+  <section class="pair intro">
+    <div>
+      <div class="flex"><h1 data-t="title"></h1><span class="example" id="tag" data-t="sample"></span></div>
+      <p id="desc" data-t="desc"></p>
+    </div>
+    <div class="flex actions">
+      <input type="file" hidden id="file" accept=".har,.json,application/json">
+      <button id="load"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
+      <button id="share" class="primary"><svg><use href="#i-download"/></svg><span data-t="export"></span></button>
+    </div>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <div id="landing" class="panel" hidden>
+    <svg><use href="#i-pulse"/></svg>
+    <h2 data-t="landing"></h2><p data-t="types"></p>
+    <button id="demo" data-t="loadSample"></button>
+  </div>
+  <section id="results" hidden>
+    <div class="panel metrics">
+      <div class="stat"><span data-t="span"></span><b id="span"></b></div>
+      <div class="stat"><span data-t="requests"></span><b id="count"></b></div>
+      <div class="stat"><span data-t="peak"></span><b id="peak"></b></div>
+      <div class="stat"><span data-t="wait95"></span><b id="wait95"></b></div>
+      <div class="stat"><span>HTTP 4xx / 5xx</span><b id="errors"></b></div>
+      <div class="spark"><div class="pair"><span class="flex"><svg><use href="#i-pulse"/></svg><span data-t="active"></span></span><small id="sampleEnd"></small></div>
+        <svg id="plot" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#65d9e8" stop-opacity=".37"/><stop offset="100%" stop-color="#65d9e8" stop-opacity=".02"/></linearGradient></defs>
+          <path id="area" fill="url(#fade)"/><path id="line" fill="none" stroke="#72dce9" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+        </svg>
+      </div>
+    </div>
+    <div class="workspace">
+      <section id="waterfall" class="panel">
+        <div class="pair toolbar">
+          <div class="flex"><h2 data-t="requests"></h2><span class="counter" id="found" role="status"></span></div>
+          <div class="flex filters">
+            <select id="kind"></select>
+            <select id="sort"></select>
+          </div>
+        </div>
+        <div class="filters2 flex" id="filters"></div>
+        <div class="legend flex" id="legend"></div>
+        <div class="line guide">
+          <span>#</span><span data-t="type"></span><span data-t="site"></span>
+          <span id="axis"></span><span data-t="duration"></span>
+        </div>
+        <div id="rows"></div>
+        <div class="pair page" id="pager" hidden><button id="prevPage">←</button><span id="range"></span><button id="nextPage">→</button></div>
+        <div class="pair footnote">
+          <p id="gap"></p><button class="plain" id="zoomGap" data-t="zoom"></button>
+        </div>
+      </section>
+      <aside>
+        <section class="panel focus">
+          <div class="pair">
+            <h2 id="selection"></h2>
+            <div class="flex arrows"><button id="prev"><svg><use href="#i-left"/></svg></button><button id="next"><svg><use href="#i-right"/></svg></button></div>
+          </div>
+          <div id="detail"></div>
+        </section>
+        <section class="panel allocation">
+          <h2 data-t="allocation"></h2>
+          <div id="occupancy"></div>
+          <div id="timeRows"></div>
+          <p data-t="soloNote"></p>
+        </section>
+      </aside>
+    </div>
+    <div class="pair below"><span id="quality"></span><span><kbd>J</kbd> <kbd>K</kbd> <span data-t="navigate"></span></span></div>
+  </section>
+  <footer class="pair">
+    <div class="flex"><svg><use href="#i-lock"/></svg><span data-t="privacy"></span></div>
+    <div class="flex links"><button id="clear" data-t="clear" class="plain"></button><button class="plain" id="offline" data-t="saveApp"></button><a href="https://github.com/DamienHarry/DamienHarry/tree/main/projects/har-silhouette" rel="noreferrer">GitHub ↗</a></div>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="pair"><h2 id="modalTitle"></h2><button class="plain" id="close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="content"></div>
+</dialog>
+<noscript>Enable JavaScript to process files locally. 请启用 JavaScript。</noscript>
+<script id="engine">
+/* HAR Silhouette. The portable format is built from a fixed set of fields. */
+"use strict";
+const Silhouette=(()=>{
+  const FORMAT="har-silhouette/1";
+  const MAX_BYTES=32*1024*1024, MAX_REQUESTS=10000, MAX_SPAN=86400000;
+  const PHASES=["blocked","dns","connect","send","wait","receive","other"];
+  const KINDS=["document","script","style","image","font","data","media","other"];
+  const issues={
+    size:["Use a file of at most 32 MiB.","文件大小上限为 32 MiB。"],
+    utf8:["Choose a UTF-8 file.","请选择 UTF-8 文件。"],
+    json:["Invalid JSON. Use a HAR or a Silhouette JSON report.","JSON 格式无效，请选择 HAR 文件或 Silhouette 报告。"],
+    shape:["Expected a HAR log with an entries array.","HAR 文件需要包含 log.entries 数组。"],
+    none:["No entries have a valid start time and duration.","找不到同时具有有效开始时间和持续时间的请求。"],
+    many:["A capture may include up to 10,000 entries.","每份记录最多包含一万个请求。"],
+    span:["Use a capture spanning no more than 24 hours.","请选择总跨度不超过 24 小时的记录。"],
+    report:["This report has invalid or unexpected fields.","报告含无效或额外字段。"],
+    io:["Could not read this file.","无法读取该文件。"]
+  };
+  class CaptureError extends Error {
+    constructor(code){super(issues[code][0]);this.code=code;}
+    local(zh){return issues[this.code][+zh];}
+  }
+  const finite=value=>typeof value==="number" && Number.isFinite(value) && value>=0;
+  const integer=(value,max)=>Number.isSafeInteger(value) && value>=0 && value<=max;
+  const sum=values=>values.reduce((n,x)=>n+x,0);
+  const object=v=>!!v && typeof v==="object" && !Array.isArray(v);
+
+  // Only full calendar timestamps carrying a UTC designator or an offset qualify.
+  function startTime(value) {
+    if(typeof value!=="string" || value.length>45)return NaN;
+    const match=/^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)$/i.exec(value);
+    if(!match)return NaN;
+    const day=new Date(match[1]+"T00:00:00Z");
+    if(!Number.isFinite(+day)||day.toISOString().slice(0,10)!==match[1])return NaN;
+    return Date.parse(value);
+  }
+  function kindOf(entry) {
+    const type=entry._resourceType;
+    switch(type) {
+      case "document": case "script": case "image": case "font": case "media": return type;
+      case "stylesheet": return "style";
+      case "fetch": case "xhr": return "data";
+    }
+    const raw=entry.response?.content?.mimeType;
+    const mime=typeof raw==="string"?raw.split(";",1)[0].trim().toLowerCase():"";
+    if(mime.startsWith("image/"))return "image";
+    if(mime.startsWith("font/")||mime.includes("woff"))return "font";
+    if(mime.startsWith("audio/")||mime.startsWith("video/"))return "media";
+    if(mime==="text/html"||mime==="application/xhtml+xml")return "document";
+    if(mime==="text/css")return "style";
+    if(mime.includes("javascript")||mime.includes("ecmascript"))return "script";
+    if(mime==="application/json"||mime.endsWith("+json")||mime.endsWith("/xml"))return "data";
+    return "other";
+  }
+  function siteOf(raw,sites){
+    if(typeof raw!=="string")return 0;
+    try{
+      const url=new URL(raw);
+      if(url.protocol!=="https:" && url.protocol!=="http:")return 0;
+      if(!sites.has(url.origin))sites.set(url.origin,sites.size+1);
+      return sites.get(url.origin);
+    }catch{return 0;}
+  }
+  // SSL is already part of connect in HAR 1.2. Round cumulative boundaries
+  // instead of separately rounding each phase and shifting the endpoint.
+  function phases(timings,total) {
+    const src=object(timings)?timings:{};
+    const values=PHASES.slice(0,6).map(key=>finite(src[key])?src[key]:0);
+    const measured=sum(values);
+    const duration=Math.round(total);
+    if(measured>total+Math.max(1,total*0.01)) {
+      return {parts:[0,0,0,0,0,0,duration],waitKnown:false,quality:"inconsistent"};
+    }
+    const parts=[];
+    let elapsed=0,used=0;
+    for(const value of values){
+      elapsed+=value;
+      const edge=Math.min(duration,Math.round(elapsed));
+      parts.push(edge-used);used=edge;
+    }
+    parts.push(duration-used);
+    const partial=["send","wait","receive"].some(k=>!finite(src[k])) || duration>used;
+    return {parts,waitKnown:finite(src.wait),quality:partial?"partial":"ok"};
+  }
+  function fromHAR(data) {
+    const entries=data?.log?.entries;
+    if(!Array.isArray(entries))throw new CaptureError("shape");
+    if(entries.length>MAX_REQUESTS)throw new CaptureError("many");
+    const sites=new Map(), requests=[];
+    for(const [i,entry] of entries.entries()) {
+      const at=startTime(entry?.startedDateTime);
+      if(!Number.isFinite(at) || !finite(entry?.time))continue;
+      if(entry.time>MAX_SPAN)throw new CaptureError("span");
+      const status=entry.response?.status;
+      const family=integer(status,599)&&status>=100?Math.floor(status/100):0;
+      requests.push({no:i+1,at,duration:Math.round(entry.time),
+        site:siteOf(entry.request?.url,sites),kind:kindOf(entry),family,
+        ...phases(entry.timings,entry.time)});
+    }
+    if(!requests.length)throw new CaptureError("none");
+    requests.sort((a,b)=>a.at-b.at || a.no-b.no);
+    const epoch=requests[0].at;
+    for(const req of requests) {
+      req.at-=epoch;
+      if(req.at+req.duration>MAX_SPAN)throw new CaptureError("span");
+    }
+    return {format:FORMAT,skipped:entries.length-requests.length,requests};
+  }
+  const fields=["no","at","duration","site","kind","family","parts","waitKnown","quality"];
+  const exact=(obj,allowed)=>object(obj)&&Object.keys(obj).length===allowed.length&&allowed.every(k=>Object.hasOwn(obj,k));
+  function portable(data) {
+    const invalid=()=>{throw new CaptureError("report");};
+    if(!exact(data,["format","skipped","requests"]) || data.format!==FORMAT ||
+       !integer(data.skipped,MAX_REQUESTS) || !Array.isArray(data.requests) || !data.requests.length ||
+       data.requests.length+data.skipped>MAX_REQUESTS)invalid();
+    const n=data.requests.length,seen=new Set(),sites=new Set();
+    const requests=data.requests.map(row=>{
+      if(!exact(row,fields) || !integer(row.no,n+data.skipped) || !row.no || seen.has(row.no) ||
+         !integer(row.site,n) || !integer(row.family,5) || !KINDS.includes(row.kind) ||
+         !integer(row.at,MAX_SPAN) || !integer(row.duration,MAX_SPAN-row.at) ||
+         !Array.isArray(row.parts) || row.parts.length!==PHASES.length ||
+         !row.parts.every(p=>integer(p,row.duration)) || sum(row.parts)!==row.duration ||
+         !["ok","partial","inconsistent"].includes(row.quality) || typeof row.waitKnown!=="boolean" ||
+         (!row.waitKnown && row.parts[4]!==0) ||
+         (row.quality==="ok" && (!row.waitKnown || row.parts[6]!==0)) ||
+         (row.quality==="inconsistent" && (row.parts[6]!==row.duration || row.waitKnown)))invalid();
+      seen.add(row.no);if(row.site)sites.add(row.site);
+      return {no:row.no,at:row.at,duration:row.duration,site:row.site,kind:row.kind,
+        family:row.family,parts:[...row.parts],waitKnown:row.waitKnown,quality:row.quality};
+    });
+    requests.sort((a,b)=>a.at-b.at || a.no-b.no);
+    if(requests[0].at!==0 || [...sites].some(site=>site>sites.size))invalid();
+    return {format:FORMAT,skipped:data.skipped,requests};
+  }
+  function parse(text){
+    if(typeof text!=="string"||text.length>MAX_BYTES)throw new CaptureError("size");
+    let data;
+    try { data=JSON.parse(text.replace(/^\uFEFF/,"")); }
+    catch { throw new CaptureError("json"); }
+    if(object(data) && Object.hasOwn(data,"format"))return portable(data);
+    return fromHAR(data);
+  }
+  function decode(bytes){
+    if(bytes.byteLength>MAX_BYTES)throw new CaptureError("size");
+    let text;
+    try {text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+    catch {throw new CaptureError("utf8");}
+    return parse(text);
+  }
+
+  // Half-open intervals. Attribute wall time once, even when many requests
+  // overlap. Solo measures observed concurrency, not critical-path savings.
+  function analyze(input) {
+    const data=portable(input), reqs=data.requests;
+    const span=Math.max(...reqs.map(r=>r.at+r.duration));
+    const events=new Map();
+    function event(t) {
+      if(!events.has(t))events.set(t,{start:[],end:[]});
+      return events.get(t);
+    }
+    event(0);event(span);
+    for(const r of reqs) {
+      if(!r.duration)continue;
+      event(r.at).start.push(r.no);event(r.at+r.duration).end.push(r.no);
+    }
+    const active=new Set(),solo=new Map(),segments=[];
+    let prev=0,peak=0,idle=0,alone=0,overlap=0,longestGap=null;
+    for(const t of [...events.keys()].sort((a,b)=>a-b)) {
+      const width=t-prev;
+      if(width>0) {
+        const count=active.size;
+        segments.push({at:prev,duration:width,count});
+        if(!count) {
+          idle+=width;
+          if(!longestGap||width>longestGap.duration)longestGap={at:prev,duration:width};
+        } else if(count===1) {
+          alone+=width;
+          const no=active.keys().next().value;
+          solo.set(no,(solo.get(no)||0)+width);
+        } else overlap+=width;
+        peak=Math.max(peak,count);
+      }
+      const point=events.get(t);
+      for(const no of point.end)active.delete(no);
+      for(const no of point.start)active.add(no);
+      prev=t;
+    }
+    const waits=reqs.filter(r=>r.waitKnown).map(r=>r.parts[4]).sort((a,b)=>a-b);
+    const p95=waits.length?waits[Math.ceil(waits.length*.95)-1]:null;
+    const counts={requests:reqs.length,skipped:data.skipped,span,peak,idle,alone,overlap,
+      errors:reqs.filter(r=>r.family>=4).length,unknownStatus:reqs.filter(r=>!r.family).length,
+      partial:reqs.filter(r=>r.quality==="partial").length,
+      inconsistent:reqs.filter(r=>r.quality==="inconsistent").length,
+      measuredWaits:waits.length,p95Wait:p95};
+    return {data,counts,segments,longestGap,rows:reqs.map(r=>({...r,solo:solo.get(r.no)||0}))};
+  }
+  function totals(input) {
+    const {counts:c}=analyze(input);
+    return {format:"har-silhouette-counts/1",unit:"ms",...c};
+  }
+  return Object.freeze({FORMAT,MAX_BYTES,MAX_REQUESTS,MAX_SPAN,PHASES:Object.freeze(PHASES),
+    KINDS:Object.freeze(KINDS),CaptureError,parse,decode,fromHAR,portable,analyze,totals});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Silhouette;
+</script>
+<script id="reports">
+"use strict";
+const Report = (function(core) {
+  // Analyze a freshly validated value for every export. Never copy raw HAR
+  // objects, DOM, arbitrary labels, filenames or HTML into the snapshot.
+  const colors=["#8493ad","#d6699e","#8459cc","#41979f","#c57819","#097fa8","#b2b9c6"];
+  const labels=["Queue","DNS","Connect","Send","Wait","Receive","Other"];
+  const zhLabels=["排队","DNS","连接","发送","等待","接收","其他"];
+  const types=["文档","脚本","样式","图片","字体","数据","媒体","其他"];
+  const kind=(r,zh)=>zh?types[core.KINDS.indexOf(r.kind)]:r.kind;
+  const site=r=>r.site?"S"+r.site:"—";
+  const status=r=>r.family?r.family+"xx":"—";
+  function markdown(input,zh=false) {
+    const c=core.totals(input);
+    const pick=(a,b)=>zh?b:a;
+    return [
+      "## HAR Silhouette","",
+      pick("| Requests | Span | Peak in flight | HTTP 4xx / 5xx | p95 wait |",
+           "| 请求数 | 总跨度 | 并发峰值 | HTTP 4xx / 5xx | 等待 p95 |"),
+      "| ---: | ---: | ---: | ---: | ---: |",
+      "| "+[c.requests,c.span+" ms",c.peak,c.errors,c.p95Wait===null?"—":c.p95Wait+" ms"].join(" | ")+" |","",
+      pick("Network occupancy was "+c.alone+" ms solo, "+c.overlap+" ms concurrent and "+c.idle+" ms idle.",
+           "单请求占用 "+c.alone+" ms，多请求并行 "+c.overlap+" ms，空闲 "+c.idle+" ms。"),
+      pick(c.measuredWaits+" measured waits, "+c.unknownStatus+" unknown statuses, "+c.partial+" partial timings, "+
+           c.inconsistent+" inconsistent timings and "+c.skipped+" skipped records.",
+           "可用等待时间 "+c.measuredWaits+" 条，状态未知 "+c.unknownStatus+" 条，计时不全 "+c.partial+
+           " 条，计时不一致 "+c.inconsistent+" 条，跳过 "+c.skipped+" 条。"),
+      pick("These intervals describe this capture. They do not establish a critical path.",
+           "区间只描述这份记录中的并发情况，不能据此确定页面关键路径。"),""
+    ].join("\n");
+  }
+  function html(input,zh=false) {
+    const {counts:c,rows,longestGap:g}=core.analyze(input);
+    const pick=(a,b)=>zh?b:a;
+    const pct=x=>(100*x/(c.span||1)).toFixed(6)+"%";
+    const stat=(key,value)=>"<div><span>"+key+"</span><strong>"+value+"</strong></div>";
+    const ms=n=>n===null?"—":n+" ms";
+    // Keep static files usable in a mail preview. Select by duration, then
+    // restore chronological order. Counts still cover the entire capture.
+    const selected=rows.length>300?rows.slice().sort((a,b)=>b.duration-a.duration||a.no-b.no)
+      .slice(0,300).sort((a,b)=>a.at-b.at||a.no-b.no):rows;
+    const table=selected.map(r=>{
+      let at=r.at;
+      const strips=r.parts.map((v,i)=>{
+        const left=at;at+=v;
+        return v?'<b style="left:'+pct(left)+';width:'+pct(v)+';background:'+colors[i]+'"></b>':"";
+      }).join("");
+      return "<tr><th>#"+r.no+"</th><td>"+kind(r,zh)+" · "+site(r)+"</td><td>"+status(r)+
+        '</td><td class="wide"><div class="bar">'+strips+"</div></td><td>"+r.at+"</td><td>"+r.duration+
+        "</td><td>"+(r.waitKnown?r.parts[4]:"—")+"</td><td>"+r.solo+"</td></tr>";
+    }).join("");
+    const keys=zh?zhLabels:labels;
+    const legend=keys.map((s,i)=>'<span><i style="background:'+colors[i]+'"></i>'+s+"</span>").join("");
+    return [
+      '<!doctype html><html lang="'+pick("en","zh-CN")+'"><head><meta charset="utf-8">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">',
+      '<meta name="viewport" content="width=device-width,initial-scale=1"><title>HAR Silhouette</title>',
+      '<style>*{box-sizing:border-box}body{margin:0;color:#1c2939;background:#f5f7fa;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1150px;margin:auto;padding:30px 20px}h1{letter-spacing:-.045em;margin:0}p{color:#48596b}.stats,.legend{display:flex;flex-wrap:wrap;gap:15px;margin:14px 0}.stats div{background:#fff;padding:15px;border:1px solid #d4dbe5;flex:1 1 150px;border-radius:10px}.stats strong{display:block;font-size:23px}.legend{font-size:13px}i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.wrap{overflow:auto;border:1px solid #d4dbe5;background:white;border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{padding:9px 10px;text-align:right;border-bottom:1px solid #e2e6ea}td:nth-child(2),th:nth-child(2){text-align:left}.wide{width:52%;min-width:220px;text-align:center}.bar{background:#f5f6fa;height:12px;position:relative}.bar b{position:absolute;top:0;bottom:0}.foot{font-size:13px}tr{break-inside:avoid}thead{background:#e9eef6}@media print{body{background:white;print-color-adjust:exact}main{padding:0}.wrap{overflow:visible}.wide{min-width:80px}td,th{font-size:10px;padding:6px 3px}}</style></head><body><main>',
+      "<h1>HAR Silhouette</h1><p>"+pick("Relative request timings · All times in milliseconds · Origins grouped by temporary labels",
+                                      "相对请求时序 · 时间单位为毫秒 · 站点采用本次临时编号")+"</p>",
+      '<div class="stats">'+stat(pick("Requests","请求数"),c.requests)+stat(pick("Span","跨度"),ms(c.span))+
+        stat(pick("Peak in flight","并发峰值"),c.peak)+stat(pick("p95 wait","等待 p95"),ms(c.p95Wait))+
+        stat("HTTP 4xx / 5xx",c.errors)+"</div>",
+      "<p>"+pick("Solo","单请求")+" "+ms(c.alone)+" · "+pick("Parallel","并发")+" "+ms(c.overlap)+" · "+pick("Idle","空闲")+" "+ms(c.idle)+
+        (g?" · "+pick("Longest idle interval","最长空闲区间")+" "+g.at+"–"+(g.at+g.duration)+" ms":"")+"</p>",
+      '<div class="legend">'+legend+"</div>",
+      rows.length>300?"<p>"+pick("Showing the 300 longest requests in start order. Counts cover all valid requests.",
+                                 "按开始时间排列耗时最长的 300 个请求。汇总包含全部有效请求。")+"</p>":"",
+      '<div class="wrap"><table><thead><tr><th>ID</th><th>'+pick("Resource","资源")+'</th><th>HTTP</th><th class="wide">0 – '+ms(c.span)+
+        "</th><th>"+pick("Start","开始")+"</th><th>"+pick("Total","耗时")+"</th><th>"+pick("Wait","等待")+"</th><th>"+
+        pick("Solo","独占")+"</th></tr></thead><tbody>"+table+"</tbody></table></div>",
+      '<p class="foot">'+markdown(input,zh).trim().split("\n").slice(-2).join(" ")+"</p>",
+      '<p class="foot">'+pick("No raw URLs, headers, payloads or wall-clock timestamps. Request patterns may still identify a service.",
+        "不包含网址、请求头、内容或绝对时间戳。请求模式仍可能暴露服务特征。")+"</p></main></body></html>"
+    ].join("\n")+"\n";
+  }
+  return Object.freeze({html,markdown,kind,status,site});
+})(typeof module!=="undefined"&&module.exports?require("./core.js"):Silhouette);
+if(typeof module!=="undefined"&&module.exports)module.exports=Report;
+</script>
+<script type="application/json" id="sample">{"format":"har-silhouette/1","skipped":0,"requests":[{"no":1,"at":0,"duration":430,"site":1,"kind":"document","family":2,"parts":[10,30,80,10,230,70,0],"waitKnown":true,"quality":"ok"},{"no":2,"at":260,"duration":320,"site":2,"kind":"style","family":2,"parts":[10,30,100,10,100,70,0],"waitKnown":true,"quality":"ok"},{"no":3,"at":310,"duration":270,"site":1,"kind":"style","family":2,"parts":[50,0,0,10,140,70,0],"waitKnown":true,"quality":"ok"},{"no":4,"at":375,"duration":565,"site":1,"kind":"script","family":2,"parts":[10,0,0,15,260,280,0],"waitKnown":true,"quality":"ok"},{"no":5,"at":395,"duration":780,"site":1,"kind":"image","family":2,"parts":[25,0,0,10,180,565,0],"waitKnown":true,"quality":"ok"},{"no":6,"at":460,"duration":430,"site":2,"kind":"font","family":2,"parts":[55,0,0,15,175,185,0],"waitKnown":true,"quality":"ok"},{"no":7,"at":535,"duration":215,"site":1,"kind":"data","family":2,"parts":[10,0,0,15,160,30,0],"waitKnown":true,"quality":"ok"},{"no":8,"at":625,"duration":320,"site":3,"kind":"image","family":4,"parts":[5,35,70,10,185,15,0],"waitKnown":true,"quality":"ok"},{"no":9,"at":690,"duration":250,"site":2,"kind":"image","family":2,"parts":[25,0,0,10,135,80,0],"waitKnown":true,"quality":"ok"},{"no":10,"at":885,"duration":375,"site":1,"kind":"image","family":2,"parts":[20,0,0,10,225,120,0],"waitKnown":true,"quality":"ok"},{"no":11,"at":1540,"duration":840,"site":1,"kind":"data","family":2,"parts":[10,0,0,20,710,100,0],"waitKnown":true,"quality":"ok"},{"no":12,"at":2150,"duration":540,"site":3,"kind":"image","family":2,"parts":[30,0,0,10,110,390,0],"waitKnown":true,"quality":"ok"},{"no":13,"at":2220,"duration":560,"site":3,"kind":"image","family":2,"parts":[15,0,0,15,190,340,0],"waitKnown":true,"quality":"ok"},{"no":14,"at":2430,"duration":260,"site":1,"kind":"data","family":2,"parts":[10,0,0,10,240,0,0],"waitKnown":true,"quality":"ok"},{"no":15,"at":2510,"duration":330,"site":2,"kind":"other","family":2,"parts":[20,0,0,10,180,120,0],"waitKnown":true,"quality":"ok"}]}</script>
+<script>
+"use strict";
+const h=Silhouette,$=id=>document.getElementById(id);
+const pageText="<!doctype html>\n"+document.documentElement.outerHTML;
+const demoReport=JSON.parse($("sample").textContent);
+const color=["#8497b8","#ec91be","#ad95ff","#70d4ba","#f2b269","#6acedf","#697387"];
+const phaseText=[["Queue","排队"],["DNS","DNS"],["Connect","连接"],["Send","发送"],["Wait","等待"],["Receive","接收"],["Other","其他"]];
+const text={
+  title:["Network waterfall","请求瀑布图"],sample:["Sample capture","模拟记录"],local:["Local processing","本机处理"],
+  desc:["Drop a HAR to see where requests overlap and where the network goes quiet.","拖入 HAR，查看请求何时并行、何时出现空闲。"],
+  open:["Open HAR","打开 HAR"],export:["Export report","导出报告"],guide:["Guide","使用指南"],
+  span:["Total span","记录跨度"],requests:["Requests","请求数"],peak:["Peak in flight","并发峰值"],active:["Concurrency","并发趋势"],
+  wait95:["p95 wait","等待 p95"],duration:["Duration","耗时"],start:["Start time","开始时间"],site:["Site","站点"],
+  type:["Resource","资源"],all:["All","全部"],issues:["HTTP errors","HTTP 错误"],solo:["Solo time","单独占用"],
+  unknown:["Timing issues","计时异常"],noMatch:["No matching requests","没有匹配的请求"],reset:["Reset filters","重置筛选"],
+  allocation:["Time on the network","时间分配"],parallel:["Parallel","多个请求"],idle:["Idle","没有请求"],
+  soloNote:["Each millisecond is counted once. Solo time means one request was active. It does not predict how much faster the page could load.","每毫秒只归入一类。单独占用表示只有一个请求在运行，无法据此预测页面能加速多少。"],
+  zoom:["Inspect gap","查看空闲区间"],unzoom:["Full timeline","完整时间轴"],gap:["Longest idle gap","最长空闲"],continuous:["No idle interval","记录中未出现空闲区间"],
+  navigate:["Select request","逐项切换"],prev:["Previous request (K)","上一个请求 (K)"],next:["Next request (J)","下一个请求 (J)"],
+  prevPage:["Previous page","上一页"],nextPage:["Next page","下一页"],close:["Close","关闭"],
+  allTypes:["All resources","所有资源"],sort:["Sort","排序"],longest:["Longest first","按总耗时"],soloSort:["Most solo time","按单独占用"],waitSort:["Longest wait","按等待时长"],
+  timing:["Request timing","请求时序"],noWait:["Wait unavailable","无等待记录"],partial:["Some phases were unavailable.","部分阶段没有可用数据。"],
+  inconsistent:["The phase sum exceeds the recorded duration. Only the total is shown.","分段时间之和超过总时长，仅保留总时长。"],
+  noActive:["Other requests cover this whole interval.","此区间内始终有其他请求并行。"],zero:["No measurable duration at millisecond precision.","毫秒精度下没有可测时长。"],
+  alone:["No other captured request was active during this time.","在这段时间内，没有其他已记录的请求同时运行。"],
+  saveApp:["Save offline app","下载离线版"],privacy:["URLs, headers and bodies stay out of these reports.","报告不含网址、请求头或正文。"],
+  clear:["Clear","清空"],landing:["Drop a HAR or a Silhouette report","拖入 HAR 或 Silhouette 报告"],
+  types:["UTF-8 · 32 MiB · 10,000 requests · 24-hour span","UTF-8 · 32 MiB · 最多 1 万个请求 · 跨度不超过 24 小时"],
+  loadSample:["Load sample","载入示例"],one:["Open one file at a time.","请选择单个文件。"],reading:["Reading locally…","正在本机读取…"],
+  kept:["Previous view retained.","保留上次视图。"],quality:["All timings accounted for","计时数据完整"],view:["Select a request","请选择请求"],
+  html:["Static HTML","静态 HTML"],htmlHint:["A script-free waterfall with the 300 longest requests and totals for the full capture.","无需脚本即可查看。展示耗时最长的 300 个请求及完整汇总。"],
+  json:["Portable JSON","可重开的 JSON"],jsonHint:["Reopen every timing in Silhouette. Includes temporary site numbers, status groups, resource types and relative timings.","可重新载入全部时序，含站点临时编号、状态码分组、资源类型和相对计时。"],
+  md:["Markdown for an issue","Issue 用 Markdown"],mdHint:["Aggregate counts and occupancy without individual requests.","仅汇总统计与时间分配，无单个请求。"],
+  totals:["Counts JSON","汇总 JSON"],totalsHint:["Machine-readable aggregates for CI. No per-request data.","适合持续集成的机器可读汇总，无逐请求信息。"],
+  shareNote:["Exports cover the entire capture, independent of filters. No raw URL, absolute timestamp, payload, cookie or header is included. Timing patterns and counts can still identify a service. Review before sharing.","导出基于完整记录，不受筛选影响。不含原网址、绝对时间、正文、Cookie 或请求头。时序和计数仍可能透露服务特征，请在分享前检查。"],
+  first:["Find the gap","寻找空闲区间"],second:["Read the numbers","理解统计"],third:["Keep the raw file private","保管好原始文件"],
+  step1:["In the sample, choose Inspect gap. A 280 ms interval separates the first burst from request #11. Select Solo time to find requests running alone. Switch back to Full timeline to restore the original scale.","在示例中点击「查看空闲区间」。第一次集中请求结束后，经过 280 毫秒才出现第 11 个请求。使用「单独占用」筛选独自运行过的请求，点击「完整时间轴」恢复。"],
+  step2:["Bars use the first valid request as time zero. # is the original entry number. S1, S2 and so on group HTTP origins inside one file only. The p95 is the nearest rank among recorded waits. No timings are inferred from absent phases. TLS is included in Connect.","第一条有效请求为零点，# 表示原文件中的序号。S1、S2 等站点编号只在本文件内有效。等待 p95 用有记录的等待时长按最近秩计算。缺失阶段不做推测，TLS 已包含在连接内。"],
+  step3:["Open a local HAR exported by browser developer tools, or a portable JSON from this app. Keep real captures off issue trackers and public repositories. This app discards raw fields and makes no network requests. Browser extensions and downloaded reports are outside its control.","选择浏览器开发者工具导出的本地 HAR，或本应用导出的可重开 JSON。请勿公开原始记录。应用不请求外部数据，解析后仅保留白名单字段。浏览器扩展和下载后文件的使用不受应用控制。"]
+};
+let zh=/^zh/i.test(navigator.language), result=null, sample=false, loadId=0;
+let mode="all", category="all", order="start", selection=0, zoom=false, rows=[], windowRange=[0,1];
+const pageSize=75;
+const t=id=>text[id][+zh];
+const fmt=n=>n.toLocaleString(zh?"zh-CN":"en-US");
+const ms=n=>n===null?"—":fmt(n)+" ms";
+const seconds=n=>Number((n/1000).toFixed(3))+" s";
+const duration=n=>n>=1000?seconds(n):ms(n);
+function el(tag,cls,content){
+  const item=document.createElement(tag);if(cls)item.className=cls;
+  if(content!==undefined)item.textContent=content;return item;
+}
+function button(name,cls,onclick){
+  const b=el("button",cls,name);b.type="button";b.onclick=onclick;return b;
+}
+function aria(node,label){node.setAttribute("aria-label",label);node.title=label;}
+function tone(node,fill){node.style.setProperty("--color",fill);return node;}
+function notify(message=""){$("notice").hidden=!message;$("notice").textContent=message;}
+function translate(){
+  document.documentElement.lang=zh?"zh-CN":"en";$("lang").textContent=zh?"English":"中文";
+  document.querySelectorAll("[data-t]").forEach(item=>item.textContent=t(item.dataset.t));
+  for(const id of ["prev","next","prevPage","nextPage","close","sort"])aria($(id),t(id));
+  aria($("kind"),t("type"));
+  $("kind").replaceChildren(new Option(t("allTypes"),"all"),...h.KINDS.map(kind=>
+    new Option(Report.kind({kind},zh),kind)));
+  $("kind").value=category;
+  $("sort").replaceChildren(...["start","longest","waitSort","soloSort"].map(key=>new Option(t(key),key)));
+  $("sort").value=order;
+  $("legend").replaceChildren(...phaseText.map((titles,i)=>{
+    const key=el("span");key.append(tone(el("i","swatch"),color[i]),titles[+zh]);return key;
+  }));
+}
+function number(id,value,unit="") {
+  const b=$(id);b.textContent=value;
+  if(unit)b.append(el("small",null,unit));
+}
+function timeStat(id,n) {
+  if(n===null)number(id,"—");
+  else if(n>=1000)number(id,String(Number((n/1000).toFixed(2))),"s");
+  else number(id,fmt(n),"ms");
+  $(id).title=ms(n);
+}
+function overview(){
+  const {counts:c,segments}=result;
+  timeStat("span",c.span);number("count",fmt(c.requests));number("peak",fmt(c.peak));
+  timeStat("wait95",c.p95Wait);number("errors",fmt(c.errors));
+  $("errors").classList.toggle("warn",c.errors>0);
+  $("sampleEnd").textContent="0 – "+duration(c.span);
+  // Peak per horizontal bin preserves narrow bursts on large captures.
+  const bins=new Uint16Array(200);
+  for(const seg of segments){
+    const start=Math.floor(seg.at/c.span*bins.length);
+    const end=Math.min(bins.length,Math.ceil((seg.at+seg.duration)/c.span*bins.length));
+    for(let j=start;j<end;j++)bins[j]=Math.max(bins[j],seg.count);
+  }
+  let d="M0 53",last=-1;
+  for(const [i,value] of bins.entries()){
+    if(last===value)continue;
+    const y=53-49*value/(c.peak||1);
+    d+="H"+2*i+"V"+y.toFixed(1);last=value;
+  }
+  $("line").setAttribute("d",d+"H400");$("area").setAttribute("d",d+"H400V54H0Z");
+  $("timeRows").replaceChildren();$("occupancy").replaceChildren();
+  for(const [key,n,fill] of [["solo",c.alone,"#75dced"],["parallel",c.overlap,"#b39aff"],["idle",c.idle,"#f1b76d"]]){
+    const item=el("div","pair time"),name=el("span");
+    name.append(tone(el("i","swatch"),fill),t(key));item.append(name,el("b",null,ms(n)));
+    $("timeRows").append(item);
+    if(n>0){
+      const segment=tone(el("span"),fill);segment.style.flex=String(n);$("occupancy").append(segment);
+    }
+  }
+  const flags=[];
+  if(c.skipped)flags.push(c.skipped+(zh?" 条已跳过":" skipped"));
+  if(c.unknownStatus)flags.push(c.unknownStatus+(zh?" 条状态未知":" unknown status"));
+  if(c.partial)flags.push(c.partial+(zh?" 条计时不全":" partial timings"));
+  if(c.inconsistent)flags.push(c.inconsistent+(zh?" 条计时不一致":" inconsistent timings"));
+  $("quality").textContent=[flags.join(" · ")||t("quality"),(zh?"有效等待记录 ":"Wait samples ")+c.measuredWaits+"/"+c.requests].join(" · ");
+}
+
+function setWindow(){
+  const g=result.longestGap,span=result.counts.span||1;
+  if(zoom && g) {
+    const pad=Math.min(span/4,Math.max(10,g.duration));
+    windowRange=[Math.max(0,g.at-pad),Math.min(span,g.at+g.duration+pad)];
+  } else windowRange=[0,span];
+  const [lo,hi]=windowRange;
+  const ticks=Array.from({length:5},(_,k)=>Math.round(lo+(hi-lo)*k/4));
+  $("axis").replaceChildren(...ticks.map(n=>el("span",null,hi>=10000?seconds(n):n+(n===hi?" ms":""))));
+  $("gap").textContent=g?t("gap")+" · "+ms(g.duration)+" ("+fmt(g.at)+"–"+ms(g.at+g.duration)+")":t("continuous");
+  $("zoomGap").hidden=!g;
+  $("zoomGap").textContent=t(zoom?"unzoom":"zoom");
+}
+function updateFilters(){
+  const parent=$("filters");parent.replaceChildren();
+  for(const key of ["all","issues","solo","unknown"]){
+    const b=button(t(key),null,()=>{
+      mode=key;
+      for(const child of parent.children)child.setAttribute("aria-pressed",String(child===b));
+      refreshRows(true);
+    });
+    b.setAttribute("aria-pressed",String(key===mode));parent.append(b);
+  }
+}
+function refreshRows(reset=false){
+  setWindow();
+  const [lo,hi]=windowRange;
+  rows=result.rows.filter(r=>{
+    if(zoom && (r.at>hi || r.at+r.duration<lo))return false;
+    if(category!=="all"&&category!==r.kind)return false;
+    if(mode==="solo")return r.solo>0;
+    if(mode==="issues")return r.family>=4;
+    if(mode==="unknown")return r.quality!=="ok" || !r.family;
+    return true;
+  });
+  const rank=row=>order==="longest"?row.duration:order==="soloSort"?row.solo:
+    order==="waitSort"?(row.waitKnown?row.parts[4]:-1):-row.at;
+  rows.sort((a,b)=>rank(b)-rank(a)||a.at-b.at||a.no-b.no);
+  if(reset)selection=0;
+  if(selection>=rows.length)selection=0;
+  drawPage();
+}
+function paintTrack(row){
+  const g=result.longestGap,[lo,hi]=windowRange;
+  const pc=n=>100*n/(hi-lo)+"%";
+  const track=el("span","water");
+  if(g) {
+    const band=el("span","band");band.style.left=pc(g.at-lo);band.style.width=pc(g.duration);track.append(band);
+  }
+  const start=Math.max(row.at,lo),end=Math.min(row.at+row.duration,hi);
+  const strip=el("span","strip"+(end<=start?" zero":""));
+  strip.style.left="min(calc(100% - 2px), "+pc(start-lo)+")";strip.style.width=pc(end-start);
+  let edge=row.at;
+  row.parts.forEach((n,i)=>{
+    const visible=Math.min(edge+n,hi)-Math.max(edge,lo);
+    edge+=n;
+    if(visible<=0)return;
+    const bar=tone(el("i"),color[i]);
+    bar.style.flex=String(visible);
+    bar.title=phaseText[i][+zh]+" · "+ms(n);
+    strip.append(bar);
+  });
+  track.append(strip);
+  return track;
+}
+function drawPage(){
+  const start=Math.floor(selection/pageSize)*pageSize;
+  $("found").textContent=fmt(rows.length)+" / "+fmt(result.counts.requests);
+  $("pager").hidden=rows.length<=pageSize;
+  $("prevPage").disabled=start===0;$("nextPage").disabled=start+pageSize>=rows.length;
+  $("range").textContent=(start+1)+"–"+Math.min(start+pageSize,rows.length)+" / "+rows.length;
+  const frag=document.createDocumentFragment();
+  for(let j=start;j<Math.min(rows.length,start+pageSize);j++) {
+    const row=rows[j];
+    const item=button("","line",()=>choose(j,false));
+    const resource=el("span","resource",Report.kind(row,zh));
+    if(row.family>=4)resource.append(el("span","error",Report.status(row)));
+    if(row.quality!=="ok")resource.append(el("span","error","*"));
+    item.append(el("span","number",String(row.no)),resource,el("span","origin",Report.site(row)),
+      paintTrack(row),el("span","ms",duration(row.duration)));
+    aria(item,["#"+row.no,Report.kind(row,zh),Report.site(row),Report.status(row),
+      t("start")+" "+ms(row.at),t("duration")+" "+ms(row.duration),t("solo")+" "+ms(row.solo)].join(" · "));
+    frag.append(item);
+  }
+  if(!rows.length) {
+    const empty=el("div","empty");
+    empty.append(el("p",null,t("noMatch")),button(t("reset"),null,()=>{
+      mode=category="all";zoom=false;selection=0;render();
+    }));
+    frag.append(empty);
+  }
+  $("rows").replaceChildren(frag);$("rows").scrollTop=0;
+  choose(selection,false);
+}
+function choose(i,scroll=true) {
+  if(i<0 || (rows.length && i>=rows.length))return;
+  const previous=Math.floor(selection/pageSize);
+  selection=i;
+  if(Math.floor(i/pageSize)!==previous){drawPage();return;}
+  $("prev").disabled=i<=0;$("next").disabled=i+1>=rows.length;
+  $("rows").querySelector("[aria-current]")?.removeAttribute("aria-current");
+  const detail=$("detail");detail.replaceChildren();
+  if(!rows.length){$("selection").textContent=t("view");return;}
+  const node=$("rows").children[i];node.setAttribute("aria-current","true");
+  if(scroll){
+    const list=$("rows");
+    const top=node.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    if(top<0||top+node.offsetHeight>list.clientHeight)list.scrollTop+=top-list.clientHeight/2;
+  }
+  const r=rows[i];
+  $("selection").textContent="#"+r.no+" · "+Report.kind(r,zh);
+  const meta=el("div","flex meta");
+  meta.append(el("span","code"+(r.family===2?" success":r.family>=4?" fail":""),Report.status(r)),
+    Report.site(r)+" · "+fmt(r.at)+"–"+ms(r.at+r.duration));
+  detail.append(meta);
+  const donut=el("div","donut"),center=el("div");
+  const stops=[];
+  let start=0;
+  for(const [k,n] of r.parts.entries()){
+    if(!n)continue;
+    const end=start+100*n/r.duration;
+    stops.push(color[k]+" "+start+"% "+end+"%");start=end;
+  }
+  donut.style.background=stops.length?"conic-gradient("+stops.join(",")+")":"#35455a";
+  center.append(el("strong",null,duration(r.duration)),el("small",null,t("duration")));donut.append(center);detail.append(donut);
+  for(const [k,value] of r.parts.entries()) {
+    if(!value && k!==4)continue;
+    const line=el("div","pair phase"),name=el("span");
+    name.append(tone(el("i","swatch"),color[k]),phaseText[k][+zh]);
+    line.append(name,el("b",null,k===4&&!r.waitKnown?"—":ms(value)));
+    detail.append(line);
+  }
+  if(r.quality!=="ok")detail.append(el("p","meta",t(r.quality)));
+  const note=el("p","hint");
+  note.append(el("b",null,ms(r.solo)+" · "+t("solo")),t(!r.duration?"zero":r.solo?"alone":"noActive"));
+  detail.append(note);
+}
+function render(){
+  translate();
+  $("tag").hidden=!sample;$("results").hidden=!result;$("landing").hidden=!!result;
+  $("share").disabled=$("clear").disabled=!result;
+  if(result){overview();updateFilters();refreshRows();if(rows.length)choose(selection,true);}
+  else {
+    for(const id of ["rows","selection","detail","timeRows","occupancy","span","count","peak","wait95","errors","axis","sampleEnd","quality","found","gap","range"])$(id).replaceChildren();
+    $("line").removeAttribute("d");$("area").removeAttribute("d");
+  }
+}
+function use(data,example=false) {
+  result=data?h.analyze(data):null;sample=example;
+  mode=category="all";order="start";zoom=false;
+  rows=[];windowRange=[0,1];selection=0;
+  if(result) {
+    let top=0;
+    for(const [i,r] of result.rows.entries())if(r.solo>top){top=r.solo;selection=i;}
+    if(selection>=pageSize)selection=0;
+  }
+  notify();render();
+
+}
+
+function save(name,body,type) {
+  const href=URL.createObjectURL(new Blob([body],{type:type+";charset=utf-8"}));
+  const node=el("a");node.href=href;node.download=name;
+  document.body.append(node);node.click();node.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+function dialog(title){
+  $("modalTitle").textContent=title;$("content").replaceChildren();$("modal").showModal();
+  return $("content");
+}
+function share(){
+  const main=dialog(t("export"));
+  main.append(el("p",null,t("shareNote")));
+  function choice(key,extension,generate,type){
+    const b=button("","choice",()=>{
+      save("silhouette"+extension,generate(result.data),type);$("modal").close();
+    });
+    b.append(el("b",null,t(key)),el("small",null,t(key+"Hint")));main.append(b);
+  }
+  choice("md",".md",d=>Report.markdown(d,zh),"text/markdown");
+  choice("html",".html",d=>Report.html(d,zh),"text/html");
+  choice("json",".json",d=>JSON.stringify(h.portable(d))+"\n","application/json");
+  choice("totals","-counts.json",d=>JSON.stringify(h.totals(d),null,2)+"\n","application/json");
+}
+async function load(files){
+  if(!files.length || $("modal").open)return;
+  const id=++loadId;
+  if(files.length!==1){notify(t("one"));$("share").disabled=!result;return;}
+  const f=files[0];notify(t("reading"));$("share").disabled=true;$("clear").disabled=false;
+  try {
+    if(f.size>h.MAX_BYTES)throw new h.CaptureError("size");
+    const bytes=await f.arrayBuffer();
+    if(loadId!==id)return;
+    use(h.decode(bytes));
+  }catch(e){
+    if(loadId!==id)return;
+    const reason=e instanceof h.CaptureError?e.local(zh):new h.CaptureError("io").local(zh);
+    notify(reason+(result?" "+t("kept"):""));$("share").disabled=$("clear").disabled=!result;
+  }
+}
+$("guide").onclick=()=>{
+  const main=dialog(t("guide"));
+  for(const [key,i] of ["first","second","third"].entries())main.append(el("h3",null,t(i)),el("p",null,t("step"+(key+1))));
+  main.append(el("p",null,t("types")),button(t("loadSample"),null,()=>{$("modal").close();$("demo").click();}));
+};
+$("close").onclick=()=>$("modal").close();
+$("modal").onclose=()=>{$("content").replaceChildren();};
+$("lang").onclick=()=>{zh=!zh;render();if($("notice").textContent===text.reading[+!zh]){notify(t("reading"));$("share").disabled=true;$("clear").disabled=false;}};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=e=>{load([...e.target.files]);e.target.value="";};
+$("clear").onclick=()=>{loadId++;use(null);};
+$("demo").onclick=()=>{loadId++;use(demoReport,true);};
+$("share").onclick=share;
+$("offline").onclick=()=>save("har-silhouette.html",pageText,"text/html");
+$("kind").onchange=e=>{category=e.target.value;refreshRows(true);};
+$("sort").onchange=e=>{order=e.target.value;refreshRows(true);};
+$("zoomGap").onclick=()=>{zoom=!zoom;refreshRows(true);};
+$("prev").onclick=()=>choose(selection-1);
+$("next").onclick=()=>choose(selection+1);
+$("prevPage").onclick=()=>choose((Math.floor(selection/pageSize)-1)*pageSize);
+$("nextPage").onclick=()=>choose((Math.floor(selection/pageSize)+1)*pageSize);
+document.addEventListener("keydown",e=>{
+  if(!rows.length||$("modal").open||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.isComposing||
+     ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;
+  if(e.key==="j"||e.key==="k"){e.preventDefault();choose(selection+(e.key==="j"?1:-1));}
+});
+document.addEventListener("dragover",e=>{
+  if(e.dataTransfer.types.includes("Files")){e.preventDefault();document.body.classList.add("dragging");}
+});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("dragging");});
+document.addEventListener("drop",e=>{
+  document.body.classList.remove("dragging");
+  if(e.dataTransfer.files.length){e.preventDefault();load([...e.dataTransfer.files]);}
+});
+use(demoReport,true);
+</script>
+</body>
+</html>

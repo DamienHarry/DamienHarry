@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+@@LICENSE@@
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare two CSV or TSV files by key. Review reordered rows, changed cells and duplicate IDs locally, then reuse the rules in CI.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RowTrail · CSV diff by key</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%230e3437'/%3E%3Cpath d='M10 13h7c6 0 4 18 11 18h6M10 31h7c6 0 4-18 11-18h6' stroke='%239cf3ce' fill='none' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h8m-4-4v4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-toggle" viewBox="0 0 24 24"><path d="M3 7h7m4 0h7M3 17h12m4 0h2"/><circle cx="12" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><path d="M13 12h9m-5 0v3m4-3v4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8z"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-14v6h6"/></symbol>
+</svg>
+<header><nav class="wrap bar">
+  <div class="flex"><div class="brand"><svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><path d="M3 10h8c9 0 7 18 16 18h8" stroke="#e9fff7"/><path d="M3 28h8c9 0 7-18 16-18h8" stroke="#68e4b1"/><path d="m30 5 5 5-5 5m0 8 5 5-5 5" stroke="#68e4b1"/></svg>RowTrail</div><span class="product">CSV DIFF</span></div>
+  <div class="flex"><span class="private flex"><svg><use href="#i-shield"/></svg><span data-t="local"></span></span>
+  <button id="guide" data-t="help"></button><button id="lang"></button></div>
+</nav></header>
+<main class="wrap">
+  <section class="bar intro">
+    <div><div class="flex"><h1 data-t="title"></h1><span id="sampleTag" class="badge" data-t="sample"></span></div>
+    <p data-t="sub"></p></div>
+    <div class="flex actions">
+      <button id="example" class="link"><svg><use href="#i-return"/></svg><span data-t="examples"></span></button>
+      <button id="clear" data-t="clear"></button>
+      <button class="primary" id="export"><svg><use href="#i-save"/></svg><span data-t="export"></span></button>
+    </div>
+  </section>
+  <div id="notice" role="alert" hidden></div>
+  <div class="inputs">
+    <section id="slot0" class="slot bar">
+      <div class="file flex"><span class="fileIcon"><svg><use href="#i-file"/></svg></span>
+        <div><div class="flex fileName"><span class="side">A</span><strong id="name0"></strong></div><p id="info0"></p></div>
+      </div>
+      <div class="flex">
+        <button id="paste0" class="link" data-t="paste"></button>
+        <button id="open0"><svg><use href="#i-folder"/></svg><span data-t="open"></span></button>
+        <input type="file" id="input0" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+      </div>
+    </section>
+    <button class="swap" id="swap"><svg><use href="#i-switch"/></svg></button>
+    <section id="slot1" class="slot bar">
+      <div class="file flex"><span class="fileIcon"><svg><use href="#i-file"/></svg></span>
+        <div><div class="flex fileName"><span class="side">B</span><strong id="name1"></strong></div><p id="info1"></p></div>
+      </div>
+      <div class="flex">
+        <button id="paste1" class="link" data-t="paste"></button>
+        <button id="open1"><svg><use href="#i-folder"/></svg><span data-t="open"></span></button>
+        <input type="file" id="input1" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+      </div>
+    </section>
+  </div>
+  <section class="bar settings">
+    <div id="ruleInfo" class="flex"></div>
+    <div class="flex">
+      <label class="flex small"><span data-t="delimiter"></span>
+        <select id="dialect"><option value="auto" data-t="auto"></option><option value="comma">CSV (,)</option><option value="tab">TSV (⇥)</option><option value="semicolon">CSV (&#59;)</option><option value="pipe">PSV (|)</option></select>
+      </label>
+      <button id="rules"><svg><use href="#i-toggle"/></svg><span data-t="rules"></span></button>
+    </div>
+  </section>
+  <div id="empty" class="empty" hidden><svg><use href="#i-file"/></svg><h2 id="emptyTitle"></h2><p id="emptyMessage"></p></div>
+  <div id="review" hidden>
+    <section class="overview" aria-label="Comparison" id="overview">
+      <div id="stats"></div>
+      <div id="parts" aria-hidden="true"></div>
+    </section>
+    <details id="schema"><summary id="schemaLabel"></summary><p id="schemaBody"></p></details>
+    <div class="review">
+      <aside id="list">
+        <div class="listHeader">
+          <div class="bar"><h2 id="listTitle"></h2><span id="found" role="status"></span></div>
+          <label class="search"><svg><use href="#i-search"/></svg><input id="query" type="search" maxlength="160" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <button class="link" id="pin" hidden></button><div id="rows"></div>
+        <div id="pager" class="bar" hidden><button id="prevPage">←</button><span id="range"></span><button id="nextPage">→</button></div>
+      </aside>
+      <div class="deck">
+      <article id="detail">
+        <div id="detailHeader" class="bar">
+          <div><div class="flex"><h2 id="focusKey"></h2><span id="focusStatus" class="badge"></span></div><p id="focusMeta"></p></div>
+          <div class="flex"><button id="prev"><svg><use href="#i-left"/></svg></button><button id="next"><svg><use href="#i-right"/></svg></button></div>
+        </div>
+        <div id="inspector"></div>
+      </article>
+      <section id="fields" hidden>
+        <div class="bar"><h2 data-t="byField"></h2><button class="link" id="unpin" data-t="unpin" hidden></button></div>
+        <div id="bars"></div>
+      </section>
+      </div>
+    </div>
+    <div class="bar tips"><span id="totals"></span><span><kbd>J</kbd> <kbd>K</kbd> <span data-t="navigate"></span></span></div>
+  </div>
+  <footer class="bar"><div class="flex"><svg><use href="#i-shield"/></svg><span data-t="privacy"></span></div>
+    <div class="flex"><button id="saveApp" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/DamienHarry/tree/main/projects/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="bar"><h2 id="modalTitle"></h2><button class="link" id="close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="content"></div><p id="warning" role="alert" hidden></p>
+</dialog>
+<input type="file" id="loadRules" accept=".json,application/json" hidden>
+<noscript>Enable JavaScript to compare files locally. 请启用 JavaScript。</noscript>
+<script id="engine">
+@@CORE@@
+</script>
+<script id="examples" type="application/json">@@EXAMPLES@@</script>
+<script>
+@@APP@@
+</script>
+</body>
+</html>

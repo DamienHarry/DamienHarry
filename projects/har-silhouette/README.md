@@ -1,0 +1,65 @@
+# HAR Silhouette
+
+**Share a network waterfall while keeping the raw HAR on your machine.** See which requests ran alone, which overlapped, and when no recorded request was active.
+
+[Try the demo](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Single HTML file](./index.html) · [中文说明](./README.zh-CN.md) · [CLI](#check-a-performance-budget) · [Privacy model](#what-leaves-the-device)
+
+[![A 280 ms idle interval separates two bursts in the sample waterfall. Request 11 ran alone for 610 ms.](docs/en.png)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)
+
+## Follow a slow request
+
+Open [index.html](./index.html) with GitHub’s **Download raw file** button and open the saved file in a browser. No installation or sign-in is required. The [sample capture](./examples/demo.har) is synthetic.
+
+1. Select **Inspect gap**. The first burst ends at 1,260 ms. Request **#11** starts 280 ms later.
+2. Select **#11**. Of its 840 ms, 710 ms were spent waiting for a response. It was the only request in flight for 610 ms. These measures can overlap.
+3. Return to **Full timeline**, then choose **HTTP errors** to find the single 4xx response. Press **J** or **K** to navigate results.
+4. **Export report → Markdown** gives a counts-only summary suitable for a bug report. Review it before posting.
+
+The example spans 2,840 ms. One request was active for 1,015 ms, multiple requests overlapped for 1,545 ms, and none were active for 280 ms. This partition describes the network activity in a capture. It cannot identify a page’s critical rendering path or predict speedups.
+
+## What leaves the device
+
+A HAR can contain private URLs, authorization headers, cookies, form data and response bodies. **Keep the original private.** The viewer projects it onto a small allowlist. It makes no application network requests and has no persistent session. Loading the hosted demo contacts GitHub Pages. Use a trusted offline copy for sensitive captures.
+
+| Export | Included |
+| --- | --- |
+| Markdown / counts JSON | Aggregate occupancy, counts, timing coverage, p95 wait and errors |
+| Static HTML | Totals plus the 300 longest requests in start order. Opens without JavaScript, external files or fonts. |
+| Portable JSON | All valid records with relative timing, type, status family, temporary site group, timing quality and original entry number. Reopen in Silhouette. |
+
+No raw URL, hostname, IP address, method string, headers, cookies, absolute time, request or response body, custom labels, comments or filenames are copied. Reports cover the whole capture regardless of filters. **Timing patterns, grouping and counts can still be identifying.** This reduces disclosure and cannot guarantee anonymity. See the [portable format and checks](./docs/format.md).
+
+## Check a performance budget
+
+Use Node.js 22+ from this directory. There are no runtime packages.
+
+```sh
+node silhouette.cjs examples/demo.har
+node silhouette.cjs examples/demo.har --format markdown --max-wait 750 --max-errors 1 --strict
+node silhouette.cjs examples/demo.har --format html > demo-report.html
+node silhouette.cjs examples/demo.har --format json > timing-only.json
+node silhouette.cjs timing-only.json --format markdown --zh
+```
+
+Use a new destination for shell redirection. The shell opens it before Node starts. The command defaults to aggregate JSON. Check failures return **1** and still emit a report. Invalid inputs return **2**. A successful run returns **0**. A missing measurement cannot pass the corresponding wait or error check. `--strict` also fails on any skipped entry, partial or inconsistent timing, or unknown status group.
+
+## Measurement choices
+
+- Accepts UTF-8 HAR JSON or a portable report up to 32 MiB, 10,000 records and 24 hours. Requires a timestamp with zone and finite, non-negative `time`. Entries lacking either are counted and skipped. A capture needs at least one usable record.
+- Start times resolve to milliseconds. Durations are rounded to whole milliseconds. Intervals are half-open. Simultaneous starts and ends cannot create a false concurrency peak. The mini-chart shows the maximum concurrency per horizontal bin.
+- [HAR 1.2](https://github.com/ahmadnassri/har-spec/blob/master/versions/1.2.md) already includes TLS in `connect`. The app rounds cumulative phase boundaries. Unattributed time goes to **Other**. A significant overrun marks the whole duration as inconsistent. The p95 uses the nearest rank among measured waits only.
+- Site numbers are local to one capture. The tool does not join sessions, replay requests, inspect payloads or contact a recorded endpoint.
+
+## Develop
+
+Edit the files under [src](./src/). The HTML, CLI and reports use the same projection and timeline analysis.
+
+```sh
+node build.cjs
+node build.cjs --check
+node --test core.test.cjs cli.test.cjs
+```
+
+The suite checks 800 generated timelines against an independent millisecond counter, validates portable reports, and plants synthetic markers in private fields. The optional [browser test](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed, optionally setting `CHROMIUM_PATH`. It serves the release from memory and fails on unexpected requests.
+
+[MIT](./LICENSE) · [Contributing](./CONTRIBUTING.md)
