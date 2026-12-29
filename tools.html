@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Find DamienHarry’s open-source tools by task or file format. Try Jupyter notebook diffs, bilingual subtitle alignment and chat archive search. Browse in English or Chinese.">
+<meta name="description" content="Find DamienHarry’s open-source tools by task or file format. Compare CSVs by key, inspect HAR timing, align subtitles and review notebook changes. Browse in English or Chinese.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Tool finder · DamienHarry 开源工具索引</title>
@@ -28,11 +28,11 @@ nav a{text-decoration:none}
 .brand{font-weight:670;letter-spacing:-.4px;color:var(--fg);font-size:18px;gap:10px}
 .brand svg{display:block}
 .meta{font-size:14px;gap:22px}
-.hero{padding:42px 0 28px}
+.hero{padding:28px 0 21px}
 h1,h2,p{margin:0}
-h1{font-size:clamp(32px,4.8vw,53px);line-height:1.16;letter-spacing:-.048em;font-weight:680;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.16;letter-spacing:-.048em;font-weight:680;text-wrap:balance}
 :lang(zh) h1{letter-spacing:-.02em}
-.hero p{font-size:16px;color:var(--muted);max-width:73ch;margin-top:12px}
+.hero p{font-size:16px;color:var(--muted);max-width:86ch;margin-top:9px}
 .find{display:flex;gap:13px;align-items:center}
 .search{border:1px solid #a9bfbb;border-radius:12px;padding:0 14px 0 18px;box-shadow:0 2px 4px #16372f08;background:#fff;display:flex;gap:12px;align-items:center;flex:1;min-width:0}
 .search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
@@ -45,7 +45,7 @@ kbd{border:1px solid var(--rule);font:14px var(--mono);padding:2px 7px;color:var
 .filters button{border:1px solid transparent;background:transparent;border-radius:40px;font-weight:550;padding:7px 14px;min-height:38px;color:#3f5355}
 .filters button:hover{background:white;border-color:var(--rule)}
 .filters button[aria-pressed=true]{background:#173b38;color:#fff}
-.stats{border-top:1px solid var(--rule);margin:23px 0 16px;padding-top:15px;min-height:46px;color:var(--muted);font-size:14px}
+.stats{border-top:1px solid var(--rule);margin:13px 0 11px;padding-top:9px;min-height:38px;color:var(--muted);font-size:14px}
 .text{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:var(--green);min-height:30px;padding:2px 0}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 article{padding:21px 22px 17px;border:1px solid var(--rule);border-radius:16px;background:#fff;display:flex;flex-direction:column;box-shadow:0 2px 2px #1c352903;min-width:0}
@@ -60,7 +60,7 @@ article.feature{border-color:#a4cabe}
 article h2{line-height:1.32;font-size:20px;font-weight:670;letter-spacing:-.03em;overflow-wrap:anywhere}
 article h2 a{color:var(--fg);text-decoration:none}
 article h2 a:hover{text-decoration:underline}
-article p{font-size:15px;color:var(--muted);margin:9px 0 21px;overflow-wrap:anywhere}
+article p{font-size:15px;color:var(--muted);margin:7px 0 16px;overflow-wrap:anywhere}
 .actions{border-top:1px solid #e0e9e6;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:auto;padding-top:15px}
 .actions a{font-size:14px;font-weight:590;display:inline-flex;align-items:center;min-height:36px}
 .actions .go{background:var(--green);padding:6px 14px;border-radius:8px;text-decoration:none;color:white}
@@ -83,12 +83,62 @@ footer p{max-width:88ch}
 .filters{margin-top:12px}.filters button{font-size:14px;min-height:37px;padding:6px 9px}
 .stats{margin:12px 0 10px;padding-top:10px}.info{margin-bottom:9px}article p{margin-bottom:14px}.actions{gap:12px;padding-top:12px}.actions a{min-height:40px}
 }
+#route{padding:13px 15px;border-radius:12px;margin-top:12px;background:#f1f5f0;border:1px dashed #becdc5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#route p{color:#425955;font-size:13px;flex:1;min-width:min(220px,100%)}
+#pick{color:var(--green);font-weight:600;padding:6px 12px;min-height:36px}
+#formats{gap:6px}
+#formats button{background:transparent;border:1px solid #bccfc8;min-height:32px;border-radius:7px;font:600 13px var(--mono);padding:5px 9px;color:#35534d}
+#formats button:hover{background:white}
+#formats button[aria-pressed=true]{background:#173b38;color:white;border-color:#173b38}
+body.drag #route{background:#def5e6;border-color:#005750;outline:3px solid #549a87}
+#fileState{flex-basis:100%;font-size:14px;color:#21473c;overflow-wrap:anywhere}
+#clearFormats{margin-left:10px;font-size:14px}
+.cover{display:block;border-radius:10px;overflow:hidden;margin:0 0 14px}
+.cover svg{width:100%;height:auto;display:block}
+article.feature{border-color:#cadad5}
+article.feature .actions{gap:11px}
+article.feature .actions a{font-size:13.5px}
+article.feature .actions .go{padding-inline:12px}
+article.feature .info{margin-bottom:12px}
+#tools article .actions a{overflow-wrap:anywhere}
+.actions .version{font-size:12px;font-weight:500;text-decoration:none;border-bottom:1px dotted currentColor;min-height:0}
+@media(max-width:690px){#route{padding:10px 12px;gap:8px}#route p{min-width:150px}#formats{gap:6px}#formats button{min-height:36px}.filters{margin-top:10px}.cover{margin-bottom:13px}}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--fg:#e9f1ee;--muted:#b1c7bf;--green:#85dcc9;--rule:#344d47;--mint:#123b32}
+body{background:#101a19}
+button,select,input,header,article,.search,.empty{background:#172625}
+button,select,.search{border-color:#46645c}
+button:hover,select:hover,.filters button:hover,#formats button:hover{background:#203830}
+.filters button,.actions a:last-child,#formats button,#route p,#fileState{color:#bfd6ce}
+article.feature{border-color:#4a6e62}
+#route,#formats button{border-color:#405f55}
+#route{background:#152421}
+body.drag #route{background:#274a3e}
+.filters button[aria-pressed=true],#formats button[aria-pressed=true],.actions .go{background:#83d9c7;color:#092824}
+.actions .go:hover{background:#ade9d9}
+.search input::placeholder{color:#a8bfb7}
+.flag{background:#234c3a}.actions{border-color:var(--rule)}
+}
+@media(min-width:1021px) and (max-height:850px){
+nav{min-height:55px}.hero{padding:18px 0 14px}.hero h1{font-size:38px}.hero p{font-size:15px;margin-top:6px}
+#route{padding:8px 12px;margin-top:9px}.filters{margin-top:9px}
+.stats{margin:8px 0;padding-top:6px;min-height:31px}.search input{height:47px}#mode{min-height:49px}
+article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin-bottom:8px}.actions{padding-top:11px}
+}
+@media(max-width:690px){
+.hero{padding:18px 0 14px}.hero p{margin-top:6px;font-size:14px}
+#route{margin-top:9px}#route p{font-size:12px;min-width:115px}
+#formats{width:100%;flex-wrap:nowrap;overflow:auto;padding:3px;gap:5px}
+#formats button{font-size:12px;padding:5px 7px;min-height:33px;flex:1}
+.filters{flex-wrap:nowrap;overflow:auto;padding:4px 3px;margin:7px -3px 0}.filters button{flex-shrink:0}
+.stats{font-size:13px;margin-top:5px;gap:5px}
+}
 </style>
 </head>
 <body>
 <header><nav class="frame row">
 <a class="brand row" href="https://github.com/DamienHarry"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#005750"/><path d="M10 11H30M10 20H26M10 29H21" stroke="white" stroke-width="4"/></svg>DamienHarry</a>
-<div class="row meta"><a id="guide" href="https://github.com/DamienHarry/DamienHarry">GitHub ↗</a><button id="lang" type="button">中文</button></div>
+<div class="row meta"><a id="guide" href="https://github.com/DamienHarry/DamienHarry">GitHub</a><button id="lang" type="button">中文</button></div>
 </nav></header>
 <main class="frame">
 <section class="hero"><h1 id="intro">Find a tool for your task</h1>
@@ -98,21 +148,75 @@ footer p{max-width:88ch}
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search tools" maxlength="160" placeholder="Search for SRT, notebook, citations…"><kbd aria-hidden="true">/</kbd></label>
 <select id="mode" aria-label="Access"><option value="any">All formats</option><option value="browser">Online demos</option><option value="offline">Single HTML download</option></select>
 </div>
+<section id="route" aria-label="Find by file type">
+<input id="names" type="file" multiple hidden>
+<button id="pick" type="button"></button>
+<p id="fileNote"></p>
+<div id="formats" class="row"></div>
+<div id="fileState" role="status" hidden><span id="routing"></span><button id="clearFormats" type="button" class="text"></button></div>
+</section>
 <div class="filters" id="chips" role="group" aria-label="Category"></div>
 <div class="row balance stats"><div role="status" id="summary" aria-live="polite"></div><button id="reset" type="button" class="text">Clear filters</button></div>
 <section class="grid" id="tools" aria-label="Tools"></section>
 <section class="empty" id="empty" hidden><h2 id="missing"></h2><p id="suggest"></p><button type="button" id="again"></button></section>
-<footer class="row balance"><p id="note"></p><a href="https://github.com/DamienHarry/DamienHarry/issues" id="feedback">Suggest a correction ↗</a></footer>
+<footer class="row balance"><p id="note"></p><a href="https://github.com/DamienHarry/DamienHarry/issues" id="feedback">Suggest a correction</a></footer>
 </main>
+<template id="art-rowtrail">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#103e35"/>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#b6d8cd">
+    <text x="17" y="23">sku</text><text x="151" y="23">stock</text><text x="226" y="23">price</text>
+    <path stroke="#396458" d="M16 33h280M16 72h280M137 12v90M211 12v90"/>
+    <text x="17" y="57" fill="#e1f4eb">#3  RB-408</text><text x="151" y="57" fill="#ffc7ac">20</text><text x="226" y="57" fill="#ffc7ac">189.00</text>
+    <rect x="141" y="77" width="65" height="26" rx="5" fill="#286148"/><rect x="216" y="77" width="80" height="26" rx="5" fill="#286148"/>
+    <text x="17" y="94" fill="#e1f4eb">#2  RB-408</text><text x="151" y="94" font-weight="bold" fill="#bef8af">8</text><text x="226" y="94" font-weight="bold" fill="#bef8af">169.00</text>
+    <path stroke="#ffcb90" d="M149 53h17m57 0h44"/>
+  </g>
+</svg>
+</template>
+<template id="art-har-silhouette">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#152643"/>
+  <path stroke="#344867" d="M14 28h284M14 32v69M64 32v69M114 32v69M164 32v69M214 32v69M264 32v69"/>
+  <path d="M140 28h28v74h-28z" fill="#f2c26e" opacity=".15"/>
+  <path stroke="#edc46f" d="M140 28v74m28-74v74" stroke-dasharray="3 4"/>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#bdd4ed">
+    <text x="14" y="19">0 ms</text><text x="154" y="19" fill="#ffd782" text-anchor="middle">280 ms</text><text x="298" y="19" text-anchor="end">2.84 s</text>
+  </g>
+  <g stroke-width="5" stroke-linecap="round">
+    <path d="M16 39h39M42 50h28M54 61h53M56 72h73M79 83h27M105 94h33" stroke="#7cdddb"/>
+    <path d="M170 39h80M231 54h50M238 67h52M259 80h22M267 94h29" stroke="#a9a1ff"/>
+  </g>
+</svg>
+</template>
+<template id="art-chat-export-branch-reader">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#37294a"/>
+  <g stroke="#c0aedb" stroke-width="2" fill="none">
+    <path d="M25 57h82c18 0 17-25 37-25h20M107 57c18 0 17 25 37 25h20"/>
+  </g>
+  <g fill="#cfc1ef" stroke="#37294a" stroke-width="3">
+    <circle cx="25" cy="57" r="7"/><circle cx="65" cy="57" r="7"/><circle cx="105" cy="57" r="7"/>
+    <circle cx="164" cy="32" r="7"/><circle cx="164" cy="82" r="7" fill="#ffce72"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="14" font-weight="600">
+    <text x="182" y="37" fill="#efe6ff">Pine Valley</text>
+    <rect x="178" y="67" width="107" height="30" rx="6" fill="#ffdb91"/>
+    <text x="188" y="87" fill="#3e2d32">Lantern Bay</text>
+  </g>
+</svg>
+</template>
 <script id="catalog">
 const collection=[
   // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
-  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Find a different ChatGPT answer in exported JSON and save one conversation path.","在 ChatGPT 对话 JSON 中搜到另一条回答，单独导出这条分支。","conversation history chat archive markdown md txt export 对话 跨分支 导出 对话记录 聊天记录 分卷 备份","v1.0.0"],
-  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Combine two subtitle tracks even when their lines break at different times.","两种语言分句不同也能合并。用双点校准偏移和漂移，再导出双语字幕。","srt webvtt vtt align merge sync subtitles 字幕合并 时间轴 校准 中英","v1.0.0"],
-  ["code","ipynb-diff-desk","Notebook Diff Desk","Review Jupyter source edits and moved cells without comparing outputs.","对比两份 Jupyter 笔记本，跳过运行输出，找出改写和移动的单元格。","ipynb notebook diff compare code review 代码审查 笔记本比较 差异","v1.0.0"],
+  ["code","@rowtrail","RowTrail","Compare two CSVs by key. Find changed cells even after a sort and set duplicate IDs aside.","按主键比较两个 CSV，排序后仍能定位改动，重复编号单独列出。","csv tsv diff spreadsheet comparison rows keys merge join 表格对比 数据差异 对账 主键 复合键 排序","demo"],
+  ["code","@har-silhouette","HAR Silhouette","See when requests ran alone or overlapped. Export a timing report without URLs, headers or bodies.","找出请求重叠和网络空档，生成不含网址、请求头及正文的时间报告。","har network waterfall performance browser timing trace chrome devtools 性能 网络 瀑布图 请求 报告 隐私","demo"],
+  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare alternate ChatGPT answers side by side and export a single path from your JSON archive.","跨分支搜索 ChatGPT 导出的 JSON，并排比较不同回答，单独保存所选路径。","conversation history chat archive markdown md txt export 对话 跨分支 导出 对话记录 聊天记录 分卷 备份","v1.0.0"],
+  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Estimate the timing offset, fix drift and merge two subtitle tracks into SRT or WebVTT.","估算时间偏移，用双点校准漂移。分句不同也能合并双语字幕。","srt webvtt vtt align merge sync subtitles 字幕合并 时间轴 校准 中英","v1.0.0"],
+  ["code","ipynb-diff-desk","Notebook Diff Desk","Review Jupyter source, locate moves and export a Markdown checklist without the code.","对比 Jupyter 笔记本、搜索改动，导出不含源码的审阅清单。","ipynb notebook diff compare code review 代码审查 笔记本比较 差异","v1.0.0"],
   ["research","phase-loom","Phase Loom","Compare three numerical methods with an exact spring model.","用弹簧解析解检验三种数值积分方法，观察相图与能量漂移。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
   ["ai","duet-evidence","Duet Evidence","Check citations and quotations in two model drafts against one source packet.","用同一份资料核对两份模型草稿的来源编号和直接引文。","deepseek kimi llm evidence quotes citations python 引用 引文 证据核查"],
-  ["code","json-pointer-diff","JSON Pointer Diff","Compare JSON values and recover their paths, including escaped keys.","比较两份 JSON，根据路径找到不同的值，也支持转义键名。","compare diff path 比较 数据差异","demo"],
+  ["code","json-pointer-diff","JSON Pointer Diff","Compare JSON values and export a JSON Patch or its inverse, including escaped keys.","比较 JSON 值，生成正向和撤销补丁，支持带转义字符的路径。","compare diff path 比较 数据差异","demo"],
   ["media","subtitle-offset-studio","Subtitle Offset Studio","Shift one subtitle track and trim cues crossing zero.","整体平移一条字幕轨，裁掉超出时间零点的部分。","srt webvtt vtt delay sync subtitle subtitles timing 偏移 延迟","demo"],
   ["code","csv-markdown-workbench","CSV Markdown Workbench","Convert comma- or tab-separated data into a GitHub Markdown table.","把 CSV 或 TSV 数据整理成 GitHub Markdown 表格。","csv tsv md table 转换 表格","demo"],
   ["ai","llm-stream-inspector","LLM Stream Inspector","Read a server-sent event stream and reconstruct the assistant’s text.","检查服务器发送的事件流，把分段返回的模型回答还原为文本。","sse events streaming chat 流式响应 大模型","demo"],
@@ -135,11 +239,12 @@ const collection=[
   ["research","strain-ledger","Strain Ledger","Find out-of-order tensile measurements while preserving source order.","保留原始数据顺序，查找错序的拉伸试验测量点。","strain stress material tensile 应力 应变"],
   ["research","quadrat-lens","Quadrat Lens","Compare species richness across two sampling designs.","比较两种采样方案下的物种丰富度。","species sampling ecology biodiversity 生态 采样 多样性"],
   ["study","rehearsal-delta","Rehearsal Delta","Find moved, added and removed rehearsals in calendar exports.","对比两次日历导出，找出改期、新增和取消的排练。","calendar diff rehearsal schedule 日程 比较"],
-  ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes 知识图谱"],
+  ["ai","antigravity-family-pulse","Antigravity Family Pulse","Explore a simulated usage dashboard in a community fork of xy-tuoren/agy-family.","星衡手机看板演示，使用虚构数据。基于 xy-tuoren/agy-family 的社区分支。","quota dashboard preview family usage mobile simulator 星衡 家庭组 用量 看板","demo"],
+  ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes markdown md 知识图谱 学习清单","demo"],
   ["ai","deep-brain-research","Deep Brain Research","Find papers with Crossref and review an evidence packet with two models.","用 Crossref 检索论文，交给两个模型分别审阅证据。","research paper models citations llm 文献 大模型 引用"],
   ["media","@vscode-video-margins","Video Margins","Attach notes to local video timestamps inside VS Code.","在 VS Code 中按本地视频时间点记录笔记。","vscode editor video notes 注释 时间戳"],
   ["research","@matrix-witness","Matrix Witness","Solve exact linear systems and inspect certificates of inconsistency.","精确求解线性方程组，查看方程组无解的证明。","algebra matrix rational 线性代数 矩阵"],
-  ["research","@alloy-tie-line-audit","Alloy Tie-Line Audit","Calculate phase fractions with bounds on diagram reading error.","从相图估算相分数和读图误差范围。","alloy materials lever rule 材料 杠杆定律 合金"],
+  ["research","@alloy-tie-line-audit","Alloy Tie-Line Audit","Calculate phase fractions with bounds on diagram reading error.","从相图估算相分数和读图误差范围。","alloy materials lever rule 材料 杠杆定律 合金","demo"],
   ["code","@cc-switch-inventory","CC Switch Provider Inventory","Compare provider counts in local CC Switch configuration snapshots.","比较本地 CC Switch 配置快照里的服务提供商数量。","config snapshots inventory 配置对比"],
   ["research","@transect-diversity","Transect Diversity","Compare sampling effort and dissimilarity across communities.","比较不同群落的采样力度与群落差异。","ecology samples biodiversity 多样性 生态"],
   ["data","@close-to-close-audit","Close-to-Close Audit","Check when a historical trading signal first became actionable.","核对历史信号最早能在哪个交易时点执行。","historical time series timing price 回测 时间序列"]
@@ -159,18 +264,63 @@ function prepare(row,position){
   const embedded=id.startsWith("@");
   const slug=embedded?id.slice(1):id;
   const repo="https://github.com/DamienHarry/"+(embedded?"DamienHarry/tree/main/projects/":"")+slug;
-  const live=version&&!embedded?"https://damienharry.github.io/"+slug+"/":"";
+  if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
+  const live=version?"https://damienharry.github.io/"+(embedded?"DamienHarry/projects/":"")+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
-  const file=release?repo+"/releases/download/"+version+"/"+slug+".html":"";
+  const file=release?repo+"/releases/download/"+version+"/"+slug+".html":embedded&&live?live+"index.html":"";
   const index=normalize([slug,name,en,cn,terms,...categories[section]].join(" "));
-  return {section,id,name,en,cn,position,embedded,repo,live,release,file,index};
+  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,index,version};
 }
 function normalize(value) {
   return String(value).normalize("NFKC").toLowerCase().replace(/[-_./\s]+/g," ").trim();
 }
 const catalog=collection.map(prepare);
 
-const shortTags=new Set(["ai","diff","csv","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
+// Only these public type labels are retained. Never store user filenames.
+const formats={
+  csv:["@rowtrail","csv-markdown-workbench","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform"],
+  tsv:["@rowtrail","csv-markdown-workbench"],
+  har:["@har-silhouette"],
+  ipynb:["ipynb-diff-desk","notebook-output-cleaner"],
+  srt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor","cutline-conform"],
+  vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
+  ics:["rehearsal-delta"],
+  chat:["chat-export-branch-reader","json-pointer-diff"],
+  json:["json-pointer-diff","chat-export-branch-reader","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory"],
+  sse:["llm-stream-inspector","streamloom"],
+  md:["fieldatlas","@physics-notebook-atlas"]
+};
+function classify(name){
+  const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(base.endsWith(".har.json"))return "har";
+  if(/^conversations?(?:[-_][\d]+)?\.json$/.test(base))return "chat";
+  const dot=base.lastIndexOf(".");
+  if(dot<0)return null;
+  const key=base.slice(dot+1);
+  if(key==="webvtt")return "vtt";
+  if(key==="markdown")return "md";
+  if(key==="chat"||!Object.hasOwn(formats,key))return null;
+  return key;
+}
+function inspectNames(files){
+  const types=new Set();
+  let unknown=0;
+  for(let i=0;i<Math.min(files.length,64);i++) {
+    const key=classify(files[i].name);
+    if(key)types.add(key);else unknown++;
+  }
+  return {types:[...types],unknown,extra:Math.max(0,files.length-64)};
+}
+function rankFormats(list,types) {
+  const selected=[...new Set(types)].filter(key=>Object.hasOwn(formats,key));
+  if(!selected.length)return list;
+  const score=new Map();
+  for(const key of selected)formats[key].forEach((id,i)=>{
+    score.set(id,(score.get(id)||0)+1000-i);
+  });
+  return list.filter(p=>score.has(p.id)).sort((a,b)=>score.get(b.id)-score.get(a.id));
+}
+const shortTags=new Set(["har","ai","diff","csv","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
 function search(text,section="all",kind="any"){
   const phrase=normalize(text);
   const terms=phrase.split(" ").filter(Boolean);
@@ -194,6 +344,7 @@ const $=id=>document.getElementById(id);
 let zh=/^zh/i.test(navigator.language);
 let {section,kind}=readFilter(location.hash);
 const label=(en,cn)=>zh?cn:en;
+let routing=null;
 const icons={
   ai:"M4 4h16v12H9l-5 4V4Zm4 4h8M8 12h5",
   media:"M3 5h18v14H3zM6 12h3m3 0h5M6 15h10",
@@ -224,6 +375,12 @@ function link(href,txt,item,cls){
 }
 function card(p){
   const outer=el("article",p.file?"feature":"");
+  const art=document.getElementById("art-"+p.slug);
+  if(art&&p.live){
+    const cover=link(p.live,label("Open example","打开示例"),p,"cover");
+    cover.replaceChildren(art.content.cloneNode(true));cover.tabIndex=-1;cover.setAttribute("aria-hidden","true");
+    outer.append(cover);
+  }
   const info=el("div","info");
   info.append(icon(p.section),el("span",null,categories[p.section][+zh]));
   if(p.file)info.append(el("span","flag",label("Offline HTML","单文件离线版")));
@@ -231,21 +388,38 @@ function card(p){
   const title=el("a",null,p.name);title.href=p.repo;h2.append(title);
   const links=el("div","actions");
   if(p.live)links.append(link(p.live,label("Try demo","试用"),p,"go"));
-  if(p.file)links.append(link(p.file,label("↓ HTML","↓ 下载"),p));
-  if(p.release)links.append(link(p.release,label("Release","版本"),p));
+  if(p.file){
+    const title=p.release?"↓ "+p.version+" HTML":label("↓ HTML","↓ 下载");
+    const download=link(p.file,title,p);
+    if(p.embedded)download.download=p.slug+".html";
+    links.append(download);
+  }
+  if(p.release)links.append(link(p.release,label("Notes","说明"),p,"version"));
   if(!p.live)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
-  links.append(link(p.repo,label("Source ↗","源码 ↗"),p));
+  links.append(link(p.repo,label("Source","源码"),p));
   outer.append(info,h2,el("p",null,zh?p.cn:p.en),links);return outer;
 }
 function draw(){
-  const records=search($("q").value,section,kind);
+  const types=routing?.types||[];
+  let records=rankFormats(search($("q").value,section,kind),types);
+  if(routing&&!types.length)records=[];
+  for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
+  $("fileState").hidden=!routing;
+  if(routing){
+    const selected=types.map(key=>key==="chat"?label("Chat JSON","对话 JSON"):key.toUpperCase());
+    const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
+    if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
+    if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));
+    if(selected.length)details.push(label("Possible tools by format. Check each input schema.","按格式推荐，请核对各工具的输入要求。"));
+    $("routing").textContent=details.join(" · ");
+  }else $("routing").textContent="";
   const total=records.length, examples=records.filter(p=>p.live).length, files=records.filter(p=>p.file).length;
   $("summary").textContent=zh?
     "匹配 "+total+" / "+catalog.length+" 项  ·  "+examples+" 个演示  ·  "+files+" 个离线版":
     total+" of "+catalog.length+" tools  ·  "+examples+(examples===1?" demo":" demos")+"  ·  "+files+(files===1?" download":" downloads");
   $("mode").value=kind;
   for(const b of $("chips").children)b.setAttribute("aria-pressed",String(b.dataset.id===section));
-  $("reset").hidden=section==="all"&&kind==="any"&&!$("q").value;
+  $("reset").hidden=section==="all"&&kind==="any"&&!$("q").value&&!routing;
   $("empty").hidden=total>0;
   $("tools").replaceChildren(...records.map(card));
 }
@@ -256,13 +430,17 @@ function choose(cat,mode){
   draw();
 }
 function reset(){
-  $("q").value="";choose("all","any");$("q").focus();
+  routing=null;$("q").value="";choose("all","any");$("q").focus();
 }
 function translate(){
   document.documentElement.lang=zh?"zh":"en";
   $("lang").textContent=label("中文","English");
   $("intro").textContent=label("Find a tool for your task","按用途查找开源工具");
-  $("desc").textContent=label("Search by task or file type. Try a browser demo, download a single HTML file or read the source on GitHub.","输入用途或文件格式，例如“双语字幕”“引用”或“ipynb”。可在线试用、下载离线版，或在 GitHub 上查看源码。");
+  $("desc").textContent=label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
+  $("route").setAttribute("aria-label",label("Find by file type","按文件类型查找"));
+  $("pick").textContent=label("Match files…","按文件匹配…");
+  $("fileNote").textContent=label("Drop files to match by name only. No contents read or uploaded.","按文件名推荐工具，不读取或上传内容。");
+  $("clearFormats").textContent=label("Clear file types","清除文件类型");
   $("q").placeholder=label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");
   $("q").setAttribute("aria-label",label("Search tools","搜索工具"));
   $("mode").setAttribute("aria-label",label("Access","使用方式"));
@@ -278,10 +456,35 @@ function translate(){
   $("missing").textContent=label("No matching tools","没有匹配的工具");
   $("suggest").textContent=label("Try a shorter term or remove a filter.","试试更短的词，或清除使用方式和分类筛选。");
   $("again").textContent=label("Show all tools","查看全部工具");
-  $("note").textContent=label("Search runs in this tab. Bookmarks keep the category and format only. Open downloaded HTML files in a browser. See each repository for setup and limitations.","搜索词只在当前页面使用。书签保留分类和使用方式。下载的 HTML 用浏览器打开，具体用法与限制见各项目说明。");
-  $("feedback").textContent=label("Suggest a correction ↗","反馈问题 ↗");
+  $("note").textContent=label("Search and file matching stay in this tab. Bookmarks keep category and access only. For the latest version of a tagged download, choose Save app in its demo.","搜索和文件匹配均在本页进行。书签仅保留类别和使用方式。标有版本号的下载为存档版，如需最新版请打开示例并选择「离线版」。");
+  $("feedback").textContent=label("Suggest a correction","反馈问题");
   draw();
 }
+function matchFiles(files){
+  if(!files?.length)return;
+  routing=inspectNames(files);
+  $("q").value="";choose("all","any");
+}
+$("names").onchange=()=>{matchFiles($("names").files);$("names").value="";};
+$("pick").onclick=()=>$("names").click();
+$("clearFormats").onclick=()=>{routing=null;draw();$("pick").focus();};
+for(const type of ["csv","har","ipynb","srt","json","ics"]){
+  const b=el("button",null,"."+type);b.dataset.type=type;b.type="button";
+  b.onclick=()=>{
+    if(routing?.types.length===1&&routing.types[0]===type){routing=null;draw();}
+    else matchFiles([{name:"."+type}]);
+  };
+  $("formats").append(b);
+}
+document.addEventListener("dragover",e=>{
+  if(e.dataTransfer?.types.includes("Files")){e.preventDefault();document.body.classList.add("drag");}
+});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("drag");});
+document.addEventListener("drop",e=>{
+  document.body.classList.remove("drag");
+  if(!e.dataTransfer?.types.includes("Files"))return;
+  e.preventDefault();matchFiles(e.dataTransfer.files);
+});
 $("q").oninput=draw;
 $("mode").onchange=()=>choose(section,$("mode").value);
 $("lang").onclick=()=>{zh=!zh;translate();};

@@ -8,8 +8,8 @@ const vm=require("node:vm");
 const html=readFileSync(join(__dirname,"tools.html"),"utf8");
 const core=html.split('<script id="catalog">')[1].split("</script>")[0];
 new vm.Script(html.split("<script>")[1].split("</script>")[0]);
-const {catalog,categories,readFilter,prepare,search}=vm.runInNewContext(
-  core+";({catalog,categories,readFilter,prepare,search})"
+const {catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats}=vm.runInNewContext(
+  core+";({catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats})"
 );
 const ids=(...args)=>Array.from(search(...args),entry=>entry.id);
 test("catalog entries are unique and usable in both languages",()=>{
@@ -25,6 +25,17 @@ test("catalog entries are unique and usable in both languages",()=>{
 test("only project or repository links are generated",()=>{
   for(const p of catalog){
     assert.match(p.repo,/^https:\/\/github\.com\/DamienHarry\/(DamienHarry\/tree\/main\/projects\/)?[a-z0-9-]+$/);
+    if(p.embedded) {
+      assert.equal(p.repo,"https://github.com/DamienHarry/DamienHarry/tree/main/projects/"+p.id.slice(1));
+      assert.ok(readFileSync(join(__dirname,"projects",p.id.slice(1),"README.md"),"utf8").trim());
+      if(p.live){
+        assert.equal(p.live,"https://damienharry.github.io/DamienHarry/projects/"+p.id.slice(1)+"/");
+        assert.equal(p.file,p.live+"index.html");
+        assert.equal(p.release,"");
+        assert.ok(readFileSync(join(__dirname,"projects",p.id.slice(1),"index.html"),"utf8").includes("<html"));
+      } else assert.equal(p.file,"");
+      continue;
+    }
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+p.id+"/");
     if(p.file){
       assert.ok(p.live);
@@ -73,4 +84,54 @@ test("all labels and controls have corresponding unique HTML IDs",()=>{
   const seen=new Set(ids);
   assert.equal(ids.length,seen.size);
   for(const [,key] of html.matchAll(/\$\("([^"]+)"\)/g))assert.ok(seen.has(key),key);
+});
+
+test("extension and export-name recognition never depends on file contents",()=>{
+  const samples={
+    "report.HAR":"har","private.HAR.JSON":"har","Ｃ：＼数据．ＣＳＶ":"csv",
+    "conversations-004.json":"chat","CONVERSATION.JSON":"chat","conversations_1.json":"chat",
+    "archive.tsv":"tsv","实验.IPYNB":"ipynb",".vtt":"vtt","one.webvtt":"vtt","a.markdown":"md",
+    "folder.har/note.json":"json","report.csv.exe":null,"payload.__proto__":null,"abc.chat":null,
+    "capture.har.zip":null,"no suffix":null,"README":null
+  };
+  for(const [name,kind] of Object.entries(samples))assert.equal(classify(name),kind,name);
+  const files=Object.keys(samples).map(name=>new Proxy({name},{get(t,key){
+    if(key!=="name")throw Error("unexpected read of "+String(key));
+    return t.name;
+  }}));
+  const summary=inspectNames(files);
+  assert.equal(summary.unknown,6);
+  assert.deepEqual(Array.from(summary.types),["har","csv","chat","tsv","ipynb","vtt","md","json"]);
+  assert.doesNotMatch(JSON.stringify(summary),/private|report|数据|004/);
+  assert.equal(inspectNames(Array(71).fill({name:"test.csv"})).extra,7);
+});
+test("suggestions have real targets, favor multi-format matches and respect other filters",()=>{
+  for(const [key,values] of Object.entries(formats)){
+    assert.equal(new Set(values).size,values.length,key);
+    assert.deepEqual(Array.from(rankFormats(catalog,[key]),p=>p.id),Array.from(values));
+  }
+  const recommend=(keys,q="",group="all",where="any")=>Array.from(rankFormats(search(q,group,where),keys),p=>p.id);
+  assert.equal(recommend(["srt","vtt"])[0],"bilingual-subtitle-weaver");
+  assert.equal(recommend(["csv","tsv"])[0],"@rowtrail");
+  assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
+  assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
+  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail"]);
+  assert.deepEqual(recommend(["chat"],"","ai"),["chat-export-branch-reader"]);
+  assert.deepEqual(recommend(["har"],"","media"),[]);
+  assert.deepEqual(recommend(["unknown","constructor"]),ids(""));
+  assert.deepEqual(ids(".har"),["@har-silhouette"]);
+  assert.throws(()=>prepare(["code","@something","Name","Guide","简介","words","v1.0.0"]));
+});
+test("all file matches stay local and user strings stay out of navigation",()=>{
+  assert.match(html,/connect-src 'none'/);
+  assert.doesNotMatch(html,/new FileReader|\.arrayBuffer\s*\(|\.stream\s*\(|\.text\s*\(|localStorage|sessionStorage|indexedDB|innerHTML\s*=/);
+  for(const line of html.split("\n").filter(line=>/location\.(?:hash|href)\s*=[^=]/.test(line)))assert.ok(!/routing|q"\)|name|classify|file/.test(line));
+  assert.ok(catalog.find(p=>p.id==="antigravity-family-pulse").en.includes("fork"));
+  const liveFolders=catalog.filter(p=>p.embedded && p.live);
+  for(const tool of liveFolders){
+    const path=join(__dirname,"projects",tool.slug);
+    for(const filename of ["LICENSE","README.zh-CN.md","index.html","README.md"]){
+      assert.ok(readFileSync(join(path,filename),"utf8").trim());
+    }
+  }
 });
