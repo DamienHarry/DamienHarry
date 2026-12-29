@@ -14,6 +14,7 @@ ASSETS = {
     "maskpair": [],
     "phase-loom": ["orbit.js", "ui.js"],
     "streamloom": [],
+    "suite-delta": [],
 }
 
 
@@ -51,10 +52,11 @@ def check(name, raw):
         raise ValueError(f"{name} requires an external file")
     if "connect-src 'none'" not in raw and "default-src 'none'" not in raw:
         raise ValueError(f"{name} has no network policy")
-    if name=="maskpair":
+    if name in ("maskpair", "suite-delta"):
         code = re.search('<script id="runtime">(.*?)</script>', raw, re.S)
         if not code or content_hash(code[1]) not in raw.split("<title>")[0]:
-            raise ValueError("MaskPair script digest mismatch")
+            raise ValueError(f"{name} script digest mismatch")
+    if name=="maskpair":
         if "Copyright (c) 2025, Mapbox" not in raw or "ISC License" not in raw:
             raise ValueError("Keep the pixelmatch attribution in the app")
     if ASSETS[name]:

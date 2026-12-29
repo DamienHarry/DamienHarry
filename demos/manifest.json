@@ -23,5 +23,10 @@
     "source": "https://github.com/DamienHarry/streamloom",
     "html_sha256": "e15eb3fc4e0e64a634453d3f70ad802e2178920270eeea193ede458ab2467ea9",
     "license_sha256": "416044054ecbac6a6a5a1bc3bef8706a8326ddd264e5b9bfb7f8642a87d200fa"
+  },
+  "suite-delta": {
+    "source": "https://github.com/DamienHarry/suite-delta",
+    "html_sha256": "97418ae7c4fed7a844a5e1d3bbd346dadc3473cf06d1336b8968dbc306dc2b97",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   }
 }

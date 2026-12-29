@@ -83,6 +83,10 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="suite-delta":
+                assert tool.locator("#lost").inner_text()=="4"
+                tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()
+                assert tool.locator("#found").inner_text()=="1"
             if name in ("study-session-ledger", "physics-notebook-atlas"):
                 assert tool.locator("#temporary").is_visible()
             if name=="study-session-ledger":

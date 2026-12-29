@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GL1WOGoVXzWjVxxvF3k4YabxbXp0SIuq5Imc8uXxvo4='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Compare Playwright JSON reports. Find checks that disappeared, were skipped or became flaky while the pass count grew. Local analysis and aggregate exports.">
+<title>SuiteDelta · Playwright report comparison</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%234a34cc'/%3E%3Cpath d='M9 28 20 9l11 19H9Zm7-5h8' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>:root{--bg:#f5f6fa;--paper:#fff;--fg:#191932;--sub:#60647a;--rule:#e0e2ec;--purple:#5036c8;--wash:#f0edff;--rust:#ac3814;--peach:#fff0e8;--teal:#106650;--mint:#e1f7ee;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body.drag{outline:3px dashed var(--purple);outline-offset:-6px}
+svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3.2vw,38px);font-weight:685;letter-spacing:-.052em;line-height:1.2}
+h2{font-weight:655;font-size:18px;letter-spacing:-.025em;line-height:1.35}
+:lang(zh) h1,:lang(zh) h2{letter-spacing:0}
+p{color:var(--sub)}a{color:var(--purple);text-underline-offset:3px}
+button,input{color:inherit;background:#fff;font-family:inherit;font-weight:550;font-size:14px;line-height:1.4;padding:10px 15px;border:1px solid #d3d5df;border-radius:9px;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;min-height:38px}
+button:disabled{opacity:.52;cursor:default}
+button:hover:not(:disabled){border-color:#a0a1bd;background:#f9f9ff}
+button.primary{background:var(--purple);color:white;border-color:var(--purple);font-weight:650}
+button.primary:hover:not(:disabled){background:#4028ab;border-color:#4028ab}
+button.plain{background:none;border-color:transparent;padding:6px 9px;color:#555b73;min-height:33px;font-weight:550;font-size:13px}
+button.plain:hover:not(:disabled){background:var(--wash);color:var(--purple);border-color:transparent}
+button.icon{padding:8px;min-height:35px;min-width:35px}
+:focus-visible{outline:3px solid #6950e1;outline-offset:3px}
+.wrap{width:min(1180px,92%);margin:auto}
+.flex,.spread{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.spread{justify-content:space-between}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+nav{min-height:69px}
+.brand{gap:9px}.brand svg{width:35px;height:35px}
+.brand b{font-size:22px;font-weight:700;letter-spacing:-.95px}
+.brand span{font-size:12px;font-weight:570;color:var(--sub);border-left:1px solid var(--rule);padding-left:12px;margin-left:5px}
+.navLinks button{font-size:13px;padding:7px 11px;min-height:36px}
+.navLinks .icon{padding:6px 9px}
+.local{color:var(--sub);font-size:13px;margin-right:12px;gap:6px}
+.local svg{color:var(--teal)}
+.intro{padding:30px 0 22px;gap:16px}
+.intro p{margin-top:6px;font-size:15px}
+.sample,#found{display:inline-block;color:var(--purple);background:#ece8ff;font-weight:620;padding:4px 9px;border-radius:6px;font-size:12px}
+#alert,#notes{margin-bottom:17px;color:#82330f;background:#fff5e8;border:1px solid #f8d1a5;border-radius:10px;padding:11px 18px;font-size:14px}
+.report,.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;box-shadow:0 2px 5px #27204104,0 8px 22px #27204103;min-width:0}
+.sources{padding:11px 20px;border-bottom:1px solid var(--rule)}
+.controls{gap:9px}.controls .source{color:var(--sub);font-size:13px;border:0;padding:6px 8px;min-height:35px}
+.source svg{width:15px;height:15px}.source b{color:var(--fg);font-weight:615}
+#swap{background:var(--bg);padding:6px;min-height:32px;min-width:32px}
+#waiting{text-align:center;padding:50px 22px}#waiting p{margin-top:9px}
+#overview{display:grid;grid-template-columns:minmax(0,0.88fr) minmax(0,1.5fr);align-items:center;gap:35px;padding:23px 30px}
+.signal{padding-inline-end:4px}
+#headline{align-items:center;gap:15px;flex-wrap:nowrap}
+#lost{font-size:clamp(42px,5.2vw,62px);font-weight:650;letter-spacing:-.065em;color:var(--rust);line-height:1.1}
+[data-guard=kept] #lost{color:var(--teal)}
+#signalTitle{font-size:clamp(18px,1.9vw,23px);line-height:1.23;text-wrap:balance}
+#story{margin-top:9px;font-size:14px;max-width:43ch}
+#account{min-width:0;padding-left:6%;border-left:1px solid var(--rule)}
+.barRow{display:grid;align-items:center;grid-template-columns:64px minmax(0,1fr) min-content;gap:14px;font-size:13px;font-weight:550;margin-block:7px}
+.barRow b{font:600 15px var(--mono);text-align:end;min-width:2ch}
+.track{display:flex;overflow:hidden;background:#f2f3f8;min-height:25px;border-radius:5px}
+.piece{display:block;position:relative}
+.piece:after{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,transparent calc(100% - 2px),white calc(100% - 2px));background-size:var(--step,100%) 100%}
+#account .kept{background:#7264d1}#account .gained{background:#18a07a}#account .lost{background:#e86a3c}#account .duplicate{background:#7c859e}
+#key{margin:8px 0 0 72px;gap:2px 11px}
+button.legendItem{display:flex;gap:6px;font-size:13px;color:#474b62;padding:5px;min-height:31px;border:1px solid transparent;border-radius:7px}
+button.legendItem:hover{border-color:var(--rule)}
+.legendItem i{width:10px;height:10px;border-radius:3px}
+.legendItem[aria-pressed=true]{background:#f2f2f8;color:var(--fg)}
+#notes{margin:0 19px 17px;line-height:1.65}
+#notes p{color:inherit}
+#work{display:grid;grid-template-columns:minmax(410px,.91fr) minmax(0,1.32fr);gap:18px;margin-top:18px;align-items:start}
+.card{padding:18px 21px}
+.changes>p{margin:6px 0 14px;font-size:13px}
+#matrix{overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:auto;color:var(--fg)}
+th,td{padding:0;text-align:center}
+th{font-size:12px;color:#595e76;line-height:1.25;font-weight:580}
+thead th{padding:3px 3px 6px}th:first-child{text-align:left;padding-right:4px}
+td{background:#f5f6f9;height:42px;min-width:41px;border-radius:7px;color:#8188a1;font-family:var(--mono)}
+td button{font:650 15px var(--mono);width:100%;height:100%;border:1px solid transparent;border-radius:7px;padding:5px}
+td button.same{background:#ebe8ff;color:#4636b2}
+td button.loss{background:var(--peach);color:var(--rust)}
+td button.gain{background:var(--mint);color:var(--teal)}
+td button.movement{background:#e6eef9;color:#254a81}
+td button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+td button:focus-visible{outline-offset:-3px}
+#extra{display:flex;border-top:1px solid var(--rule);justify-content:space-around;margin-top:17px;padding:15px 0 0;gap:8px}
+#extra span{font-size:12px;color:var(--sub);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;justify-content:center}
+#extra b{font-size:17px;color:var(--fg);font-weight:630}
+
+#found{font-family:var(--mono);padding:2px 8px;font-size:13px}
+#names,#reset{color:var(--purple)}
+#filters{gap:7px;margin:14px 0}
+button.filter{font-size:13px;padding:7px 13px;min-height:34px;border-radius:30px;border-color:var(--rule);color:#42445b}
+button.filter[aria-pressed=true]{background:#252440;border-color:#252440;color:#fff}
+.tools{margin-bottom:10px}
+#query{flex:1 0 170px;min-width:0;padding:8px 13px;font-weight:400;background:#fafafe}
+#query::placeholder{color:var(--sub)}
+#active{background:var(--wash);color:var(--purple)}
+.case{border-top:1px solid #e9eaf1}
+.case summary{list-style:none;display:grid;align-items:center;gap:15px;grid-template-columns:minmax(0,1fr) max-content 15px;padding:13px 1px;cursor:pointer}
+.case summary::-webkit-details-marker{display:none}
+.case summary:hover{background:#fafafe}
+.caseName{min-width:0}
+.caseName>*{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;unicode-bidi:isolate}
+.caseName b{font-size:14px;font-weight:610}
+.caseName small{margin-top:3px;color:var(--sub);font:12px/1.5 var(--mono)}
+.case[open] .caseName>*{white-space:pre-wrap;overflow-wrap:anywhere}
+.route{gap:7px}
+.route i{font-size:16px;font-style:normal;color:var(--sub)}
+.pill,.attempt{display:inline-block;color:#4b5266;background:#edeff5;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.pill.pass,.attempt.passed{color:var(--teal);background:var(--mint)}
+.pill.unexpected,.pill.absent,.attempt.failed,.attempt.timedOut{color:var(--rust);background:var(--peach)}
+.pill.known,.pill.duplicate,.pill.unclear,.attempt.interrupted{color:#7242ae;background:var(--wash)}
+.pill.flaky{color:#805400;background:#fff1ce}
+.chevron{border:solid #6e7487;border-width:0 1.6px 1.6px 0;width:8px;height:8px;transform:translateY(-2px) rotate(45deg);justify-self:center}
+.case[open] .chevron{transform:translateY(2px) rotate(-135deg)}
+.history{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 15px}
+.side{min-width:0;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:13px}
+.side p{margin:5px 0 0;font-size:13px}
+.side p.where{font:12px/1.6 var(--mono);overflow-wrap:anywhere;unicode-bidi:isolate}
+.attempts{gap:5px;margin-top:8px}
+.empty{text-align:center;padding:36px 0;font-size:14px}
+#pager{margin-top:9px;gap:8px;font-size:13px}
+#pager button{font-size:13px;padding:7px 11px}
+footer{margin:20px auto 35px;font-size:13px}
+footer a{font-weight:600}
+dialog{color:var(--fg);border:1px solid var(--rule);border-radius:16px;padding:24px;max-width:min(530px,93%);max-height:90vh;box-shadow:0 18px 75px #20144933}
+dialog::backdrop{background:#130f2b60}
+#body p{font-size:14px;line-height:1.7;margin-top:14px}
+#body button{margin:18px 10px 0 0}
+@media(max-width:1120px){
+  .wrap{width:95%}
+  #work{grid-template-columns:minmax(350px,.87fr) minmax(0,1.29fr);gap:13px;margin-top:13px}
+  .card{padding:15px}#overview{gap:20px;padding:20px 22px}
+  #account{padding-left:4%}
+  .case summary{gap:10px}
+  #key{margin-left:0;gap:4px}
+  #extra span{gap:4px}
+}
+@media(max-width:925px){
+  #work{grid-template-columns:1fr}
+  .wrap{width:min(94%,770px)}
+  #overview{grid-template-columns:1fr;gap:17px}
+  #account{padding:0;border:0}
+  #story{max-width:100%}
+  .intro{padding:20px 0 17px;gap:14px}
+  .local{display:none}
+  #key{margin-left:69px}
+  .signal{padding:0}
+}
+@media(max-width:640px){
+  nav{min-height:58px}
+  .brand span{display:none}
+  .brand svg{width:29px;height:29px}
+  .brand b{font-size:20px}
+  .brand,.navLinks{gap:6px}
+  .navLinks button,.navLinks .icon{min-width:31px;min-height:33px;padding:5px 8px}
+  .intro p{font-size:14px}
+  .fileButtons{gap:8px;width:100%}
+  .fileButtons button{padding:10px 9px;flex:1 1 auto;font-size:13px;gap:5px}
+  .sources{padding:9px 12px;gap:4px}
+  .controls{gap:5px}
+  .controls .source{padding:4px;gap:5px}
+  #overview{padding:13px 16px 17px;gap:10px}
+  #headline{gap:11px}
+  #key{margin:4px 0 0;gap:0}
+  .legendItem i{width:9px;height:9px}
+  button.legendItem{padding:3px 6px;font-size:12px;gap:5px}
+  .barRow{grid-template-columns:54px minmax(0,1fr) min-content;gap:10px;font-size:12px}
+  .track{min-height:21px}
+  #notes{margin:0 11px 12px;padding:10px 13px;font-size:13px}
+  .card{padding:13px 14px}
+  table{border-spacing:3px}
+  td{min-width:36px;height:38px}
+  thead th{padding:3px 1px 5px}
+  th{font-size:11px}th:first-child{padding:0}
+  .case summary{grid-template-columns:minmax(0,1fr) 15px;gap:8px;padding:12px 0}
+  .caseName{grid-area:1 / 1 / 2 / 2}
+  .route{grid-area:2 / 1 / 3 / 2}
+  .chevron{grid-area:1 / 2 / 3 / 3}
+  .history{grid-template-columns:1fr;gap:6px}
+  #query{font-size:16px}
+  #filters{gap:6px;margin-top:10px}
+  button.filter{padding:6px 10px}
+  footer{margin-top:15px}
+}
+@media(max-width:389px){
+  .wrap{width:95%}nav{gap:4px}
+  .brand{gap:5px}.brand b{font-size:18px}.brand svg{width:25px;height:25px}
+  .navLinks{gap:4px}.navLinks button,.navLinks .icon{font-size:12px;padding:5px 6px}
+  .card{padding:12px 11px}
+  .sources{padding:7px 9px}
+  .controls{gap:3px}
+  .controls .source{font-size:12px;gap:3px}
+  .fileButtons button{font-size:12px;padding:9px 5px}
+  .fileButtons svg{height:16px;width:16px}
+  #extra b{font-size:15px}
+  .cases>.spread,.cases>.spread .flex{gap:5px}
+  .cases>.spread .plain{font-size:12px;padding:4px}
+  #filters .filter{font-size:12px;padding:6px 9px}
+  #pager button{padding:5px 9px}
+  .changes>p{font-size:12px;margin-bottom:10px}
+  td{min-width:32px}td button{font-size:14px;padding:4px}
+  dialog{padding:17px}
+}
+@media(forced-colors:active){
+  .track,.piece,.legendItem i{border:1px solid ButtonText}
+  button[aria-pressed=true]{border:2px solid Highlight}
+}
+@media(max-width:450px){
+  .sources{justify-content:flex-end;gap:1px;padding-bottom:5px}
+  .controls{display:grid;width:100%;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);align-items:center;gap:4px}
+  .controls .source{display:grid;justify-items:start;grid-template-columns:1fr auto;gap:0 2px;padding:3px 6px}
+  .controls .source b{grid-column:1}
+  .controls .source svg{grid-row:1 / 3;grid-column:2}
+  .controls .source span{font-size:11px}
+  .source b{font-size:14px}
+}</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H5v20h14V8l-6-6v6h6M9 12h6m-6 4h4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-5 9-8 11-3-2-8-6-8-11V5l8-3Zm-4 9 3 3 5-5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<header>
+<nav class="wrap spread">
+  <div class="brand flex"><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#4a34cc"/><path d="M9 28 20 9l11 19H9Zm7-5h8" stroke="#fff" stroke-width="3.5"/></svg><b>SuiteDelta</b><span>Playwright</span></div>
+  <div class="flex navLinks">
+    <span class="flex local"><svg><use href="#i-shield"/></svg><span data-t="local"></span></span>
+    <button id="guide" class="plain" data-t="guide"></button>
+    <button id="lang"></button>
+    <button id="saveApp" class="icon" data-label="saveApp"><svg><use href="#i-download"/></svg></button>
+  </div>
+</nav>
+</header>
+<main class="wrap">
+  <section class="spread intro">
+    <div>
+      <div class="flex"><h1 data-t="title">What stopped passing?</h1><span class="sample" id="sample" data-t="sample"></span></div>
+      <p data-t="hint"></p>
+    </div>
+    <div class="flex fileButtons">
+      <input hidden type="file" id="file" accept=".json,application/json" multiple>
+      <button id="open"><svg><use href="#i-file"/></svg><span data-t="open"></span></button>
+      <button id="export" class="primary" disabled><svg><use href="#i-download"/></svg><span data-t="export"></span></button>
+    </div>
+  </section>
+  <p role="alert" id="alert" hidden></p>
+  <section class="report">
+    <div class="spread sources">
+      <div class="flex controls">
+        <input hidden type="file" id="file0" accept=".json,application/json">
+        <input hidden type="file" id="file1" accept=".json,application/json">
+        <button id="base" class="source"><span data-t="base"></span><b id="count0"></b><svg><use href="#i-chevron"/></svg></button>
+        <button id="swap" data-label="swap" class="plain icon"><svg><use href="#i-swap"/></svg></button>
+        <button id="now" class="source"><span data-t="now"></span><b id="count1"></b><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="flex"><button id="demo" class="plain" data-t="demo"></button><button class="plain" id="clear" data-t="clear"></button></div>
+    </div>
+    <div id="waiting" hidden><h2 data-t="wait"></h2><p data-t="waitText"></p></div>
+    <div id="overview" hidden>
+      <div class="signal">
+        <div class="flex" id="headline"><strong id="lost"></strong><h2 id="signalTitle"></h2></div>
+        <p id="story" role="status"></p>
+      </div>
+      <div id="account">
+        <div id="bars"></div>
+        <div id="key" class="flex"></div>
+      </div>
+    </div>
+    <div id="notes" hidden></div>
+  </section>
+  <div id="work" hidden>
+    <section class="card changes">
+      <div class="spread"><h2 data-t="matrix"></h2><button aria-controls="matrix" id="reset" class="plain" data-t="reset"></button></div>
+      <p data-t="matrixNote"></p>
+      <div id="matrix" tabindex="0" role="region" data-label="matrix"></div>
+      <div id="extra"></div>
+    </section>
+    <section class="card cases">
+      <div class="spread">
+        <div class="flex"><h2 id="reviewHeading" tabindex="-1" data-t="review"></h2><span id="found" role="status"></span></div>
+        <button id="names" class="plain"></button>
+      </div>
+      <div class="flex" id="filters"></div>
+      <div class="spread tools">
+        <input id="query" type="search" autocomplete="off" spellcheck="false" data-label="search">
+        <button id="active" class="plain" hidden></button>
+      </div>
+      <div id="list"></div>
+      <div class="spread" id="pager" hidden>
+        <button id="back" data-t="back"></button><span id="position"></span><button id="next" data-t="next"></button>
+      </div>
+    </section>
+  </div>
+  <footer class="spread"><p data-t="privacy"></p><a href="https://github.com/DamienHarry/suite-delta" target="_blank" rel="noreferrer noopener">GitHub ↗</a></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="spread"><h2 id="modalTitle"></h2><button id="close" class="icon" data-label="close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<noscript>Enable JavaScript for local comparison. 请启用 JavaScript 以在本机对比。</noscript>
+<script id="runtime">
+/*
+MIT License
+
+Copyright (c) 2026 DamienHarry
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(()=>{
+"use strict";
+/* SuiteDelta · MIT · shared by the browser, CLI and GitHub Action. */
+"use strict";
+const SuiteDelta=(()=>{
+  const limits=Object.freeze({bytes:32*1024*1024,tests:50000,suites:50000,
+    depth:48,field:4096,identity:16384,keyUnits:16*1024*1024,attempts:250000});
+  const states=Object.freeze(["pass","flaky","unexpected","known","skip","unclear","absent"]);
+  const reported=["expected","unexpected","flaky","skipped"];
+  const attemptStates=["passed","failed","timedOut","skipped","interrupted"];
+  const messages={
+    size:["Each file must be at most 32 MiB.","每份文件不得超过 32 MiB。"],
+    limit:["Report exceeds the test, depth or identity limits.","报告超出测试数、嵌套或标识长度限制。"],
+    encoding:["Choose a UTF-8 JSON file.","请选择 UTF-8 编码的 JSON 文件。"],
+    json:["Invalid JSON. Use the Playwright JSON reporter.","JSON 格式无效。请使用 Playwright 的 JSON 报告。"],
+    shape:["Expected a Playwright JSON report with suites, errors and stats.","需要含 suites、errors 和 stats 的 Playwright JSON 报告。"],
+    record:["Invalid suite, test identity or attempt. Check the report format.","测试套件、标识或执行记录无效，请核对报告格式。"],
+    file:["Cannot read this report. Use a local regular file.","无法读取这份报告，请选择本地常规文件。"],
+    pair:["Choose one file per side or drop two files together.","每侧选择一份文件，或一起拖入两份。"]
+  };
+  class ReportError extends Error{
+    constructor(code){super(messages[code][0]);this.code=code;}
+    local(zh){return messages[this.code][Number(zh)];}
+  }
+  const requireValue=(ok,code="record")=>{if(!ok)throw new ReportError(code);};
+  const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  function label(s,allowEmpty=false){
+    requireValue(typeof s==="string" && (allowEmpty||s.length>0));
+    requireValue(s.length<=limits.field,"limit");
+    return s;
+  }
+  const counts=()=>Object.fromEntries(states.slice(0,-1).map(s=>[s,0]));
+  // Reported "expected" also includes expected failures. Keep a stable pass
+  // distinct from a known failure or a pass achieved after a retry.
+  function classify(test,attempts){
+    const expected=test.expectedStatus;
+    const last=attempts.at(-1);
+    if(last==="interrupted"||attempts.some(a=>a===null))return "unclear";
+    if(test.status==="skipped"){
+      return !last||last==="skipped"?"skip":"unclear";
+    }
+    if(!last)return "unclear";
+    if(test.status==="unexpected")return "unexpected";
+    if(test.status==="flaky")return attempts.length>=2?"flaky":"unclear";
+    if(expected!=="passed"&&expected!=="failed")return "unclear";
+    if(last!==expected||attempts.length!==1)return "unclear";
+    return expected==="passed"?"pass":"known";
+  }
+
+  function project(report){
+    requireValue(object(report)&&Array.isArray(report.suites)&&Array.isArray(report.errors)&&
+      object(report.stats)&&reported.every(k=>count(report.stats[k])),"shape");
+    const shard=report.config?.shard;
+    if(shard!=null)requireValue(object(shard)&&count(shard.total)&&count(shard.current)&&
+      shard.current>=1&&shard.current<=shard.total,"shape");
+    const outcomes=counts(),projects=new Set(),groups=new Map();
+    const observed=Object.fromEntries(reported.map(s=>[s,0]));
+    let suiteCount=0,total=0,keyUnits=0,attemptCount=0;
+    function visit(suite,path,root=false){
+      requireValue(++suiteCount<=limits.suites&&path.length<=limits.depth,"limit");
+      requireValue(object(suite)&&Array.isArray(suite.specs)&&
+        (suite.suites===undefined||Array.isArray(suite.suites)));
+      // The outer suite is the file. Its display title can differ between
+      // reporters. The spec file is authoritative, independent of line moves.
+      const names=root?[]:[...path,label(suite.title,true)];
+      for(const spec of suite.specs){
+        requireValue(object(spec)&&Array.isArray(spec.tests)&&spec.tests.length>0);
+        const file=label(spec.file).replaceAll("\\","/").replace(/^\.\//,"");
+        requireValue(!!file);
+        const title=label(spec.title,true);
+        for(const test of spec.tests){
+          requireValue(++total<=limits.tests,"limit");
+          requireValue(object(test)&&reported.includes(test.status)&&
+            attemptStates.includes(test.expectedStatus)&&Array.isArray(test.results));
+          const projectId=label(test.projectId??test.projectName,true);
+          const projectName=label(test.projectName??projectId,true);
+          projects.add(projectId);
+          const id=JSON.stringify([projectId,file,names,title]);
+          keyUnits+=id.length;
+          requireValue(id.length<=limits.identity&&keyUnits<=limits.keyUnits,"limit");
+          attemptCount+=test.results.length;
+          requireValue(attemptCount<=limits.attempts,"limit");
+          const attempts=test.results.map(r=>{
+            requireValue(object(r)&&(r.status===undefined||attemptStates.includes(r.status)));
+            return r.status??null;
+          });
+          const status=classify(test,attempts);
+          observed[test.status]++;outcomes[status]++;
+          const row={project:projectName,file,path:names,title,attempts,status,
+            line:count(spec.line)&&spec.line>0?spec.line:null};
+          if(!groups.has(id))groups.set(id,[]);
+          groups.get(id).push(row);
+        }
+      }
+      for(const child of suite.suites||[])visit(child,names);
+    }
+    for(const suite of report.suites)visit(suite,[],true);
+    const mismatch=reported.some(k=>observed[k]!==report.stats[k]);
+    // Do not retain source logs, screenshots, annotations, user metadata,
+    // traces, error text or objects supplied by the Playwright reporter.
+    return {groups,projects,summary:{total,...outcomes,projects:projects.size,
+      errors:report.errors.length,sharded:!!shard&&shard.total>1,mismatch}};
+  }
+  function parse(text){
+    requireValue(typeof text==="string"&&text.length<=limits.bytes,"size");
+    let data;
+    try{data=JSON.parse(text.replace(/^\uFEFF/,""));}
+    catch{throw new ReportError("json");}
+    return project(data);
+  }
+  function decode(bytes){
+    requireValue(bytes.byteLength<=limits.bytes,"size");
+    let text;
+    try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+    catch{throw new ReportError("encoding");}
+    return parse(text);
+  }
+  const stateIndex=s=>states.indexOf(s);
+  function compare(before,current){
+    const matrix=states.map(()=>states.map(()=>0));
+    const keys=new Set([...before.groups.keys(),...current.groups.keys()]);
+    const rows=[];
+    const ambiguous={groups:0,before:0,current:0,beforePass:0,currentPass:0};
+    let lost=0,gained=0,retained=0,matched=0,added=0,removed=0;
+    for(const key of keys){
+      const a=before.groups.get(key)||[],b=current.groups.get(key)||[];
+      let category="other";
+      const from=a.length>1?"duplicate":a[0]?.status??"absent";
+      const to=b.length>1?"duplicate":b[0]?.status??"absent";
+      const duplicate=a.length>1||b.length>1;
+      if(duplicate){
+        ambiguous.groups++;
+        ambiguous.before+=a.length;ambiguous.current+=b.length;
+        ambiguous.beforePass+=a.filter(x=>x.status==="pass").length;
+        ambiguous.currentPass+=b.filter(x=>x.status==="pass").length;
+        category="duplicate";
+      }else{
+        matrix[stateIndex(from)][stateIndex(to)]++;
+        if(from==="absent")added++;
+        else if(to==="absent")removed++;
+        else matched++;
+        if(from==="pass"&&to==="pass"){retained++;category="retained";}
+        else if(from==="pass"){lost++;category="lost";}
+        else if(to==="pass"){gained++;category="gained";}
+      }
+      rows.push({id:rows.length+1,from,to,category,before:a,current:b});
+    }
+    const left=before.summary,right=current.summary;
+    const projectsChanged=before.projects.size!==current.projects.size||
+      Array.from(before.projects).some(x=>!current.projects.has(x));
+    const cautions=[];
+    if(ambiguous.groups)cautions.push("duplicates");
+    if(left.sharded||right.sharded)cautions.push("shard");
+    if(left.errors||right.errors)cautions.push("errors");
+    if(left.mismatch||right.mismatch)cautions.push("mismatch");
+    if(left.unclear||right.unclear)cautions.push("unclear");
+    if(!left.pass)cautions.push("noPass");
+    if(!right.total)cautions.push("empty");
+    const guard=cautions.length?"review":lost?"lost":right.unexpected?"unexpected":"kept";
+    const summary={format:"suite-delta/1",before:left,current:right,
+      matched,added,removed,retained,lost,gained,ambiguous,projectsChanged,
+      states:[...states],matrix,guard,cautions};
+    return {summary,rows};
+  }
+  const cell=(summary,from,to)=>summary.matrix[stateIndex(from)][stateIndex(to)];
+  return Object.freeze({limits,states,ReportError,parse,decode,project,compare,cell});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=SuiteDelta;
+"use strict";
+const SuiteReport=(function(core){
+  const labels={
+    pass:["Clean","稳定通过"],flaky:["Flaky","不稳定"],unexpected:["Unexpected","意外结果"],
+    known:["Expected failure","预期失败"],skip:["Skipped","跳过"],unclear:["Unclear","不明确"],
+    absent:["Missing","缺失"],added:["New","新增"],duplicate:["Ambiguous","重复"],
+    kept:["Checks retained","检查保留"],review:["Review required","需要核对"],
+    lost:["Clean passes lost","丢失稳定通过"],duplicates:["Repeated identities were set aside.","有重复标识，已单列。"],
+    shard:["At least one input is a shard. Merge all shards before comparing.","至少一份报告为分片，请先合并全部分片。"],
+    errors:["Top-level runner errors are present.","报告包含运行器级别的错误。"],
+    mismatch:["Reporter totals disagree with the tests in this file.","报告统计与实际条目不一致。"],
+    unclearNote:["Some outcomes are incomplete or interrupted.","部分结果不完整或被中断。"],
+    noPass:["No clean baseline passes to track.","基准没有稳定通过的测试。"],
+    empty:["There are no current tests.","本次没有测试。"],
+    projects:["The set of projects changed. Confirm selection, filters and configuration.","项目集合有变化，请核对项目选择、筛选条件和配置。"]
+  };
+  const label=(id,zh=false)=>labels[id][+zh];
+  const notes=(s,zh=false)=>[...s.cautions.map(key=>label(key==="unclear"?"unclearNote":key,zh)),
+    ...(s.projectsChanged?[label("projects",zh)]:[])];
+  function markdown(summary,zh=false){
+    // Only constant labels and aggregate numbers. No paths, test titles,
+    // reporter annotations, logs, project IDs or exception messages.
+    const s=summary, t=id=>label(id,zh);
+    const pick=(a,b)=>zh?b:a;
+    const left=s.before,right=s.current,amb=s.ambiguous;
+    const row=cells=>"| "+cells.join(" | ")+" |";
+    const lines=[
+      "## SuiteDelta · "+t(s.guard),"",
+      pick("**"+s.retained+" of "+left.pass+"** baseline clean passes stayed clean. **"+s.lost+"** changed or went missing. "+amb.beforePass+" could not be paired.",
+           "基准的 **"+left.pass+"** 条稳定通过中，**"+s.retained+"** 条仍然稳定通过，**"+s.lost+"** 条变化或缺失，"+amb.beforePass+" 条未能配对。"),"",
+      row([pick("Tests","测试"),pick("Baseline","基准"),pick("Current","本次"),pick("Change","变化")]),
+      "| --- | ---: | ---: | ---: |"];
+    for(const k of ["total","pass","flaky","known","unexpected","skip","unclear"]){
+      const delta=right[k]-left[k];
+      lines.push(row([k==="total"?pick("Total","总数"):t(k),left[k],right[k],delta>0?"+"+delta:delta]));
+    }
+    lines.push("",pick("### Where the clean passes went","### 稳定通过的去向"),"");
+    for(const k of ["absent","skip","known","flaky","unexpected","unclear"]){
+      const value=core.cell(s,"pass",k);
+      if(value)lines.push("- "+t(k)+" · "+value);
+    }
+    if(!s.lost)lines.push(pick("No confirmed losses among unique identities.","唯一标识中没有确认的损失。"));
+    lines.push("",pick(s.matched+" matched, "+s.added+" new, "+s.removed+" missing. "+amb.groups+" ambiguous groups excluded from transitions.",
+      "匹配 "+s.matched+" 项，新增 "+s.added+" 项，缺失 "+s.removed+" 项。"+amb.groups+" 组重复标识不参与变化统计。"));
+    for(const note of notes(s,zh))lines.push("","**"+note+"**");
+    lines.push("",pick("Matching uses project, file, nested suite names and test title. Renames and selection changes can look like removals. Review the original reports locally.",
+      "匹配使用项目、文件、嵌套分组与测试名。重命名和筛选也会导致缺失，请在本机核对原报告。"),"");
+    return lines.join("\n");
+  }
+  return Object.freeze({label,notes,markdown});
+})(typeof module!=="undefined"&&module.exports?require("./core.js"):SuiteDelta);
+if(typeof module!=="undefined"&&module.exports)module.exports=SuiteReport;
+const examples=[{"config":{"projects":[{"id":"desktop","name":"desktop"}],"shard":null},"suites":[{"title":"store.spec.ts","file":"store.spec.ts","line":0,"column":0,"specs":[],"suites":[{"title":"Checkout","file":"store.spec.ts","line":4,"column":1,"specs":[{"title":"keeps a gift card after refresh","file":"store.spec.ts","line":4,"column":3,"id":"example-0","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":110,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"recalculates cross-border tax","file":"store.spec.ts","line":9,"column":3,"id":"example-1","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":119,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"blocks duplicate payment","file":"store.spec.ts","line":14,"column":3,"id":"example-2","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":128,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Account","file":"store.spec.ts","line":19,"column":1,"specs":[{"title":"rejects a revoked session","file":"store.spec.ts","line":19,"column":3,"id":"example-3","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":137,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows the last order","file":"store.spec.ts","line":24,"column":3,"id":"example-4","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"flaky","results":[{"status":"failed","retry":0,"duration":146,"errors":[],"stdout":[],"stderr":[],"attachments":[]},{"status":"passed","retry":1,"duration":171,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"restores a saved address","file":"store.spec.ts","line":29,"column":3,"id":"example-5","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"emails a link on demand","file":"store.spec.ts","line":34,"column":3,"id":"example-6","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Orders","file":"store.spec.ts","line":39,"column":1,"specs":[{"title":"prints a gift invoice","file":"store.spec.ts","line":39,"column":3,"id":"example-7","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"failed","status":"expected","results":[{"status":"failed","retry":0,"duration":173,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Shop","file":"store.spec.ts","line":44,"column":1,"specs":[{"title":"edits quantity","file":"store.spec.ts","line":44,"column":3,"id":"example-8","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":182,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"searches products","file":"store.spec.ts","line":49,"column":3,"id":"example-9","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":191,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"selects currency","file":"store.spec.ts","line":54,"column":3,"id":"example-10","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":200,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"adds a gift note","file":"store.spec.ts","line":59,"column":3,"id":"example-11","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":209,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"opens product details","file":"store.spec.ts","line":64,"column":3,"id":"example-12","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":218,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"keeps focus after sorting","file":"store.spec.ts","line":69,"column":3,"id":"example-13","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":227,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"labels unavailable sizes","file":"store.spec.ts","line":74,"column":3,"id":"example-14","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":236,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"clears the cart","file":"store.spec.ts","line":79,"column":3,"id":"example-15","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":245,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"removes a coupon","file":"store.spec.ts","line":84,"column":3,"id":"example-16","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":254,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows pickup hours","file":"store.spec.ts","line":89,"column":3,"id":"example-17","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":263,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"chooses store pickup","file":"store.spec.ts","line":94,"column":3,"id":"example-18","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":272,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"saves a wish list","file":"store.spec.ts","line":99,"column":3,"id":"example-19","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":281,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"remembers language","file":"store.spec.ts","line":104,"column":3,"id":"example-20","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":290,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"updates shipping","file":"store.spec.ts","line":109,"column":3,"id":"example-21","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":299,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]}]}],"errors":[],"stats":{"expected":19,"skipped":2,"unexpected":0,"flaky":1}},{"config":{"projects":[{"id":"desktop","name":"desktop"}],"shard":null},"suites":[{"title":"store.spec.ts","file":"store.spec.ts","line":0,"column":0,"specs":[],"suites":[{"title":"Checkout","file":"store.spec.ts","line":7,"column":1,"specs":[{"title":"keeps a gift card after refresh","file":"store.spec.ts","line":7,"column":3,"id":"example-0","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"blocks duplicate payment","file":"store.spec.ts","line":17,"column":3,"id":"example-2","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"flaky","results":[{"status":"failed","retry":0,"duration":135,"errors":[],"stdout":[],"stderr":[],"attachments":[]},{"status":"passed","retry":1,"duration":160,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Account","file":"store.spec.ts","line":22,"column":1,"specs":[{"title":"rejects a revoked session","file":"store.spec.ts","line":22,"column":3,"id":"example-3","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"failed","status":"expected","results":[{"status":"failed","retry":0,"duration":144,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows the last order","file":"store.spec.ts","line":27,"column":3,"id":"example-4","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":153,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"restores a saved address","file":"store.spec.ts","line":32,"column":3,"id":"example-5","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":162,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"emails a link on demand","file":"store.spec.ts","line":37,"column":3,"id":"example-6","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Orders","file":"store.spec.ts","line":42,"column":1,"specs":[{"title":"prints a gift invoice","file":"store.spec.ts","line":42,"column":3,"id":"example-7","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"failed","status":"expected","results":[{"status":"failed","retry":0,"duration":180,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Shop","file":"store.spec.ts","line":47,"column":1,"specs":[{"title":"edits quantity","file":"store.spec.ts","line":47,"column":3,"id":"example-8","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":189,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"searches products","file":"store.spec.ts","line":52,"column":3,"id":"example-9","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":198,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"selects currency","file":"store.spec.ts","line":57,"column":3,"id":"example-10","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":207,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"adds a gift note","file":"store.spec.ts","line":62,"column":3,"id":"example-11","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":216,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"opens product details","file":"store.spec.ts","line":67,"column":3,"id":"example-12","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":225,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"keeps focus after sorting","file":"store.spec.ts","line":72,"column":3,"id":"example-13","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":234,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"labels unavailable sizes","file":"store.spec.ts","line":77,"column":3,"id":"example-14","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":243,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"clears the cart","file":"store.spec.ts","line":82,"column":3,"id":"example-15","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":252,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"removes a coupon","file":"store.spec.ts","line":87,"column":3,"id":"example-16","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":261,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows pickup hours","file":"store.spec.ts","line":92,"column":3,"id":"example-17","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":270,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"chooses store pickup","file":"store.spec.ts","line":97,"column":3,"id":"example-18","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":279,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"saves a wish list","file":"store.spec.ts","line":102,"column":3,"id":"example-19","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":288,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"remembers language","file":"store.spec.ts","line":107,"column":3,"id":"example-20","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":297,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"updates shipping","file":"store.spec.ts","line":112,"column":3,"id":"example-21","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":306,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Search","file":"store.spec.ts","line":117,"column":1,"specs":[{"title":"sorts by rating","file":"store.spec.ts","line":117,"column":3,"id":"example-22","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":315,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"filters by region","file":"store.spec.ts","line":122,"column":3,"id":"example-23","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":324,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"filters by size","file":"store.spec.ts","line":127,"column":3,"id":"example-24","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":333,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"filters by date","file":"store.spec.ts","line":132,"column":3,"id":"example-25","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":342,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"resets filters","file":"store.spec.ts","line":137,"column":3,"id":"example-26","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":351,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]}]}],"errors":[],"stats":{"expected":23,"skipped":2,"unexpected":0,"flaky":1}}];
+const $=id=>document.getElementById(id),qAll=s=>Array.from(document.querySelectorAll(s));
+const core=SuiteDelta,report=SuiteReport;
+const pristine="<!doctype html>\n"+document.documentElement.outerHTML+"\n";
+let zh=/^zh/i.test(navigator.language);
+const words={
+  local:["Files stay local","文件留在本机"],guide:["Guide","指南"],saveApp:["Download offline app","下载离线版"],
+  title:["What stopped passing?","哪些测试不再通过？"],sample:["Example","示例"],
+  hint:["Drop two Playwright JSON reports, baseline first. Or choose each run below.","拖入两份 Playwright JSON 报告，基准在前。也可以分别选择。"],
+  open:["Open reports","打开报告"],export:["Export summary","导出汇总"],base:["Baseline","基准"],now:["Current","本次"],
+  swap:["Swap baseline and current","交换基准与本次"],demo:["Load example","载入示例"],clear:["Clear","清空"],
+  wait:["Choose two runs","选择两次运行"],waitText:["Select the missing report above. Use Playwright’s JSON reporter. Up to 32 MiB each.","在上方选择缺少的报告。请使用 Playwright JSON 报告，每份上限 32 MiB。"],
+  choose:["Choose","选择"],reading:["Reading locally…","正在本机读取…"],retainedView:["Previous view retained.","已保留上次视图。"],
+  lostTitle:["previously clean tests changed","项不再稳定通过"],lostOne:["previously clean test changed","项不再稳定通过"],
+  cleanTitle:["previous passes lost","项丢失"],checkTitle:["reasons to review the comparison","项情况需核对"],checkOne:["reason to review the comparison","项情况需核对"],
+  badTitle:["unexpected results now","项意外结果"],badOne:["unexpected result now","项意外结果"],
+  matrix:["Outcome changes","结果变化"],matrixNote:["Rows show the baseline. Choose a count to inspect its tests.","行是基准状态，列是本次状态。点击数字查看测试。"],
+  reset:["Reset","重置"],from:["From ↓","基准 ↓"],missing:["Gone","缺失"],known:["Known","预期失败"],
+  unexpected:["Unexpected","意外"],pass:["Clean","稳定"],flaky:["Flaky","重试"],skip:["Skip","跳过"],unclear:["Unclear","不明"],
+  added:["New","新增"],review:["Test review","逐项核对"],tests:["tests","项"],test:["test","项"],
+  lost:["Lost","丢失"],gained:["Gained","新增通过"],kept:["Retained","保留"],all:["All","全部"],duplicate:["Unpaired","待核对"],
+  search:["Search test, file or project","搜索测试名、文件或项目"],hide:["Hide names","隐藏名称"],reveal:["Show names locally","在本机显示名称"],
+  noMatch:["No matching tests","没有匹配的测试"],next:["Next","下一页"],back:["Previous","上一页"],close:["Close","关闭"],
+  privacy:["Exports contain counts only. Review them before sharing.","仅导出汇总计数。分享前请核对。"],
+  scope:["Both exports cover every test, including filtered rows. They omit test names, paths, logs, stack traces and attachments. Counts and patterns can still reveal information about a suite.","两种格式都统计全部测试，不受当前筛选影响。不会写入测试名、路径、日志、堆栈和附件。计数和变化模式仍可能透露测试集特征。"],
+  md:["Markdown summary","Markdown 汇总"],json:["JSON counts and matrix","JSON 计数与矩阵"],
+  helpTitle:["Find lost checks","找出缺失的检查"],
+  help1:["In the example, the clean pass count rises from 18 to 21. Select Lost to see four earlier passes that changed. Open a row to compare attempts. Choose a cell in the matrix for one transition.","示例中稳定通过从 18 增到 21。点「丢失」查看 4 项原本通过的测试。展开条目看两次运行的尝试记录。点击矩阵里的数字可筛出一种变化。"],
+  help2:["Generate each report with Playwright’s JSON reporter. Keep projects, paths, selection and filters comparable. A test is matched by project, relative file, nested suites and title. Line numbers can change. Renames can look like removals and additions.","用 Playwright 的 JSON 报告器分别生成报告。请保持项目、路径、选择和筛选条件一致。按项目、相对文件、嵌套分组和测试名匹配，行号可变。重命名可能表现为缺失与新增。"],
+  help3:["Clean means one successful attempt expected to pass. A known failure is expected to fail and does fail. Unexpected results include unexpected passes. Repeated test identities are set aside as whole groups.","稳定通过指预期通过且一次通过。预期失败指预期失败且实际失败。意外结果也包括本应失败却通过。标识重复的测试会整组单列。"],
+  help4:["Real names and paths start hidden and are only shown in this tab on request. Keep raw reports private. First import clears the example. Clear or close the tab when finished. Opening the hosted page contacts GitHub Pages.","导入个人报告后默认隐藏名称和路径，可选择在当前标签页显示。请保管好原报告。首次导入会清除示例，结束后请清空或关闭标签页。使用在线版会访问 GitHub Pages。"],
+  passed:["Passed","通过"],failed:["Failed","失败"],skipped:["Skipped","已跳过"],timedOut:["Timed out","超时"],interrupted:["Interrupted","中断"],
+  blank:["No attempt recorded","没有执行记录"],absent:["Not present","未出现"],hidden:["Name hidden","名称已隐藏"],
+  restricted:["Additional attempts omitted","其余尝试已折叠"],only:["One report per side, or choose two together.","每侧一份，或同时选择两份。"]
+};
+const t=k=>words[k][+zh],label=k=>report.label(k,zh);
+const fmt=n=>n.toLocaleString(zh?"zh-CN":"en-US");
+const amount=n=>fmt(n)+(zh?"":" ")+t(n===1?"test":"tests");
+function el(tag,cls,content){
+  const item=document.createElement(tag);
+  if(cls)item.className=cls;
+  if(content!==undefined)item.textContent=content;
+  return item;
+}
+function button(name,cls,fn){
+  const b=el("button",cls,name);b.type="button";b.onclick=fn;return b;
+}
+function aria(node,text){
+  node.setAttribute("aria-label",text);node.title=text;
+}
+let sides=[null,null],sample=false,comparison=null,names=false,loading=false,generation=0;
+let filter="lost",transition=null,offset=0;
+const pageSize=20;
+function translate(){
+  document.documentElement.lang=zh?"zh-CN":"en";
+  $("lang").textContent=zh?"English":"中文";
+  $("lang").lang=zh?"en":"zh-CN";
+  for(const item of qAll("[data-t]"))item.textContent=t(item.dataset.t);
+  for(const item of qAll("[data-label]"))aria(item,t(item.dataset.label));
+  $("query").placeholder=t("search");
+}
+function notice(message=""){
+  $("alert").hidden=!message;$("alert").textContent=message;
+}
+function pick(kind,from=null,to=null){
+  filter=kind;transition=from?[from,to]:null;offset=0;$("query").value="";
+  updateSelection();showList();
+  if((kind==="matrix"||kind==="retained"||document.activeElement?.classList.contains("legendItem"))
+    &&matchMedia("(max-width:925px)").matches){
+    $("reviewHeading").focus();
+  }
+}
+function chart(s){
+  const bad=s.guard==="unexpected",review=s.guard==="review";
+  const value=review?s.cautions.length:bad?s.current.unexpected:s.lost;
+  $("lost").textContent=fmt(value);
+  $("signalTitle").textContent=t(review?(value===1?"checkOne":"checkTitle"):bad?(value===1?"badOne":"badTitle"):
+    value?(value===1?"lostOne":"lostTitle"):"cleanTitle");
+  $("overview").dataset.guard=s.guard;
+  const a=fmt(s.before.pass),b=fmt(s.current.pass),retained=fmt(s.retained);
+  $("story").textContent=zh?"稳定通过从 "+a+" 变为 "+b+"，其中 "+retained+" 项两次都稳定通过。":
+    "Clean passes went from "+a+" to "+b+". "+retained+" stayed clean across both runs.";
+  const max=Math.max(1,s.before.pass,s.current.pass);
+  const diagram=$("bars");diagram.replaceChildren();
+  const groups=[["kept",s.retained,"retained"],["lost",s.lost,"lost"],["gained",s.gained,"gained"]];
+  for(const [tag,total,fields] of [
+    ["base",s.before.pass,[groups[0],groups[1],["duplicate",s.ambiguous.beforePass,"duplicate"]]],
+    ["now",s.current.pass,[groups[0],groups[2],["duplicate",s.ambiguous.currentPass,"duplicate"]]]
+  ]){
+    const row=el("div","barRow"),track=el("div","track");track.setAttribute("aria-hidden","true");
+    for(const [className,n] of fields){
+      if(!n)continue;
+      const block=el("span","piece "+className);
+      block.style.width=n*100/max+"%";
+      if(max<=48)block.style.setProperty("--step",100/n+"%");
+      track.append(block);
+    }
+    row.append(el("span",null,t(tag)),track,el("b",null,fmt(total)));diagram.append(row);
+  }
+  if(s.ambiguous.groups)groups.push(["duplicate",s.ambiguous.beforePass+s.ambiguous.currentPass,"duplicate"]);
+  const legend=$("key");legend.replaceChildren();
+  for(const [className,n,kind] of groups){
+    const b=button("","legendItem",()=>pick(kind));
+    const stat=kind==="duplicate"?fmt(s.ambiguous.beforePass)+" / "+fmt(s.ambiguous.currentPass):fmt(n);
+    b.append(el("i",className),t(className)+" "+stat);b.dataset.filter=kind;
+    legend.append(b);
+  }
+  const notes=report.notes(s,zh);
+  if(s.current.unexpected)notes.push((zh?"本次意外结果 ":"Current unexpected results ")+fmt(s.current.unexpected));
+  if(review)notes.push(zh?"可见的唯一标识中，"+s.lost+" 项原稳定通过已变化或缺失。":
+    s.lost+" clean passes changed or went missing among unique identities.");
+  $("notes").replaceChildren(...notes.map(note=>el("p",null,note)));
+  $("notes").hidden=!notes.length;
+}
+function outcome(state,left=false){
+  return state==="absent"?(left?t("added"):t("missing")):label(state);
+}
+function matrix(s){
+  const states=core.states.filter(st=>
+    !["unclear","unexpected"].includes(st)||s.before[st]||s.current[st]);
+  const table=el("table"),head=table.createTHead().insertRow(),body=table.createTBody();
+  table.setAttribute("aria-label",t("matrix"));
+  for(const st of [null,...states]){
+    const th=el("th",null,st?t(st==="absent"?"missing":st):t("from"));
+    th.scope="col";head.append(th);
+  }
+  for(const from of states){
+    const row=body.insertRow(),name=el("th",null,t(from==="absent"?"added":from));name.scope="row";
+    row.append(name);
+    for(const to of states){
+      const cell=row.insertCell(),n=core.cell(s,from,to);
+      if(!n){cell.textContent="·";continue;}
+      const cls=from===to?"same":from==="pass"?"loss":to==="pass"?"gain":"movement";
+      const b=button(fmt(n),cls,()=>pick("matrix",from,to));
+      aria(b,outcome(from,true)+" → "+outcome(to)+" · "+amount(n));
+      b.dataset.from=from;b.dataset.to=to;cell.append(b);
+    }
+  }
+  $("matrix").replaceChildren(table);
+  const details=zh?[[s.matched,"配对"],[s.added,"新增"],[s.removed,"缺失"]]:
+    [[s.matched,"matched"],[s.added,"new"],[s.removed,"missing"]];
+  $("extra").replaceChildren(...details.map(([n,title])=>{
+    const card=el("span");card.append(el("b",null,fmt(n)),title);return card;
+  }));
+}
+function updateSelection(){
+  for(const b of qAll("[data-filter]"))b.setAttribute("aria-pressed",String(b.dataset.filter===filter));
+  for(const b of qAll("#matrix button")){
+    b.setAttribute("aria-pressed",String(!!transition&&b.dataset.from===transition[0]&&b.dataset.to===transition[1]));
+  }
+  $("active").hidden=!transition;
+  $("active").textContent=transition?outcome(transition[0],true)+" → "+outcome(transition[1])+" ×":"";
+  $("names").textContent=t(names?"hide":"reveal");
+  $("query").hidden=!names;
+  document.querySelector(".tools").hidden=!transition&&!names;
+}
+function filters(){
+  const {summary:s,rows}=comparison;
+  const root=$("filters");root.replaceChildren();
+  const options=[["lost",s.lost],["gained",s.gained],["duplicate",s.ambiguous.groups],["all",rows.length]];
+  for(const [key,n] of options){
+    if(key==="duplicate"&&!n)continue;
+    const b=button(t(key)+" "+fmt(n),"filter",()=>pick(key));b.dataset.filter=key;root.append(b);
+  }
+  updateSelection();
+}
+function meta(test){
+  const where=test.file+(test.line?":"+test.line:"");
+  return [test.project,where,...test.path].filter(Boolean).join("   /   ");
+}
+function details(side,rows){
+  const panel=el("div","side");
+  panel.append(el("b",null,t(side)));
+  if(rows.length!==1){
+    panel.append(el("p",null,rows.length?amount(rows.length)+" · "+label("duplicate"):t("absent")));
+    return panel;
+  }
+  const test=rows[0];
+  if(names)panel.append(el("p","where",meta(test)));
+  const attempts=el("div","flex attempts");
+  for(const state of test.attempts.slice(0,32)){
+    const item=el("span","attempt "+(state||"unclear"),state?t(state):label("unclear"));
+    attempts.append(item);
+  }
+  if(!test.attempts.length)attempts.append(el("p",null,t("blank")));
+  if(test.attempts.length>32)attempts.append(el("p",null,t("restricted")));
+  panel.append(attempts);
+  return panel;
+}
+function caseRow(row){
+  const example=row.current[0]||row.before[0];
+  const entry=el("details","case"),header=el("summary"),head=el("div","caseName");
+  const topic=names?example.title:(zh?"测试 #":"Test #")+row.id;
+  head.append(el("b",null,topic||"—"),el("small",null,names?meta(example):t("hidden")));
+  const route=el("div","flex route");
+  route.append(el("span","pill "+row.from,outcome(row.from,true)),el("i",null,"→"),
+    el("span","pill "+row.to,outcome(row.to)));
+  header.append(head,route,el("i","chevron"));
+  const body=el("div","history");
+  body.append(details("base",row.before),details("now",row.current));
+  entry.append(header,body);return entry;
+}
+function showList(){
+  const term=names?$("query").value.trim().toLowerCase():"";
+  const rows=comparison.rows.filter(r=>{
+    if(transition){
+      if(r.category==="duplicate"||r.from!==transition[0]||r.to!==transition[1])return false;
+    }else if(filter!=="all"&&filter!==r.category)return false;
+    const hit=item=>(item.title+" "+meta(item)).toLowerCase().includes(term);
+    return !term||r.current.some(hit)||r.before.some(hit);
+  });
+  const n=rows.length;
+  if(offset>=n)offset=0;
+  const end=Math.min(offset+pageSize,n);
+  $("found").textContent=fmt(n);
+  $("list").replaceChildren(...rows.slice(offset,end).map(caseRow));
+  if(!n)$("list").append(el("p","empty",t("noMatch")));
+  $("pager").hidden=n<=pageSize;
+  $("position").textContent=n?fmt(offset+1)+"–"+fmt(end)+" / "+fmt(n):"";
+  $("back").disabled=!offset;$("next").disabled=end===n;
+}
+
+function render(){
+  translate();
+  for(const [i,side] of sides.entries()){
+    $("count"+i).textContent=side?amount(side.summary.total):t("choose");
+  }
+  $("sample").hidden=!sample;
+  $("demo").hidden=sample;
+  $("clear").disabled=!loading&&!sides.some(Boolean);
+  $("swap").disabled=loading||!sides.every(Boolean);
+  $("export").disabled=loading||!comparison;
+  $("waiting").hidden=!!comparison;
+  $("overview").hidden=$("work").hidden=!comparison;
+  if(comparison){
+    chart(comparison.summary);matrix(comparison.summary);filters();showList();
+  }else{
+    for(const id of ["list","filters","matrix","notes","story","bars","key","lost","signalTitle","position","found","extra","active"])
+      $(id).replaceChildren();
+    $("overview").removeAttribute("data-guard");$("notes").hidden=true;
+  }
+}
+function setReports(next,isSample=false){
+  const value=next.every(Boolean)?core.compare(...next):null;
+  sides=next;comparison=value;sample=isSample;names=isSample;loading=false;
+  filter=value?.summary.lost?"lost":value?.summary.ambiguous.groups?"duplicate":"all";
+  transition=null;offset=0;$("query").value="";
+  notice();render();
+}
+function loadDemo(){
+  generation++;setReports(examples.map(e=>core.project(e)),true);
+}
+async function load(files,slot=-1){
+  if(!files.length||$("modal").open)return;
+  const id=++generation;
+  if(files.length>2||(slot!==-1&&files.length!==1)){
+    loading=false;render();notice(t("only"));return;
+  }
+  loading=true;notice(t("reading"));render();
+  try{
+    if(files.some(f=>f.size>core.limits.bytes))throw new core.ReportError("size");
+    const reports=[];
+    for(const file of files){
+      const bytes=await file.arrayBuffer();
+      if(generation!==id)return;
+      reports.push(core.decode(bytes));
+    }
+    if(reports.length===2)setReports(reports);
+    else{
+      const next=sample||slot===-1&&sides.every(Boolean)?[null,null]:sides.slice();
+      const side=slot===-1?(next[0]?1:0):slot;
+      next[side]=reports[0];
+      setReports(next);
+    }
+  }catch(e){
+    if(generation!==id)return;
+    loading=false;render();
+    const message=e instanceof core.ReportError?e:new core.ReportError("file");
+    notice(message.local(zh)+(sides.some(Boolean)?" "+t("retainedView"):""));
+  }
+}
+function save(file,body,mime){
+  const a=el("a");
+  a.href=URL.createObjectURL(new Blob([body],{type:mime+";charset=utf-8"}));
+  a.download=file;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function modal(key){
+  $("modalTitle").textContent=t(key);$("body").replaceChildren();$("modal").showModal();
+  return $("body");
+}
+$("export").onclick=()=>{
+  const root=modal("export"),s=comparison.summary;
+  root.append(el("p",null,t("scope")));
+  for(const key of ["md","json"]){
+    const b=button(t(key),key==="md"?"primary":"",()=>{
+      if(key==="md")save("suite-delta-summary.md",report.markdown(s,zh),"text/markdown");
+      else save("suite-delta-summary.json",JSON.stringify(s,null,2)+"\n","application/json");
+      $("modal").close();
+    });
+    b.id="save"+key;root.append(b);
+  }
+};
+$("guide").onclick=()=>{
+  const root=modal("helpTitle");
+  for(const id of ["help1","help2","help3","help4"])root.append(el("p",null,t(id)));
+  root.append(button(t("demo"),"primary",()=>{$("modal").close();loadDemo();}));
+};
+$("close").onclick=()=>$("modal").close();
+$("modal").onclose=()=>$("body").replaceChildren();
+$("saveApp").onclick=()=>save("suite-delta.html",pristine,"text/html");
+$("lang").onclick=()=>{zh=!zh;render();if(loading)notice(t("reading"));};
+$("demo").onclick=loadDemo;
+$("clear").onclick=()=>{generation++;setReports([null,null]);};
+$("swap").onclick=()=>setReports(sides.slice().reverse(),sample);
+for(const [slot,name,input] of [[-1,"open","file"],[0,"base","file0"],[1,"now","file1"]]){
+  $(name).onclick=()=>$(input).click();
+  $(input).onchange=e=>{
+    const files=Array.from(e.target.files);e.target.value="";
+    load(files,slot);
+  };
+}
+$("reset").onclick=$("active").onclick=()=>pick("all");
+$("names").onclick=()=>{
+  names=!names;offset=0;$("query").value="";
+  updateSelection();showList();
+};
+$("query").oninput=()=>{offset=0;showList();};
+function page(step){
+  offset=Math.max(0,offset+pageSize*step);showList();
+  const first=$("list").querySelector("summary");first?.focus();
+}
+$("back").onclick=()=>page(-1);
+$("next").onclick=()=>page(1);
+document.addEventListener("keydown",event=>{
+  if($("modal").open||event.altKey||event.metaKey||event.ctrlKey||event.isComposing||!comparison)return;
+  if(event.target===$("query")){
+    if(event.key==="Escape"){$("query").value="";offset=0;showList();}
+    return;
+  }
+  if(event.key==="/"&&names){event.preventDefault();$("query").focus();return;}
+  if(event.key==="j"||event.key==="k"){
+    const choices=qAll("#list summary");
+    const index=choices.indexOf(document.activeElement),dir=event.key==="j"?1:-1;
+    if(!choices.length)return;
+    event.preventDefault();
+    if(index===-1)choices[0].focus();
+    else if(choices[index+dir])choices[index+dir].focus();
+    else if((dir===1&&!$("next").disabled)||(dir===-1&&!$("back").disabled)){
+      page(dir);if(dir===-1)qAll("#list summary").at(-1)?.focus();
+    }
+  }
+});
+document.addEventListener("dragover",e=>{
+  if(e.dataTransfer?.types.includes("Files")){e.preventDefault();document.body.classList.add("drag");}
+});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("drag");});
+document.addEventListener("drop",e=>{
+  document.body.classList.remove("drag");
+  if(!e.dataTransfer?.files.length)return;
+  e.preventDefault();
+  const files=Array.from(e.dataTransfer.files);
+  const target=e.target.closest?.(".source");
+  const slot=target&&files.length===1?(target.id==="base"?0:1):-1;
+  load(files,slot);
+});
+loadDemo();
+})();
+</script>
+</body>
+</html>

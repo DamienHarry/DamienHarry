@@ -213,6 +213,41 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-suite-delta">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#211e43"/>
+  <g font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#e4e3ff">
+    <text x="15" y="23">14 kept</text><text x="121" y="23" fill="#ffb193">4 lost</text>
+    <text x="224" y="23" fill="#86edc1">7 gained</text>
+    <text x="15" y="55">A</text><text x="15" y="88">B</text>
+  </g>
+  <g stroke-width="19" stroke-dasharray="9 2">
+    <path stroke="#a298ff" d="M36 50h154M36 83h154"/>
+    <path stroke="#ff9063" d="M190 50h44"/>
+    <path stroke="#62d8aa" d="M190 83h77"/>
+  </g>
+  <g font-family="monospace" font-size="17" fill="#fff" font-weight="700">
+    <text x="277" y="56">18</text><text x="277" y="89">21</text>
+  </g>
+</svg>
+</template>
+<template id="art-bilingual-subtitle-weaver">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#172f44"/>
+  <g stroke="#9addf9" stroke-width="18" stroke-linecap="round">
+    <path d="M61 50h46m29 0h51m33 0h34"/>
+  </g>
+  <g stroke="#85dfbd" stroke-width="18" stroke-linecap="round">
+    <path d="M87 84h46m29 0h51m33 0h34"/>
+  </g>
+  <path d="M79 30H52l7-7M52 30l7 7" fill="none" stroke="#ffca72" stroke-width="2"/>
+  <path stroke="#ffca72" stroke-dasharray="3 3" d="M52 40v62m26-72v72"/>
+  <g font-size="13" font-weight="600" font-family="system-ui,sans-serif">
+    <text x="14" y="55" fill="#cdefff">EN</text><text x="14" y="89" fill="#b0f3d7">ZH</text>
+    <text x="89" y="32" fill="#ffda94">−450 ms</text>
+  </g>
+</svg>
+</template>
 <template id="art-chat-export-branch-reader">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#37294a"/>
@@ -236,6 +271,7 @@ const collection=[
   ["code","@rowtrail","RowTrail","Compare two CSVs by key. Find changed cells even after a sort and set duplicate IDs aside.","按主键比较两个 CSV，排序后仍能定位改动，重复编号单独列出。","csv tsv diff spreadsheet comparison rows keys merge join replay structural case 表格对比 数据差异 对账 主键 复合键 排序 结构复现 样例","demo"],
   ["code","@har-silhouette","HAR Silhouette","Compare two HAR files. Split elapsed time into idle, solo and parallel intervals without sharing URLs or headers.","对比两份 HAR，拆分空闲、单请求和并行时间。导出时省略网址、请求头与正文。","har network waterfall performance browser timing trace chrome devtools baseline compare p95 性能 网络 瀑布图 请求 报告 隐私 对比 基准 等待","demo"],
   ["code","maskpair","MaskPair","Cover both screenshots at once. Share flattened PNGs or just a grid of changed areas.","同步遮挡两张截图，只比较可见像素。可以导出扁平化 PNG，也可以只分享变化位置图。","png screenshot difference diff pixel visual testing masks redact before after change map grid 位置图 网格 截图对比 遮挡 像素 视觉差异","demo"],
+  ["code","suite-delta","SuiteDelta","Find lost Playwright checks even when more tests pass. Inspect retries or add a GitHub Action.","通过数增加，哪些测试却消失、被跳过或重试了？对比两份 Playwright 报告，也能接入 GitHub Actions。","playwright json test report flaky skip expected failed ci github actions comparison diff 测试报告 自动化测试 回归 重试 跳过 单测","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare alternate ChatGPT answers side by side and export a single path from your JSON archive.","跨分支搜索 ChatGPT 导出的 JSON，并排比较不同回答，单独保存所选路径。","conversation history chat archive markdown md txt export 对话 跨分支 导出 对话记录 聊天记录 分卷 备份","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Estimate the timing offset, fix drift and merge two subtitle tracks into SRT or WebVTT.","估算时间偏移，用双点校准漂移。分句不同也能合并双语字幕。","srt webvtt vtt align merge sync subtitles 字幕合并 时间轴 校准 中英","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Review Jupyter source, locate moves and export a Markdown checklist without the code.","对比 Jupyter 笔记本、搜索改动，导出不含源码的审阅清单。","ipynb notebook diff compare code review 代码审查 笔记本比较 差异","v1.0.0"],
@@ -291,7 +327,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta"].includes(slug);
   const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -317,7 +353,8 @@ const formats={
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   ics:["rehearsal-delta"],
   chat:["chat-export-branch-reader","json-pointer-diff"],
-  json:["json-pointer-diff","chat-export-branch-reader","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins"],
+  playwright:["suite-delta","json-pointer-diff"],
+  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins"],
   webm:["@vscode-video-margins"],
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
@@ -327,13 +364,14 @@ const formats={
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
   if(base.endsWith(".har.json"))return "har";
+  if(/^(?:.*[._-])?playwright(?:[._-](?:report|results?))?\.json$/.test(base))return "playwright";
   if(/^conversations?(?:[-_][\d]+)?\.json$/.test(base))return "chat";
   const dot=base.lastIndexOf(".");
   if(dot<0)return null;
   const key=base.slice(dot+1);
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
-  if(key==="chat"||!Object.hasOwn(formats,key))return null;
+  if(key==="chat"||key==="playwright"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -440,7 +478,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="chat"?label("Chat JSON","对话 JSON"):key.toUpperCase());
+    const selected=types.map(key=>key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

@@ -4,7 +4,7 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 19 款工具里任选，或从问题复现、数据审阅、字幕整理和物理学习四组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 20 款工具里任选，或从问题复现、数据审阅、字幕整理和物理学习四组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
@@ -13,11 +13,12 @@
 | 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
 | 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，点「对比两次记录」。430 毫秒的增加中，空闲占 200 毫秒，单请求等待占 230 毫秒。 | [项目](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
 | 分享两张界面截图 | 在 [MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) 的虚构订单里，收件人已同步遮住。按 J 或 K 核对运费和总价，再打开「变化位置图」，在两张图上定位 O7。 | [项目](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
+| 找出不再稳定通过的测试 | 打开 [SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/)。稳定通过从 18 项增加到 21 项，为什么还有 4 项丢失？点「稳定 → 重试」的数字，展开后核对两次执行记录。 | [项目](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
 | 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |
 | 合并中英文字幕 | [双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/)里重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。 | [对齐与校准](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明) |
 | 审阅 Jupyter 笔记本 | 在[笔记本对比](https://damienharry.github.io/ipynb-diff-desk/)中搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。 | [审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明) |
 
-以上六款工具可以用页面里的「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。浏览在线页面会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以上七款工具可以用页面里的「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。浏览在线页面会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ## 可以组合使用的项目
 
@@ -29,6 +30,6 @@
 
 ## 反馈和隐私
 
-对独立项目请使用对应仓库的问题区。目录和内置工具可在[这里反馈](https://github.com/DamienHarry/DamienHarry/issues)。请附运行环境、复现步骤和最小合成样例。不要公开真实对话、原始 HAR、访问凭据或未公开的研究内容。即使时间报告移除了网址，访问节奏也可能泄露信息。
+对独立项目请使用对应仓库的问题区。目录和内置工具可在[这里反馈](https://github.com/DamienHarry/DamienHarry/issues)。请附运行环境、复现步骤和最小合成样例。不要公开真实对话、原始 HAR、私有测试报告、访问凭据或未公开的研究内容。即使时间报告移除了网址，访问节奏也可能泄露信息。
 
 [参与维护](CONTRIBUTING.md) · [安全问题](SECURITY.md) · [MIT 许可](LICENSE)

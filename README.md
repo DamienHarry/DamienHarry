@@ -4,15 +4,17 @@ I build tools for checking what changed in data, code and media. Try a sample, i
 
 [**Find a tool by task or file type · 按用途和文件类型查找**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Build an offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
-| [RowTrail · Compare CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [HAR Silhouette · Inspect a slow page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) | [MaskPair · Compare screenshots](https://damienharry.github.io/DamienHarry/demos/maskpair/) |
-| --- | --- | --- |
-| [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) | [![The addresses in both screenshots are covered, while the order total changes from $48 to $54.](./assets/maskpair.svg)](https://damienharry.github.io/DamienHarry/demos/maskpair/) |
-| Find seven edited cells after a sort. Replay the comparison with substitute data, including duplicate IDs. | Compare two captures. Split a 430 ms increase into extra idle time and solo wait, without sharing URLs or headers. | Cover both addresses in one drag. Share a change map with no screenshot pixels, then locate any marked cell locally. |
-| [**Open example**](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Source and CLI](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Source and CLI](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/demos/maskpair/) · [Source and CLI](https://github.com/DamienHarry/maskpair) · [中文](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
+| [**RowTrail** · Compare CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Explain a slower page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
+| --- | --- |
+| [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
+| Find seven edited cells after a sort. Replay the comparison with substitute data, including duplicate IDs. [Source and CLI](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | Split a 430 ms slowdown into extra idle and wait time. Share the timing without URLs or headers. [Source and CLI](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
+| [**MaskPair** · Compare screenshots](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [**SuiteDelta** · Find lost Playwright checks](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
+| [![Both addresses are covered. The order total changed from $48 to $54.](./assets/maskpair.svg)](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [![Clean passes increased from 18 to 21. Four checks changed or disappeared, 14 stayed clean and 7 became clean.](./assets/suite-delta.svg)](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
+| Cover both addresses in one drag. Share a change map with no screenshot pixels and locate a marked cell locally. [Source and CLI](https://github.com/DamienHarry/maskpair) · [中文](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) | Clean passes rose from 18 to 21. See which four old checks disappeared, retried, skipped or became expected failures. [Source and Action](https://github.com/DamienHarry/suite-delta) · [中文](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
 
-All three run as a single HTML file and also offer a command line. The examples are synthetic. Keep original browser captures private and review timing reports before sharing.
+Click any image for a working example with synthetic data. Each tool fits in a single HTML file and has a CLI. Keep original captures and test reports private.
 
-**[Pack a custom offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Select any of 19 tools, or start with the bug report, data review, subtitles or physics set. Download the ZIP, extract it and open `index.html`. The files, licenses and checksums are built into the [single-page picker](./offline.html). No sign-up, build step or upload.
+**[Pack a custom offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Select any of 20 tools, or start with the bug report, data review, subtitles or physics set. Download the ZIP, extract it and open `index.html`. The files, licenses and checksums are built into the [single-page picker](./offline.html). No sign-up, build step or upload.
 
 ## Three things to try in a minute
 
@@ -22,7 +24,7 @@ All three run as a single HTML file and also offer a command line. The examples 
 | Align two subtitle files | [Reset timing and estimate the shift](https://damienharry.github.io/bilingual-subtitle-weaver/). Confirm −450 ms, then snap by 80 ms to remove brief flashes. | [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) |
 | Review a Jupyter change | [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/), press **R** and export a pull request checklist without the source. | [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) |
 
-以上六款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+以上七款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
 
 <details>
 <summary>Browse the full project list · 查看更多项目</summary>
