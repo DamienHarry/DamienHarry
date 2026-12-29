@@ -1,14 +1,134 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src {{source}}; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'"><style nonce="{{nonce}}">body{max-width:64rem;margin:1rem auto;padding:0 1rem;font:var(--vscode-font-size)/1.5 var(--vscode-font-family);color:var(--vscode-foreground)}video{display:block;width:100%;max-height:54vh;background:#172123}textarea{display:block;width:100%;box-sizing:border-box;min-height:4rem;background:var(--vscode-input-background);color:var(--vscode-input-foreground)}button{font:inherit;margin:.3rem .3rem .3rem 0;padding:.35rem .65rem}li{margin:.45rem 0;white-space:pre-wrap}#status{min-height:1.4rem}</style></head><body><h1>Video Margins</h1><video id="video" controls preload="metadata" src="{{media}}"></video><label for="note">Note at the current playhead · 当前画面的笔记</label><textarea id="note" maxlength="5000"></textarea><button id="add" disabled>Save timestamped note</button><button id="md">Export Markdown</button><button id="vtt">Export WebVTT</button><p id="status" role="status"></p><h2>Notes</h2><ol id="list"></ol><script nonce="{{nonce}}">
-const api=acquireVsCodeApi(), $=id=>document.getElementById(id), player=$("video");
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src {{source}}; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'; base-uri 'none'; form-action 'none'">
+<title>Video Margins</title>
+<style nonce="{{nonce}}">
+*{box-sizing:border-box}
+body{max-width:68rem;margin:1rem auto;padding:0 1rem 2rem;font:var(--vscode-font-size,14px)/1.55 var(--vscode-font-family,system-ui);color:var(--vscode-foreground,#233337)}
+h1{font-size:1.35rem}h2{font-size:1.1rem;margin:0}
+video{display:block;width:100%;max-height:50vh;background:#142527;border-radius:5px;margin-bottom:1.25rem}
+textarea,input{display:block;box-sizing:border-box;font:inherit;border:1px solid var(--vscode-input-border,#869499);border-radius:4px;background:var(--vscode-input-background,white);color:var(--vscode-input-foreground,inherit);padding:.46rem .6rem;min-width:0}
+textarea{width:100%;min-height:5rem;resize:vertical;margin:.5rem 0}
+input{width:15rem;max-width:100%}
+button{font:inherit;border:none;border-radius:4px;background:var(--vscode-button-secondaryBackground,#e5eded);color:var(--vscode-button-secondaryForeground,#1a3134);padding:.46rem .7rem;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button:hover:enabled{background:var(--vscode-button-secondaryHoverBackground,#d5e5e2)}
+#add{background:var(--vscode-button-background,#006c5e);color:var(--vscode-button-foreground,white)}
+#add:hover:enabled{background:var(--vscode-button-hoverBackground,#065448)}
+:focus-visible{outline:2px solid var(--vscode-focusBorder,#177ddf);outline-offset:3px}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.small{color:var(--vscode-descriptionForeground,#516267);font-size:.94em}
+#time,li button{font-family:var(--vscode-editor-font-family,monospace);font-variant-numeric:tabular-nums}
+#status{min-height:1.6em;margin:.5rem 0 1.15rem}
+ol{margin:0;padding:0;list-style:none}
+li{display:flex;flex-wrap:wrap;gap:.7rem;padding:.65rem 0;align-items:baseline;border-top:1px solid var(--vscode-panel-border,#cfdad8)}
+li span{white-space:pre-wrap;overflow-wrap:anywhere;flex:1 1 14rem}
+#count{margin:.55rem 0}
+</style>
+</head>
+<body>
+<h1>Video Margins</h1>
+<video id="video" controls preload="metadata" src="{{media}}"></video>
+<div class="row between"><label for="note">Note at the playhead · 当前画面的笔记</label><output id="time">00:00:00.000</output></div>
+<textarea id="note" maxlength="5000" placeholder="Write a note, then press Ctrl + Enter (⌘ + Enter on Mac)"></textarea>
+<div class="row">
+<button id="add" disabled>Save note</button>
+<button id="backup" disabled>Back up JSON</button>
+<button id="restore" disabled>Import notes…</button>
+<button id="md" disabled>Export Markdown</button>
+<button id="vtt" disabled>Export WebVTT</button>
+</div>
+<p class="small">JSON keeps times and note text without the video or path. Import previews a merge and keeps existing notes.</p>
+<p id="status" role="status"></p>
+<div class="row between"><h2>Notes</h2><input type="search" id="query" placeholder="Find in notes" aria-label="Find in notes"></div>
+<p id="count" class="small"></p>
+<ol id="list"></ol>
+<script nonce="{{nonce}}">
+"use strict";
+const api=acquireVsCodeApi(), $=id=>document.getElementById(id);
+const player=$("video"), note=$("note"), query=$("query");
+let notes=[], busy=false, ready=false, sent="";
 const show=s=>$("status").textContent=s;
-function canAdd(){return Number.isFinite(player.duration)&&player.duration>0&&$("note").value.trim()!==""&&Math.round(player.currentTime*1000)<Math.round(player.duration*1000);}
-function sync(){$("add").disabled=saving||!canAdd();}
-let saving=false;player.onloadedmetadata=player.ontimeupdate=$("note").oninput=sync;
+const ms=()=>Math.round(player.currentTime*1000);
+const duration=()=>Math.round(player.duration*1000);
+const clock=n=>[Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(x=>String(x).padStart(2,"0")).join(":")+"."+String(n%1000).padStart(3,"0");
+const normalize=s=>s.normalize("NFKC").toLowerCase();
+function sync(){
+  const loaded=Number.isSafeInteger(duration())&&duration()>0;
+  const pending=busy||!ready;
+  $("time").textContent=clock(ms());
+  $("add").disabled=pending||!loaded||ms()>=duration()||!note.value.trim();
+  $("restore").disabled=pending||!loaded;
+  $("md").disabled=pending||!notes.length;
+  $("backup").disabled=$("vtt").disabled=pending||!loaded||!notes.length;
+}
+function render(){
+  const list=$("list"), search=normalize(query.value).trim();
+  const matches=notes.filter(n=>normalize(n.text).includes(search)||clock(n.ms).includes(search));
+  list.replaceChildren();
+  $("count").textContent=notes.length?matches.length+" of "+notes.length+" · Click a timestamp to seek.":"No notes yet.";
+  for(const n of matches){
+    const item=document.createElement("li"), jump=document.createElement("button"), text=document.createElement("span");
+    jump.textContent=clock(n.ms);
+    jump.onclick=()=>{
+      if(!Number.isFinite(player.duration)||n.ms>=duration())return show("This timestamp is unavailable for the current video.");
+      player.currentTime=n.ms/1000;
+      sync();
+    };
+    text.textContent=n.text;
+    item.append(jump,text);
+    list.append(item);
+  }
+  sync();
+}
+function request(message){
+  if(busy||!ready)return;
+  busy=true;
+  show("Working…");
+  sync();
+  api.postMessage({...message,endMs:duration()});
+}
+player.onloadedmetadata=player.ontimeupdate=player.ondurationchange=note.oninput=sync;
 player.onerror=()=>show("Playback failed. Try a WebM VP8/VP9 + Opus file supported by this VS Code build.");
-$("add").onclick=()=>{if(!canAdd()||saving)return;saving=true;sync();api.postMessage({kind:"add",ms:Math.round(player.currentTime*1000),text:$("note").value});};
-for(const format of ["md","vtt"])$(format).onclick=()=>api.postMessage({kind:"export",format,endMs:Math.round(player.duration*1000)});
-window.addEventListener("message",e=>{const m=e.data;if(m.kind==="notes"){
- const list=$("list");list.replaceChildren();for(const n of m.notes){const li=document.createElement("li"),jump=document.createElement("button");jump.textContent=(n.ms/1000).toFixed(3)+" s";jump.onclick=()=>{player.currentTime=n.ms/1000;};li.append(jump,document.createTextNode(n.text));list.append(li);}
- }else if(m.kind==="saved"){saving=false;$("note").value="";sync();show("Saved in this workspace.");}else if(m.kind==="failure"){saving=false;sync();show(m.message);}});
+query.oninput=render;
+$("add").onclick=()=>{
+  if($("add").disabled)return;
+  sent=note.value;
+  request({kind:"add",ms:ms(),text:sent});
+};
+note.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
+    e.preventDefault();
+    $("add").click();
+  }
+});
+for(const [id,format] of [["md","md"],["vtt","vtt"],["backup","json"]]){
+  $(id).onclick=()=>request({kind:"export",format});
+}
+$("restore").onclick=()=>request({kind:"import"});
+window.addEventListener("message",e=>{
+  const m=e.data;
+  if(!m||typeof m!=="object")return;
+  if(m.kind==="notes"){
+    ready=true;
+    notes=m.notes;
+    render();
+  }else if(m.kind==="saved"){
+    busy=false;
+    if(note.value===sent)note.value="";
+    sent="";
+    sync();show("Saved in this workspace.");
+  }else if(m.kind==="failure"||m.kind==="done"){
+    busy=false;
+    sent="";
+    sync();show(m.message);
+  }
+});
 api.postMessage({kind:"ready"});
-</script></body></html>
+</script>
+</body>
+</html>

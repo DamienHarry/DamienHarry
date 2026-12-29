@@ -1,8 +1,8 @@
 {
   "name": "video-margins",
   "displayName": "Video Margins",
-  "version": "0.1.0",
-  "description": "Time-linked notes for lecture and lab videos, with Markdown and WebVTT export.",
+  "version": "0.2.0",
+  "description": "Search notes at video timestamps, merge portable backups and export Markdown or WebVTT.",
   "publisher": "DamienHarry",
   "engines": {
     "vscode": "^1.85.0"
@@ -25,6 +25,6 @@
     ]
   },
   "scripts": {
-    "test": "node --test extension.test.cjs"
+    "test": "node --test extension.test.cjs backup.test.cjs"
   }
 }
