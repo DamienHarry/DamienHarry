@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "apps": {
+    "lab-a": {"providers": 2, "marked_current": 1, "in_failover_queue": 0},
+    "lab-b": {"providers": 1, "marked_current": 1, "in_failover_queue": 0}
+  }
+}
