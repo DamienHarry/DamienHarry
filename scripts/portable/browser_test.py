@@ -219,6 +219,13 @@ def main():
                 tool.locator("#applyShift").click()
                 tool.locator("#jumpLast").click()
                 assert tool.locator("#segmentNum").inner_text()=="#24 / 24"
+            if name=="rehearsal-delta":
+                assert "38" in tool.locator("#title").inner_text()
+                assert tool.locator("tbody tr:last-child .shifted").count()==3
+                tool.locator("#cap").select_option("1")
+                assert "34" in tool.locator("#title").inner_text()
+                tool.locator("#pin").click()
+                assert tool.locator("#calendar").is_disabled()
             if name=="papertrail-bridge":
                 assert tool.locator("#focus").inner_text()=="lin24a"
                 assert tool.locator(".book.match .key").inner_text()=="lin24c"

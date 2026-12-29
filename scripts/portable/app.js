@@ -13,7 +13,9 @@
     ["Study physics","物理学习","fieldatlas physics-notebook-atlas phase-loom study-session-ledger review-calendar-ics",
      "M12 6Q7 3 2 6v13q5-3 10 0 5-3 10 0V6q-5-3-10 0v13"],
     ["Check docs","文档核对","heading-bridge csv-markdown-workbench duet-evidence fieldatlas article-heading-map source-shelf-browser papertrail-bridge",
-     "M5 3h10l4 4v14H5zM14 3v6h5M8 14l3 3 5-5"]
+     "M5 3h10l4 4v14H5zM14 3v6h5M8 14l3 3 5-5"],
+    ["Plan rehearsals","排练日程","review-calendar-ics rehearsal-delta",
+     "M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15l3 3 5-5"]
   ].map(([en,cn,ids,path])=>({en,cn,ids:ids.split(" "),path}));
   const chosen = new Set(presets[0].ids);
   let zh = /^zh\b/i.test(navigator.language), only = false, zipUrl = "";

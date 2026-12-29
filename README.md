@@ -2,7 +2,7 @@
 
 I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [28 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [29 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
 | [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
@@ -18,7 +18,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 27 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 28 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Six quick experiments
 
@@ -88,7 +88,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
 | [Session Lens](https://github.com/DamienHarry/session-lens) | Check trading-session coverage and rolling windows in price data. |
 | [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Select a role and export subtitle cuts](https://damienharry.github.io/DamienHarry/demos/cueharbor/). |
-| [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | Find moved, added and removed rehearsals in calendar exports. |
+| [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | [Move 3 of 38 meetings across daylight saving changes](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/) and keep rehearsal dates fixed. |
 
 ### Community fork
 

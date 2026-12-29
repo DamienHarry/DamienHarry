@@ -29,6 +29,11 @@
     "html_sha256": "662b336fc2a6c19e67014b42055f06f157aceb4eeaddd0adb03597ffb5b2b0ee",
     "license_sha256": "9e603684b9a59a04dc0c21b5eaf6cfa80806ca322a8864fa03ce91deb33bf018"
   },
+  "rehearsal-delta": {
+    "source": "https://github.com/DamienHarry/rehearsal-delta",
+    "html_sha256": "ca65032e54b4e060f218c175c5b54a27ae4a6bc5467d576414cfc154d358fbfb",
+    "license_sha256": "cd0d3b671f54619e73a670ed4103fe97909a2ca031560d04970eaf0082969d4a"
+  },
   "maskpair": {
     "source": "https://github.com/DamienHarry/maskpair",
     "html_sha256": "44d0bdb27f7e70d42b16a6dadd523116cfba0ae2267a1ea998aea3c746b7cfd5",

@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge","rehearsal-delta"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -197,7 +197,14 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(ids("剪辑后校时")[0],"subtitle-offset-studio");
   assert.deepEqual(recommend(["otio"]),["cutline-conform"]);
   assert.deepEqual(recommend(["ics"]),["review-calendar-ics","rehearsal-delta"]);
-  assert.deepEqual(recommend(["ics"],"","study","offline"),["review-calendar-ics"]);
+  assert.deepEqual(recommend(["ics"],"","study","offline"),["review-calendar-ics","rehearsal-delta"]);
+  for(const name of ["weekly-settings.json","weekly-settings (2).json","LOCAL-CHANGES.JSON"]){
+    assert.equal(classify(name),"weeklyplan");
+    assert.equal(recommend([classify(name)])[0],"rehearsal-delta");
+  }
+  assert.equal(classify("input.weeklyplan"),null);
+  assert.equal(ids("跨时区")[0],"rehearsal-delta");
+  assert.equal(ids("daylight saving")[0],"rehearsal-delta");
   for(const name of ["study-dates.json","review-plan (2).json","REVIEW-PLAN.JSON"]){
     assert.equal(classify(name),"studyplan");
     assert.equal(recommend([classify(name)])[0],"review-calendar-ics");

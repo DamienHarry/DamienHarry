@@ -347,6 +347,19 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-rehearsal-delta">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#202749"/>
+  <g fill="#e7ecff" font-family="monospace" font-weight="bold" font-size="13">
+    <text x="15" y="31">09:00</text><text x="15" y="60">1 ×</text><text x="15" y="89">2 ×</text>
+  </g>
+  <g stroke-dasharray="4 2" stroke-width="17" fill="none">
+    <path d="M68 26h228M68 55h228M68 84h228" stroke="#45557b"/>
+    <path d="M80 26h12M278 26h6" stroke="#ffbc8a"/>
+    <path d="M80 55h204M80 84h12M278 84h6" stroke="#82e4c5"/>
+  </g>
+</svg>
+</template>
 <template id="art-papertrail-bridge">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#1c3636"/>
@@ -416,7 +429,7 @@ const collection=[
   ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
   ["research","strain-ledger","Strain Ledger","Flag out-of-order readings and warn when distinct strains become equal at floating-point precision.","标出错序读数，提前发现浮点精度会合并的应变点。","strain stress material tensile 应力 应变"],
   ["research","quadrat-lens","Quadrat Lens","Compare exact richness means and variances under two sampling designs.","精确比较两种抽样方案下物种丰富度的均值和方差。","species sampling ecology biodiversity 生态 采样 多样性"],
-  ["study","rehearsal-delta","Rehearsal Delta","Find moved, added and removed rehearsals in calendar exports.","对比两次日历导出，找出改期、新增和取消的排练。","calendar diff rehearsal schedule 日程 比较"],
+  ["study","rehearsal-delta","Rehearsal Delta","Move 3 of 38 weekly meetings across clock changes. Pin revised rehearsals and preview the calendar.","夏令时切换，38 场周会只需移动 3 场。锁定排练日并导出预览日历。","calendar diff weekly ics meeting timezone time zone daylight saving DST shift RRULE rehearsal schedule 日程 比较 时区 跨时区 会议 调钟 夏令时 排期","demo"],
   ["ai","antigravity-family-pulse","Antigravity Family Pulse","Explore a simulated usage dashboard in a community fork of xy-tuoren/agy-family.","星衡手机看板演示，使用虚构数据。基于 xy-tuoren/agy-family 的社区分支。","quota dashboard preview family usage mobile simulator 星衡 家庭组 用量 看板","demo"],
   ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes markdown md 知识图谱 学习清单","demo"],
   ["ai","deep-brain-research","Deep Brain Research","Inspect papers, preview the data a review would send and recheck saved answers offline.","审查文献，预览模型请求涉及的字段，离线重放已保存的回答。","research paper models citations llm 文献 大模型 引用"],
@@ -444,7 +457,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge","rehearsal-delta"].includes(slug);
   const path=embedded||slug==="source-shelf-browser"?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -473,6 +486,7 @@ const formats={
   srt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor","cutline-conform"],
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   ics:["review-calendar-ics","rehearsal-delta"],
+  weeklyplan:["rehearsal-delta","json-pointer-diff"],
   studyplan:["review-calendar-ics","json-pointer-diff"],
   journal:["study-session-ledger","json-pointer-diff"],
   shelf:["source-shelf-browser","json-pointer-diff"],
@@ -515,6 +529,7 @@ function classify(name){
   if(/^(?:.*[._-])?(?:lcov|current|coverage)\.info$/.test(base))return "lcov";
   if(/^(?:.*[._-])?coverage-final\.json$/.test(base))return "build";
   if(/^(?:.*[._-])?(?:coverage-summary|lighthouse(?:[._-][a-z0-9._-]+)?)\.json$/.test(base))return "build";
+  if(/^(?:weekly-settings|weekly-plan|weekly-review|local-changes)(?: \(\d+\))?\.json$/.test(base))return "weeklyplan";
   if(/^(?:study-dates|review-plan)(?: \(\d+\))?\.json$/.test(base))return "studyplan";
   if(/^(?:source-shelf\.backup|(?:keep-private\.)?return-map|duet-report|research-review)(?: \(\d+\))?\.json$/.test(base))return "shelf";
   if(/^study-sessions(?: \(\d+\))?\.json$/.test(base))return "journal";
@@ -525,7 +540,7 @@ function classify(name){
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
   if(key==="htm")return "html";
-  if(key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="weeklyplan"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -632,7 +647,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="weeklyplan"?label("Weekly meeting plan","每周日程设置"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

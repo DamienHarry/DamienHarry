@@ -119,6 +119,12 @@
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/DamienHarry/tree/main/projects/physics-notebook-atlas"
   },
+  "rehearsal-delta": {
+    "bytes": 128236,
+    "html_sha256": "ca65032e54b4e060f218c175c5b54a27ae4a6bc5467d576414cfc154d358fbfb",
+    "license_sha256": "cd0d3b671f54619e73a670ed4103fe97909a2ca031560d04970eaf0082969d4a",
+    "project": "https://github.com/DamienHarry/rehearsal-delta"
+  },
   "review-calendar-ics": {
     "bytes": 92299,
     "html_sha256": "6c1858b8f0e9d52f4d9a905b90e70b928b1cbe4f79fe2b282dc283928cc6e89f",
