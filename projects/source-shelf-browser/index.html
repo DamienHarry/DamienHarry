@@ -1,10 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Source Shelf</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><h1>Source Shelf</h1><p>Read a source, keep the passage that matters, and take its address with you.</p></header>
-<form id="open"><label for="url">Source URL</label><div class="row"><input type="url" id="url" placeholder="https://…" required><button>Open reader</button></div></form>
-<section><h2>Reading note</h2><button type="button" id="capture">Use the open page</button><p id="source">Select a source before saving.</p>
-<label for="body">Passage or observation</label><textarea id="body" rows="4" maxlength="20000"></textarea><button id="save">Save note</button></section>
-<section><div class="row"><h2>Notebook</h2><button id="export">Export Markdown</button></div><label for="search">Search notes</label><input type="search" id="search"><ul id="notes"></ul></section>
-<p id="status" role="status"></p></main><script src="renderer.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source Shelf · Reading notebook</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> READING NOTEBOOK</div>
+    <span id="mode">Local notebook</span>
+  </header>
+  <h1>Source Shelf</h1>
+  <p class="intro">Pair a passage with its source. Choose which excerpts to take into a review.</p>
+  <section aria-labelledby="write">
+    <div class="head"><h2 id="write">Reading note</h2><button class="quiet" type="button" id="capture" hidden>Use the open page</button></div>
+    <form id="open">
+      <label for="url">Source URL</label>
+      <div class="row"><input type="url" id="url" placeholder="https://…" autocomplete="off" required><button id="reader" hidden>Open reader</button></div>
+      <div id="manual"><label for="title">Source title</label><input id="title" maxlength="500" placeholder="Optional · article or chapter"></div>
+    </form>
+    <p id="source" class="hint">Enter a source address and a note. This page will not visit the link.</p>
+    <label for="body">Passage or observation</label>
+    <textarea id="body" rows="4" maxlength="20000" placeholder="What will you need to quote or check later?"></textarea>
+    <div class="row"><button id="save">Save note</button><small>Saved in this notebook on this device</small></div>
+  </section>
+  <section aria-labelledby="library">
+    <div class="head"><h2 id="library">Notebook</h2><span id="count"></span></div>
+    <label for="search" class="sr">Search notes</label><input type="search" id="search" placeholder="Search titles, addresses and notes">
+    <ul id="notes"></ul><button class="quiet" id="more" hidden>Show 50 more</button>
+    <details id="transfer"><summary>Export and restore</summary>
+      <p>Markdown and backups cover the whole notebook, including filtered notes. Backups include full source URLs, titles and timestamps. Store them privately.</p>
+      <label class="inline"><input type="checkbox" id="omit"> Omit URL queries and fragments in Markdown</label>
+      <div class="row"><button id="export" class="quiet">Export Markdown</button><button id="backup" class="quiet">Save JSON backup</button></div>
+      <label for="restore">Preview a backup to merge</label><input id="restore" type="file" accept=".json,application/json">
+      <div id="merge" hidden>
+        <p id="summary"></p>
+        <div class="row"><button id="confirm">Merge notes</button><button id="cancel" class="quiet">Cancel</button></div>
+      </div>
+    </details>
+  </section>
+  <section aria-labelledby="pack">
+    <div class="head"><h2 id="pack">Evidence packet</h2><span id="selected">0 of 12 selected</span></div>
+    <p class="hint">Select passages above. Only your question and selected text go into the file. Check them for personal details and links before sharing. No AI requests are made.</p>
+    <ol id="selection"></ol>
+    <label for="question">Research question</label>
+    <textarea id="question" rows="2" maxlength="2000" placeholder="What can these excerpts establish?"></textarea>
+    <label for="format">For use with</label>
+    <div class="row">
+      <select id="format"><option value="research">Deep Brain Research</option><option value="duet">Duet Evidence</option></select>
+      <button id="preview">Preview JSON</button>
+      <button id="deselect" class="quiet">Clear selection</button>
+    </div>
+    <div id="packet" hidden><pre id="json"></pre><button id="download">Download this packet</button></div>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script src="shelf.js"></script><script src="renderer.js"></script>
+</body>
+</html>

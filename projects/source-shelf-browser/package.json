@@ -7,9 +7,13 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "test": "node --test shelf.test.cjs"
+    "test": "node --test shelf.test.cjs",
+    "smoke": "electron smoke.cjs"
   },
   "devDependencies": {
     "electron": "^45.6.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }
