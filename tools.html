@@ -309,6 +309,23 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-heading-bridge">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#182949"/>
+  <g fill="none" stroke-width="2.5">
+    <path d="M109 25C146 25 148 36 190 36M109 89C148 89 148 36 190 36" stroke="#80c2ff"/>
+    <path d="M109 57C148 57 148 81 190 81" stroke="#ff976e"/>
+  </g>
+  <g fill="#80c2ff"><circle cx="109" cy="25" r="4"/><circle cx="109" cy="89" r="4"/>
+    <rect x="190" y="20" width="102" height="32" rx="8"/></g>
+  <g fill="#ff976e"><circle cx="109" cy="57" r="4"/>
+    <rect x="190" y="65" width="102" height="32" rx="8"/></g>
+  <g font-family="system-ui,sans-serif" font-size="13" font-weight="590">
+    <g fill="#deefff"><text x="20" y="30">GitHub</text><text x="20" y="62">Python</text><text x="20" y="94">Pandoc</text></g>
+    <g fill="#142444"><text x="201" y="41">16 · Setup</text><text x="201" y="86">20 · Setup 1</text></g>
+  </g>
+</svg>
+</template>
 <script id="catalog">
 const collection=[
   // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
@@ -317,6 +334,7 @@ const collection=[
   ["code","maskpair","MaskPair","Mask both screenshots, check for small shifts and share a grid of changed areas.","同步遮挡两张截图。检查整体位移之后，定位运费和总价等局部差异。","png screenshot difference diff pixel visual testing masks redact before after change map grid alignment layout shift flattened export 截图对比 平移 位移检查 隐私 遮挡 位置图 网格 截图对比 遮挡 像素 视觉差异","demo"],
   ["code","suite-delta","SuiteDelta","Compare Playwright or JUnit runs. Find lost tests, replay CI shards and verify test lists.","对比 Playwright JSON 或 JUnit XML，找出消失或重试的测试。规划 CI 分片，回放耗时并核对清单。","playwright json junit xml pytest jest vitest gtest surefire java test report flaky skip expected failed ci github actions comparison diff shards sharding split timing parallel test-list 测试报告 自动化测试 回归 重试 跳过 单测 分片 并行 耗时 清单","demo"],
   ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check coverage, Lighthouse and regression limits together.","定位 Git 差异中没测到的新增行，合并覆盖率、Lighthouse 和四项回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
+  ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Search a ChatGPT ZIP or JSON before loading it. Compare branches, then hide phrases in a selected excerpt.","直接搜索 ChatGPT 的 ZIP 或 JSON 分卷，只载入命中的对话。对比两条分支，保存完整路径，或勾选消息并隐藏摘录中的词组。","conversation history chat archive json zip streaming markdown md txt export html hide mask excerpt privacy 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect timing drift, merge two subtitle tracks, and export short clips for review.","估算偏移和时间比例，合并双语字幕，单独导出闪现时段的复核清单。","srt webvtt vtt align merge automatic sync subtitles drift fps 24 25 review clips cutline 字幕合并 时间轴 校速 漂移 闪现 校准 中英","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Find a new error in unchanged Jupyter code. Clean a copy and check that its source stayed intact.","定位 Jupyter 中代码未变却新增的报错。清理运行状态，核对副本有没有误改源码。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异","v1.0.0"],
@@ -372,7 +390,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge"].includes(slug);
   const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -418,7 +436,8 @@ const formats={
   sse:["llm-stream-inspector","streamloom"],
   txt:["duet-evidence"],
   jsonld:["duet-evidence"],
-  md:["fieldatlas","@physics-notebook-atlas","csv-markdown-workbench","duet-evidence"]
+  html:["heading-bridge"],
+  md:["heading-bridge","fieldatlas","@physics-notebook-atlas","csv-markdown-workbench","duet-evidence"]
 };
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
@@ -441,6 +460,7 @@ function classify(name){
   const key=base.slice(dot+1);
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
+  if(key==="htm")return "html";
   if(key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
@@ -611,7 +631,7 @@ function matchFiles(files){
 $("names").onchange=()=>{matchFiles($("names").files);$("names").value="";};
 $("pick").onclick=()=>$("names").click();
 $("clearFormats").onclick=()=>{routing=null;draw();$("pick").focus();};
-for(const type of ["csv","xlsx","har","png","ipynb","srt","json","ics"]){
+for(const type of ["csv","xlsx","har","png","ipynb","srt","json","ics","md"]){
   const b=el("button",null,"."+type);b.dataset.type=type;b.type="button";
   b.onclick=()=>{
     if(routing?.types.length===1&&routing.types[0]===type){routing=null;draw();}

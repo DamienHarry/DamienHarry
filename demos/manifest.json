@@ -14,6 +14,11 @@
     "html_sha256": "299d0dde6ba78d55e9f7d817384dc413705b2e07e3639e2385e6a630323633f7",
     "license_sha256": "3d666bfac86c4b5ea27de93cb0fde611a607ce9b97aa0bd8627c5a9fd53a56b5"
   },
+  "heading-bridge": {
+    "source": "https://github.com/DamienHarry/heading-bridge",
+    "html_sha256": "d6fd0055e65abb41b5ca809d8f9d476126271918baaa9640650b417493c0a5b3",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
+  },
   "maskpair": {
     "source": "https://github.com/DamienHarry/maskpair",
     "html_sha256": "44d0bdb27f7e70d42b16a6dadd523116cfba0ae2267a1ea998aea3c746b7cfd5",

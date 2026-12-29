@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -223,6 +223,17 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.deepEqual(recommend(["unknown","constructor"]),ids(""));
   assert.deepEqual(ids(".har"),["@har-silhouette","llm-stream-inspector"]);
   assert.throws(()=>prepare(["code","@something","Name","Guide","简介","words","v1.0.0"]));
+});
+test("a saved site and its Markdown share a local link checker",()=>{
+  const names=["private.md","guide.markdown","docs/One.HTML","试用网页.HTM"];
+  const result=inspectNames(names.map(name=>({name})));
+  assert.deepEqual(Array.from(result.types),["md","html"]);
+  assert.equal(result.unknown,0);
+  assert.doesNotMatch(JSON.stringify(result),/private|试用网页|guide|One/);
+  for(const keys of [["md"],["html"],["md","html"]]){
+    assert.equal(rankFormats(search("","code","offline"),keys)[0].id,"heading-bridge");
+  }
+  for(const q of ["锚点","页内链接","Markdown HTML","pandoc"])assert.equal(ids(q)[0],"heading-bridge");
 });
 test("all file matches stay local and user strings stay out of navigation",()=>{
   assert.match(html,/connect-src 'none'/);

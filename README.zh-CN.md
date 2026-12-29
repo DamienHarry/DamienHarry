@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 22 款工具里任选，或从构建审查、数据审阅、字幕整理和物理学习四组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 23 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下十四款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十五款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -104,7 +104,15 @@
 
 看第 3 条标注。试验组改成 18 毫秒，对照组仍写 15 毫秒。新版本有 3 条能定位，另 3 条需要核对。切到「已核对版」后 6 条都能定位，勾选「要求逐字一致」可找出换行变化。
 
+### 15. 链接明明能打开，为什么读者看到了另一个章节？
+
+[打开 Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/) · [原稿](https://github.com/DamienHarry/heading-bridge/blob/main/examples/guide.md) · [中文用法和 GitHub Action](https://github.com/DamienHarry/heading-bridge/blob/main/README.zh-CN.md)
+
+`#setup-1` 在两种渲染器中跳到第 16 行的安装说明，在另一种渲染器中却打开第 20 行的录音预设。选择「GitHub 风格」，点「试用示例网页」看实际结果。再点「预览修改 → 核对修改后副本 → 试用示例网页」，检查五条链接能否全部跳对。
+
 ## 可以组合使用的项目
+
+- **文档核对**　用 [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) 核对公开表格，用 [Duet Evidence](https://github.com/DamienHarry/duet-evidence) 复核引文，最后用 [Heading Bridge](https://github.com/DamienHarry/heading-bridge) 检查发布页面的章节链接。
 
 - **从笔记到计划**　[试用四条学习日志](https://damienharry.github.io/study-session-ledger/#review)，每科只导出最近一次学习日期，默认省略原科目名、笔记和时长。再到多科排期点「导入 JSON」。
 

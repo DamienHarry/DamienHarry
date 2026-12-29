@@ -30,6 +30,10 @@ test("every standalone download appears once, with its exact source, size and li
     assert.equal(digest(license),p.license);
     assert.match(license,/^MIT License[\s\S]*Copyright/);
     if(p.id==="rowtrail")assert.match(Buffer.from(raw).toString("utf8"),/saxes 6\.0\.0[\s\S]+ISC License[\s\S]+xmlchars 2\.2\.0[\s\S]+Louis-Dominique Dubeau/);
+    if(p.id==="heading-bridge"){
+      const text=Buffer.from(raw).toString("utf8");
+      for(const notice of ["Dan Flettre","Ivan Nikulin","Marijn Haverbeke","Felix Böhm"])assert.ok(text.includes(notice));
+    }
     if(p.id==="maskpair")assert.match(Buffer.from(raw).toString("utf8"),/ISC License[\s\S]+Mapbox/);
   }
 });

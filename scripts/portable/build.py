@@ -88,6 +88,9 @@ def build(sources):
             raise ValueError("Missing XML reader notices")
         if slug == "maskpair" and not ("pixelmatch 8.0.0" in page and "Mapbox" in page):
             raise ValueError("Missing pixelmatch notice")
+        if slug == "heading-bridge" and not all(x in page for x in (
+                "Marijn Haverbeke", "Dan Flettre", "Felix Böhm", "Ivan Nikulin", "BSD-2-Clause")):
+            raise ValueError("Missing Markdown and HTML parser notices")
         key = digest(license_file)
         licenses[key] = license_file.decode()
         apps[slug].update(data=base64.b64encode(raw).decode(), license=key, bytes=len(raw),

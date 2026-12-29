@@ -12,6 +12,7 @@ ASSETS = {
     "cueharbor": ["cueharbor.js", "app.js"],
     "duet-evidence": [],
     "fieldatlas": [],
+    "heading-bridge": [],
     "maskpair": [],
     "phase-loom": ["orbit.js", "ui.js"],
     "streamloom": [],
@@ -64,9 +65,17 @@ def check(name, raw):
     if name=="maskpair":
         if "Copyright (c) 2025, Mapbox" not in raw or "ISC License" not in raw:
             raise ValueError("Keep the pixelmatch attribution in the app")
-    if ASSETS[name] or name == "duet-evidence":
+    if name == "heading-bridge":
+        for text in ("@lezer/markdown 1.8.3", "github-slugger 2.0.0", "entities 9.0.0", "parse5 8.1.1",
+                     "Marijn Haverbeke", "Dan Flettre", "Felix Böhm", "Ivan Nikulin"):
+            if text not in raw:
+                raise ValueError("Keep the Markdown and HTML parser notices in the app")
+    if ASSETS[name] or name in ("duet-evidence", "heading-bridge"):
         for tag in ("style", "script"):
-            for code in re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S):
+            blocks = re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S)
+            if not blocks:
+                raise ValueError(f"{name} missing inline {tag}")
+            for code in blocks:
                 if content_hash(code) not in raw.split("<title>")[0]:
                     raise ValueError(f"{name} missing content hash for {tag}")
 
