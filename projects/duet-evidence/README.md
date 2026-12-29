@@ -51,6 +51,7 @@ be checked. A mismatched inventory exits 2. The digest identifies the
 packet only. It does not establish who wrote the answers or prove that
 the metadata is authentic.
 
+- Add `--require-unique` to `--check` to flag direct quotations with more than one match. The report includes the second position even for overlapping matches.
 - Add `--require-citations` to `--check` to require at least one cited
   excerpt per answer.
 - `--counts-only` omits all input text, source IDs and digests. It keeps
@@ -61,6 +62,16 @@ the metadata is authentic.
 
 [Source Shelf](https://github.com/DamienHarry/source-shelf-browser) can
 build a packet from selected notes without submitting a provider request.
+
+## Follow a quote into a new edition
+
+```sh
+python duet.py examples/bench-packet.json --replay examples/bench-replay.json --export-highlights S1 bench
+```
+
+Six direct quotations select five distinct ranges in one excerpt. The new `bench` folder includes the **full** S1 text and those five highlights. An absent or repeated quotation blocks the export. Keep the folder private.
+
+Open the [bundled review](../../demos/duet-evidence/index.html) from a local checkout or use the [web app](https://damienharry.github.io/DamienHarry/demos/duet-evidence/). Start with `bench/original.txt` and `bench/highlights.jsonld`. Select [the revision](examples/revised.txt) and look at the trial reading. It changed from 15 to 18 ms. The control kept the old value. The [standalone repository](https://github.com/DamienHarry/duet-evidence) has the Node.js checker and the browser source.
 
 ## Working with your own data
 

@@ -2,6 +2,8 @@
 
 Rebuild subtitle timings after you cut, repeat or rearrange parts of a recording. 按剪辑顺序重排 SRT 字幕，自动裁剪切点处跨界的字幕。
 
+This copy covers SRT and a CSV list of sections to keep. To follow a camera through an edit with several cameras, use the [standalone project](https://github.com/DamienHarry/cutline-conform) with an OpenTimelineIO video track. It includes the same CSV workflow.
+
 ## Try it
 
 Python 3.9+ and the standard library. Run from this project directory.
