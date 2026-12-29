@@ -2,7 +2,7 @@
 
 I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [27 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [28 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
 | [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
@@ -18,7 +18,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 26 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 27 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Six quick experiments
 
@@ -81,7 +81,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 | Project | What you can check |
 | --- | --- |
-| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | Replay saved research drafts in Duet Evidence and export selected references. |
+| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | [Five citations changed papers](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/), even with no missing keys. Restore them and review saved corrections. |
 | [StreamLoom](https://github.com/DamienHarry/streamloom) | [Jump from a tool-call fragment to its original data line](https://damienharry.github.io/DamienHarry/demos/streamloom/). |
 | [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
 | [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |

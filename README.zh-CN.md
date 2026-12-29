@@ -4,7 +4,7 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 26 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 27 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
@@ -129,6 +129,12 @@
 取消勾选 PDF 或 PNG 导出工具，看看另一项如何保住 8 个共享依赖。再锁住其中一项，观察其他最优组合。点「比较两份锁文件」可以看到，虽然两份文件都锁定了 21 个位置，排除开发依赖后实际安装却从 9 个增加到了 19 个。
 
 再看[总数不变的更新](https://damienharry.github.io/DamienHarry/demos/omitmap/#swap-zh)。前后都是 19 个位置，但有 2 个离开、2 个转入。[用 BuildSlip 检查进入数](https://damienharry.github.io/DamienHarry/demos/buildslip/#npm-zh)，把上限从 0 改为 2，就能看到结果变化。
+
+### 19. 正文编号没变，引用的还是原来那篇论文吗？
+
+[试用 PaperTrail Bridge](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#zh) · [中文指南](https://github.com/DamienHarry/papertrail-bridge/blob/main/README.zh-CN.md) · [源码](https://github.com/DamienHarry/papertrail-bridge)
+
+新旧文献库里都有 `lin24a`，但风速仪论文换成了波浪研究。沿连线追踪到 `lin24c`，点「下一组」查看另一句受影响的文字。选择「预览复原」，6 处引用中错位的 5 处都能找回原文献。保存独立的 CSL JSON，再用本地快照检查更正与撤稿记录。
 
 ## 可以组合使用的项目
 

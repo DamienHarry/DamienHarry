@@ -14,6 +14,7 @@ ASSETS = {
     "fieldatlas": [],
     "heading-bridge": [],
     "omitmap": [],
+    "papertrail-bridge": [],
     "maskpair": [],
     "phase-loom": ["orbit.js", "ui.js"],
     "streamloom": [],
@@ -71,7 +72,7 @@ def check(name, raw):
                      "Marijn Haverbeke", "Dan Flettre", "Felix Böhm", "Ivan Nikulin"):
             if text not in raw:
                 raise ValueError("Keep the Markdown and HTML parser notices in the app")
-    if ASSETS[name] or name in ("duet-evidence", "heading-bridge", "omitmap"):
+    if ASSETS[name] or name in ("duet-evidence", "heading-bridge", "omitmap", "papertrail-bridge"):
         for tag in ("style", "script"):
             blocks = re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S)
             if not blocks:

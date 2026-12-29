@@ -24,6 +24,11 @@
     "html_sha256": "69400ffa366a8c68ada6ffe170c4fe5c1b90ed1c73cc162c74ca8977b2b1df58",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   },
+  "papertrail-bridge": {
+    "source": "https://github.com/DamienHarry/papertrail-bridge",
+    "html_sha256": "662b336fc2a6c19e67014b42055f06f157aceb4eeaddd0adb03597ffb5b2b0ee",
+    "license_sha256": "9e603684b9a59a04dc0c21b5eaf6cfa80806ca322a8864fa03ce91deb33bf018"
+  },
   "maskpair": {
     "source": "https://github.com/DamienHarry/maskpair",
     "html_sha256": "44d0bdb27f7e70d42b16a6dadd523116cfba0ae2267a1ea998aea3c746b7cfd5",

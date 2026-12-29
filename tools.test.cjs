@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -275,4 +275,21 @@ test("npm lockfiles route to OmitMap and counts go to BuildSlip without retainin
   for(const name of ["memo.npmlock","x.npmsummary","package-lock.json.bak"])assert.equal(classify(name),null);
   for(const name of ["old-package-lock.json","package.json","pnpm-lock.json"])assert.equal(classify(name),"json");
   for(const term of ["package-lock.json","共享依赖","npm","开发依赖转入","锁文件"])assert.equal(ids(term)[0],"omitmap");
+});
+
+test("bibliographies and Pandoc document names lead to the key review without reading contents",()=>{
+  const json=["references.json","relinked (2).JSON","manuscript.json","saved-csl.JSON","private.csl.json","private.csljson","notices-before.json"];
+  const bib=["Lab.bib","paper.BIBLATEX","private.BibTeX"];
+  const names=[...json,...bib].map(name=>({name,get text(){throw Error("no file reads");}}));
+  const found=inspectNames(names);
+  assert.deepEqual(Array.from(found.types),["csljson","bibliography"]);
+  assert.equal(found.unknown,0);
+  assert.doesNotMatch(JSON.stringify(found),/private|Lab|relinked/);
+  const result=rankFormats(search("","ai","offline"),found.types);
+  assert.equal(result[0].id,"papertrail-bridge");
+  assert.ok(result[0].live.endsWith("/demos/papertrail-bridge/"));
+  assert.equal(classify("draft.bibliography"),null);
+  assert.equal(classify("draft.bib.json"),"json");
+  assert.equal(classify("custom.csl"),null);
+  for(const term of ["引用键","biblatex","doi","撤稿"])assert.ok(ids(term).includes("papertrail-bridge"));
 });

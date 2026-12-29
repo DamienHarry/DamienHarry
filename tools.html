@@ -347,6 +347,21 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-papertrail-bridge">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#1c3636"/>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M90 57C160 57 146 24 222 24M90 90C160 90 146 57 222 57" stroke="#cfa5dd"/>
+    <path d="M90 24C163 24 147 90 222 90" stroke="#73e1ca" stroke-width="4"/>
+  </g>
+  <g font-family="ui-monospace,monospace" font-weight="700" font-size="13">
+    <g text-anchor="end" fill="#f5fcf5"><text x="81" y="29" fill="#73e1ca">lin24a</text><text x="81" y="62">lin24b</text><text x="81" y="95">lin24c</text></g>
+    <g fill="#f5fcf5"><text x="231" y="29" fill="#ffa67e">lin24a</text><text x="231" y="62">lin24b</text><text x="231" y="95" fill="#73e1ca">lin24c</text></g>
+  </g>
+  <g fill="#73e1ca"><circle cx="90" cy="24" r="4"/><circle cx="222" cy="90" r="4"/></g>
+  <g fill="#cfa5dd"><circle cx="90" cy="57" r="3.5"/><circle cx="90" cy="90" r="3.5"/><circle cx="222" cy="24" r="3.5"/><circle cx="222" cy="57" r="3.5"/></g>
+</svg>
+</template>
 <template id="art-heading-bridge">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#182949"/>
@@ -389,7 +404,6 @@ const collection=[
   ["code","notebook-output-cleaner","Notebook Output Cleaner","Clear Jupyter outputs from the staged Git copy. Keep later edits and results in your working file.","只清理 Git 暂存区的 Jupyter 笔记本，本地的后续修改和运行结果照常保留。","python ipynb clear clean notebook git staged index execution timing widget state preserve CLI 清除 输出 运行结果 计时 小组件 暂存区 清理 提交"],
   ["media","cueharbor","CueHarbor","Convert legacy Chinese subtitles, select a role and export the time spans to keep.","转换旧编码中文字幕，按行当筛选并导出要保留的剪辑区间。","encoding vtt speaker captions subtitles 转码 字幕","demo"],
   ["study","study-session-ledger","Study Session Ledger","Filter study sessions, total minutes and export the latest study dates without notes.","筛选学习日志，汇总时长，为每科导出不含笔记的最近学习日。","log study time tracking json backup journal 学习时长 导出学习日","demo"],
-  ["ai","papertrail-bridge","PaperTrail Bridge","Compare citations in a draft and its peer critique. Check saved publication notices.","对比草稿和互审意见的引文，检查已保存的更正和撤稿记录。","citations references llm evidence 论文 引用"],
   ["research","yieldtrace","YieldTrace","Plot offset proof stress, compare fitted intervals and locate the two original measurements.","绘制规定塑性延伸强度，对比拟合区间，追溯两条原始测量记录。","mechanics materials stress strain 拉伸试验 材料力学"],
   ["research","canopy-census","Canopy Census","Compare species lists and find which changes in counts or proportions explain the difference.","比较物种组成，定位数量和占比发生变化的物种。","ecology diversity species 生态学 多样性"],
   ["study","article-heading-map","Article Heading Map","Save a reading list on MDN, Wikipedia or the Python docs. Check moved links by parent heading.","在 MDN、维基百科和 Python 文档里按上级标题跳转，导出阅读清单，改版后复核失效链接。","userscript outline reading list recheck headings wiki toc browser tampermonkey mdn markdown anchors 导航 阅读 清单 链接 锚点 脚本","demo"],
@@ -398,6 +412,7 @@ const collection=[
   ["data","session-lens","Session Lens","See which forecast windows are affected by missing sessions. Export a date plan.","找出因缺少交易日而受影响的预测窗口，导出日期计划。","trading sessions price data 交易日 缺口"],
   ["data","closecast","CloseCast","Compare three price baselines on the same eligible trading dates.","在同一组数据完整的交易日上比较三种价格基线。","time series forecasts error price 时间序列 预测误差"],
   ["study","source-shelf-browser","Source Shelf Browser","Find a real quote attached to the wrong experiment. Compare original notes and export reviewed references.","原话引对了，实验组却写错了。对照本机笔记追溯出处，导出选中的参考文献。","research read browser bookmarks citations quotes Zotero CSL JSON Pandoc 书签 阅读 摘录 引语 参考文献 对照文件","demo"],
+  ["ai","papertrail-bridge","PaperTrail Bridge","All keys still resolve, yet five citations changed papers. Restore a CSL bibliography and check notices.","引用键都在，5 处引文却换了出处。复原文献库，检查更正和撤稿记录。","citations references bibliography zotero csl json doi llm evidence papers review pandoc bibtex biblatex notice updates 手稿 文献库 论文 引用键 参考文献 草稿 互审","demo"],
   ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
   ["research","strain-ledger","Strain Ledger","Flag out-of-order readings and warn when distinct strains become equal at floating-point precision.","标出错序读数，提前发现浮点精度会合并的应变点。","strain stress material tensile 应力 应变"],
   ["research","quadrat-lens","Quadrat Lens","Compare exact richness means and variances under two sampling designs.","精确比较两种抽样方案下物种丰富度的均值和方差。","species sampling ecology biodiversity 生态 采样 多样性"],
@@ -429,7 +444,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge"].includes(slug);
   const path=embedded||slug==="source-shelf-browser"?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -466,6 +481,8 @@ const formats={
   playwright:["suite-delta","json-pointer-diff"],
   junit:["suite-delta"],
   build:["buildslip","json-pointer-diff"],
+  csljson:["papertrail-bridge","json-pointer-diff"],
+  bibliography:["papertrail-bridge"],
   npmlock:["omitmap","json-pointer-diff"],
   npmsummary:["buildslip","json-pointer-diff"],
   patch:["buildslip"],
@@ -483,6 +500,8 @@ const formats={
 };
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/\.(?:bib|bibtex|biblatex)$/.test(base))return "bibliography";
+  if(/(?:\.csl\.json|\.csljson)$/.test(base)||/^(?:references|bibliography|relinked|manuscript|saved-csl|notices-before|notices-after)(?: \(\d+\))?\.json$/.test(base))return "csljson";
   if(/^(?:package-lock|npm-shrinkwrap)(?:[._-][a-z0-9][a-z0-9._-]*)?(?: \(\d+\))?\.json$/.test(base))return "npmlock";
   if(/^(?:omitmap-counts|swap-counts)(?: \(\d+\))?\.json$/.test(base))return "npmsummary";
   if(/\.har\.json$/.test(base))return "har";
@@ -506,7 +525,7 @@ function classify(name){
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
   if(key==="htm")return "html";
-  if(key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -613,7 +632,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

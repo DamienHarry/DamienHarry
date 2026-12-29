@@ -101,6 +101,12 @@
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/omitmap"
   },
+  "papertrail-bridge": {
+    "bytes": 80991,
+    "html_sha256": "662b336fc2a6c19e67014b42055f06f157aceb4eeaddd0adb03597ffb5b2b0ee",
+    "license_sha256": "9e603684b9a59a04dc0c21b5eaf6cfa80806ca322a8864fa03ce91deb33bf018",
+    "project": "https://github.com/DamienHarry/papertrail-bridge"
+  },
   "phase-loom": {
     "bytes": 18206,
     "html_sha256": "773c4be7564e215b168b34b2d05659b3397a303ace2520563eb2cc39389b812f",

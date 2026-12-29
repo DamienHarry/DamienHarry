@@ -219,6 +219,13 @@ def main():
                 tool.locator("#applyShift").click()
                 tool.locator("#jumpLast").click()
                 assert tool.locator("#segmentNum").inner_text()=="#24 / 24"
+            if name=="papertrail-bridge":
+                assert tool.locator("#focus").inner_text()=="lin24a"
+                assert tool.locator(".book.match .key").inner_text()=="lin24c"
+                tool.locator("#preview").click()
+                assert tool.locator(".book.match .key").inner_text()=="lin24a"
+                tool.locator("#problem").click()
+                assert tool.locator("#save").is_disabled()
             if name=="omitmap":
                 assert tool.locator("#gone").inner_text()=="10"
                 assert tool.locator("#joint").inner_text()=="8"
