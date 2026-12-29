@@ -1,18 +1,94 @@
 # DamienHarry
 
-I build small tools for checking research results, tracing physics prerequisites and editing media. The [projects directory](https://github.com/DamienHarry/DamienHarry/tree/main/projects) contains runnable source and examples. The tables below also link to standalone repositories.
+I build tools for checking what changed in data, code and media. Try a sample, inspect the result and take the tool offline.
 
-[**Find a tool by task or file type · 按用途查找工具**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline downloads](https://damienharry.github.io/DamienHarry/tools.html#all/offline)
+[**Find a tool by task or file type · 按用途和文件类型查找**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline HTML](https://damienharry.github.io/DamienHarry/tools.html#all/offline) · [中文指南](./README.zh-CN.md)
 
-## Try it with sample data
+| [RowTrail · Compare CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [HAR Silhouette · Inspect a slow page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
+| --- | --- |
+| [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
+| Match by one or more keys, even after a sort. Find seven changed cells in the inventory and isolate duplicate order IDs. | Locate 280 ms with no active requests. Export a timing report that omits URLs, headers and bodies. |
+| [**Open example**](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Source and CLI](./projects/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Source and CLI](./projects/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
 
-Open a demo first, or download one HTML file and open it in a browser. 这三款工具均支持中文界面，可用内置示例试用。处理私人文件时，建议先下载离线版。
+Both run in a single HTML file or from the command line. The examples are synthetic. Keep original browser captures private and review timing reports before sharing.
 
-| Project | Try this | Open | Download |
-| --- | --- | --- | --- |
-| [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader) | Search for `Lantern Bay` in a chat archive and export just the alternate route. | [Demo](https://damienharry.github.io/chat-export-branch-reader/) | [HTML](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.0.0/chat-export-branch-reader.html) |
-| [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) | Align six English cues with four Chinese cues and save bilingual SRT or VTT. | [Demo](https://damienharry.github.io/bilingual-subtitle-weaver/) | [HTML](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.0.0/bilingual-subtitle-weaver.html) |
-| [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) | Find a moved Jupyter chart and review code edits without the output noise. | [Demo](https://damienharry.github.io/ipynb-diff-desk/) | [HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) |
+## Three things to try in a minute
+
+| Task | Try the sample | Source |
+| --- | --- | --- |
+| Find a regenerated answer | [Search for `Lantern Bay`](https://damienharry.github.io/chat-export-branch-reader/), compare both answers to the same prompt and save the coastal route. | [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader) |
+| Align two subtitle files | [Reset timing and estimate the shift](https://damienharry.github.io/bilingual-subtitle-weaver/). Confirm −450 ms, then snap by 80 ms to remove brief flashes. | [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) |
+| Review a Jupyter change | [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/), press **R** and export a pull request checklist without the source. | [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) |
+
+以上五款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+
+<details>
+<summary>Browse the full project list · 查看更多项目</summary>
+
+### Research and media workbench
+
+| Project | What you can reproduce |
+| --- | --- |
+| [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
+| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | Recover an offset proof stress and the two measured strain points that bracket it. |
+| [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
+| [CloseCast](https://github.com/DamienHarry/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
+| [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
+| [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Retimestamp SubRip captions after a video is cut, reordered or repeated. |
+
+### More research and editor tools
+
+- [Source Shelf Browser](https://github.com/DamienHarry/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
+- [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked notes into a [study checklist](https://damienharry.github.io/DamienHarry/projects/physics-notebook-atlas/).
+- [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
+- [Video Margins for VS Code](./projects/vscode-video-margins) attaches notes to local video timestamps.
+- [Matrix Witness](./projects/matrix-witness) verifies exact linear systems, including certificates of inconsistency.
+- [Alloy Tie-Line Audit](./projects/alloy-tie-line-audit) shows [phase mass bounds](https://damienharry.github.io/DamienHarry/projects/alloy-tie-line-audit/) and which readings produce them.
+- [CC Switch provider inventory](./projects/cc-switch-inventory) compares provider counts across local configuration snapshots.
+- [Transect Diversity](./projects/transect-diversity) compares sampling effort and community dissimilarity.
+- [Close-to-Close Audit](./projects/close-to-close-audit) records when each trading signal can be executed.
+
+### Developer tools
+
+| Project | Use it for | Try it |
+| --- | --- | --- |
+| [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Reconstruct assistant text and inspect individual server-sent events | [Open inspector](https://damienharry.github.io/llm-stream-inspector/) |
+| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Generate a JSON Patch and its inverse, including escaped keys | [Compare documents](https://damienharry.github.io/json-pointer-diff/) |
+| [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | Clear Jupyter output, execution timing and widget state before sharing | [Python CLI and tests](https://github.com/DamienHarry/notebook-output-cleaner) |
+| [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Choose CSV or TSV columns to share in a GitHub Markdown table | [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |
+
+### Study, reading and media
+
+| Project | Use it for | Try it |
+| --- | --- | --- |
+| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes | [Notebook and example](https://github.com/DamienHarry/fieldatlas#try-it) |
+| [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Filter study sessions by date, compare subject totals and export notes | [Open journal](https://damienharry.github.io/study-session-ledger/) |
+| [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events | [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
+| [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript | [Try the outline](https://damienharry.github.io/article-heading-map/) |
+| [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | Shift SRT and WebVTT timings and trim cues crossing zero | [Adjust subtitles](https://damienharry.github.io/subtitle-offset-studio/) |
+| [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV | [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
+
+### Additional offline tools
+
+| Project | What you can check |
+| --- | --- |
+| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | Replay saved research drafts in Duet Evidence and export selected references. |
+| [StreamLoom](https://github.com/DamienHarry/streamloom) | Find incomplete tool calls in recorded event streams without running the calls. |
+| [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
+| [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |
+| [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
+| [Session Lens](https://github.com/DamienHarry/session-lens) | Check trading-session coverage and rolling windows in price data. |
+| [CueHarbor](https://github.com/DamienHarry/cueharbor) | Convert legacy Chinese subtitles or select WebVTT voices for UTF-8 SRT. |
+| [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | Find moved, added and removed rehearsals in calendar exports. |
+
+### Community fork
+
+[Antigravity Family Pulse · 星衡](https://github.com/DamienHarry/antigravity-family-pulse) extends [xy-tuoren/agy-family](https://github.com/xy-tuoren/agy-family) with a mobile dashboard. The [disconnected preview](https://damienharry.github.io/antigravity-family-pulse/) uses fictional data. See the fork for upstream notices and deployment guidance.
+
+</details>
+
+<details>
+<summary>Reproduce a research result with Python · 离线核对引文</summary>
 
 ## Reproduce a research result
 
@@ -28,64 +104,21 @@ python -m unittest -v
 
 Both answers cite `S1`. Only one cites `S2`. The Kimi sample cites `S3`, which is missing from the packet. Look for it under `responses.kimi.unknown`. A citation match alone cannot establish that an answer is correct.
 
-## Research and media workbench
+</details>
 
-| Project | What you can reproduce |
-| --- | --- |
-| [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
-| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | Recover an offset proof stress and the two measured strain points that bracket it. |
-| [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
-| [CloseCast](https://github.com/DamienHarry/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
-| [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
-| [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Retimestamp SubRip captions after a video is cut, reordered or repeated. |
+<details>
+<summary>Original standalone HTML releases · 早期离线版</summary>
 
-## More research and editor tools
+The following v1.0.0 snapshots predate the latest review, comparison and timing features. Choose **Save app** in the examples above for current builds.
 
-- [Source Shelf Browser](https://github.com/DamienHarry/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
-- [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked physics notes into a prerequisite map.
-- [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
-- [Video Margins for VS Code](./projects/vscode-video-margins) attaches notes to local video timestamps.
-- [Matrix Witness](./projects/matrix-witness) verifies exact linear systems, including certificates of inconsistency.
-- [Alloy Tie-Line Audit](./projects/alloy-tie-line-audit) calculates phase fractions and bounded reading errors.
-- [CC Switch provider inventory](./projects/cc-switch-inventory) compares provider counts across local configuration snapshots.
-- [Transect Diversity](./projects/transect-diversity) compares sampling effort and community dissimilarity.
-- [Close-to-Close Audit](./projects/close-to-close-audit) records when each trading signal can be executed.
+- [Chat Export Branch Reader v1.0.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.0.0/chat-export-branch-reader.html)
+- [Bilingual Subtitle Weaver v1.0.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.0.0/bilingual-subtitle-weaver.html)
+- [Notebook Diff Desk v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)
 
-## Developer tools
+</details>
 
-| Project | Use it for | Try it |
-| --- | --- | --- |
-| [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Reconstruct assistant text and inspect individual server-sent events | [Open inspector](https://damienharry.github.io/llm-stream-inspector/) |
-| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Find changed JSON values and paths, including escaped keys | [Compare documents](https://damienharry.github.io/json-pointer-diff/) |
-| [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | Clear Jupyter output, execution timing and widget state before sharing | [Python CLI and tests](https://github.com/DamienHarry/notebook-output-cleaner) |
-| [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Turn CSV or TSV into a GitHub Markdown table | [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |
+## Contributing
 
-## Study, reading and media
+[Browse bundled tools](./projects) · [Run the checks](./CONTRIBUTING.md) · [Report a problem](https://github.com/DamienHarry/DamienHarry/issues) · [Security](./SECURITY.md) · [MIT license](./LICENSE)
 
-| Project | Use it for | Try it |
-| --- | --- | --- |
-| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes | [Notebook and example](https://github.com/DamienHarry/fieldatlas#try-it) |
-| [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Search study sessions, total minutes and export notes | [Open journal](https://damienharry.github.io/study-session-ledger/) |
-| [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events | [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
-| [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript | [Try the outline](https://damienharry.github.io/article-heading-map/) |
-| [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | Shift SRT and WebVTT timings and trim cues crossing zero | [Adjust subtitles](https://damienharry.github.io/subtitle-offset-studio/) |
-| [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV | [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
-
-## Additional offline tools
-
-| Project | What you can check |
-| --- | --- |
-| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | Replay saved research drafts in Duet Evidence and export selected references. |
-| [StreamLoom](https://github.com/DamienHarry/streamloom) | Find incomplete tool calls in recorded event streams without running the calls. |
-| [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
-| [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |
-| [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
-| [Session Lens](https://github.com/DamienHarry/session-lens) | Check trading-session coverage and rolling windows in price data. |
-| [CueHarbor](https://github.com/DamienHarry/cueharbor) | Convert legacy Chinese subtitles or select WebVTT voices for UTF-8 SRT. |
-| [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | Find moved, added and removed rehearsals in calendar exports. |
-
-## Reporting a problem
-
-For a bundled tool, [open an issue here](https://github.com/DamienHarry/DamienHarry/issues) with the project path, runtime version, smallest synthetic input, expected result and actual output. For a standalone repository, use its own issue tracker. Remove keys, private notes and real captures before sharing.
-
-[MIT license](https://github.com/DamienHarry/DamienHarry/blob/main/LICENSE)
+Include the project name, runtime and smallest synthetic example that reproduces the issue. For a standalone tool, use its own issue tracker. Keep credentials, notebook contents, private messages and real network captures out of public reports.
