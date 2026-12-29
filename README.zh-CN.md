@@ -32,7 +32,7 @@
 
 [打开 SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/) · [源码](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md)
 
-稳定通过的测试从 18 项增加到 21 项，其中 14 项保持稳定、5 项新增、2 项恢复稳定。原有的 4 项发生变化或缺失。点「稳定 → 重试」的数字，展开后核对两次执行记录。
+稳定通过的测试从 18 项增加到 21 项，其中 14 项保持稳定、5 项新增、2 项恢复稳定。原有的 4 项发生变化或缺失。点「稳定 → 重试」的数字，展开后核对两次执行记录。打开「指南 → 试用 JUnit XML」，再点「可能移动」，查看优惠券测试为何像是消失了。
 
 ### 5. 六项检查里，哪两项超出了阈值？
 

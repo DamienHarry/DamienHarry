@@ -86,6 +86,8 @@ const PortableZip = (() => {
       const bytes=unpackBase64(p.data);
       if (bytes.byteLength!==p.bytes || !Object.hasOwn(source.licenses,p.license)) throw Error("Incomplete tool");
       docs.push(p.name+" · "+p.repo,source.licenses[p.license]);
+      if (p.id==="suite-delta" || p.id==="rowtrail")
+        docs.push("saxes 6.0.0 (ISC and upstream notices) and xmlchars 2.2.0 (MIT). Full notices are embedded in "+name+".");
       if (p.id==="maskpair") docs.push("pixelmatch 8.0.0 (ISC). Its full notice is embedded in maskpair.html.");
       hashes.push(p.sha256+"  "+name);
       return [name,bytes];

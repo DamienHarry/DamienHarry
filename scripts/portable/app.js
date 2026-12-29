@@ -178,6 +178,7 @@
   $("lang").addEventListener("click",()=>{zh=!zh;translate()});
   $("notice").textContent=["DamienHarry",source.directory,...Object.entries(source.licenses).flatMap(([key,body])=>
     [list.filter(p=>p.license===key).map(p=>p.name).join(", "),body]),
+    "RowTrail and SuiteDelta include saxes 6.0.0 and xmlchars 2.2.0. Their full notices are in each HTML file.",
     "MaskPair includes pixelmatch 8.0.0 under ISC. See maskpair.html for the full notice."].join("\n\n");
   document.addEventListener("keydown",e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;

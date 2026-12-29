@@ -12,8 +12,8 @@
     "project": "https://github.com/DamienHarry/bilingual-subtitle-weaver"
   },
   "buildslip": {
-    "bytes": 65604,
-    "html_sha256": "be794528177b787ed19c3124b587f6487998b1d044d254b10cd0beb28768d0ba",
+    "bytes": 67246,
+    "html_sha256": "137980c07be2bdaa2accb0a013fc1c0820bf134bc411875ab2ba8a2c79d89d18",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/buildslip"
   },
@@ -120,8 +120,8 @@
     "project": "https://github.com/DamienHarry/subtitle-offset-studio"
   },
   "suite-delta": {
-    "bytes": 71523,
-    "html_sha256": "97418ae7c4fed7a844a5e1d3bbd346dadc3473cf06d1336b8968dbc306dc2b97",
+    "bytes": 178308,
+    "html_sha256": "278ec005825568cb12bed6862853cb348050fa1ecf2a525088b4b2d44be009ca",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/suite-delta"
   }

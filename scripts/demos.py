@@ -57,6 +57,9 @@ def check(name, raw):
         code = re.search('<script id="runtime">(.*?)</script>', raw, re.S)
         if not code or content_hash(code[1]) not in raw.split("<title>")[0]:
             raise ValueError(f"{name} script digest mismatch")
+    if name=="suite-delta":
+        if not all(t in raw for t in ("saxes 6.0.0","xmlchars 2.2.0","Isaac Z. Schlueter and Contributors")):
+            raise ValueError("Keep the XML parser notices in the app")
     if name=="maskpair":
         if "Copyright (c) 2025, Mapbox" not in raw or "ISC License" not in raw:
             raise ValueError("Keep the pixelmatch attribution in the app")

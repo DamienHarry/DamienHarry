@@ -53,6 +53,9 @@ def main():
                     rec = apps[k]
                     assert z.read(k+".html") == b64decode(rec["data"])
                     assert payload["licenses"][rec["license"]].encode() in z.read("licenses.txt")
+                    if k in ("rowtrail","suite-delta"):
+                        assert b"xmlchars 2.2.0" in z.read("licenses.txt")
+                        assert b"saxes 6.0.0" in z.read(k+".html")
                     assert (rec["sha256"]+"  "+k+".html").encode() in z.read("sha256sums.txt")
 
         for width in (320, 375, 768, 950, 1320):
@@ -112,6 +115,11 @@ def main():
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()
+                assert tool.locator("#found").inner_text()=="1"
+                tool.locator("#guide").click()
+                tool.locator("#xmlExample").click()
+                assert tool.locator("#lost").inner_text()=="3"
+                tool.locator('[data-filter="moves"]').click()
                 assert tool.locator("#found").inner_text()=="1"
             if name in ("study-session-ledger", "physics-notebook-atlas"):
                 assert tool.locator("#temporary").is_visible()

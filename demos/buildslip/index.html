@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-XKWNwimcRQtZS8gfWW27GFjW//8wPw96uCyiICtfCPA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-IAp3kiF/nLNr6d/h5dJgQoq2uwUVHZPiMbOzF0bqzfE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
 <title>BuildSlip · Local CI report review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
@@ -449,7 +449,20 @@ const SlipInput=(()=>{
     if(uncertain)reasons.push("testInput");
     if(v.projectsChanged)reasons.push("scope");
     if(b.unexpected)reasons.push("unexpected");
-    return {kind:"tests",value:v.lost,facts:{retained:v.retained,gained:v.gained,unexpected:b.unexpected},reasons};
+    const facts={retained:v.retained,gained:v.gained,unexpected:b.unexpected};
+    if(has(v,"possibleMoves")){
+      need(integer(v.possibleMoves,Math.min(v.added,v.removed))&&v.possibleMoves>0);
+      facts.possibleMoves=v.possibleMoves;
+    }
+    if(has(v,"source")||has(v,"files")){
+      need(v.source==="junit"&&integers(v.files,"before current",512)&&v.files.before&&v.files.current);
+      for(const side of [a,b])
+        need(!side.known&&!side.sharded&&side.projects===Number(side.total>0));
+      need(v.projectsChanged===(a.projects!==b.projects));
+      facts.junitBefore=v.files.before;
+      facts.junitCurrent=v.files.current;
+    }
+    return {kind:"tests",value:v.lost,facts,reasons};
   }
   function timing(v){
     const a=v.baseline,b=v.current,d=v.delta;
@@ -621,6 +634,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=BuildSlip;
 const SlipReport=(function(core){
   const labels={
     tests:["Lost clean tests","丢失的稳定测试"],
+    junit:["Lost JUnit passes","丢失的 JUnit 通过项"],
     timing:["Span change","总跨度变化"],
     pixels:["Changed pixels","可见像素变化"],
     rows:["Changed rows","变化行数"],
@@ -663,6 +677,7 @@ const SlipReport=(function(core){
       (row.kind==="coverage"?(zh?" 个百分点":" pp"):row.kind==="timing"?" ms":"");
     const title=data=>t(data.verdict+"Title");
     const breakdown=data=>statuses.filter(st=>data.counts[st]).map(st=>t(st)+" "+fmt(data.counts[st])).join(" · ");
+    const metric=row=>t(row.kind==="tests"&&row.facts?.junitBefore?"junit":row.kind);
     function facts(row){
       if(row.state==="missing")return zh?"规则要求此报告。":"The limits file requires this report.";
       const f=row.facts;
@@ -681,10 +696,19 @@ const SlipReport=(function(core){
       }
     }
     function explanation(row){
-      return [facts(row),...row.reasons.map(t)].join(" ");
+      const notes=[facts(row),...row.reasons.map(t)];
+      const f=row.facts;
+      if(f.junitBefore||f.possibleMoves)notes[0]+=zh?"。":".";
+      if(f.junitBefore){
+        notes.push((zh?"JUnit XML 文件数 ":"JUnit XML files ")+fmt(f.junitBefore)+" → "+fmt(f.junitCurrent)+
+          (zh?"，报告可能省略重试。":". Retries may be omitted."));
+      }
+      if(f.possibleMoves)notes.push(zh?"同名移动候选 "+fmt(f.possibleMoves)+" 对，仍按原标识计数。":
+        "Possible moves · "+fmt(f.possibleMoves)+". Strict counts still apply.");
+      return notes.join(zh&&(f.junitBefore||f.possibleMoves)?"":" ");
     }
     const headers=["metric","reading","limit","margin","status","detail"].map(t);
-    const cells=row=>[t(row.kind),observed(row),rule(row),delta(row),t(row.state),explanation(row)];
+    const cells=row=>[metric(row),observed(row),rule(row),delta(row),t(row.state),explanation(row)];
     function markdown(data){
       const table=row=>"| "+row.join(" | ")+" |";
       return ["## BuildSlip · "+title(data),"","**"+breakdown(data)+"**","",
@@ -716,7 +740,7 @@ const SlipReport=(function(core){
         headers.map(v=>element("th",v)).join(""),"</tr></thead><tbody>",rows.join("\n"),"</tbody></table><footer>",
         element("p",t("caveat")),element("p",t("calendar")),"</footer></main></body></html>",""].join("\n");
     }
-    return Object.freeze({t,fmt,signed,measure,observed,rule,delta,title,breakdown,facts,explanation,markdown,html});
+    return Object.freeze({t,fmt,signed,measure,observed,rule,delta,title,breakdown,metric,facts,explanation,markdown,html});
   }
   return Object.freeze({make,statuses:Object.freeze(statuses)});
 })(typeof module!=="undefined"&&module.exports?require("./core.js"):BuildSlip);
@@ -777,6 +801,7 @@ const helpFormats={
   coverage:["Istanbul / nyc coverage-summary.json","Istanbul / nyc 的 coverage-summary.json"]
 };
 const formulas={
+  junit:["Previously reported passes that changed or disappeared. Check your reporter and filters before raising the limit.","统计原本通过、现在变化或消失的检查。请在调高阈值前核对报告器和筛选条件。"],
   tests:["Clean tests that changed or went missing. A project change or unexpected result needs review.",
     "计入不再稳定通过或消失的检查。项目集合变化或意外结果需单独核对。"],
   timing:["Current request span minus baseline span. Added HTTP errors and incomplete captures need review.",
@@ -830,7 +855,8 @@ function measurement(kind){
   const more=el("button","more");
   const glyph=el("i","glyph");glyph.append(icon(kind));
   const label=el("span","caption");
-  label.append(el("b",null,t(kind)),el("small",null,field.source));
+  const name=r.metric({kind,facts:reports[kind]?.facts});
+  label.append(el("b",null,name),el("small",null,field.source));
   more.append(glyph,label,el("i","chevron"));
   const tip=el("div","tip");tip.id="tip-"+kind;tip.hidden=true;
   more.setAttribute("aria-expanded","false");more.setAttribute("aria-controls",tip.id);
@@ -841,7 +867,7 @@ function measurement(kind){
   const input=el("input");
   input.type="text";input.inputMode=field.min?"decimal":"numeric";input.autocomplete="off";
   input.maxLength=15;input.placeholder="—";input.id="input-"+kind;
-  input.setAttribute("aria-label",t(kind)+" · "+t(field.min?"minimum":"maximum")+
+  input.setAttribute("aria-label",name+" · "+t(field.min?"minimum":"maximum")+
     (kind==="timing"?" ms":kind==="coverage"?" %":""));
   input.value=editing[kind]??String(limits[kind]??"");
   input.readOnly=!reports[kind];input.disabled=loading;
@@ -886,7 +912,7 @@ function updateCard(row,invalid){
   panel.querySelector(".number").textContent=r.observed(row);
   panel.querySelector(".result").textContent=t(state==="invalid"?"unrated":state);
   const tip=$("tip-"+row.kind);
-  tip.replaceChildren(el("b",null,r.explanation(row)),el("p",null,formulas[row.kind][+zh]));
+  tip.replaceChildren(el("b",null,r.explanation(row)),el("p",null,formulas[row.facts.junitBefore?"junit":row.kind][+zh]));
   if(row.reasons.length&&tip.hidden&&!tip.dataset.seen){
     tip.dataset.seen="1";tip.hidden=false;
     panel.querySelector(".more").setAttribute("aria-expanded","true");
@@ -928,7 +954,7 @@ function refresh(){
     const mark=el("i",state);bar.append(mark);
     const item=el("div","spread item "+state);
     const stat=bad||row.state==="review"||row.margin===null?"—":r.delta(row);
-    item.append(el("span",null,t(row.kind)),el("strong",null,stat));
+    item.append(el("span",null,r.metric(row)),el("strong",null,stat));
     list.append(item);
     updateCard(row,bad);
   }

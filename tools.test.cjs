@@ -133,6 +133,14 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(ids("测试报告")[0],"suite-delta");
   assert.equal(ids("playwright")[0],"suite-delta");
   assert.equal(classify("archive.playwright"),null);
+  for(const query of ["JUnit XML","pytest","surefire"])assert.equal(ids(query)[0],"suite-delta");
+  for(const name of ["JUnit.xml","android.junit.XML","TEST-junit-jupiter.xml","test-package.Cart.xml",
+    "pytest-results.xml","before.PYTEST.xml","vitest.xml","GTEST.xml","surefire-report.XML"]){
+    assert.equal(classify(name),"junit",name);
+    assert.deepEqual(recommend([classify(name)]),["suite-delta"]);
+  }
+  for(const name of ["draft.xml","feed.xml","notjunit.xml","program.junit","junit.xml.exe","TEST-.xml"])
+    assert.equal(classify(name),null,name);
   for(const name of ["Playwright.json","checks.playwright.json","playwright-report.JSON","BASE_PLAYWRIGHT_RESULTS.json"]){
     assert.equal(classify(name),"playwright");
     assert.deepEqual(recommend([classify(name)]),["suite-delta","json-pointer-diff"]);
