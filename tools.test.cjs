@@ -161,7 +161,14 @@ test("suggestions have real targets, favor multi-format matches and respect othe
     assert.deepEqual(recommend([classify(name)]),["buildslip","json-pointer-diff"]);
   }
   assert.equal(classify("notlighthouse.json"),"json");
-  assert.equal(classify("coverage-final.json"),"json");
+  assert.equal(classify("coverage-final.json"),"build");
+  for(const file of ["lcov.info","coverage.info","current.INFO","code.lcov","change.diff","shell.patch"]){
+    assert.deepEqual(recommend([classify(file)]),["buildslip"]);
+  }
+  assert.equal(classify("project.info"),null);
+  assert.equal(classify("notcoverage-final.json"),"json");
+  assert.equal(ids("LCOV")[0],"buildslip");
+  assert.equal(ids("新增行覆盖率")[0],"buildslip");
   assert.equal(classify("notes.build"),null);
   assert.ok(recommend(["json"]).includes("buildslip"));
   assert.deepEqual(recommend([classify("lecture.WEBM")]),["@vscode-video-margins"]);

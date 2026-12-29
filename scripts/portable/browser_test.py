@@ -144,6 +144,12 @@ def main():
                 assert tool.locator("#track i.over").count()==2
                 tool.locator("#input-timing").fill("430")
                 assert tool.locator("#track i.over").count()==1
+                tool.locator("#inspectPatch").click()
+                assert tool.locator("#pcMeasured").inner_text()=="77.77%"
+                tool.locator('#pcFilters [data-filter="missed"]').click()
+                assert tool.locator(".pcNum").all_inner_texts()==["+10","+13"]
+                tool.locator("#pcBack").click()
+                assert tool.locator("#track i.over").count()==1
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()

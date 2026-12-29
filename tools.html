@@ -316,7 +316,7 @@ const collection=[
   ["code","@har-silhouette","HAR Silhouette","Compare HAR files or Playwright traces. Split idle, solo and parallel time while keeping URLs private.","对比 HAR 和 Playwright 追踪包，拆分空闲、单请求和并行时间。导出时省略网址、请求头与正文。","har network har.gz gzip har.zip playwright trace zip trace.network 追踪包 追踪文件 waterfall performance browser timing chrome devtools baseline compare p95 性能 网络 瀑布图 请求 报告 隐私 对比 基准 等待","demo"],
   ["code","maskpair","MaskPair","Mask both screenshots, check for small shifts and share a grid of changed areas.","同步遮挡两张截图。检查整体位移之后，定位运费和总价等局部差异。","png screenshot difference diff pixel visual testing masks redact before after change map grid alignment layout shift flattened export 截图对比 平移 位移检查 隐私 遮挡 位置图 网格 截图对比 遮挡 像素 视觉差异","demo"],
   ["code","suite-delta","SuiteDelta","Find lost tests across Playwright JSON or JUnit XML runs. Check retries and possible moves.","对比 Playwright JSON 或 JUnit XML，找出消失、跳过和重试的测试，核对可能移动的同名项。","playwright json junit xml pytest jest vitest gtest surefire java test report flaky skip expected failed ci github actions comparison diff 测试报告 自动化测试 回归 重试 跳过 单测","demo"],
-  ["code","buildslip","BuildSlip","Review up to six limits at once, including Lighthouse performance and Istanbul line coverage.","一次核对六项阈值。汇总数据、请求、截图与测试结果，也能单独读取 Lighthouse 和 Istanbul 报告。","coverage-summary lighthouse json istanbul ci github actions report build limits code coverage performance buildslip 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
+  ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check coverage, Lighthouse and regression limits together.","定位 Git 差异中没测到的新增行，合并覆盖率、Lighthouse 和四项回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Search a ChatGPT ZIP or JSON before loading it. Compare branches, then hide phrases in a selected excerpt.","直接搜索 ChatGPT 的 ZIP 或 JSON 分卷，只载入命中的对话。对比两条分支，保存完整路径，或勾选消息并隐藏摘录中的词组。","conversation history chat archive json zip streaming markdown md txt export html hide mask excerpt privacy 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect timing drift, merge two subtitle tracks, and export short clips for review.","估算偏移和时间比例，合并双语字幕，单独导出闪现时段的复核清单。","srt webvtt vtt align merge automatic sync subtitles drift fps 24 25 review clips cutline 字幕合并 时间轴 校速 漂移 闪现 校准 中英","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Find a new error in unchanged Jupyter code. Review source and saved outputs separately.","定位 Jupyter 中源码未变却新增报错的单元格。分别审阅代码和保存的输出。","ipynb notebook diff compare code review output saved error same source saved results checklist 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异","v1.0.0"],
@@ -405,6 +405,9 @@ const formats={
   playwright:["suite-delta","json-pointer-diff"],
   junit:["suite-delta"],
   build:["buildslip","json-pointer-diff"],
+  patch:["buildslip"],
+  lcov:["buildslip"],
+  diff:["buildslip"],
   json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins"],
   webm:["@vscode-video-margins"],
   mp4:["@vscode-video-margins"],
@@ -421,6 +424,8 @@ function classify(name){
   if(/^(?:chatgpt|openai|branch-reader-example|conversations?)(?:[-_][a-z0-9_-]+)?\.zip$/.test(base))return "chatzip";
   if(/^(?:test-.+|(?:.*[._-])?(?:junit|pytest|surefire|vitest|gtest)(?:[._-][a-z0-9._-]+)?)\.xml$/.test(base))return "junit";
   if(/^(?:.*[._-])?playwright(?:[._-](?:report|results?))?\.json$/.test(base))return "playwright";
+  if(/^(?:.*[._-])?(?:lcov|current|coverage)\.info$/.test(base))return "lcov";
+  if(/^(?:.*[._-])?coverage-final\.json$/.test(base))return "build";
   if(/^(?:.*[._-])?(?:coverage-summary|lighthouse(?:[._-][a-z0-9._-]+)?)\.json$/.test(base))return "build";
   if(/^conversations?(?:[-_][\d]+)?\.json$/.test(base))return "chat";
   const dot=base.lastIndexOf(".");
@@ -535,7 +540,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key.toUpperCase());
+    const selected=types.map(key=>key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

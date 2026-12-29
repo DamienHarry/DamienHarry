@@ -44,6 +44,8 @@
 
 这里汇总上述四款工具、Lighthouse 和 Istanbul 的报告。把总跨度增加上限从 250 改到 430 毫秒，就只剩测试一项需要处理。
 
+另试[新增行覆盖率](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch)。四个运费测试全部通过，点「未覆盖」仍能看到第 10 和 13 行的附加费没有执行。调节最低要求，比较 60%、80% 和 90% 三种结果。
+
 ### 6. 只记得地名，怎么找回重新生成前的回答？
 
 [打开对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明)

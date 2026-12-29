@@ -31,7 +31,7 @@
   },
   "buildslip": {
     "source": "https://github.com/DamienHarry/buildslip",
-    "html_sha256": "137980c07be2bdaa2accb0a013fc1c0820bf134bc411875ab2ba8a2c79d89d18",
+    "html_sha256": "a4d3b2930e7d00a05cf672f180623a5e2cee78f64f565975043ddb0e664703ba",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   }
 }

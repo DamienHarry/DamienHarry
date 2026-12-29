@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-IAp3kiF/nLNr6d/h5dJgQoq2uwUVHZPiMbOzF0bqzfE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-SqsynQxadLzUqsLR35KEOd9jMWE90N+0i8kf54IU2hw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
 <title>BuildSlip · Local CI report review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
@@ -235,6 +235,129 @@ dialog::backdrop{background:#03282570}
 @media(forced-colors:active){
   .result:before{border:1px solid CanvasText}
   .slip{border:1px solid CanvasText}
+}
+/* Added lines. The measurement and the lower/upper limits have different denominators. */
+.pcTop{margin:18px 0 12px}
+#pcBack{color:var(--green);padding-left:0}
+.pcIntro{gap:18px;margin-bottom:21px}
+.pcIntro h1{font-size:clamp(25px,3vw,34px)}
+.pcIntro p{margin-top:6px}
+#patchPage{padding-bottom:48px}
+#patchPage p,#pcMethod{overflow-wrap:anywhere}
+#patchPage input{font:inherit;color:var(--ink);background:#fff;border:1px solid #839894;border-radius:8px;padding:8px 10px;min-width:0}
+.pcPad{padding:23px 25px}
+#pcRootOptions label{font-weight:650}
+#pcRootOptions p,.pcGuide p,.pcExport p,#pcMatch{font-size:13px}
+.pcPathRow{display:flex;gap:10px;margin:7px 0;flex-wrap:wrap}
+#pcPrefix{flex:1 1 260px}
+#pcMessage:not(:empty){margin:0 0 15px;color:var(--green);font-weight:600}
+#pcMessage.error{color:var(--red)}
+#pcRootOptions:not([hidden]){margin-bottom:15px}
+.pcColumns{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);gap:20px}
+#patchPage h2{font-size:18px;letter-spacing:-.02em}
+.pcBadge{background:#eef3ee;color:#365552;font-size:12px;font-weight:650;border-radius:6px;padding:4px 9px}
+.pcCounts{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:10px;margin:17px 0 9px}
+.pcCounts b{display:block;font-weight:680;font-size:clamp(25px,3vw,35px);letter-spacing:-.045em;line-height:1.2}
+.pcCounts small{color:var(--mute);font-size:13px}
+#pcMissed{color:var(--red)}
+#pcCovered{color:var(--green)}
+#pcUnknown{color:#835400}
+#pcMath{font-size:13px;line-height:1.45}
+.pcRange{margin:17px 0 13px;gap:7px}
+#pcBand{font-size:14px}
+.pcRange label{font-size:13px;gap:5px;color:var(--mute)}
+#pcLimit{width:79px;text-align:right;font-weight:600!important;padding:6px 9px!important}
+#pcLimit[aria-invalid=true]{border-color:var(--red)}
+#pcTrack{position:relative;height:13px;background:#e2e9e6;border-radius:4px}
+#pcTrack i{position:absolute;top:0;bottom:0}
+#pcGuaranteed{left:0;background:var(--green);border-radius:4px 0 0 4px}
+#pcMaybe{background:repeating-linear-gradient(120deg,#ffcf85 0 4px,#584222 4px 6px)}
+#pcTrack #pcTick{height:25px;top:-6px;width:3px;border-radius:2px;transform:translateX(-50%);background:var(--ink);box-shadow:0 0 0 2px #fff}
+.pcEndpoints{font:12px var(--mono);color:var(--mute);margin-top:7px}
+#pcRuling{margin-top:12px;background:#fff2d4;color:#6a4800;padding:11px 15px;border-radius:9px;font-size:13px}
+#pcRuling b{margin-right:6px}
+#pcRuling[data-state=passed]{color:var(--green);background:var(--mint)}
+#pcRuling[data-state=over],#pcRuling[data-state=invalid]{color:var(--red);background:var(--peach)}
+#pcRuling[data-state=unset]{color:var(--ink);background:var(--bg)}
+.pcReceipt{background:var(--dark);color:#fff;border-radius:18px;min-width:0}
+.pcReceipt .pcBadge{background:#25504d;color:var(--lime)}
+.pcReceipt p{color:#e8f1ef;margin:13px 0;font-size:14px}
+.pcReceipt .pcHint{color:#ccdedc;font-size:12px}
+#pcLabels{display:grid;gap:7px;max-height:174px;overflow:auto;padding:3px;margin-inline:-3px}
+#pcLabels button{color:#f2f8f7;background:#20474a;border:1px solid #729290;width:100%;font:12px/1.55 var(--mono);display:block;text-align:left;overflow-wrap:anywhere;min-width:0;white-space:normal}
+#pcLabels button:hover,#pcLabels button[aria-pressed=true]{background:#c8f49c;color:var(--dark);border-color:#c8f49c}
+.pcReceipt :focus-visible{outline-color:var(--lime)}
+#pcLabels span{display:block;color:#cce6db;font:12px/1.5 system-ui,sans-serif}
+#pcLabels button:hover span,#pcLabels button[aria-pressed=true] span{color:var(--dark)}
+#pcResetLabels,#pcExpandLabels{font-size:12px;min-height:32px}
+#pcHint{background:#fff7e4;margin:0 0 16px;color:#65420f;gap:14px}
+#pcHint>div{min-width:0;flex:1 1 305px}
+#pcHint code{display:block;font:13px/1.5 var(--mono);overflow-wrap:anywhere;margin-top:6px}
+#pcHint b{font-size:14px}
+#pcTryPrefix{font-size:13px}
+.pcCode,.pcExport,.pcGuide{margin-top:20px}
+.pcCodeTop{padding:19px 25px 12px}
+.pcShow{font-size:13px;color:var(--ink);cursor:pointer}
+#pcSource{accent-color:var(--green);width:17px;height:17px;vertical-align:middle}
+.pcFilters{gap:7px;padding:0 25px}
+.pcFilters button{min-height:33px;font-size:13px;padding:6px 10px}
+.pcFilters button[aria-pressed=true]{color:white;background:var(--dark);border-color:var(--dark)}
+#pcMatch{padding:9px 25px}
+#pcRows{border-top:1px solid var(--line)}
+.pcFile{font:600 13px/1.6 var(--mono);padding:9px 25px;overflow-wrap:anywhere;background:#f0f4f2;color:#29433f}
+.pcLine{display:grid;grid-template-columns:72px 112px minmax(0,1fr);gap:14px;padding:7px 25px;border-top:1px solid #e6ece9;align-items:baseline}
+.pcLine .pcNum{font:13px var(--mono);text-align:right;color:#436460}
+.pcLine .pcState{font:600 13px/1.55 system-ui,sans-serif}
+.pcLine code{font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;direction:ltr;unicode-bidi:plaintext}
+.pcLine small{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.pcLine.covered .pcState{color:var(--green)}
+.pcLine.missed,.pcLine.unmatched{background:#fff1ea}
+.pcLine.missed .pcState,.pcLine.unmatched .pcState{color:#99330c}
+.pcLine.unreported{background:#fffaef}
+.pcLine.unreported .pcState{color:#7e5000}
+.pcPage{margin:18px 25px;font-size:13px}
+.pcExport>div:first-child{flex:1 1 360px}
+.pcExport p{margin-top:5px}
+#pcTransfer{color:var(--deep,#173b38)}
+.pcGuide summary{font-size:14px;font-weight:650;cursor:pointer;padding:17px 25px;color:var(--green)}
+.pcGuide p,.pcGuide pre{margin:0 25px 15px}
+.pcGuide pre{font:13px/1.55 var(--mono);background:var(--bg);overflow-wrap:anywhere;white-space:pre-wrap;padding:10px 12px;border-radius:9px}
+@media(max-width:980px){
+  .pcColumns{grid-template-columns:minmax(0,1fr)}
+  .pcPad{padding:20px}
+  .pcCounts b{font-size:32px}
+}
+@media(max-width:610px){
+  .pcTop{margin:9px 0}
+  .pcIntro h1{font-size:25px}
+  .pcIntro p{font-size:14px}
+  .pcPad{padding:16px}
+  .pcIntro,.pcExport{gap:11px}
+  .pcCounts b{font-size:clamp(18px,5vw,29px)}
+  .pcCounts{gap:5px}
+  .pcCounts small{font-size:12px;overflow-wrap:anywhere}
+  .pcColumns{gap:12px}
+  #patchPage h2{font-size:16px}
+  .pcReceipt p{margin:10px 0}
+  .pcReceipt .pcHint{margin-bottom:0}
+  .pcFilters,.pcCodeTop,#pcMatch,.pcFile,.pcLine,.pcGuide summary{padding-inline:16px}
+  .pcLine{grid-template-columns:47px minmax(0,1fr);row-gap:4px;column-gap:10px}
+  .pcLine .pcNum{text-align:left}
+  .pcLine code,.pcLine small{grid-column:1/3}
+  .pcGuide p,.pcGuide pre{margin-inline:16px}
+  .pcFilters{gap:5px}
+  .pcFilters button{font-size:12px;padding:6px 8px}
+  .pcExport button,.pcIntro button{font-size:13px}
+  .pcPage{margin-inline:16px}
+}
+@media(max-width:400px){
+  .pcCounts{grid-template-columns:repeat(2,1fr);row-gap:10px}
+  .pcCounts b{font-size:25px}
+  .pcRange label{width:100%}
+}
+@media(forced-colors:active){
+  .pcReceipt,#pcTrack,#pcGuaranteed,#pcMaybe,#pcTick{border:1px solid CanvasText}
+  #patchPage button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:1px}
 }</style>
 </head>
 <body>
@@ -252,6 +375,7 @@ dialog::backdrop{background:#03282570}
   <symbol id="i-pixels" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M4 15l4-4 4 4m0 0 4-3 4 4"/><circle cx="16" cy="8" r="1"/></symbol>
   <symbol id="i-rows" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
   <symbol id="i-performance" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4zm8-5 5-6M6 12h1m5-6v1m6 5h1"/><circle cx="12" cy="14" r="1.4"/></symbol>
+  <symbol id="i-patch" viewBox="0 0 24 24"><path d="M4 4v6m-3-3h6m4 0h10M3 15h4m4 0h10m-10 5h6"/></symbol>
   <symbol id="i-coverage" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11zM15 3.5a9 9 0 0 1 5.5 5.5H15z"/></symbol>
 </svg>
 <header><nav class="wrap spread">
@@ -266,7 +390,7 @@ dialog::backdrop{background:#03282570}
     <button id="offline" class="icon" data-aria="offline"><svg><use href="#i-download"/></svg></button>
   </div>
 </nav></header>
-<main class="wrap">
+<main class="wrap" id="reviewPage">
   <section class="intro spread">
     <div>
       <div class="flex"><h1 data-t="headline">What needs a closer look?</h1><span class="demo" id="sample" data-t="example"></span></div>
@@ -275,6 +399,7 @@ dialog::backdrop{background:#03282570}
     <div class="flex openButtons">
       <input type="file" hidden multiple id="reports" accept=".json,application/json">
       <input type="file" hidden id="limits" accept=".json,application/json">
+      <button id="inspectPatch"><svg aria-hidden="true"><use href="#i-patch"/></svg><span data-t="inspectPatch"></span></button>
       <button id="loadLimits"><svg><use href="#i-gear"/></svg><span data-t="loadLimits"></span></button>
       <button id="open" class="primary"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
     </div>
@@ -322,6 +447,120 @@ dialog::backdrop{background:#03282570}
     <div class="flex"><span data-t="privacy"></span><a href="https://github.com/DamienHarry/buildslip" target="_blank" rel="noreferrer noopener">GitHub ↗</a></div>
   </footer>
 </main>
+<main class="wrap" id="patchPage" hidden>
+  <div class="pcTop spread">
+    <button class="plain" id="pcBack">← <span data-pc="back"></span></button>
+    <div class="flex">
+      <button class="plain" id="pcDemo" data-pc="demo"></button>
+      <button class="plain" id="pcClear" data-pc="clear"></button>
+    </div>
+  </div>
+  <section class="pcIntro spread">
+    <div>
+      <div class="flex">
+        <h1 id="pcHeading" tabindex="-1" data-pc="title"></h1>
+        <span class="demo" id="pcSample" data-pc="sample"></span>
+      </div>
+      <p data-pc="intro"></p>
+    </div>
+    <div class="flex">
+      <button id="pcOptions" aria-expanded="false" aria-controls="pcRootOptions">
+        <svg aria-hidden="true"><use href="#i-gear"/></svg><span data-pc="paths"></span>
+      </button>
+      <button class="primary" id="pcOpen">
+        <svg aria-hidden="true"><use href="#i-open"/></svg><span data-pc="open"></span>
+      </button>
+      <input id="pcFiles" type="file" hidden multiple accept=".diff,.patch,.info,.lcov,.json">
+    </div>
+  </section>
+  <form id="pcRootOptions" class="panel pcPad" hidden>
+    <label for="pcPrefix" data-pc="prefix"></label>
+    <div class="pcPathRow">
+      <input id="pcPrefix" autocomplete="off" spellcheck="false" placeholder="/home/runner/work/project" maxlength="4096">
+      <button id="pcApplyRoot" type="submit" data-pc="apply"></button>
+    </div>
+    <p data-pc="explainPrefix"></p>
+  </form>
+  <p id="pcMessage" role="status"></p>
+  <div id="pcResult" hidden>
+    <div id="pcHint" class="spread panel pcPad" hidden>
+      <div><b data-pc="possiblePrefix"></b><code id="pcCandidate" dir="ltr"></code></div>
+      <button id="pcTryPrefix" data-pc="tryPrefix"></button>
+    </div>
+    <div class="pcColumns">
+      <section class="pcCard pcPad panel">
+        <div class="spread"><h2 data-pc="changed"></h2><span class="pcBadge" id="pcFormat"></span></div>
+        <div class="pcCounts">
+          <div><b id="pcMeasured"></b><small data-pc="rate"></small></div>
+          <div><b id="pcCovered"></b><small data-pc="covered"></small></div>
+          <div><b id="pcMissed"></b><small data-pc="missed"></small></div>
+          <div><b id="pcUnknown"></b><small data-pc="unknown"></small></div>
+        </div>
+        <p id="pcMath"></p>
+        <div class="spread pcRange">
+          <strong id="pcBand"></strong>
+          <label class="flex" for="pcLimit">
+            <span data-pc="minimum"></span>
+            <input id="pcLimit" type="text" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="—">%
+          </label>
+        </div>
+        <div id="pcTrack" aria-hidden="true">
+          <i id="pcGuaranteed"></i><i id="pcMaybe"></i><i id="pcTick"></i>
+        </div>
+        <div class="spread pcEndpoints" aria-hidden="true"><span>0%</span><span>100%</span></div>
+        <div id="pcRuling" role="status">
+          <b id="pcVerdict"></b>
+          <span id="pcWhy"></span>
+        </div>
+      </section>
+      <section class="pcReceipt pcPad">
+        <div class="spread"><h2 data-pc="labels"></h2><span class="pcBadge" id="pcMethod"></span></div>
+        <p id="pcContext"></p>
+        <div id="pcLabels"></div>
+        <p class="pcHint" data-pc="claim"></p>
+        <div class="flex">
+          <button id="pcExpandLabels" hidden></button>
+          <button id="pcResetLabels" data-pc="clearLabels" hidden></button>
+        </div>
+      </section>
+    </div>
+    <section class="panel pcCode">
+      <div class="spread pcCodeTop">
+        <h2 id="pcHeadingRows" data-pc="lines"></h2>
+        <label class="pcShow"><input type="checkbox" id="pcSource" autocomplete="off"> <span data-pc="source"></span></label>
+      </div>
+      <div class="pcFilters flex" id="pcFilters" role="group" aria-labelledby="pcHeadingRows"></div>
+      <p id="pcMatch" aria-live="polite"></p>
+      <div id="pcRows"></div>
+      <div id="pcPagination" class="pcPage flex">
+        <button id="pcPrev" data-pc="prev"></button>
+        <span id="pcCurrent"></span>
+        <button id="pcNext" data-pc="next"></button>
+      </div>
+    </section>
+    <section class="panel spread pcPad pcExport">
+      <div>
+        <h2 data-pc="share"></h2>
+        <p data-pc="private"></p>
+        <p id="pcTransfer"></p>
+      </div>
+      <div class="flex">
+        <button id="pcSave"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-pc="save"></span></button>
+        <button id="pcUse" class="primary" data-pc="use"></button>
+      </div>
+    </section>
+  </div>
+  <section class="pcGuide panel">
+    <details id="pcHelp">
+      <summary data-pc="help"></summary>
+      <p data-pc="how"></p>
+      <pre tabindex="0">git diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ BASE HEAD -- src/ &gt; change.diff</pre>
+      <p data-pc="same"></p>
+      <p data-pc="calculation"></p>
+      <p data-pc="data"></p>
+    </details>
+  </section>
+</main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="spread"><h2 id="modalTitle"></h2><button id="close" class="icon" data-aria="close"><svg><use href="#i-close"/></svg></button></div>
   <div id="body"></div>
@@ -357,9 +596,11 @@ SOFTWARE.
 "use strict";
 const SlipInput=(()=>{
   const maxBytes=12*1024*1024;
-  const maxFiles=6;
+  const maxFiles=7;
   const messages={
-    size:["Use up to six reports, 12 MiB each. A limits file may be up to 64 KiB.","最多六份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
+    size:["Use up to seven reports, 12 MiB each. A limits file may be up to 64 KiB.","最多七份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
+    mapSize:["Local line map is too large. Export patch counts instead.","本地逐行明细过大，请改用新增行统计。"],
+    patchInput:["Check the unified Git patch, coverage report and path prefix.","请核对 Git 差异、覆盖率报告和路径前缀。"],
     file:["Choose readable local files.","请选择可读的本地文件。"],
     json:["Choose a valid UTF-8 JSON file.","请选择有效的 UTF-8 JSON 文件。"],
     depth:["This JSON exceeds the nesting or field limit.","JSON 超过嵌套或字段数量限制。"],
@@ -522,6 +763,30 @@ const SlipInput=(()=>{
     if(lines.skipped)reasons.push("skippedLines");
     return {kind:"coverage",value,facts:{covered:lines.covered,total:lines.total},reasons};
   }
+  function patch(v){
+    const fields="files binary added covered missed excluded unreported unmatched unmatchedFiles";
+    need(integers(v,fields,100000)&&Object.keys(v).length===10&&
+      v.binary<=10000&&v.files<=10000&&v.files<=v.added&&
+      (!!v.files===!!v.added)&&v.unmatchedFiles<=v.files&&v.unmatchedFiles<=v.unmatched&&
+      (!!v.unmatchedFiles===!!v.unmatched)&&
+      v.added===v.covered+v.missed+v.excluded+v.unreported+v.unmatched);
+    const mapped=v.added-v.unmatched,matched=v.files-v.unmatchedFiles;
+    need(matched<=mapped&&!!mapped===!!matched);
+    const measured=v.covered+v.missed;
+    const possible=measured+v.unreported+v.unmatched;
+    const pct=(hits,total)=>total?Math.floor(hits*10000/total)/100:null;
+    // All unreported lines missed, or all hit. If a line is non-executable,
+    // removing it puts the result between these extrema.
+    const low=pct(v.covered,possible),high=pct(possible-v.missed,possible);
+    const facts={};
+    for(const k of fields.split(" "))facts[k]=v[k];
+    facts.low=low;facts.high=high;
+    const reasons=[];
+    if(!measured)reasons.push("noPatch");
+    if(v.binary)reasons.push("binaryPatch");
+    if(v.unmatchedFiles)reasons.push("fileGap");
+    return {kind:"patch",value:pct(v.covered,measured),facts,reasons};
+  }
   function project(v){
     need(object(v),"unknown");
     if(has(v,"format")){
@@ -530,6 +795,7 @@ const SlipInput=(()=>{
         case "har-silhouette-compare/1":return timing(v);
         case "maskpair-counts/1":return pixels(v);
         case "rowtrail-counts/1":return rows(v);
+        case "buildslip-patch/1":return patch(v);
         case "buildslip-limits/1":throw new SlipError("separate");
         default:throw new SlipError("unknown");
       }
@@ -559,7 +825,8 @@ const BuildSlip=(function(input){
     pixels:{key:"maxChangedPixels",source:"MaskPair",max:8388608},
     rows:{key:"maxChangedRows",source:"RowTrail",max:200000},
     performance:{key:"minPerformance",source:"Lighthouse",min:true,max:100},
-    coverage:{key:"minLineCoverage",source:"Istanbul",min:true,max:100}
+    coverage:{key:"minLineCoverage",source:"Istanbul",min:true,max:100},
+    patch:{key:"minPatchCoverage",source:"BuildSlip",min:true,max:100}
   };
   const kinds=Object.freeze(Object.keys(metrics));
   for(const m of Object.values(metrics))Object.freeze(m);
@@ -601,6 +868,7 @@ const BuildSlip=(function(input){
     const next={...thresholds};
     for(const kind of kinds){
       const r=reports[kind];
+      if(kind==="patch"&&r?.facts.unreported)continue;
       if(r&&r.value!==null&&!r.reasons.length&&!has(next,kind))next[kind]=Math.max(0,r.value);
     }
     return next;
@@ -616,12 +884,20 @@ const BuildSlip=(function(input){
       if(!signal&&limit===null)continue;
       const value=signal?.value??null;
       const minimum=!!metrics[kind].min;
-      const margin=limit===null||value===null?null:Math.round((minimum?value-limit:limit-value)*100)/100;
-      const state=!signal?"missing":signal.reasons.length||value===null?"review":
+      const reasons=signal?.reasons.slice()||[];
+      let margin=limit===null||value===null?null:Math.round((minimum?value-limit:limit-value)*100)/100;
+      if(kind==="patch"&&signal){
+        const {low,high}=signal.facts;
+        if(!reasons.length&&limit!==null&&limit>low&&limit<=high)reasons.push("interval");
+        // For a pass use guaranteed room. For a failure use the best-case
+        // shortfall. Neither a draft nor a positive number resolves a gap.
+        margin=reasons.length||limit===null?null:Math.round(((limit<=low?low:high)-limit)*100)/100;
+      }
+      const state=!signal?"missing":reasons.length||value===null?"review":
         limit===null?"unset":margin<0?"over":"passed";
       counts[state]++;
       rows.push({kind,state,value,rule:minimum?"min":"max",limit,margin,
-        facts:signal?.facts||{},reasons:signal?.reasons||[]});
+        facts:signal?.facts||{},reasons});
     }
     need(rows.length,"empty");
     const verdict=counts.missing||counts.review?"review":counts.over?"over":counts.unset?"unset":"passed";
@@ -640,6 +916,11 @@ const SlipReport=(function(core){
     rows:["Changed rows","变化行数"],
     performance:["Performance","性能评分"],
     coverage:["Line coverage","行覆盖率"],
+    patch:["Patch coverage","新增行覆盖率"],
+    interval:["Unlisted lines could change the verdict.","未列出的行可能改变结论。"],
+    noPatch:["No measured added lines.","没有可计量的新增行。"],
+    binaryPatch:["Binary changes need a separate review.","二进制文件改动需要独立复核。"],
+    fileGap:["A changed file is missing from the coverage report.","覆盖率报告没有列出部分改动文件。"],
     passed:["Within limit","达标"],over:["Outside limit","未达标"],
     missing:["Missing report","缺报告"],unset:["No limit","未设阈值"],review:["Needs review","需核对"],
     status:["Result","结果"],metric:["Check","检查项"],reading:["Observed","实测值"],
@@ -670,11 +951,11 @@ const SlipReport=(function(core){
     const fmt=n=>n.toLocaleString(zh?"zh-CN":"en-US",{maximumFractionDigits:2});
     const signed=n=>(n>0?"+":"")+fmt(n);
     const measure=(key,n,sign=false)=>n===null?"—":(sign?signed(n):fmt(n))+
-      (key==="coverage"?"%":key==="timing"?" ms":"");
+      (key==="coverage"||key==="patch"?"%":key==="timing"?" ms":"");
     const observed=row=>measure(row.kind,row.value,row.kind==="timing");
     const rule=row=>row.limit===null?"—":(row.rule==="min"?"≥ ":"≤ ")+measure(row.kind,row.limit);
     const delta=row=>row.margin===null?"—":signed(row.margin)+
-      (row.kind==="coverage"?(zh?" 个百分点":" pp"):row.kind==="timing"?" ms":"");
+      (row.kind==="coverage"||row.kind==="patch"?(zh?" 个百分点":" pp"):row.kind==="timing"?" ms":"");
     const title=data=>t(data.verdict+"Title");
     const breakdown=data=>statuses.filter(st=>data.counts[st]).map(st=>t(st)+" "+fmt(data.counts[st])).join(" · ");
     const metric=row=>t(row.kind==="tests"&&row.facts?.junitBefore?"junit":row.kind);
@@ -691,6 +972,13 @@ const SlipReport=(function(core){
         case "rows":return zh?fmt(f.changed)+" 行修改，"+fmt(f.added)+" 行新增，"+fmt(f.removed)+" 行删除":
           fmt(f.changed)+" edited, "+fmt(f.added)+" added, "+fmt(f.removed)+" removed";
         case "performance":return zh?"Lighthouse 性能类别，满分 100":"Lighthouse performance out of 100";
+        case "patch":{
+          const band=f.low===null||f.high===f.low?"":(zh?"，可能范围 ":", range ")+fmt(f.low)+"–"+fmt(f.high)+"%";
+          return (zh?fmt(f.added)+" 行新增，"+fmt(f.covered)+" 行覆盖，"+fmt(f.missed)+" 行未覆盖，"+
+            fmt(f.unreported)+" 行未列出，"+fmt(f.unmatched)+" 行文件未匹配，"+fmt(f.excluded)+" 行排除":
+            fmt(f.added)+" added, "+fmt(f.covered)+" covered, "+fmt(f.missed)+" missed, "+
+            fmt(f.unreported)+" unlisted, "+fmt(f.unmatched)+" unmatched, "+fmt(f.excluded)+" excluded")+band;
+        }
         case "coverage":return zh?fmt(f.total)+" 行中覆盖了 "+fmt(f.covered)+" 行":
           fmt(f.covered)+" of "+fmt(f.total)+" lines covered";
       }
@@ -698,7 +986,7 @@ const SlipReport=(function(core){
     function explanation(row){
       const notes=[facts(row),...row.reasons.map(t)];
       const f=row.facts;
-      if(f.junitBefore||f.possibleMoves)notes[0]+=zh?"。":".";
+      if(f.junitBefore||f.possibleMoves||row.kind==="patch"&&row.reasons.length)notes[0]+=zh?"。":".";
       if(f.junitBefore){
         notes.push((zh?"JUnit XML 文件数 ":"JUnit XML files ")+fmt(f.junitBefore)+" → "+fmt(f.junitCurrent)+
           (zh?"，报告可能省略重试。":". Retries may be omitted."));
@@ -745,11 +1033,441 @@ const SlipReport=(function(core){
   return Object.freeze({make,statuses:Object.freeze(statuses)});
 })(typeof module!=="undefined"&&module.exports?require("./core.js"):BuildSlip);
 if(typeof module!=="undefined"&&module.exports)module.exports=SlipReport;
+"use strict";
+// Parse text hunks, never filenames as instructions. The hunk cursors decide
+// whether +++ is a file header or an ordinary line that begins with "++".
+const PatchDiff=(()=>{
+  const maxBytes=12*1024*1024;
+  const maxAdded=100000, maxFiles=10000, maxLines=500000;
+  function requireValue(value,code="diff"){
+    if(!value)throw Object.assign(new Error(code),{code});
+  }
+  function read(bytes){
+    requireValue(bytes instanceof Uint8Array && bytes.byteLength<=maxBytes,"size");
+    let text;
+    try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+    catch{requireValue(false,"utf8");}
+    requireValue(!text.includes("\0"),"utf8");
+    return text;
+  }
+  function lines(text){
+    let count=1;
+    for(let i=0;i<text.length;i++)if(text.charCodeAt(i)===10)count++;
+    requireValue(count<=maxLines+1,"size");
+    const rows=text.split("\n");
+    if(rows[rows.length-1]==="")rows.pop();
+    return rows.map(s=>s.endsWith("\r")?s.slice(0,-1):s);
+  }
+  function integer(s,code="diff",zero=true,max=100000000){
+    const n=Number(s);
+    requireValue(/^(0|[1-9][0-9]*)$/.test(s)&&Number.isSafeInteger(n)&&n<=max&&(zero||n>0),code);
+    return n;
+  }
+  // Git's core.quotePath surrounds special names with quotes and emits UTF-8
+  // bytes as octal escapes. Forbid control characters even after unquoting.
+  function pathFromHeader(s){
+    s=s.split("\t",1)[0];
+    requireValue(s.length>0&&s.length<=16384,"path");
+    if(!s.startsWith('"'))return s;
+    requireValue(s.length>=2&&s.endsWith('"'),"path");
+    const bytes=[],enc=new TextEncoder();
+    let start=1;
+    for(let i=1;i<s.length-1;i++){
+      requireValue(s[i]!=='"',"path");
+      if(s[i]!=="\\")continue;
+      if(i>start)bytes.push(...enc.encode(s.slice(start,i)));
+      i++;
+      requireValue(i<s.length-1,"path");
+      if(s[i]==='"'||s[i]==="\\")bytes.push(s.charCodeAt(i));
+      else{
+        const oct=s.slice(i,i+3);
+        requireValue(/^[0-3][0-7]{2}$/.test(oct),"path");
+        bytes.push(parseInt(oct,8));i+=2;
+      }
+      start=i+1;
+    }
+    if(s.length-1>start)bytes.push(...enc.encode(s.slice(start,-1)));
+    try{return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(bytes));}
+    catch{requireValue(false,"path");}
+  }
+  function path(value,report=false){
+    requireValue(typeof value==="string"&&value.length>0&&value.length<=4096&&
+      !/[\u0000-\u001F\u007F\uD800-\uDFFF]/u.test(value),"path");
+    // Report files often originate on Windows. A backslash in a Git path
+    // can be a literal Unix filename, so that ambiguous case is refused.
+    if(report)value=value.replaceAll("\\","/");
+    else requireValue(!value.includes("\\"),"path");
+    if(value.startsWith("./"))value=value.slice(2);
+    const abs=value.startsWith("/")||/^[A-Za-z]:\//.test(value);
+    requireValue(report||!abs,"path");
+    if(/^[A-Za-z]:/.test(value))requireValue(abs,"path");
+    const parts=value.replace(/^(?:[A-Za-z]:)?\//,"").split("/");
+    requireValue(!parts.some(k=>k===""||k===".."||k==="."),"path");
+    return value;
+  }
+  function prefix(s){
+    if(!s)return "";
+    if(s==="/"||/^[a-zA-Z]:[\\/]$/.test(s))return s.replaceAll("\\","/");
+    return path(s.replace(/[\\/]$/,""),true)+"/";
+  }
+  function normalized(s,root){
+    const raw=path(s,true);
+    if(!root||!raw.startsWith(root))return raw;
+    return path(raw.slice(root.length));
+  }
+
+  function parse(bytes){
+    const rows=lines(read(bytes));
+    const files=new Map(),seen=new Set();
+    let sections=0,binaryFiles=0,removed=0,added=0,hunks=0,metadata=false;
+    let i=0;
+    const peek=()=>rows[i]||"";
+    const check=b=>requireValue(b);
+    // A section can carry only a rename, mode or other recognized metadata.
+    // Never silently skip malformed hunk headers or unrelated input.
+    while(i<rows.length){
+      const s=rows[i++];
+      if(s.startsWith("diff --git ")){metadata=true;continue;}
+      if(s.startsWith("diff --cc ")||s.startsWith("diff --combined ")||s==="GIT binary patch")
+        requireValue(false,"combined");
+      if(metadata&&/^(?:index [0-9a-f]+\.\.[0-9a-f]+(?: [0-7]{6})?|(?:new file|deleted file|old|new) mode [0-7]{6}|(?:dis)?similarity index [0-9]{1,3}%|(?:rename|copy) (?:from|to) .+)$/.test(s))continue;
+      if(metadata&&/^Binary files .+ differ$/.test(s)){
+        binaryFiles++;metadata=false;
+        requireValue(binaryFiles<=maxFiles,"size");continue;
+      }
+      check(s.startsWith("--- ")&&peek().startsWith("+++ "));
+      const minus=pathFromHeader(s.slice(4));
+      const plus=pathFromHeader(rows[i++].slice(4));
+      const deletion=plus==="/dev/null",creation=minus==="/dev/null";
+      check(!deletion||!creation);
+      const standard=(creation||minus.startsWith("a/"))&&(deletion||plus.startsWith("b/"));
+      const clean=p=>path(standard?p.slice(2):p);
+      if(!creation)clean(minus);
+      const filename=deletion?null:clean(plus);
+      if(filename!==null){
+        requireValue(!seen.has(filename),"repeatedPath");
+        seen.add(filename);
+      }
+      const changes=[];
+      metadata=false;
+      requireValue(++sections<=maxFiles,"size");
+      let priorOld=0,priorNew=0,count=0;
+      while(peek().startsWith("@@")){
+        const h=/^@@ -([0-9]+)(?:,([0-9]+))? \+([0-9]+)(?:,([0-9]+))? @@(?: .*)?$/.exec(rows[i++]);
+        check(h);
+        const a=integer(h[1]),b=integer(h[3]);
+        let left=integer(h[2]??"1"),right=integer(h[4]??"1");
+        check((left||right)&&(!left||a)&&(!right||b));
+        if(deletion)check(!right&&b===0);
+        if(creation)check(!left&&a===0);
+        const oldBase=left?a-1:a,newBase=right?b-1:b;
+        check(oldBase>=priorOld&&newBase>=priorNew&&oldBase+left<=100000000&&newBase+right<=100000000);
+        // For complete Git diffs the unmodified gap on both sides is equal.
+        check(oldBase-priorOld===newBase-priorNew);
+        priorOld=oldBase+left;priorNew=newBase+right;
+        hunks++;count++;
+        let next=b;
+        while(left||right){
+          check(i<rows.length);
+          const row=rows[i++],kind=row[0];
+          if(kind==="+"){
+            check(right>0&&!deletion);
+            requireValue(++added<=maxAdded,"size");
+            changes.push({line:next++,text:row.slice(1)});
+            right--;
+          }else if(kind==="-"){
+            check(left>0);
+            removed++;left--;
+          }else if(kind===" "){
+            check(left>0&&right>0);left--;right--;next++;
+          }else check(false);
+          if(peek()==="\\ No newline at end of file")i++;
+        }
+      }
+      check(count>0);
+      if(changes.length)files.set(filename,changes);
+    }
+    check(hunks||binaryFiles);
+    return {files,added,removed,binaryFiles,hunks};
+  }
+  return Object.freeze({read,lines,integer,requireValue,maxBytes,maxAdded,maxFiles,maxLines,
+    path,prefix,normalized,parse});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=PatchDiff;
+"use strict";
+const PatchReports=((diff,input)=>{
+  const {requireValue,integer}=diff;
+  const {object}=input;
+  const check=ok=>requireValue(ok,"report");
+  const size=ok=>requireValue(ok,"size");
+  const isLine=n=>Number.isSafeInteger(n)&&n>0&&n<=100000000;
+  const id=s=>integer(s,"report",false);
+  function label(s){
+    check(typeof s==="string"&&s.length<=4096);
+    return s.trim()?s:"";
+  }
+
+  // A single file may have multiple LCOV test records. Never collapse two
+  // different raw paths to the same source after separator / root handling.
+  function inventory(root){
+    const files=new Map(),paths=new Map();
+    const prefix=diff.prefix(root);
+    let total=0,edges=0;
+    function begin(name,repeat=false){
+      const key=diff.normalized(name,prefix);
+      if(files.has(key)){
+        requireValue(repeat&&paths.get(key)===name,"repeatedPath");
+        return files.get(key);
+      }
+      size(files.size<diff.maxFiles);
+      const data=new Map();
+      paths.set(key,name);files.set(key,data);
+      return data;
+    }
+    function add(rows,line,state,context,checksum){
+      check(isLine(line));
+      size(++total<=diff.maxLines);
+      let item=rows.get(line);
+      if(item){
+        check(state!=="excluded"&&item.state!=="excluded");
+        if(item.checksum&&checksum)check(item.checksum===checksum);
+        if(checksum)item.checksum=checksum;
+        if(state==="covered")item.state=state;
+      }else{
+        item={state,checksum};
+        rows.set(line,item);
+      }
+      if(state==="covered"&&context){
+        item.labels??=new Set();
+        for(const key of context){
+          const value=label(key);
+          if(!value)continue;
+          size(++edges<=250000);
+          item.labels.add(value);
+        }
+      }
+    }
+    return {begin,add,files};
+  }
+
+  function python(value,store){
+    check(object(value.files)&&object(value.meta)&&typeof value.meta.version==="string");
+    let covered=0,missed=0,excluded=0;
+    const validate=(s,a,b,c)=>check(object(s)&&s.covered_lines===a&&s.missing_lines===b&&
+      s.num_statements===a+b&&s.excluded_lines===c);
+    for(const [name,data] of Object.entries(value.files)){
+      check(object(data)&&Array.isArray(data.executed_lines)&&
+        Array.isArray(data.missing_lines)&&Array.isArray(data.excluded_lines));
+      const context=data.contexts??{};
+      check(object(context));
+      const rows=store.begin(name);
+      for(const [state,values] of [["covered",data.executed_lines],
+        ["missed",data.missing_lines],["excluded",data.excluded_lines]]){
+        for(const line of values){
+          check(!rows.has(line));
+          const labels=Object.hasOwn(context,line)?context[line]:[];
+          check(Array.isArray(labels));
+          store.add(rows,line,state,labels);
+        }
+      }
+      const a=data.executed_lines.length,b=data.missing_lines.length,c=data.excluded_lines.length;
+      validate(data.summary,a,b,c);
+      covered+=a;missed+=b;excluded+=c;
+    }
+    if(Object.hasOwn(value,"totals"))validate(value.totals,covered,missed,excluded);
+  }
+
+  function istanbul(value,store){
+    // Istanbul's line measure is the maximum count at each statement start.
+    // It is independent of branch and function counts and does not extend
+    // a multi-line statement to every line between start and end.
+    for(const [name,data] of Object.entries(value)){
+      check(object(data)&&object(data.statementMap)&&object(data.s)&&data.path===name);
+      const rows=store.begin(name);
+      const entries=Object.entries(data.statementMap);
+      check(entries.length===Object.keys(data.s).length);
+      for(const [key,location] of entries){
+        const n=data.s[key];
+        check(Object.hasOwn(data.s,key)&&Number.isSafeInteger(n)&&n>=0&&
+          isLine(location?.start?.line)&&isLine(location?.end?.line)&&
+          location.end.line>=location.start.line);
+        store.add(rows,location.start.line,n?"covered":"missed");
+      }
+    }
+  }
+
+  function lcov(text,store){
+    let tn="",inTest=false,current=null,records=0;
+    for(const s of diff.lines(text)){
+      if(!s||s.startsWith("#"))continue;
+      if(s.startsWith("TN:")){
+        check(!current&&!inTest);
+        tn=label(s.slice(3));inTest=true;
+      }else if(s.startsWith("SF:")){
+        check(!current);
+        current={rows:store.begin(s.slice(3),true),seen:new Set(),hits:0};
+        records++;
+      }else if(s==="end_of_record"){
+        check(!!current);
+        if(Object.hasOwn(current,"LF"))check(current.LF===current.seen.size);
+        if(Object.hasOwn(current,"LH"))check(current.LH===current.hits);
+        current=null;tn="";inTest=false;
+      }else{
+        check(!!current);
+        if(s.startsWith("DA:")){
+          const fields=s.slice(3).split(",");
+          check(fields.length===2||fields.length===3&&fields[2].length>0&&fields[2].length<=128);
+          const n=id(fields[0]),hits=integer(fields[1],"report",true,Number.MAX_SAFE_INTEGER);
+          check(!current.seen.has(n));
+          current.seen.add(n);
+          if(hits)current.hits++;
+          store.add(current.rows,n,hits?"covered":"missed",tn?[tn]:undefined,fields[2]);
+        }else if(/^(LF|LH):/.test(s)){
+          const k=s.slice(0,2);
+          check(!Object.hasOwn(current,k));
+          current[k]=integer(s.slice(3),"report");
+        }else{
+          // Known non-line records. No branch or function score is inferred.
+          check(/^(?:FN|FNDA|FNF|FNH|FNL|FNA|BRDA|BRF|BRH|VER|MCDC|MCDT|MCDH):/.test(s));
+        }
+      }
+    }
+    check(!current&&!inTest&&records>0);
+  }
+
+  function parse(bytes,root=""){
+    const text=diff.read(bytes);
+    const store=inventory(root);
+    let kind;
+    if(text.trimStart().startsWith("{")){
+      const value=input.parse(bytes);
+      check(object(value));
+      if(object(value.files)&&object(value.meta)){
+        python(value,store);
+        kind="python";
+      }else{
+        istanbul(value,store);
+        kind="istanbul";
+      }
+    }else{
+      lcov(text,store);
+      kind="lcov";
+    }
+    check(store.files.size>0);
+    return {kind,files:store.files};
+  }
+  return Object.freeze({parse});
+})(typeof module!=="undefined"&&module.exports?require("./diff.js"):PatchDiff,
+   typeof module!=="undefined"&&module.exports?require("../input.js"):SlipInput);
+if(typeof module!=="undefined"&&module.exports)module.exports=PatchReports;
+"use strict";
+const PatchCover=((diff,reports)=>{
+  // Only lines with an actual non-empty label participate. Blank contexts
+  // often represent import-time or un-attributed execution.
+  function select(rows){
+    const labeled=rows.filter(r=>r.state==="covered"&&r.labels.length);
+    const names=[...new Set(labeled.flatMap(r=>r.labels))];
+    const n=names.length, result={labeled:labeled.length,labels:n,mode:"none",chosen:[]};
+    if(!n)return result;
+    if(n>4096)return {...result,mode:"many"};
+    names.sort();
+    const index=new Map(names.map((s,i)=>[s,i]));
+    const lines=Array.from({length:n},()=>[]);
+    const byLine=labeled.map((r,j)=>r.labels.map(s=>{
+      const k=index.get(s);
+      lines[k].push(j);return k;
+    }));
+    if(n<=16){
+      // For each line, its mask is the set of labels that reached it.
+      // A proposed selection fails iff its complement contains a whole
+      // line mask. Propagate these failures once over the subset lattice.
+      const limit=1<<n,contains=new Uint8Array(limit);
+      for(const group of byLine){
+        let mask=0;
+        for(const k of group)mask|=1<<k;
+        contains[mask]=1;
+      }
+      for(let bit=1;bit<limit;bit<<=1)
+        for(let m=0;m<limit;m++)if(m&bit)contains[m]|=contains[m^bit];
+      let best=limit-1,size=n;
+      for(let m=1;m<limit;m++){
+        if(contains[(limit-1)^m])continue;
+        let v=m,num=0;
+        while(v){v&=v-1;num++;}
+        if(num<size){best=m;size=num;}
+      }
+      result.mode="exact";
+      result.chosen=names.filter((_,k)=>best&(1<<k));
+    }else{
+      // For large inputs use a deterministic greedy cover with lexical ties.
+      // Each label-line relation is decremented at most once.
+      result.mode="greedy";
+      const seen=new Uint8Array(labeled.length);
+      const gain=lines.map(ids=>ids.length);
+      for(;;){
+        let winner=-1,score=0;
+        for(let i=0;i<n;i++)if(gain[i]>score){winner=i;score=gain[i];}
+        if(!score)break;
+        result.chosen.push(names[winner]);
+        for(const j of lines[winner])if(!seen[j]){
+          seen[j]=1;
+          for(const k of byLine[j])gain[k]--;
+        }
+      }
+    }
+    return result;
+  }
+
+  function compare(patch,coverage){
+    const counts={format:"buildslip-patch/1",files:patch.files.size,binary:patch.binaryFiles,
+      added:patch.added,covered:0,missed:0,excluded:0,unreported:0,unmatched:0,unmatchedFiles:0};
+    const rows=[];
+    for(const [name,changes] of patch.files){
+      const source=coverage.files.get(name);
+      if(!source)counts.unmatchedFiles++;
+      for(const {line,text} of changes){
+        const item=source?.get(line);
+        const state=item?.state||(source?"unreported":"unmatched");
+        counts[state]++;
+        rows.push({name,line,text,state,labels:item?.labels?[...item.labels].sort():[]});
+      }
+    }
+    return {counts,rows,context:select(rows),kind:coverage.kind};
+  }
+  // A hint is never a match. Offer a prefix locally only if every changed
+  // path exists beneath a single common root. Applying it re-runs validation.
+  function hint(names,entries){
+    const first=names[0];
+    if(!first)return null;
+    let chosen=null,candidates=0;
+    for(const key of entries.keys()){
+      if(!key.endsWith("/"+first))continue;
+      if(++candidates>32)return null;
+      const prefix=key.slice(0,-first.length);
+      if(!names.every(p=>entries.has(prefix+p)))continue;
+      if(chosen!==null)return null;
+      chosen=prefix;
+    }
+    return chosen;
+  }
+  function inspect(patchBytes,reportBytes,root=""){
+    const patch=diff.parse(patchBytes),source=reports.parse(reportBytes,root);
+    const result=compare(patch,source);
+    result.prefix=!root&&result.counts.files===result.counts.unmatchedFiles?
+      hint([...patch.files.keys()],source.files):null;
+    return result;
+  }
+  return Object.freeze({select,compare,inspect});
+})(typeof module!=="undefined"&&module.exports?require("./diff.js"):PatchDiff,
+   typeof module!=="undefined"&&module.exports?require("./reports.js"):PatchReports);
+if(typeof module!=="undefined"&&module.exports)module.exports=PatchCover;
 const sample={"files":[{"format":"suite-delta/1","before":{"total":22,"pass":18,"flaky":1,"unexpected":0,"known":1,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"current":{"total":26,"pass":21,"flaky":1,"unexpected":0,"known":2,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"matched":21,"added":5,"removed":1,"retained":14,"lost":4,"gained":7,"ambiguous":{"groups":0,"before":0,"current":0,"beforePass":0,"currentPass":0},"projectsChanged":false,"states":["pass","flaky","unexpected","known","skip","unclear","absent"],"matrix":[[14,1,0,1,1,0,1],[1,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,1,0,0,0],[1,0,0,0,1,0,0],[0,0,0,0,0,0,0],[5,0,0,0,0,0,0]],"guard":"lost","cautions":[]},{"format":"har-silhouette-compare/1","unit":"ms","baseline":{"requests":15,"skipped":0,"span":2410,"peak":6,"idle":80,"alone":785,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":480,"soloWait":480,"soloOther":305,"soloUncertain":0},"current":{"requests":15,"skipped":0,"span":2840,"peak":6,"idle":280,"alone":1015,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":710,"soloWait":710,"soloOther":305,"soloUncertain":0},"delta":{"requests":0,"skipped":0,"span":430,"peak":0,"idle":200,"alone":230,"overlap":0,"errors":0,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":0,"p95Wait":230,"soloWait":230,"soloOther":0,"soloUncertain":0},"status":{"baseline":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"current":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"delta":{"unknown":0,"1xx":0,"2xx":0,"3xx":0,"4xx":0,"5xx":0}},"resources":[{"kind":"document","baseline":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"script","baseline":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"style","baseline":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"current":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"image","baseline":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"current":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"font","baseline":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"data","baseline":{"requests":3,"measuredWaits":3,"p95Wait":480,"errors":0},"current":{"requests":3,"measuredWaits":3,"p95Wait":710,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":230,"errors":0}},{"kind":"media","baseline":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"current":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0}},{"kind":"other","baseline":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}}]},{"format":"maskpair-counts/1","width":880,"height":540,"threshold":0.1,"includeAA":false,"rectangles":1,"hidden":15088,"visible":460112,"changed":540,"fraction":0.0011736272907466008,"regions":2},{"format":"rowtrail-counts/1","before":12,"after":13,"same":7,"changed":4,"added":2,"removed":1,"changedCells":7,"addedColumns":0,"removedColumns":0,"unresolvedGroups":0,"unresolvedBefore":0,"unresolvedAfter":0},{"lighthouseVersion":"13.9.1","requestedUrl":"https://example.invalid/fictional-store","categories":{"performance":{"id":"performance","score":0.93}}},{"total":{"lines":{"total":300,"covered":280,"skipped":0,"pct":93.33},"statements":{"total":344,"covered":320,"skipped":0,"pct":93.02},"functions":{"total":20,"covered":18,"skipped":0,"pct":90},"branches":{"total":67,"covered":58,"skipped":0,"pct":86.56}}}],"limits":{"format":"buildslip-limits/1","maxLostTests":0,"maxSpanIncreaseMs":250,"maxChangedPixels":600,"maxChangedRows":10,"minPerformance":90,"minLineCoverage":90}};
+const patchSample={"diff":"diff --git a/app/delivery.py b/app/delivery.py\nindex cb10795..253e5d7 100644\n--- a/app/delivery.py\n+++ b/app/delivery.py\n@@ -2,3 +2,13 @@ def fee(weight, express=False, island=False):\n     if weight \u003c 0:\n         raise ValueError(\"negative weight\")\n-    return 4\n+    cost = 4\n+    if express:\n+        cost += 3\n+    else:\n+        cost += 1\n+    if island:\n+        cost += 6\n+    # Heavy parcels need a second label.\n+    if weight > 20:\n+        cost += 2\n+    return cost\n","report":"{\n  \"meta\": {\n    \"format\": 3,\n    \"version\": \"7.18.1\",\n    \"branch_coverage\": true,\n    \"show_contexts\": true\n  },\n  \"files\": {\n    \"app/delivery.py\": {\n      \"executed_lines\": [\n        1,\n        2,\n        3,\n        4,\n        5,\n        6,\n        8,\n        9,\n        12,\n        14\n      ],\n      \"summary\": {\n        \"covered_lines\": 10,\n        \"num_statements\": 12,\n        \"percent_covered\": 80.0,\n        \"percent_covered_display\": \"80\",\n        \"missing_lines\": 2,\n        \"excluded_lines\": 0,\n        \"percent_statements_covered\": 83.33333333333333,\n        \"percent_statements_covered_display\": \"83\",\n        \"num_branches\": 8,\n        \"num_partial_branches\": 2,\n        \"covered_branches\": 6,\n        \"missing_branches\": 2,\n        \"percent_branches_covered\": 75.0,\n        \"percent_branches_covered_display\": \"75\"\n      },\n      \"missing_lines\": [\n        10,\n        13\n      ],\n      \"excluded_lines\": [],\n      \"contexts\": {\n        \"1\": [\n          \"\"\n        ],\n        \"2\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\",\n          \"tests/test_fee.py::test_negative|run\"\n        ],\n        \"4\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"5\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"8\": [\n          \"tests/test_fee.py::test_economy|run\"\n        ],\n        \"9\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"12\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"14\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"6\": [\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"3\": [\n          \"tests/test_fee.py::test_negative|run\"\n        ]\n      },\n      \"executed_branches\": [\n        [\n          2,\n          3\n        ],\n        [\n          2,\n          4\n        ],\n        [\n          5,\n          6\n        ],\n        [\n          5,\n          8\n        ],\n        [\n          9,\n          12\n        ],\n        [\n          12,\n          14\n        ]\n      ],\n      \"missing_branches\": [\n        [\n          9,\n          10\n        ],\n        [\n          12,\n          13\n        ]\n      ]\n    }\n  },\n  \"totals\": {\n    \"covered_lines\": 10,\n    \"num_statements\": 12,\n    \"percent_covered\": 80.0,\n    \"percent_covered_display\": \"80\",\n    \"missing_lines\": 2,\n    \"excluded_lines\": 0,\n    \"percent_statements_covered\": 83.33333333333333,\n    \"percent_statements_covered_display\": \"83\",\n    \"num_branches\": 8,\n    \"num_partial_branches\": 2,\n    \"covered_branches\": 6,\n    \"missing_branches\": 2,\n    \"percent_branches_covered\": 75.0,\n    \"percent_branches_covered_display\": \"75\"\n  }\n}"};
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
 const core=BuildSlip,src=SlipInput;
 const pristine="<!doctype html>\n"+document.documentElement.outerHTML+"\n";
 const words={
+  inspectPatch:["Patch coverage","新增行覆盖率"],
   headline:["What needs a closer look?","哪些检查需要再看一眼？"],
   example:["Example","示例"],local:["Files stay local","文件仅在本机处理"],
   offline:["Download offline app","下载离线应用"],guide:["Guide","指南"],
@@ -765,8 +1483,8 @@ const words={
   copy:["Copy Markdown","复制 Markdown"],copied:["Copied","复制成功"],preview:["Preview & export","预览与导出"],
   safe:["Numbers and fixed labels only. Review before sharing.","只保留数值与固定标签，分享前请复核。"],
   privacy:["No uploads or saved inputs.","不上传或保存输入。"],
-  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to six JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
-    "一起拖入最多六份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
+  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to seven JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
+    "一起拖入最多七份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
   formats:["Supported reports","支持的格式"],demo:["Load example","载入示例"],clear:["Clear","清空"],close:["Close","关闭"],
   maximum:["Maximum","上限"],minimum:["Minimum","下限"],invalid:["Check the limits","请核对阈值"],
   invalidTip:["Use a whole number from 0 to ","请输入整数，范围为 0 至 "],
@@ -798,6 +1516,7 @@ const helpFormats={
   pixels:["MaskPair counts","MaskPair 计数"],
   rows:["RowTrail counts","RowTrail 计数"],
   performance:["Lighthouse JSON report","Lighthouse JSON 报告"],
+  patch:["BuildSlip patch counts from a Git diff and a line report","BuildSlip 根据 Git 差异和逐行报告生成的新增行统计"],
   coverage:["Istanbul / nyc coverage-summary.json","Istanbul / nyc 的 coverage-summary.json"]
 };
 const formulas={
@@ -812,6 +1531,8 @@ const formulas={
     "修改、新增和移除的行数之和。主键未解决或表头增删时需核对。"],
   performance:["Performance category score × 100. Check device and network settings across runs.",
     "性能类别分数乘以 100。请核对运行时的设备和网络设置。"],
+  patch:["Measured additions only. Limits use both ends of the range. Unmatched files or binary changes require review.",
+    "显示已计量的新增行。阈值按区间两端判断，文件未匹配或二进制改动需要复核。"],
   coverage:["Covered lines divided by total lines. The percentage is rounded down to two decimals.",
     "已覆盖行数除以总行数，百分数向下取两位小数。"]
 };
@@ -868,7 +1589,7 @@ function measurement(kind){
   input.type="text";input.inputMode=field.min?"decimal":"numeric";input.autocomplete="off";
   input.maxLength=15;input.placeholder="—";input.id="input-"+kind;
   input.setAttribute("aria-label",name+" · "+t(field.min?"minimum":"maximum")+
-    (kind==="timing"?" ms":kind==="coverage"?" %":""));
+    (kind==="timing"?" ms":field.min?" %":""));
   input.value=editing[kind]??String(limits[kind]??"");
   input.readOnly=!reports[kind];input.disabled=loading;
   const limit=el("label","limit");
@@ -930,10 +1651,10 @@ function refresh(){
   $("getLimits").disabled=loading||!valid||!Object.keys(limits).length;
   $("draft").disabled=disabled||Object.keys(core.observed(reports,values)).length===Object.keys(values).length;
   $("reset").disabled=loading||!changed;
-  $("open").disabled=$("loadLimits").disabled=loading;
+  $("open").disabled=$("loadLimits").disabled=$("inspectPatch").disabled=loading;
   $("clear").disabled=empty&&!loading;
   $("stage").hidden=empty;$("empty").hidden=!empty;
-  $("sample").hidden=!demo;$("example").hidden=demo&&!changed;
+  $("sample").hidden=!demo;$("example").hidden=demo&&!changed&&!reports.patch;
   if(empty){
     data=null;
     for(const id of ["mode","count","verdict","summary","track","items"])$(id).replaceChildren();
@@ -1061,6 +1782,7 @@ $("getLimits").onclick=()=>save("-limits.json",json(core.exportLimits(limits)));
 $("offline").onclick=()=>save(".html",pristine,"text/html");
 $("lang").onclick=()=>{
   zh=!zh;notice();render();
+  if(!$("patchPage").hidden)patchDesk.translate();
   if(loading)notice(t("loadingLabel"));
 };
 $("example").onclick=loadDemo;
@@ -1091,9 +1813,401 @@ document.addEventListener("drop",event=>{
   document.body.classList.remove("dropping");
   if(!event.dataTransfer?.files.length)return;
   event.preventDefault();
-  load([...event.dataTransfer.files]);
+  if(!$("patchPage").hidden)patchDesk.load([...event.dataTransfer.files]);
+  else load([...event.dataTransfer.files]);
 });
 loadDemo();
+// The patch view retains raw file data only while it is open. Transferring
+// a measurement copies a validated counts object and an optional limit.
+const patchDesk=(()=>{
+  const labels={
+    back:["Back to review","返回审查单"],demo:["Try example","载入示例"],clear:["Clear files","清空文件"],
+    sample:["Example","示例"],title:["Which new lines did tests reach?","哪些新增行被执行过？"],
+    intro:["Open a Git diff and one line report from the same revision.","同时打开同一版本的 Git 差异与一份逐行覆盖率报告。"],
+    paths:["Path prefix","路径前缀"],open:["Open file pair","打开两个文件"],
+    prefix:["Prefix to remove from coverage paths","从覆盖率路径开头移除的前缀"],
+    explainPrefix:["Match whole paths exactly after stripping a directory prefix. Use this for absolute coverage paths. No directory is opened.",
+      "按目录边界移除一次前缀，随后精确匹配路径。适用于覆盖率报告中的绝对路径。程序不会读取目录。"],
+    possiblePrefix:["One prefix fits every added path. Check it before matching.","有一个前缀可匹配全部新增路径，请先核对。"],
+    tryPrefix:["Remove this prefix and retry","移除此处前缀并重试"],
+    apply:["Apply prefix","应用前缀"],changed:["Coverage of added lines","新增行覆盖率"],
+    rate:["Measured","已计量部分"],covered:["Covered","已覆盖"],missed:["Missed","未覆盖"],
+    unreported:["Unlisted","未列出"],unmatched:["Unmatched","文件未匹配"],excluded:["Excluded","明确排除"],
+    unknown:["Unknown","待确认"],all:["All","全部"],minimum:["Minimum","最低要求"],
+    labels:["Which tests reached them?","哪些测试触及了这些行？"],
+    claim:["Select a label to filter lines. Labels can represent suites or setup. Past execution does not prove behavior or replace a full test run.",
+      "点名称筛选行。名称也可能代表套件或准备步骤。曾经执行过不能证明行为正确，仍应运行完整测试。"],
+    lines:["Added lines","新增行明细"],source:["Show source here","在本机显示源码"],
+    prev:["Previous","上一页"],next:["Next","下一页"],share:["Take the counts with you","带走统计结果"],
+    private:["Count exports omit paths, code, test names and labels. Review the totals before sharing.",
+      "统计导出不含路径、代码、测试名称和标签。分享前请核对数值。"],
+    clearLabels:["Show all labels","清除名称筛选"],
+    save:["Save counts","保存统计"],use:["Review counts →","带回审查单 →"],
+    help:["Prepare your files and read the range","怎样准备文件和理解范围"],
+    how:["Choose one .diff or .patch and one LCOV (.info or .lcov), coverage.py JSON or Istanbul coverage-final.json. Up to 12 MiB each. Use a complete UTF-8 text diff, for example",
+      "同时选择 .diff 或 .patch 文件与一份 LCOV（.info 或 .lcov）、coverage.py JSON 或 Istanbul coverage-final.json。单文件最大 12 MiB。请使用完整的 UTF-8 文本差异，例如"],
+    same:["Replace BASE and HEAD with your revisions. Change src/ to a source directory covered by your tests. Run the tests on the newer revision. The app cannot verify the revision.",
+      "请替换 BASE、HEAD 和 src/，只包含本次测试涉及的源码目录。测试应在较新版本执行。应用无法核实版本。"],
+    calculation:["Measured coverage is hits divided by hits plus misses. The range treats all unknown lines first as misses and then as hits. Non-executable lines fall between these extremes. Percentages round down to two decimals. Unmatched files, binary changes or zero measured lines need review.",
+      "已计量覆盖率为已覆盖行数除以已覆盖与未覆盖之和。先把全部未知行视为未覆盖，再全部视为已覆盖。不参与计量的行会让结果落在两端之间。百分数向下取两位小数。文件未匹配、二进制改动或没有可计量行均需复核。"],
+    data:["Use DA counts for LCOV. A branch hit never overrides a line miss. Per-test labels are optional, from coverage.py contexts or LCOV TN. No source files are executed. Leaving the view drops the selected files.",
+      "LCOV 按 DA 逐行计数，分支命中不会把未执行行改成已覆盖。测试名称来自可选的 coverage.py contexts 或 LCOV TN。应用不执行源码，离开此视图后释放选中的文件。"],
+    exact:["Minimum set","最少组合"],greedy:["Greedy set","贪心组合"],none:["No labels","无名称"],many:["Many labels","名称过多"],
+    noLabels:["No named hits in this change. For Python, collect pytest-cov with --cov-context=test, then run coverage json --show-contexts.",
+      "这些行没有执行名称。Python 项目可先用 pytest-cov 加 --cov-context=test，再运行 coverage json --show-contexts。"],
+    manyLabels:["Over 4,096 labels. The line counts are available without suggesting a group.",
+      "名称超过 4,096 个，仅显示逐行统计，不提供组合。"],
+    choice:["Select a .diff or .patch and one .info, .lcov or .json together.","请同时选择一份 .diff 或 .patch 和一份 .info、.lcov 或 .json。"],
+    loading:["Reading two local files…","正在本机读取两个文件…"],
+    diff:["Check the diff. Use the full text output from Git, including both file headers and complete hunks.",
+      "请检查 Git 的完整文本输出，保留两侧文件头和完整的改动块。"],
+    combined:["Combined and binary patches are unsupported. Choose an ordinary text diff between two revisions.",
+      "暂不支持合并差异或二进制补丁。请选择两个版本之间的普通文本差异。"],
+    path:["Use unambiguous repository paths without parent or control characters.","请使用不含父目录或控制字符的明确路径。"],
+    repeatedPath:["Two paths resolve to the same file. Check the prefix and patch.","两个路径解析到了同一文件。请检查前缀和改动文件。"],
+    report:["Check the line report and its totals. Use a complete LCOV trace, coverage.py JSON or coverage-final.json.",
+      "请检查逐行报告和总数。使用完整的 LCOV、coverage.py JSON 或 coverage-final.json。"],
+    size:["A file exceeded the 12 MiB, line or record limit.","超过 12 MiB、行数或记录数上限。"],
+    utf8:["Use UTF-8 text without NUL bytes.","请选择不含空字节的 UTF-8 文本。"],
+    dirty:["Apply the prefix to update the match before exporting.","请先应用前缀，更新匹配结果再导出。"],
+    limitError:["Use a percentage from 0 to 100, with up to two decimal places.","请输入 0 到 100 的百分数，最多两位小数。"],
+    blank:["Set a minimum to see the decision.","输入最低要求查看判定。"],
+    single:["Opens a separate one-check review with this minimum. The previous example will be replaced.",
+      "使用当前最低要求单独审查这项结果，将替换上一份示例。"],
+    merge:["Adds or replaces only the patch measurement and its minimum in your review.",
+      "只在当前审查单中加入或替换新增行统计及其最低要求。"],
+    block:["Example data stays separate from your reports. Load your own pair to add a check.",
+      "示例数据与自己的报告分开。请载入自己的文件后再添加检查。"],
+    adjust:["Fix any invalid limits in the review first.","请先在审查单中修正无效阈值。"],
+    empty:["No lines matched. Clear the filters or choose a different file pair.","没有匹配行。请重设筛选或更换文件。"],
+    again:["Could not read this pair. Choose two readable files.","无法读取文件。请重新选择两个可读取的文件。"]
+  };
+  const say=(en,cn)=>zh?cn:en;
+  const tr=key=>labels[key][+zh];
+  const put=(id,value)=>{$(id).textContent=value;};
+  const fmt=n=>r.fmt(n),pct=n=>n===null?"—":fmt(n)+"%";
+  const perPage=64;
+  let files=null,result=null,signal=null,example=false,current=0,scope="all",label=null;
+  let ticket=0,busy=false,message="",error=false;
+  let limitValid=true,chosenLimit=null,expanded=false;
+  const noReview=()=>!Object.keys(reports).length&&!Object.keys(limits).length;
+  const permitted=()=>!example||demo||noReview();
+  function showMessage(key,isError=false){
+    message=key;error=isError;
+    put("pcMessage",key?tr(key):"");
+    $("pcMessage").classList.toggle("error",error);
+  }
+  function options(on){
+    $("pcRootOptions").hidden=!on;
+    $("pcOptions").setAttribute("aria-expanded",String(on));
+  }
+  function clearRows(){
+    result=signal=null;
+    $("pcResult").hidden=true;
+    $("pcUse").disabled=$("pcSave").disabled=true;
+    for(const id of ["pcRows","pcLabels","pcMatch","pcFilters","pcTransfer"])$(id).replaceChildren();
+    put("pcCandidate","");
+    $("pcHint").hidden=$("pcExpandLabels").hidden=true;
+    scope="all";label=null;current=0;expanded=false;
+  }
+  function discard(){
+    ticket++;busy=false;
+    files=null;example=false;
+    clearRows();
+    $("pcSample").hidden=$("pcResetLabels").hidden=true;
+    $("pcFiles").value=$("pcLimit").value=$("pcPrefix").value="";
+    $("pcSource").checked=false;
+    $("pcHelp").open=false;
+    options(false);
+    showMessage("");
+  }
+  function translate(){
+    for(const e of all("[data-pc]"))e.textContent=tr(e.dataset.pc);
+    showMessage(message,error);
+    if(result)renderAll();
+  }
+  function intro(){
+    if(loading||$("modal").open)return;
+    $("reviewPage").hidden=$("guide").hidden=true;
+    $("patchPage").hidden=false;
+    discard();
+    translate();
+    if(demo||noReview())loadDemoPair();
+    else{
+      $("pcLimit").value=String(limits.patch??"");
+      $("pcHelp").open=true;
+    }
+    $("pcHeading").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function leave(){
+    discard();
+    $("reviewPage").hidden=$("guide").hidden=false;
+    $("patchPage").hidden=true;
+    $("inspectPatch").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function loadDemoPair(){
+    discard();
+    const enc=new TextEncoder();
+    example=true;
+    files=[enc.encode(patchSample.diff),enc.encode(patchSample.report)];
+    $("pcLimit").value="80";
+    $("pcSource").checked=true;
+    analyze();
+  }
+  function onError(e){
+    const key=e instanceof src.SlipError?"report":Object.hasOwn(labels,e?.code)?e.code:"again";
+    clearRows();
+    showMessage(key,true);
+  }
+  function analyze(){
+    if(!files)return;
+    clearRows();
+    try{
+      result=PatchCover.inspect(...files,$("pcPrefix").value);
+      signal=src.project(result.counts);
+      showMessage("");
+      renderAll();
+    }catch(e){onError(e);}
+  }
+  async function load(selected){
+    const version=++ticket;
+    const first=selected.filter(f=>/\.(?:diff|patch)$/i.test(f.name));
+    const second=selected.filter(f=>/\.(?:info|lcov|json)$/i.test(f.name));
+    files=null;clearRows();
+    $("pcSource").checked=example=busy=false;
+    $("pcSample").hidden=true;
+    $("pcLimit").value=demo?"":String(limits.patch??"");
+    if(selected.length!==2||first.length!==1||second.length!==1)return showMessage("choice",true);
+    if(selected.some(f=>f.size>src.maxBytes))return showMessage("size",true);
+    busy=true;
+    showMessage("loading");
+    try{
+      const pair=await Promise.all([first[0].arrayBuffer(),second[0].arrayBuffer()]);
+      if(version!==ticket)return;
+      files=pair.map(b=>new Uint8Array(b));
+      busy=false;analyze();
+    }catch(e){
+      if(version!==ticket)return;
+      busy=false;onError(e);
+    }
+  }
+
+  function verdict(){
+    if(!result)return;
+    const input=$("pcLimit"),value=input.value.trim();
+    limitValid=true;chosenLimit=null;
+    try{if(value)chosenLimit=core.fromText("patch",value);}
+    catch{limitValid=false;}
+    input.setAttribute("aria-invalid",String(!limitValid));
+    const row=core.assess({patch:signal},chosenLimit===null?{}:{patch:chosenLimit}).rows[0];
+    const {low,high}=row.facts;
+    const tick=$("pcTick");
+    tick.hidden=chosenLimit===null;
+    if(!tick.hidden)tick.style.left=chosenLimit+"%";
+    const state=limitValid?row.state:"invalid";
+    let note=tr("blank");
+    if(!limitValid)note=tr("limitError");
+    else if(row.reasons.length)note=row.reasons.map(r.t).join(" ");
+    else if(state==="passed")note=say("The lower bound meets the minimum.","按区间下界计算也达标。");
+    else if(state==="over")note=say("Even the upper bound falls short.","按区间上界计算仍未达标。");
+    put("pcVerdict",state==="invalid"?t("invalid"):r.t(state));
+    put("pcWhy",note);
+    $("pcRuling").dataset.state=state;
+    $("pcTrack").hidden=low===null;
+    $("pcGuaranteed").style.width=(low||0)+"%";
+    $("pcMaybe").style.left=(low||0)+"%";
+    $("pcMaybe").style.width=((high||0)-(low||0))+"%";
+    const invalid=parseSettings().invalid.size>0;
+    $("pcUse").disabled=!limitValid||!permitted()||invalid;
+    put("pcTransfer",tr(invalid?"adjust":!permitted()?"block":demo||noReview()?"single":"merge"));
+  }
+
+  function drawTotals(){
+    const c=result.counts,f=signal.facts;
+    const measured=c.covered+c.missed,unknown=c.unreported+c.unmatched;
+    put("pcFormat",{python:"coverage.py",lcov:"LCOV",istanbul:"Istanbul"}[result.kind]);
+    put("pcMeasured",pct(signal.value));
+    put("pcCovered",fmt(c.covered));
+    put("pcMissed",fmt(c.missed));
+    put("pcUnknown",fmt(unknown));
+    put("pcMath",say(fmt(c.added)+" added · "+fmt(c.covered)+" of "+fmt(measured)+" measured lines covered",
+      "新增 "+fmt(c.added)+" 行 · "+fmt(measured)+" 行有计量，其中 "+fmt(c.covered)+" 行已执行")+
+      (c.excluded?" · "+fmt(c.excluded)+say(" excluded"," 行明确排除"):"")+
+      (c.binary?" · "+fmt(c.binary)+say(" binary changes"," 处二进制改动"):""));
+    put("pcBand",f.low===null?say("No eligible lines","没有可用行"):
+      say("Possible range ","可能范围 ")+pct(f.low)+(f.high===f.low?"":" – "+pct(f.high)));
+    verdict();
+  }
+
+  function drawContexts(){
+    const x=result.context;
+    put("pcMethod",tr(x.mode));
+    const box=$("pcLabels");
+    box.replaceChildren();
+    $("pcResetLabels").hidden=!label;
+    if(x.mode==="none"||x.mode==="many"){
+      put("pcContext",tr(x.mode==="many"?"manyLabels":"noLabels"));return;
+    }
+    const missing=result.counts.covered-x.labeled;
+    const n=fmt(x.chosen.length),m=fmt(x.labels);
+    put("pcContext",say(n+" of "+m+" labels reach all "+fmt(x.labeled)+" labeled hits.",
+      "从 "+m+" 个名称中选出 "+n+" 个，即可覆盖有执行记录的 "+fmt(x.labeled)+" 行。")+
+      (missing?say(" Another "+fmt(missing)+" hits have no label.","另有 "+fmt(missing)+" 行虽执行过但没有名称。"):""));
+    const toggle=$("pcExpandLabels");
+    toggle.hidden=x.chosen.length===x.labels;
+    toggle.setAttribute("aria-pressed",String(expanded));
+    toggle.textContent=expanded?say("Show selected group","仅看推荐组合"):say("Show all "+m+" labels","查看全部 "+m+" 个名称");
+    const names=expanded?[...new Set(result.rows.flatMap(row=>row.labels))].sort():x.chosen;
+    const totals=new Map(names.map(s=>[s,0]));
+    for(const row of result.rows)for(const s of row.labels)if(totals.has(s))totals.set(s,totals.get(s)+1);
+    for(const [name,num] of totals){
+      const node=el("button");
+      const bdi=el("bdi",null,safeName(name));bdi.dir="auto";
+      node.append(bdi,el("span",null,say(fmt(num)+" lines reached",fmt(num)+" 行已执行")));
+      node.setAttribute("aria-pressed",String(name===label));
+      node.onclick=()=>{
+        label=label===name?null:name;scope="all";current=0;
+        for(const child of box.children)child.setAttribute("aria-pressed",String(child===node&&!!label));
+        $("pcResetLabels").hidden=!label;
+        drawLines();
+      };
+      box.append(node);
+    }
+  }
+
+  const filters=["all","missed","unreported","unmatched","excluded","covered"];
+  const safeName=(s)=>s.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g,
+    ch=>"\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0"));
+  function drawLines(){
+    if(!result)return;
+    const selected=label?result.rows.filter(row=>row.labels.includes(label)):result.rows;
+    const totals={all:selected.length,missed:0,unreported:0,unmatched:0,excluded:0,covered:0};
+    for(const row of selected)totals[row.state]++;
+    const items=scope==="all"?selected:selected.filter(row=>row.state===scope);
+    const nav=$("pcFilters");
+    nav.replaceChildren();
+    for(const key of filters){
+      if(!totals[key]&&key!=="all"&&key!==scope)continue;
+      const node=el("button",null,tr(key)+" "+fmt(totals[key]));
+      node.dataset.filter=key;
+      node.setAttribute("aria-pressed",String(key===scope));
+      node.onclick=()=>{
+        scope=key;current=0;drawLines();
+        nav.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      };
+      nav.append(node);
+    }
+    const last=Math.max(0,Math.ceil(items.length/perPage)-1);
+    current=Math.min(current,last);
+    const first=current*perPage,next=Math.min(items.length,first+perPage);
+    put("pcMatch",!items.length?tr("empty"):
+      (label?safeName(label)+" · ":"")+say("Showing "+fmt(first+1)+"–"+fmt(next)+" of "+fmt(items.length),
+        "显示第 "+fmt(first+1)+"–"+fmt(next)+" 行，共 "+fmt(items.length)+" 行"));
+    const list=$("pcRows");
+    list.replaceChildren();
+    let name=null;
+    for(const item of items.slice(first,next)){
+      if(name!==item.name){
+        name=item.name;
+        const filename=el("h3","pcFile",safeName(name));filename.dir="auto";
+        list.append(filename);
+      }
+      const row=el("div","pcLine "+item.state);
+      row.append(el("span","pcNum","+"+item.line),el("span","pcState",tr(item.state)));
+      if($("pcSource").checked)row.append(el("code",null,item.text||" "));
+      else{
+        let extra=item.labels.length?say(fmt(item.labels.length)+" context labels",fmt(item.labels.length)+" 个执行名称"):"";
+        if(item.state==="unreported")extra=say("No line record","报告中没有该行");
+        if(item.state==="unmatched")extra=say("Check the path prefix","请检查路径前缀");
+        if(item.state==="missed")extra=say("Zero recorded hits","执行次数为零");
+        row.append(el("small",null,extra||"—"));
+      }
+      list.append(row);
+    }
+    $("pcPagination").hidden=!last;
+    $("pcPrev").disabled=current===0;
+    $("pcNext").disabled=current===last;
+    put("pcCurrent",(current+1)+" / "+(last+1));
+  }
+  function renderAll(){
+    $("pcSample").hidden=!example;
+    $("pcResult").hidden=false;
+    $("pcSave").disabled=false;
+    $("pcHint").hidden=!result.prefix;
+    put("pcCandidate",safeName(result.prefix||""));
+    drawTotals();drawContexts();drawLines();
+  }
+  function transfer(){
+    if(!result||!limitValid||!permitted()||parseSettings().invalid.size||loading)return;
+    generation++;
+    // Sample reports are never combined with an imported file or a real review.
+    const group=demo?{}:{...reports},rules=demo?{}:{...limits};
+    const prev=demo?{}:{...saved};
+    const isExample=example;
+    group.patch=src.project(result.counts);
+    if(chosenLimit===null)delete rules.patch;
+    else rules.patch=chosenLimit;
+    setRun(group,rules,isExample);
+    if(!isExample){
+      saved=prev;
+      changed=JSON.stringify(saved)!==JSON.stringify(limits);
+      refresh();
+    }
+    leave();
+    const button=$("check-patch").querySelector(".more");
+    if(button.getAttribute("aria-expanded")!=="true")button.click();
+    button.focus();button.scrollIntoView({block:"center"});
+  }
+
+  $("inspectPatch").onclick=intro;
+  $("pcBack").onclick=leave;
+  $("pcOptions").onclick=()=>{options($("pcRootOptions").hidden);if(!$("pcRootOptions").hidden)$("pcPrefix").focus();};
+  $("pcTryPrefix").onclick=()=>{
+    if(result?.prefix){
+      $("pcPrefix").value=result.prefix;
+      analyze();
+      if(!result)options(true);
+      $("pcOptions").focus();
+    }
+  };
+  $("pcExpandLabels").onclick=()=>{
+    expanded=!expanded;
+    if(label&&!expanded&&!result.context.chosen.includes(label)){
+      label=null;scope="all";current=0;
+    }
+    drawContexts();drawLines();
+  };
+  $("pcDemo").onclick=loadDemoPair;
+  $("pcClear").onclick=()=>{discard();$("pcHelp").open=true;$("pcOpen").focus();};
+  $("pcPrefix").oninput=()=>{
+    if(!files)return;
+    clearRows();showMessage("dirty");
+  };
+  $("pcRootOptions").onsubmit=e=>{
+    e.preventDefault();
+    if(!busy&&files)analyze();
+    if(result||!files)options(false);
+  };
+  $("pcOpen").onclick=()=>$("pcFiles").click();
+  $("pcFiles").onchange=e=>{
+    const files=Array.from(e.target.files);e.target.value="";
+    if(files.length)load(files);
+  };
+  $("pcSource").onchange=drawLines;
+  $("pcLimit").oninput=verdict;
+  $("pcPrev").onclick=()=>{current--;drawLines();$("pcHeadingRows").scrollIntoView();};
+  $("pcNext").onclick=()=>{current++;drawLines();$("pcHeadingRows").scrollIntoView();};
+  $("pcResetLabels").onclick=()=>{
+    label=null;scope="all";current=0;drawContexts();drawLines();
+    $("pcFilters").firstChild?.focus();
+  };
+  $("pcSave").onclick=()=>{if(result)save("-patch.json",json(result.counts));};
+  $("pcUse").onclick=transfer;
+  if(location.hash==="#patch")intro();
+  return {translate,load};
+})();
 })();
 </script>
 </body>
