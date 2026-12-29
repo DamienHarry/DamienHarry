@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 27 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 28 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下十八款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下二十款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -135,6 +135,12 @@
 [试用 PaperTrail Bridge](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#zh) · [中文指南](https://github.com/DamienHarry/papertrail-bridge/blob/main/README.zh-CN.md) · [源码](https://github.com/DamienHarry/papertrail-bridge)
 
 新旧文献库里都有 `lin24a`，但风速仪论文换成了波浪研究。沿连线追踪到 `lin24c`，点「下一组」查看另一句受影响的文字。选择「预览复原」，6 处引用中错位的 5 处都能找回原文献。保存独立的 CSL JSON，再用本地快照检查更正与撤稿记录。
+
+### 20. 夏令时一变，38 场周会要改几次？
+
+[对照三个方案](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/#zh) · [只允许连续调一段](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/#one-zh) · [中文指南](https://github.com/DamienHarry/rehearsal-delta/blob/main/README.zh-CN.md)
+
+纽约、伦敦和加德满都每周一开会。从 3 月 15 日连续改到 11 月 1 日，会移动 34 场。允许分两段，只用改 3 场。选 6 月 7 日并锁定原时刻，看看只调一段时哪周会重新出现冲突。可保存独立的预览日历。
 
 ## 可以组合使用的项目
 
