@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, Arial, sans-serif">
+<title id="title">YieldTrace · Offset proof stress</title>
+<desc id="desc">10 measured points. Fit ends at strain 0.0015. Offset 0.002. 1 downward crossings. 336.84 MPa.</desc>
+<rect width="1080" height="610" rx="20" fill="#f7faf9"/>
+<rect x="738" y="115" width="302" height="438" rx="18" fill="#e5f0ed"/>
+<text x="46.00" y="44.00" fill="#006d67" font-size="15" font-weight="700" text-anchor="start">YIELDTRACE</text>
+<text x="46.00" y="84.00" fill="#13343f" font-size="32" font-weight="700" text-anchor="start">Offset proof stress</text>
+<text x="1034.00" y="49.00" fill="#13343f" font-size="16" font-weight="700" text-anchor="end">10 samples</text>
+<text x="1034.00" y="77.00" fill="#47636d" font-size="15" font-weight="400" text-anchor="end">Strain offset   0.002  (0.2%)</text>
+<text x="106.00" y="132.00" fill="#47636d" font-size="15" font-weight="600" text-anchor="start">Engineering stress (MPa)</text>
+<rect x="106.00" y="158" width="108.75" height="318" fill="#e2f0e9"/>
+<line x1="106.00" y1="158.00" x2="106.00" y2="476.00" stroke="#dbe4e6" stroke-width="1"/>
+<text x="106.00" y="502.00" fill="#47636d" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<line x1="251.00" y1="158.00" x2="251.00" y2="476.00" stroke="#dbe4e6" stroke-width="1"/>
+<text x="251.00" y="502.00" fill="#47636d" font-size="13" font-weight="400" text-anchor="middle">0.002</text>
+<line x1="396.00" y1="158.00" x2="396.00" y2="476.00" stroke="#dbe4e6" stroke-width="1"/>
+<text x="396.00" y="502.00" fill="#47636d" font-size="13" font-weight="400" text-anchor="middle">0.004</text>
+<line x1="541.00" y1="158.00" x2="541.00" y2="476.00" stroke="#dbe4e6" stroke-width="1"/>
+<text x="541.00" y="502.00" fill="#47636d" font-size="13" font-weight="400" text-anchor="middle">0.006</text>
+<line x1="686.00" y1="158.00" x2="686.00" y2="476.00" stroke="#dbe4e6" stroke-width="1"/>
+<text x="686.00" y="502.00" fill="#47636d" font-size="13" font-weight="400" text-anchor="middle">0.008</text>
+<line x1="106.00" y1="476.00" x2="686.00" y2="476.00" stroke="#dbe4e6" stroke-width="1"/>
+<text x="94.00" y="481.00" fill="#47636d" font-size="13" font-weight="400" text-anchor="end">0</text>
+<line x1="106.00" y1="413.35" x2="686.00" y2="413.35" stroke="#dbe4e6" stroke-width="1"/>
+<text x="94.00" y="418.35" fill="#47636d" font-size="13" font-weight="400" text-anchor="end">80</text>
+<line x1="106.00" y1="350.70" x2="686.00" y2="350.70" stroke="#dbe4e6" stroke-width="1"/>
+<text x="94.00" y="355.70" fill="#47636d" font-size="13" font-weight="400" text-anchor="end">160</text>
+<line x1="106.00" y1="288.06" x2="686.00" y2="288.06" stroke="#dbe4e6" stroke-width="1"/>
+<text x="94.00" y="293.06" fill="#47636d" font-size="13" font-weight="400" text-anchor="end">240</text>
+<line x1="106.00" y1="225.41" x2="686.00" y2="225.41" stroke="#dbe4e6" stroke-width="1"/>
+<text x="94.00" y="230.41" fill="#47636d" font-size="13" font-weight="400" text-anchor="end">320</text>
+<line x1="106.00" y1="162.76" x2="686.00" y2="162.76" stroke="#dbe4e6" stroke-width="1"/>
+<text x="94.00" y="167.76" fill="#47636d" font-size="13" font-weight="400" text-anchor="end">400</text>
+<line x1="106.00" y1="476.00" x2="686.00" y2="476.00" stroke="#47636d" stroke-width="1"/>
+<line x1="106.00" y1="158.00" x2="106.00" y2="476.00" stroke="#47636d" stroke-width="1"/>
+<text x="396.00" y="532.00" fill="#47636d" font-size="15" font-weight="600" text-anchor="middle">Engineering strain (fraction)</text>
+<line x1="106.00" y1="476.00" x2="214.75" y2="241.07" stroke="#006d67" stroke-width="2.5" stroke-dasharray="3 5"/>
+<line x1="251.00" y1="476.00" x2="398.20" y2="158.00" stroke="#ad4825" stroke-width="2.5" stroke-dasharray="9 5"/>
+<polyline points="106.00,476.00 142.25,397.69 178.50,319.38 214.75,241.07 251.00,225.41 323.50,217.58 396.00,209.75 468.50,201.92 541.00,194.09 686.00,181.56" fill="none" stroke="#13343f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="106.00" cy="476.00" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="142.25" cy="397.69" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="178.50" cy="319.38" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="214.75" cy="241.07" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="251.00" cy="225.41" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="323.50" cy="217.58" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="396.00" cy="209.75" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="468.50" cy="201.92" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="541.00" cy="194.09" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<circle cx="686.00" cy="181.56" r="4.5" fill="#13343f" stroke="white" stroke-width="2"/>
+<line x1="373.11" y1="212.22" x2="373.11" y2="476.00" stroke="#ad4825" stroke-width="1.4" stroke-dasharray="4 4"/>
+<circle cx="323.50" cy="217.58" r="5.2" fill="#ffffff" stroke="#13343f" stroke-width="2"/>
+<circle cx="396.00" cy="209.75" r="5.2" fill="#ffffff" stroke="#13343f" stroke-width="2"/>
+<circle cx="373.11" cy="212.22" r="7.5" fill="#ad4825" stroke="white" stroke-width="2"/>
+<text x="763.00" y="151.00" fill="#006d67" font-size="14" font-weight="700" text-anchor="start">FIRST CROSSING</text>
+<text x="763.00" y="196.00" fill="#ad4825" font-size="29" font-weight="700" text-anchor="start">336.84 MPa</text>
+<text x="763.00" y="225.00" fill="#13343f" font-size="16" font-weight="400" text-anchor="start">Strain   0.003684</text>
+<line x1="763.00" y1="250.00" x2="1015.00" y2="250.00" stroke="#bfd4ce" stroke-width="1"/>
+<text x="763.00" y="280.00" fill="#006d67" font-size="14" font-weight="700" text-anchor="start">ELASTIC FIT</text>
+<text x="763.00" y="310.00" fill="#13343f" font-size="20" font-weight="700" text-anchor="start">200 GPa</text>
+<text x="763.00" y="337.00" fill="#47636d" font-size="14" font-weight="400" text-anchor="start">4 points to 0.0015</text>
+<text x="763.00" y="361.00" fill="#47636d" font-size="14" font-weight="400" text-anchor="start">RMSE   1.59e-14 MPa</text>
+<line x1="763.00" y1="382.00" x2="1015.00" y2="382.00" stroke="#bfd4ce" stroke-width="1"/>
+<text x="763.00" y="414.00" fill="#006d67" font-size="14" font-weight="700" text-anchor="start">EVIDENCE</text>
+<text x="763.00" y="445.00" fill="#13343f" font-size="16" font-weight="600" text-anchor="start">Samples   6 – 7</text>
+<text x="763.00" y="474.00" fill="#47636d" font-size="14" font-weight="400" text-anchor="start">Source lines   7 / 8</text>
+<text x="763.00" y="518.00" fill="#13343f" font-size="15" font-weight="600" text-anchor="start">Downward crossings   1</text>
+<line x1="107.00" y1="571.00" x2="139.00" y2="571.00" stroke="#13343f" stroke-width="3"/>
+<text x="150.00" y="576.00" fill="#13343f" font-size="14" font-weight="400" text-anchor="start">Measured</text>
+<rect x="274" y="563" width="33" height="15" fill="#cee7db"/>
+<text x="318.00" y="576.00" fill="#13343f" font-size="14" font-weight="400" text-anchor="start">Fit interval</text>
+<line x1="464.00" y1="571.00" x2="500.00" y2="571.00" stroke="#ad4825" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="511.00" y="576.00" fill="#13343f" font-size="14" font-weight="400" text-anchor="start">Offset line</text>
+</svg>
