@@ -242,12 +242,12 @@ const collection=[
   ["ai","antigravity-family-pulse","Antigravity Family Pulse","Explore a simulated usage dashboard in a community fork of xy-tuoren/agy-family.","星衡手机看板演示，使用虚构数据。基于 xy-tuoren/agy-family 的社区分支。","quota dashboard preview family usage mobile simulator 星衡 家庭组 用量 看板","demo"],
   ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes markdown md 知识图谱 学习清单","demo"],
   ["ai","deep-brain-research","Deep Brain Research","Inspect papers, preview the data a review would send and recheck saved answers offline.","审查文献，预览模型请求涉及的字段，离线重放已保存的回答。","research paper models citations llm 文献 大模型 引用"],
-  ["media","@vscode-video-margins","Video Margins","Attach notes to local video timestamps inside VS Code.","在 VS Code 中按本地视频时间点记录笔记。","vscode editor video notes 注释 时间戳"],
+  ["media","@vscode-video-margins","Video Margins","Search timestamped notes in VS Code and merge backups after moving a recording.","在 VS Code 中搜索视频时间戳笔记，移动视频后可预览并合并备份。","vscode editor video notes webm mp4 ogv json vtt backup 注释 时间戳 视频 备份"],
   ["research","@matrix-witness","Matrix Witness","Solve exact linear systems and inspect certificates of inconsistency.","精确求解线性方程组，查看方程组无解的证明。","algebra matrix rational 线性代数 矩阵"],
   ["research","@alloy-tie-line-audit","Alloy Tie-Line Audit","Calculate phase fractions with bounds on diagram reading error.","从相图估算相分数和读图误差范围。","alloy materials lever rule 材料 杠杆定律 合金","demo"],
-  ["code","@cc-switch-inventory","CC Switch Provider Inventory","Compare provider counts in local CC Switch configuration snapshots.","比较本地 CC Switch 配置快照里的服务提供商数量。","config snapshots inventory 配置对比"],
-  ["research","@transect-diversity","Transect Diversity","Compare sampling effort and dissimilarity across communities.","比较不同群落的采样力度与群落差异。","ecology samples biodiversity 多样性 生态"],
-  ["data","@close-to-close-audit","Close-to-Close Audit","Check when a historical trading signal first became actionable.","核对历史信号最早能在哪个交易时点执行。","historical time series timing price 回测 时间序列"]
+  ["code","@cc-switch-inventory","CC Switch Provider Inventory","Detect changes in provider counts even when totals match. Omit app labels from reports.","比较配置快照中被总数掩盖的服务商变动，可隐藏应用标签。","config snapshots inventory json sqlite privacy 配置对比"],
+  ["research","@transect-diversity","Transect Diversity","Plot rarefaction curves and see when the order of two field sites changes with sample size.","绘制稀释曲线，找出采样深度改变导致的物种丰富度排序反转。","ecology samples biodiversity svg csv 多样性 生态 群落"],
+  ["data","@close-to-close-audit","Close-to-Close Audit","Pair historical trading signals with actual fill dates and flag unfilled decisions.","核对历史信号日与实际成交日，单列尚未成交的指令。","historical time series timing price csv 回测 时间序列"]
 ];
 const categories = {
   all:["All tools","全部工具"], ai:["AI & sources","对话与文献"],
@@ -263,7 +263,8 @@ function prepare(row,position){
     (version && version!=="demo" && !/^v\d+\.\d+\.\d+$/.test(version)))throw Error("Invalid catalog row");
   const embedded=id.startsWith("@");
   const slug=embedded?id.slice(1):id;
-  const repo="https://github.com/DamienHarry/"+(embedded?"DamienHarry/tree/main/projects/":"")+slug;
+  const independent=["rowtrail","har-silhouette"].includes(slug);
+  const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
   const inGallery=["fieldatlas","streamloom","cueharbor"].includes(slug);
   const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
@@ -282,7 +283,7 @@ const catalog=collection.map(prepare);
 
 // Only these public type labels are retained. Never store user filenames.
 const formats={
-  csv:["@rowtrail","csv-markdown-workbench","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform"],
+  csv:["@rowtrail","csv-markdown-workbench","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform","@transect-diversity","@close-to-close-audit"],
   tsv:["@rowtrail","csv-markdown-workbench"],
   har:["@har-silhouette"],
   ipynb:["ipynb-diff-desk","notebook-output-cleaner"],
@@ -290,7 +291,10 @@ const formats={
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   ics:["rehearsal-delta"],
   chat:["chat-export-branch-reader","json-pointer-diff"],
-  json:["json-pointer-diff","chat-export-branch-reader","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory"],
+  json:["json-pointer-diff","chat-export-branch-reader","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins"],
+  webm:["@vscode-video-margins"],
+  mp4:["@vscode-video-margins"],
+  ogv:["@vscode-video-margins"],
   sse:["llm-stream-inspector","streamloom"],
   md:["fieldatlas","@physics-notebook-atlas"]
 };
@@ -460,7 +464,7 @@ function translate(){
   $("missing").textContent=label("No matching tools","没有匹配的工具");
   $("suggest").textContent=label("Try a shorter term or remove a filter.","试试更短的词，或清除使用方式和分类筛选。");
   $("again").textContent=label("Show all tools","查看全部工具");
-  $("note").textContent=label("Search and file matching stay in this tab. Bookmarks keep category and access only. For the latest version of a tagged download, choose Save app in its demo.","搜索和文件匹配均在本页进行。书签仅保留类别和使用方式。标有版本号的下载为存档版，如需最新版请打开示例并选择「离线版」。");
+  $("note").textContent=label("Search and file matching stay in this tab. Bookmarks keep category and access only. HTML downloads are current. Version numbers link to archived releases.","搜索和文件匹配均在本页进行。书签仅保留类别和使用方式。下载按钮提供当前 HTML，版本号链接指向历史发布。");
   $("feedback").textContent=label("Suggest a correction","反馈问题");
   draw();
 }

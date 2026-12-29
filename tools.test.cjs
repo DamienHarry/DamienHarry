@@ -26,7 +26,8 @@ test("only project or repository links are generated",()=>{
   for(const p of catalog){
     assert.match(p.repo,/^https:\/\/github\.com\/DamienHarry\/(DamienHarry\/tree\/main\/projects\/)?[a-z0-9-]+$/);
     if(p.embedded) {
-      assert.equal(p.repo,"https://github.com/DamienHarry/DamienHarry/tree/main/projects/"+p.id.slice(1));
+      const prefix=["rowtrail","har-silhouette"].includes(p.slug)?"":"DamienHarry/tree/main/projects/";
+      assert.equal(p.repo,"https://github.com/DamienHarry/"+prefix+p.id.slice(1));
       assert.ok(readFileSync(join(__dirname,"projects",p.id.slice(1),"README.md"),"utf8").trim());
       if(p.live){
         assert.equal(p.live,"https://damienharry.github.io/DamienHarry/projects/"+p.id.slice(1)+"/");
@@ -116,6 +117,10 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(recommend(["srt","vtt"])[0],"bilingual-subtitle-weaver");
   assert.equal(recommend(["csv","tsv"])[0],"@rowtrail");
   assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
+  assert.deepEqual(recommend([classify("lecture.WEBM")]),["@vscode-video-margins"]);
+  assert.ok(recommend(["csv"],"稀释曲线").includes("@transect-diversity"));
+  assert.ok(recommend(["csv"],"signal").includes("@close-to-close-audit"));
+  assert.ok(recommend(["json"],"标签").includes("@cc-switch-inventory"));
   assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
   assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","close-price-lab"]);
   assert.deepEqual(recommend(["chat"],"","ai"),["chat-export-branch-reader"]);
