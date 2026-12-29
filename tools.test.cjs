@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -257,4 +257,22 @@ test("all file matches stay local and user strings stay out of navigation",()=>{
       assert.ok(readFileSync(join(path,filename),"utf8").trim());
     }
   }
+});
+
+test("npm lockfiles route to OmitMap and counts go to BuildSlip without retaining paths",()=>{
+  const names=["path/package-lock.json","C:\\private\\PACKAGE-LOCK (2).JSON","package-lock.v3.json",
+    "npm-shrinkwrap.json","ＰＡＣＫＡＧＥ－ＬＯＣＫ．ｊｓｏｎ","package-lock-before.json"];
+  const files=names.map(name=>({name,get text(){throw new Error("Unexpected file read");}}));
+  const result=inspectNames(files);
+  assert.deepEqual(Array.from(result.types),["npmlock"]);
+  assert.equal(result.unknown,0);
+  assert.doesNotMatch(JSON.stringify(result),/private|before|v3|shrinkwrap/);
+  assert.equal(rankFormats(search("","code","offline"),result.types)[0].id,"omitmap");
+  for(const name of ["omitmap-counts.json","OMITMAP-counts (3).JSON","swap-counts.json"]){
+    assert.equal(classify(name),"npmsummary");
+    assert.equal(rankFormats(search("","code","offline"),[classify(name)])[0].id,"buildslip");
+  }
+  for(const name of ["memo.npmlock","x.npmsummary","package-lock.json.bak"])assert.equal(classify(name),null);
+  for(const name of ["old-package-lock.json","package.json","pnpm-lock.json"])assert.equal(classify(name),"json");
+  for(const term of ["package-lock.json","共享依赖","npm","开发依赖转入","锁文件"])assert.equal(ids(term)[0],"omitmap");
 });

@@ -326,6 +326,27 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-omitmap">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#202343"/>
+  <g fill="none" stroke="#ffc974" stroke-width="2.5" stroke-dasharray="5 3">
+    <path d="M91 30C119 30 113 57 145 57M91 84C119 84 113 57 145 57"/>
+  </g>
+  <g fill="#373c60" stroke="#7179a3">
+    <rect x="19" y="15" width="72" height="30" rx="8"/>
+    <rect x="19" y="69" width="72" height="30" rx="8"/>
+  </g>
+  <path d="M208 57h23m-7-6 7 6-7 6" stroke="#8cebd2" stroke-width="2" fill="none"/>
+  <g fill="#ffc974">
+    <rect x="145" y="32" width="63" height="50" rx="8"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" font-weight="640" font-size="13">
+    <g fill="#f8f9ff"><text x="55" y="35">PDF · 1</text><text x="55" y="89">PNG · 1</text></g>
+    <g fill="#202343"><text x="176.5" y="55" font-size="21">8</text><text x="176.5" y="72" font-size="11">shared</text></g>
+    <text fill="#8cebd2" x="266" y="66" font-size="27">−10</text>
+  </g>
+</svg>
+</template>
 <template id="art-heading-bridge">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#182949"/>
@@ -350,7 +371,8 @@ const collection=[
   ["code","@har-silhouette","HAR Silhouette","Compare HAR files or Playwright traces. Split idle, solo and parallel time while keeping URLs private.","对比 HAR 和 Playwright 追踪包，拆分空闲、单请求和并行时间。导出时省略网址、请求头与正文。","har network har.gz gzip har.zip playwright trace zip trace.network 追踪包 追踪文件 waterfall performance browser timing chrome devtools baseline compare p95 性能 网络 瀑布图 请求 报告 隐私 对比 基准 等待","demo"],
   ["code","maskpair","MaskPair","Mask both screenshots, check for small shifts and share a grid of changed areas.","同步遮挡两张截图。检查整体位移之后，定位运费和总价等局部差异。","png screenshot difference diff pixel visual testing masks redact before after change map grid alignment layout shift flattened export 截图对比 平移 位移检查 隐私 遮挡 位置图 网格 截图对比 遮挡 像素 视觉差异","demo"],
   ["code","suite-delta","SuiteDelta","Compare Playwright or JUnit runs. Find lost tests, replay CI shards and verify test lists.","对比 Playwright JSON 或 JUnit XML，找出消失或重试的测试。规划 CI 分片，回放耗时并核对清单。","playwright json junit xml pytest jest vitest gtest surefire java test report flaky skip expected failed ci github actions comparison diff shards sharding split timing parallel test-list 测试报告 自动化测试 回归 重试 跳过 单测 分片 并行 耗时 清单","demo"],
-  ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check coverage, Lighthouse and regression limits together.","定位 Git 差异中没测到的新增行，合并覆盖率、Lighthouse 和四项回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
+  ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check npm arrivals, performance and test changes together.","找出改动中没测到的行，同时核对 npm 依赖变化、性能和回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip omitmap-counts npm arrivals 构建报告 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
+  ["code","omitmap","OmitMap","Dropping either tool saves one package. Dropping both saves ten. Trace shared npm dependencies.","单独移除一个模块少装 1 个包，一起移除却能少装 10 个。追踪共享依赖和开发依赖转入。","npm package-lock.json package lock lockfile node_modules npm-shrinkwrap json dependencies owners bundle file size promote installs cli github actions dev optional peer workspace lockfiles 锁文件 可达 组合移除 依赖关系 依赖分析 共享依赖 包大小 开发依赖 保护","demo"],
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Search a ChatGPT ZIP or JSON before loading it. Compare branches, then hide phrases in a selected excerpt.","直接搜索 ChatGPT 的 ZIP 或 JSON 分卷，只载入命中的对话。对比两条分支，保存完整路径，或勾选消息并隐藏摘录中的词组。","conversation history chat archive json zip streaming markdown md txt export html hide mask excerpt privacy 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect timing drift, merge two subtitle tracks, and export short clips for review.","估算偏移和时间比例，合并双语字幕，单独导出闪现时段的复核清单。","srt webvtt vtt align merge automatic sync subtitles drift fps 24 25 review clips cutline 字幕合并 时间轴 校速 漂移 闪现 校准 中英","v1.0.0"],
@@ -407,7 +429,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap"].includes(slug);
   const path=embedded||slug==="source-shelf-browser"?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -444,10 +466,12 @@ const formats={
   playwright:["suite-delta","json-pointer-diff"],
   junit:["suite-delta"],
   build:["buildslip","json-pointer-diff"],
+  npmlock:["omitmap","json-pointer-diff"],
+  npmsummary:["buildslip","json-pointer-diff"],
   patch:["buildslip"],
   lcov:["buildslip"],
   diff:["buildslip"],
-  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","source-shelf-browser","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins","review-calendar-ics","study-session-ledger"],
+  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","source-shelf-browser","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins","review-calendar-ics","study-session-ledger","omitmap"],
   webm:["@vscode-video-margins"],
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
@@ -459,6 +483,8 @@ const formats={
 };
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^(?:package-lock|npm-shrinkwrap)(?:[._-][a-z0-9][a-z0-9._-]*)?(?: \(\d+\))?\.json$/.test(base))return "npmlock";
+  if(/^(?:omitmap-counts|swap-counts)(?: \(\d+\))?\.json$/.test(base))return "npmsummary";
   if(/\.har\.json$/.test(base))return "har";
   if(/^(?:annotations|highlights)(?:[.-]moved)?(?: \(\d+\))?\.json$/.test(base))return "jsonld";
   if(/^(?:split|tail)\.case\.json$/.test(base))return "splitcase";
@@ -480,7 +506,7 @@ function classify(name){
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
   if(key==="htm")return "html";
-  if(key==="shelf"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -587,7 +613,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

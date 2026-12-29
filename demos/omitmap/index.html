@@ -1,0 +1,3057 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; script-src 'sha256-uhMq9FcZORBEeqWeFv/Pq8dRiIId0fC+uBTk86d4wXM=' 'sha256-WpTzhAD7mAi8wwHdpFWZUh5jnY830e36gbGogLb9tkc=' 'sha256-HjnheCsqr/VP3+Kp9RuppbyD3CHjRREUAGB+7drpy0A=' 'sha256-SvYM6H6JPy7G3hFcty0zRtpgAT7hBHBCWMWxfXadiyY=' 'sha256-dEgE6AvApdkC3ASccsPSLiWtnAS+8CRK+lSxooqa1Xw='; style-src 'sha256-ip07diu58OGGmHwb13PswQc/ZKVlgBowVTt0uiY6mNM='">
+  <meta name="description" content="See which npm dependencies leave together. Simulate changes, trace every direct owner and compare lockfiles offline.">
+  <title>OmitMap · Shared npm dependencies</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23202243'/%3E%3Cpath d='M7 8h4c6 0 4 8 10 8h4M7 24h4c6 0 4-8 10-8' fill='none' stroke='%23fec46b' stroke-width='3'/%3E%3C/svg%3E">
+  <style>:root {
+  --paper:#f5f6fb;
+  --surface:#fff;
+  --ink:#191c38;
+  --mute:#555d75;
+  --line:#dfe2ec;
+  --edge:#8b91aa;
+  --purple:#5545c9;
+  --hover:#f6f5ff;
+  --select:#efeeff;
+  --good:#087560;
+  --highlight:#d8f5eb;
+  --warn:#844200;
+  --amber:#fff1d8;
+  --bad:#a02c36;
+  --mute-bg:#eceef6;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --veil:#20244368;
+}
+* { box-sizing:border-box; min-width:0; }
+[hidden] { display:none !important; }
+html { scroll-padding-block:18px; }
+body {
+  margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+input,button,select { font:inherit; color:inherit; }
+button,select,input[type=checkbox],input[type=file] { cursor:pointer; }
+button { border:none; background:none; font-size:14px; font-weight:610; padding:0; line-height:1.35; }
+button[disabled] { opacity:.49; cursor:default; }
+:focus-visible { outline:3px solid #4a79ee; outline-offset:3px; }
+[tabindex="-1"]:focus { outline:none; }
+svg { display:block; flex:none; }
+input:where([type=search],[type=file]),select {
+  border-radius:9px; border:1px solid var(--edge); background:var(--surface);
+  padding:10px 12px; min-height:43px; width:100%; font-size:14px;
+}
+input::placeholder { color:var(--mute); opacity:1; }
+input[type=checkbox] { flex:none; width:18px; height:18px; margin:0; accent-color:#594ad6; }
+input[type=file] { padding:7px; }
+input::file-selector-button {
+  border-radius:6px; border:none; padding:6px 10px; font:inherit;
+  background:var(--select); color:var(--purple); margin-inline-end:12px; cursor:pointer;
+}
+p,h1,h2,h3,h4,ul,ol { margin:0; }
+h1,h2,h3 { line-height:1.2; text-wrap:balance; }
+h1 { font-size:clamp(30px,3.35vw,47px); font-weight:680; letter-spacing:-.052em; }
+h2 { font-size:21px; font-weight:675; letter-spacing:-.028em; }
+h3 { font-size:17px; letter-spacing:-.018em; font-weight:650; }
+:lang(zh) :is(h1,h2,h3) { letter-spacing:.005em; }
+.small { color:var(--mute); font-size:13px; line-height:1.53; }
+.mono,code { font-family:var(--mono); overflow-wrap:anywhere; }
+.sr,.skip:not(:focus) { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.skip:focus { display:inline-block; margin:12px; padding:8px; color:var(--purple); }
+.wrap { width:min(1216px,100% - 80px); margin-inline:auto; }
+.row,.intro,.exports,.toggle { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.bar,.intro,.sectionHead,.card .row,.exports,footer { justify-content:space-between; }
+header { background:var(--surface); border-bottom:1px solid var(--line); }
+.bar { padding-block:16px; gap:15px; }
+.brand { font-size:23px; letter-spacing:-.04em; gap:11px; }
+.brand strong { font-weight:740; }
+.local { letter-spacing:0; margin-inline-start:8px; display:flex; align-items:center; gap:7px; }
+.local::before { content:""; width:7px; height:7px; background:#1e9c7e; border-radius:50%; }
+.primary,.line,.link,.pathLink {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:10px 15px; min-height:40px; border-radius:9px; border:1px solid transparent;
+}
+.primary { background:var(--purple); color:var(--surface); }
+.line { border-color:var(--line); background:var(--surface); }
+.link { color:var(--purple); padding:5px 8px; min-height:34px; }
+nav .link { color:var(--ink); }
+.primary:hover:enabled { filter:brightness(1.12); }
+.line:hover:enabled,.link:hover:enabled { background:var(--select); color:var(--purple); }
+.intro { margin:34px 0 23px; gap:20px; }
+.intro>div { flex:1 1 610px; }
+#lead { color:var(--mute); margin-top:10px; font-size:16px; line-height:1.48; max-width:770px; }
+.delta {
+  display:grid; grid-template-columns:1fr auto; gap:2px 18px;
+  text-align:start; background:var(--surface); border:1px solid var(--line);
+  padding:12px 15px; border-radius:13px;
+}
+.delta:hover { border-color:var(--purple); }
+.delta strong { grid-area:2/1; font-size:21px; letter-spacing:-.02em; }
+.arrow { grid-area:1/2/3/3; align-self:center; font-size:19px; color:var(--purple); }
+.controls { gap:11px; margin:0 0 15px; }
+#sourceLabel { font-size:14px; font-weight:650; }
+#sourceLabel::before {
+  display:inline-block; content:""; height:11px; width:11px;
+  border-radius:3px; margin-inline-end:7px; background:var(--purple);
+}
+#scope { flex:1 1 340px; }
+.controls button { min-height:35px; font-size:13px; padding:7px 12px; }
+.panel,.card {
+  border-radius:18px;
+  padding:24px;
+  background:var(--surface); border:1px solid var(--line);
+  box-shadow:0 3px 6px #25205204;
+}
+.board { display:grid; grid-template-columns:minmax(0,41fr) minmax(0,59fr); gap:18px; }
+.requests { display:flex; flex-direction:column; padding-bottom:19px; }
+.requests .sectionHead { margin-bottom:12px; }
+.sectionHead .link { padding-inline-end:3px; }
+.gridLine {
+  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) 52px 58px 39px;
+  text-align:center; padding-inline:12px; gap:4px;
+}
+.legend { padding-block:5px 7px; font-size:12px; font-weight:550; }
+.legend span:first-child { text-align:start; }
+#rootSearchBox { margin-bottom:8px; }
+#rootList,.explore ul {
+  overflow:auto; max-height:306px; overscroll-behavior:contain; scrollbar-width:thin;
+}
+#rootList { margin-inline:-2px; padding:2px; }
+.rootLine { min-height:49px; position:relative; border-radius:10px; font-size:14px; }
+.rootLine+.rootLine { margin-top:3px; }
+.rootLine:hover { background:var(--hover); }
+.rootLine.chosen { background:var(--select); }
+.rootLine.pinned { background:var(--mute-bg); }
+.rootLine label {
+  display:flex; align-items:center; text-align:start; gap:10px;
+  cursor:pointer; font-weight:590; letter-spacing:-.02em; padding-block:10px;
+}
+.rootLine label span { font:550 14px/1.36 var(--mono); }
+.rootLine.pinned label { color:var(--mute); cursor:default; }
+.reach { color:var(--mute); }
+.exclusive { font-weight:675; }
+.pin { width:32px; height:32px; margin:auto; border-radius:7px; color:var(--mute); display:grid; place-items:center; }
+.pin:hover,.pin[aria-pressed=true] { color:var(--purple); background:var(--surface); }
+.pin:focus-visible { outline-offset:-1px; }
+#emptyRoots { padding:28px 5px; }
+#rootHelp { margin-top:auto; padding:17px 3px 0; }
+#showMoreRoots,#showMore { margin-top:6px; }
+
+.card {
+  display:flex; flex-direction:column; padding:22px 28px 24px;
+  background:radial-gradient(ellipse at 112% -18%,#3e3f7d 0,transparent 60%),#202343;
+  border-color:#22243e; color:#fff;
+  --mint:#8cebd2; --gold:#ffc974; --faint:#c5cbe5;
+}
+.overline { text-transform:uppercase; letter-spacing:.12em; color:var(--faint); font-size:12px; }
+.switch { display:inline-flex; gap:3px; padding:4px; background:#ffffff17; border-radius:10px; }
+.switch button { color:#e3e6f9; border-radius:7px; padding:6px 12px; font-size:13px; min-height:31px; }
+.switch button[aria-pressed=true] { color:#252947; background:#fff; }
+.switch button:hover:enabled:not([aria-pressed=true]),.pathLink:hover { background:#ffffff19; }
+.switch button:disabled { opacity:.77; }
+.card :focus-visible { outline-color:var(--gold); }
+.kpi,.mainStat { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
+.kpi { justify-content:space-between; margin:13px 0 16px; }
+#gone { font-size:clamp(48px,5.1vw,78px); line-height:1.1; letter-spacing:-.055em; font-weight:660; }
+#goneLabel { color:#e5e6fb; font-size:17px; font-weight:490; }
+.transition { font-size:21px; font-weight:610; color:#e1e3f8; letter-spacing:-.02em; }
+.transition span { font-weight:400; color:var(--faint); padding:0 7px; }
+#strip {
+  display:flex; gap:3px; height:36px;
+  border-radius:7px; overflow:hidden; background:#ffffff0a;
+}
+#strip svg { width:100%; height:100%; }
+#split { margin-top:14px; gap:8px 14px; justify-content:flex-start; }
+.stat { display:flex; align-items:baseline; gap:6px; font-size:13px; color:#eceefb; }
+.stat::before { content:""; width:10px; height:10px; border-radius:3px; flex:none; background:var(--tone); }
+.stat b { font-size:16px; font-weight:650; color:var(--tone); }
+.mint { --tone:var(--mint); }
+.gold { --tone:var(--gold); }
+.dim { --tone:#c0c7ea; }
+.dim::before { background:#646d98; }
+.examplePath {
+  border-top:1px solid #ffffff2b;
+  margin-top:22px; padding-top:15px;
+}
+.pathLink { padding:5px 8px; min-height:31px; padding-inline-end:3px; color:var(--mint); font-size:13px; }
+#routeTitle { font-size:16px; }
+#routes { margin-top:12px; }
+.flow { display:grid; align-items:center; grid-template-columns:minmax(0,40fr) 17% minmax(0,43fr); }
+.from { display:grid; gap:10px; }
+.pathBox {
+  font:500 14px/1.36 var(--mono); color:white; background:#373c60;
+  border:1px solid #63698e; border-radius:10px; padding:10px 12px;
+  display:flex; align-items:center; gap:9px;
+}
+.pathBox .marker { display:grid; place-items:center; border-radius:50%; font:700 17px/1 system-ui; flex:none; width:18px; height:18px; }
+.pathBox .marker.drop { color:#202343; background:var(--gold); }
+.pathBox .marker.keep { color:#202343; background:var(--mint); }
+.from .pathBox { justify-content:space-between; text-align:start; width:100%; }
+.from .pathBox:hover { border-color:var(--gold); }
+.from .pathBox:disabled { cursor:default; opacity:1; }
+.to { display:block; border-color:var(--mint); background:#153b46; }
+.to.lost { border-color:var(--gold); background:#483841; }
+.to strong { color:var(--mint); font-size:15px; font-weight:700; }
+.to.lost strong { color:var(--gold); }
+.flow svg { width:100%; height:100%; max-height:228px; }
+.flow path { vector-effect:non-scaling-stroke; stroke-width:2; fill:none; }
+.to span,.quiet { font:400 13px/1.4 system-ui,sans-serif; color:#e1e4f9; display:block; margin-top:4px; }
+.quiet { margin-top:10px; color:var(--faint); }
+.plans,.inspect,.exports,#versions { margin-top:18px; }
+.plans .small,.exports .small { margin-top:5px; }
+#choices {
+  margin-top:16px; display:grid; gap:11px;
+  grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));
+}
+.choice {
+  border-radius:12px; padding:15px; border:1px solid var(--line); text-align:start;
+  display:flex; flex-direction:column; gap:9px;
+}
+.choice:hover { border-color:var(--purple); }
+.choice[aria-pressed=true] { border-color:var(--purple); box-shadow:inset 0 0 0 1px var(--purple); background:var(--select); }
+.choice .row { width:100%; justify-content:space-between; gap:5px; }
+.choice strong { color:var(--purple); font-size:17px; font-weight:690; }
+.choice .keys { font:13px/1.45 var(--mono); color:var(--mute); }
+#rankWarning { padding:8px 0 0; }
+@media (prefers-reduced-motion:no-preference) {
+  button { transition:color .12s, background-color .12s, border-color .12s; }
+}
+
+#deltaStats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:16px; }
+#deltaStats > div { padding:15px; background:var(--hover); border-radius:10px; }
+#deltaStats strong { display:block; font-size:24px; font-weight:660; letter-spacing:-.025em; }
+#deltaDetail,#verdict { font-size:15px; margin:14px 0; color:var(--mute); }
+.traceLayout { display:grid; grid-template-columns: minmax(0, 42fr) minmax(0,58fr); margin-top:18px; }
+.explore { padding-inline-end:22px; border-inline-end:1px solid var(--line); }
+.filters { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,4fr); gap:8px; }
+#matchCount { margin:14px 0 6px; }
+#items { padding:2px; max-height:416px; list-style:none; }
+.pick {
+  width:100%; border-radius:9px; padding:11px; text-align:start;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+}
+.pick .mono { display:block; }
+.pick[aria-current=true] { background:var(--select); color:var(--purple); }
+.pick:hover { background:var(--hover); }
+.badge {
+  flex:none; color:var(--mute); background:var(--mute-bg); font-size:12px; border-radius:6px;
+  padding:5px 8px; font-weight:580; max-width:50%;
+}
+.badge.solo,.badge.joint,.badge.promoted { color:var(--warn); background:var(--amber); }
+.badge.held,.badge.entered { color:var(--good); background:var(--highlight); }
+.witness { padding-inline-start:24px; }
+#locationTitle { font-size:18px; font-family:var(--mono); }
+#locationPath { margin-top:6px; }
+#owners { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.owner {
+  border:1px solid var(--line); padding:8px 10px; border-radius:8px; text-align:start;
+  background:var(--surface); font-size:13px; font-weight:560;
+}
+.owner:hover { border-color:var(--purple); }
+.owner[aria-pressed=true] { color:var(--purple); background:var(--select); border-color:currentColor; }
+.route { border:1px solid var(--line); border-radius:12px; padding:15px 18px; }
+.route+.route { margin-top:12px; }
+.route h4 { font-size:14px; margin-bottom:14px; }
+.chain { list-style:none; padding:0; }
+.chain li { position:relative; padding:0 0 17px 25px; }
+.chain li:last-child { padding-bottom:0; }
+.chain li::before {
+  content:""; width:11px; height:11px; border-radius:50%; position:absolute;
+  inset-inline-start:0; top:6px; background:var(--purple); box-shadow:0 0 0 4px var(--select);
+}
+.chain li:not(:last-child)::after {
+  content:""; position:absolute; top:18px; bottom:-4px; inset-inline-start:5px; border-inline-start:1px solid var(--edge);
+}
+.chain li:last-child::before { background:var(--good); box-shadow:0 0 0 4px var(--highlight); }
+.chain b { font:600 14px/1.4 var(--mono); }
+.chain small { color:var(--mute); font-size:12px; }
+.chain .small { display:block; margin-top:4px; font-family:var(--mono); }
+.chain .edgeType { color:var(--purple); font-size:13px; }
+.detailActions { margin-top:14px; }
+#backList { display:none; }
+#measureNote, #notes, .disclaimer { margin:14px 3px 0; }
+#measureNote:empty, #notes:empty { display:none; }
+footer { padding:25px 0 32px; margin-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--mute); }
+dialog {
+  background:var(--surface); color:var(--ink);
+  width:min(590px,100% - 32px); max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px);
+  padding:25px; border:1px solid var(--line); border-radius:18px; box-shadow:0 12px 90px var(--veil);
+}
+dialog::backdrop { background:var(--veil); }
+body:has(dialog[open]) { overflow:hidden; }
+dialog p:not(:empty) { margin-top:11px; }
+dialog h3 { margin-top:24px; }
+dialog label { display:block; font-size:14px; font-weight:620; margin:17px 0 6px; }
+dialog .toggle { display:flex; flex-wrap:nowrap; cursor:pointer; }
+dialog code {
+  display:block; padding:12px; line-height:1.45;
+  font-size:13px; background:var(--hover); border-radius:10px; margin-top:11px;
+}
+dialog .primary { margin-top:19px; }
+#instructions p { font-size:15px; color:var(--mute); }
+#tryExamples { margin-top:14px; }
+[role=alert]:not(:empty) {
+  font-size:14px; font-weight:580; line-height:1.5; color:var(--bad);
+  background:var(--paper); border:1px solid currentColor; border-radius:9px; padding:11px 14px;
+}
+@media (max-width:1135px) {
+  .wrap { width:calc(100% - 44px); }
+  .card,.panel { padding:19px; }
+  .gridLine { grid-template-columns:minmax(0,1fr) 43px 51px 37px; padding-inline:7px; }
+  .rootLine label span { font-size:13px; }
+  .pathBox { font-size:13px; padding:8px; gap:5px; }
+  .intro { margin:26px 0 20px; }
+  #goneLabel { font-size:15px; }
+}
+@media (max-width:1010px) {
+  .board { grid-template-columns:minmax(0,44fr) minmax(0,56fr); gap:13px; }
+  .rootLine label { gap:7px; }
+  .gridLine { grid-template-columns:minmax(0,1fr) 40px 46px 34px; padding-inline:5px; }
+  .card .row { gap:6px; }
+  .switch button { padding:5px 8px; font-size:12px; }
+  #goneLabel { font-size:14px; }
+  .transition { font-size:17px; }
+  .transition span { padding:0 4px; }
+  .flow { grid-template-columns:minmax(0,48fr) 12% minmax(0,40fr); }
+  .filters { grid-template-columns:1fr; }
+  .intro>div { flex-basis:490px; }
+  #choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:849px) {
+  .wrap { width:calc(100% - 34px); }
+  .board,.traceLayout { grid-template-columns:minmax(0,1fr); gap:15px; }
+  .card { grid-row:1; }
+  .requests { grid-row:2; }
+  .bar { padding-block:12px; gap:8px; }
+  .intro { gap:14px; }
+  .intro>div { flex-basis:430px; }
+  #lead { font-size:15px; }
+  .controls { gap:8px; }
+  #scope { flex:1 1 200px; }
+  .gridLine { grid-template-columns:minmax(0,1fr) 58px 64px 41px; }
+  .plans,.inspect,.exports,#versions { margin-top:15px; }
+  .local { display:none; }
+  .explore { padding:0; border:none; }
+  .filters { grid-template-columns:minmax(0,5fr) minmax(0,4fr); }
+  .witness { padding:19px 0 0; border-top:1px solid var(--line); }
+  #backList { display:inline-flex; }
+  #items { max-height:277px; }
+  #deltaStats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:680px) {
+  .intro { flex-direction:column; align-items:stretch; margin:21px 0 13px; }
+  .intro>div { flex-basis:auto; }
+  .delta { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; gap:8px; }
+  .delta strong { font-size:16px; margin-inline-start:auto; }
+  #scope { flex-basis:100%; order:3; font-size:12px; }
+  .controls { justify-content:space-between; }
+  .brand { font-size:21px; gap:8px; }
+  .brand svg { width:32px; height:32px; }
+  .bar nav { gap:5px; }
+  #sample { order:3; }
+  .controls button,.bar button { min-height:36px; padding:7px 8px; font-size:13px; }
+  .bar .link { padding-inline:4px; }
+  .bar:has(#sample:not([hidden])) nav { width:100%; }
+  .gridLine { grid-template-columns:minmax(0,1fr) 43px 52px 37px; }
+  .panel,.card, dialog { padding:16px; }
+  .kpi { margin:9px 0 14px; }
+  #strip { height:27px; }
+  .stat { font-size:12px; gap:5px; }
+  .stat b { font-size:14px; }
+  #split { gap:4px 11px; }
+  .examplePath { margin-top:17px; padding-top:13px; }
+  .controls{ margin-bottom:12px; }
+  #lead { font-size:14px; margin-top:7px; }
+  .choice { padding:12px; }
+  .choice .keys { font-size:12px; }
+}
+@media (max-width:480px) {
+  .wrap { width:calc(100% - 24px); }
+  h1 { font-size:29px; }
+  h2 { font-size:18px; }
+  .panel,.card { padding:14px; border-radius:14px; }
+  .gridLine { grid-template-columns:minmax(0,1fr) 37px 48px 32px; gap:3px; }
+  .legend { font-size:11px; }
+  .rootLine label span { font-size:12px; }
+  .overline { font-size:11px; letter-spacing:.04em; }
+  .card .row { gap:7px; }
+  .flow { grid-template-columns:minmax(0,51fr) 10% minmax(0,39fr); }
+  .pathBox { font-size:12px; padding:8px 7px; }
+  .to strong { font-size:13px; }
+  .to span,.quiet { font-size:12px; }
+  #gone { font-size:47px; }
+  #goneLabel { font-size:13px; }
+  .transition { font-size:16px; }
+  .mainStat { gap:6px; }
+  #choices { gap:8px; }
+  .choice .row { font-size:13px; }
+  .choice strong { font-size:15px; }
+  .filters { grid-template-columns:minmax(0,1fr); }
+  .route { padding:13px; }
+  .bar nav { gap:3px; }
+  .bar .primary svg { display:none; }
+  #sample { width:100%; }
+  #deltaStats>div { padding:10px; }
+  #deltaStats strong { font-size:19px; }
+  .toggle { font-size:13px; }
+}
+@media (max-width:386px) {
+  .brand { font-size:18px; gap:5px; }
+  .bar { gap:5px; }
+  .bar button { font-size:12px; }
+  .gridLine { grid-template-columns:minmax(0,1fr) 31px 42px 30px; }
+  .pin { width:28px; }
+  .switch button { padding:5px; }
+  #gone { font-size:39px; }
+  .pathBox .marker { width:15px; height:15px; font-size:14px; }
+  .pathBox { font-size:11px; }
+  .rootLine { font-size:13px; }
+  .choice { padding:9px; }
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --paper:#10131e; --surface:#191e2d; --ink:#f2f3fb; --mute:#b6c0d6; --line:#353c50;
+    --edge:#666e84; --purple:#b3acff; --hover:#252941; --select:#302e57;
+    --good:#a4ead3; --highlight:#103f38; --warn:#ffcf8d; --amber:#503b21;
+    --bad:#ffb5b1; --mute-bg:#2a3040; --veil:#060716b5;
+  }
+  .card { border-color:#434765; }
+}
+@media(forced-colors:active) {
+  .choice[aria-pressed=true],.switch button[aria-pressed=true],.owner[aria-pressed=true],
+  .pin[aria-pressed=true],.pick[aria-current=true] { outline:2px solid Highlight; outline-offset:-3px; }
+}
+
+.route select { margin-bottom:15px; }
+#owners { max-height:176px; overflow:auto; padding:3px; margin-inline:-3px; }
+#owners:empty { display:none; }
+#routeTitle { max-width:calc(100% - 110px); }
+#summaryTitle:focus-visible,#bestTitle:focus-visible { outline-offset:4px; }
+
+.keys { display:flex; flex-wrap:wrap; gap:1px 6px; }
+.keys span { display:inline-block; overflow-wrap:anywhere; }
+.delta[aria-expanded=true] .arrow { transform:rotate(180deg); }
+@media(max-width:386px) {
+  .bar nav { margin-inline-start:auto; }
+  .controls { gap:7px; }
+  #sourceLabel { font-size:13px; }
+  .delta .arrow { width:14px; height:14px; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#directTitle" data-zh="跳至选择直接依赖">Go to direct dependencies</a>
+  <header>
+    <div class="wrap row bar">
+      <div class="brand row">
+        <svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="none">
+          <rect width="40" height="40" rx="11" fill="#202243"/>
+          <path d="M9 11h5c7 0 5 9 12 9h5M9 29h5c7 0 5-9 12-9" stroke="#ffce77" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="10" cy="11" r="3" fill="#ffce77"/><circle cx="10" cy="29" r="3" fill="#ffce77"/>
+          <circle cx="30" cy="20" r="4" fill="#94efd8"/>
+        </svg>
+        <strong>OmitMap</strong>
+        <span class="small local" data-zh="本机处理">Runs locally</span>
+      </div>
+      <nav class="row" aria-label="Tools" data-label="工具">
+        <button class="link" id="guide" data-zh="使用说明">Guide</button>
+        <button class="link" lang="zh-CN" id="lang">中文</button>
+        <button class="line" id="sample" hidden data-zh="清空并返回示例">Clear &amp; return to sample</button>
+        <button class="primary" id="open">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20">
+            <path d="M10 13V2M5.5 6.5 10 2l4.5 4.5M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg><span data-zh="打开锁文件">Open lockfile</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 tabindex="-1" id="headline" data-zh="哪些依赖要一起移除？">Which dependencies leave together?</h1>
+        <p id="lead"></p>
+      </div>
+      <button id="difference" class="delta" hidden>
+        <span class="small" id="deltaTitle"></span>
+        <strong id="deltaValue"></strong>
+        <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7l6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+    <section class="row controls" aria-label="Scope" data-label="分析范围">
+      <span id="sourceLabel"></span>
+      <span class="small" id="scope"></span>
+      <button class="line" id="settings">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2 5h5m5 0h6M2 15h8m5 0h3" stroke-linecap="round"/>
+          <circle cx="9.5" cy="5" r="2.4"/><circle cx="12.5" cy="15" r="2.4"/>
+        </svg>
+        <span data-zh="修改范围">Change scope</span>
+      </button>
+    </section>
+    <div id="globalError" role="alert" hidden></div>
+    <div id="workspace" hidden>
+      <div class="board" id="plan">
+        <section class="panel requests" aria-labelledby="directTitle">
+          <div class="row sectionHead">
+            <h2 id="directTitle" tabindex="-1" data-zh="直接依赖">Direct dependencies</h2>
+            <button class="link" id="reset" data-zh="清空选择">Clear picks</button>
+          </div>
+          <div id="rootSearchBox" hidden>
+            <label for="rootSearch" class="sr" data-zh="筛选直接依赖">Filter direct requests</label>
+            <input id="rootSearch" type="search" autocomplete="off" placeholder="Filter direct dependencies" data-hint="筛选直接依赖">
+          </div>
+          <div class="gridLine legend small" aria-hidden="true">
+            <span data-zh="模拟移除">Leave out</span>
+            <span data-zh="可达">Reach</span>
+            <span data-zh="单独减少">Alone</span>
+            <span data-zh="保留">Keep</span>
+          </div>
+          <div id="rootList"></div>
+          <button id="showMoreRoots" class="link" hidden data-zh="再显示 50 项">Show 50 more</button>
+          <p id="emptyRoots" class="small" hidden></p>
+          <p id="rootHelp" class="small" data-zh="「可达」包括共享位置。「单独减少」仅统计移除该项后无法到达的位置。用锁形按钮保护必需项。">Reach includes shared locations. Alone counts what leaves with just that request. Lock a row to protect it.</p>
+        </section>
+        <section class="card" aria-labelledby="summaryTitle">
+          <div class="row">
+            <h2 class="overline" id="summaryTitle" tabindex="-1" data-zh="模拟移除">Removal preview</h2>
+            <div class="switch" role="group" aria-label="Measurement" data-label="显示和排序方式">
+              <button id="byCount" aria-pressed="true" data-zh="位置数">Locations</button>
+              <button id="byBytes" aria-pressed="false" data-zh="文件大小">File size</button>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="mainStat"><strong id="gone"></strong><span id="goneLabel"></span></div>
+            <div class="transition" id="transition"></div>
+          </div>
+          <div id="strip" aria-hidden="true"></div>
+          <div id="split" class="row" role="status">
+            <span class="stat mint"><b id="solo"></b><span data-zh="单独减少">Alone</span></span>
+            <span class="stat gold"><b id="joint"></b><span data-zh="共同减少">Only together</span></span>
+            <span class="stat dim"><b id="remain"></b><span data-zh="仍保留">Remaining</span></span>
+          </div>
+          <div class="examplePath">
+            <div class="row">
+              <h3 id="routeTitle"></h3>
+              <button id="investigate" class="pathLink" data-zh="查看路径 ↓">Trace paths ↓</button>
+            </div>
+            <div id="routes"></div>
+            <p class="quiet" id="note" hidden></p>
+          </div>
+        </section>
+      </div>
+      <section class="panel plans" aria-labelledby="bestTitle">
+        <div class="row sectionHead">
+          <div>
+            <h2 id="bestTitle" tabindex="-1" data-zh="按移除项数找最优组合">Best combinations</h2>
+            <p id="rankNote" class="small"></p>
+          </div>
+          <button id="unlockAll" class="link" hidden data-zh="解除全部保护">Unlock all</button>
+        </div>
+        <div id="choices"></div>
+        <p class="small" id="rankWarning" hidden></p>
+      </section>
+      <p id="announcements" role="status" class="sr"></p>
+      <section id="versions" class="panel" hidden aria-labelledby="compareTitle">
+        <div class="row sectionHead">
+          <h2 id="compareTitle" tabindex="-1" data-zh="前后两次安装">Before and after</h2>
+          <button class="link" id="closeDelta" data-zh="收起比较">Close comparison</button>
+        </div>
+        <div id="deltaStats"></div>
+        <p id="deltaDetail"></p>
+        <div class="row compareActions">
+          <button id="promotions" class="line" data-zh="查看从开发范围转入的依赖">Inspect promotions</button>
+          <button id="entered" class="line" data-zh="检查新进入范围的位置">Inspect arrivals</button>
+          <button id="departed" class="line" data-zh="检查离开范围的位置">Inspect departures</button>
+        </div>
+      </section>
+      <section class="panel inspect" id="details" aria-labelledby="inspectTitle">
+        <div class="row sectionHead">
+          <h2 id="inspectTitle" tabindex="-1" data-zh="追踪每个安装位置">Trace an installation</h2>
+          <button id="toPlan" class="link" data-zh="返回模拟选择 ↑">Back to selection ↑</button>
+        </div>
+        <div class="traceLayout">
+          <div class="explore">
+            <div class="filters">
+              <label for="search" class="sr" data-zh="查找包或安装路径">Find package or path</label>
+              <input id="search" type="search" autocomplete="off" placeholder="Find package or path" data-hint="查找包名或路径">
+              <label for="filter" class="sr" data-zh="按结果筛选">Filter results</label>
+              <select id="filter"></select>
+            </div>
+            <div id="matchCount" class="small" role="status"></div>
+            <ul id="items"></ul>
+            <button class="link" id="showMore" hidden data-zh="再显示 50 个位置">Show 50 more</button>
+          </div>
+          <div class="witness">
+            <h3 id="locationTitle" tabindex="-1"></h3>
+            <p id="locationPath" class="mono small"></p>
+            <p id="verdict"></p>
+            <div id="owners"></div>
+            <div id="paths"></div>
+            <div class="row detailActions">
+              <button class="line" id="selectOwners" data-zh="选中全部引入者">Select all owners</button>
+              <button class="link" id="backList" data-zh="返回位置列表">Back to list</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel exports">
+        <div>
+          <h2 data-zh="仅保存统计">Save counts only</h2>
+          <p class="small" data-zh="汇总完整分析范围，不含包名、路径、地址或锁文件指纹。">The full scope without package names, paths, URLs or lock fingerprints.</p>
+        </div>
+        <div class="row">
+          <button class="line" id="json">↓ JSON</button>
+          <button class="line" id="md">↓ Markdown</button>
+        </div>
+      </section>
+      <div id="measureNote" class="small"></div>
+      <div id="notes" class="small"></div>
+      <p class="small disclaimer" data-zh="仅按当前锁文件模拟，不改动文件。重新安装可能重新解析依赖。无法由此断定某项可以安全删除，也不能推算打包后的产物大小。">This simulates a fixed lock graph and changes no files. Reinstalling may resolve a different tree. Check application use and built output separately.</p>
+    </div>
+  </main>
+  <footer class="wrap row">
+    <span>OmitMap · MIT</span>
+    <span data-zh="支持 npm 锁文件 v2 与 v3">npm lockfiles v2 and v3</span>
+  </footer>
+  <dialog id="upload" aria-labelledby="uploadTitle">
+    <div class="row sectionHead">
+      <h2 id="uploadTitle" data-zh="选择 npm 锁文件">Open npm lockfiles</h2>
+      <button class="line dismiss" id="closeUpload" data-zh="取消">Cancel</button>
+    </div>
+    <p class="small" data-zh="只在此页处理。文件不会上传，不会安装包，也不会运行包脚本。">Processing stays on this page. No uploads, installations or package scripts.</p>
+    <form id="files">
+      <label for="currentFile" data-zh="当前锁文件 · 必选">Current lockfile · required</label>
+      <input type="file" id="currentFile" accept=".json,application/json" required>
+      <label for="beforeFile" data-zh="旧版锁文件 · 可选">Baseline lockfile · optional</label>
+      <input type="file" id="beforeFile" accept=".json,application/json">
+      <label for="sizeFile" data-zh="当前锁文件的测量结果 · 可选">Measurements for the current lock · optional</label>
+      <input type="file" id="sizeFile" accept=".json,application/json">
+      <p class="small" data-zh="每份锁文件最多 16 MiB。测量文件最多 1 MiB，用下面的本地命令生成。">Up to 16 MiB per lock. Create an optional size file up to 1 MiB locally.</p>
+      <code>node omitmap.cjs measure package-lock.json &gt; current.sizes.json</code>
+      <p class="small" data-zh="请仅在自己的稳定项目目录使用测量命令。文件仅用于本次分析。">Run this command only in your own stable checkout. Keep the measurements private.</p>
+      <label class="toggle"><input id="skipPeers" type="checkbox"><span data-zh="忽略同级依赖，可用于以 legacy-peer-deps 安装的项目">Ignore peers for a legacy-peer-deps project</span></label>
+      <p id="uploadStatus" role="alert"></p>
+      <button class="primary" id="run" type="submit" data-zh="开始分析">Analyze lockfile</button>
+    </form>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="prefTitle">
+    <div class="row sectionHead">
+      <h2 id="prefTitle" data-zh="选择分析范围">Choose scope</h2>
+      <button class="line dismiss" id="closeSettings" data-zh="取消">Cancel</button>
+    </div>
+    <p class="small" data-zh="只从所选项目声明的依赖开始。切换范围将重置选择和保护项。">Start from just the selected project's declared dependencies. Changing scope resets picks and locks.</p>
+    <form id="scopeForm">
+      <label for="project" data-zh="项目">Project</label>
+      <select id="project"></select>
+      <p class="small" data-zh="有旧版时，只能选择两份文件中都有的项目。">With a baseline, only projects that exist in both locks are listed.</p>
+      <label for="target" data-zh="目标平台">Target platform</label>
+      <select id="target"></select>
+      <p class="small" data-zh="使用 os、cpu 和 libc 限制判断可选分支是否适用。不会安装或执行任何代码。">Apply os, cpu and libc restrictions to optional branches without installing or executing code.</p>
+      <label class="toggle"><input id="dev" type="checkbox"><span data-zh="包含所选项目的开发依赖">Include this project's dev dependencies</span></label>
+      <label class="toggle"><input id="opt" type="checkbox"><span data-zh="排除可选依赖">Omit optional dependencies</span></label>
+      <label class="toggle"><input id="peer" type="checkbox"><span data-zh="忽略必需的同级依赖">Ignore required peer dependencies</span></label>
+      <p id="scopeStatus" role="alert"></p>
+      <button type="submit" class="primary" id="apply" data-zh="应用范围">Apply scope</button>
+    </form>
+  </dialog>
+  <dialog id="instructions" aria-labelledby="guideTitle">
+    <div class="row sectionHead">
+      <h2 id="guideTitle" data-zh="怎样读这张图">How to read the map</h2>
+      <button class="line dismiss" id="closeGuide" data-zh="关闭">Close</button>
+    </div>
+    <h3 data-zh="先试印刷工作室示例">Try the print studio</h3>
+    <p data-zh="取消勾选任一导出模块，减少的位置数从 10 变成 1。再选回来，两者共用的 8 个绘图依赖才会同时退出。点右上角的版本比较，看看锁定位置总数没变，为什么默认范围却多了 10 个位置。">Untick either export tool to watch the impact fall from ten locations to one. Pick both to release the eight drawing dependencies they share. Compare versions to see how the same number of locked locations produced ten new arrivals.</p>
+    <div class="row" id="tryExamples">
+      <button class="line" id="firstExample" data-zh="重试印刷示例">Reset print studio</button>
+      <button class="line" id="swapExample" data-zh="试试总数不变的例子">Try the zero-growth update</button>
+    </div>
+    <h3 data-zh="每个安装位置只算一次">One count per location</h3>
+    <p data-zh="同一版本装在两个目录算两次。多个入口共用同一目录只算一次。锁文件中的本地项目链接用于追踪路径，不计入第三方安装位置。只从当前选中项目的直接依赖出发，其他工作区不会被自动包含。">Two copies in different locations count twice. Many paths to the same location count once. Local project links are followed and excluded from package counts. Other workspaces are included only when reached from the selected project.</p>
+    <h3 data-zh="模拟和保护">Simulate and protect</h3>
+    <p data-zh="勾选要模拟移除的直接依赖。锁住必须保留的项，推荐方案会避开它们。每个组合只计算在当前依赖图里会变得不可达的位置。只列出精确解，计算量过大时只列较小组合。">Select direct requests to simulate removing. Protect essential requests with the lock. Each combination counts locations that would become unreachable in this graph. Only exact optima are shown. Large searches stop at smaller combinations.</p>
+    <h3 data-zh="测量和边界">Measurements and limits</h3>
+    <p data-zh="文件大小来自配套测量文件，表示常规文件的字节总数。跳过符号链接和内嵌 node_modules。它无法代表磁盘释放空间、下载流量或网页打包大小。版本不符或缺失的位置记为未知。">File size comes from a matching measurement. It sums regular file lengths, skipping symlinks and nested node_modules. Disk allocation, downloads and bundle sizes differ. Missing or mismatched installs have unknown sizes.</p>
+    <p data-zh="每份 npm v2/v3 锁文件最多 16 MiB、25,000 个非根条目、160,000 条声明、800 个有效直接入口。若出现缺失的必需路径会停止。对同名声明采用 npm 11 的依赖类型优先级。请用项目自身的安装和测试流程复核方案。">Each npm v2/v3 lock supports up to 16 MiB, 25,000 non-root entries, 160,000 declarations and 800 active direct requests. Missing required paths stop the review. Overlapping declarations follow npm 11 edge precedence. Verify any change with your own install and test process.</p>
+  </dialog>
+  <script type="application/json" id="example">{"after":"{\n  \"name\": \"studio\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"studio\",\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"@zine/print-pdf\": \"file:fixtures/zine-print-pdf.tgz\",\n        \"@zine/share-png\": \"file:fixtures/zine-share-png.tgz\",\n        \"page-reader\": \"file:fixtures/page-reader.tgz\",\n        \"text-search\": \"file:fixtures/text-search.tgz\"\n      },\n      \"devDependencies\": {\n        \"test-view\": \"file:fixtures/test-view.tgz\"\n      },\n      \"optionalDependencies\": {\n        \"export-svg\": \"file:fixtures/export-svg.tgz\"\n      }\n    },\n    \"node_modules/@zine/print-pdf\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/zine-print-pdf.tgz\",\n      \"integrity\": \"sha512-Kl21z4Vf49uaVrVsHYbmYGX8MmdTL89DDgD0CoUqEysMOEA2aQu3Ra4ibttFyUWS380xncCLU1kzncYb/16w9A==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"draw-kit\": \"file:draw-kit.tgz\"\n      }\n    },\n    \"node_modules/@zine/share-png\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/zine-share-png.tgz\",\n      \"integrity\": \"sha512-07NejXkZQgmxLRkYfT/KSV6KIW4PnMKIICjmANR32MWncjATHVelQG5EvWiBfGnA6oMB+Toi6ikJOMWVWJA1sQ==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"draw-kit\": \"file:draw-kit.tgz\"\n      }\n    },\n    \"node_modules/affine\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/affine.tgz\",\n      \"integrity\": \"sha512-Sbn2e4IzX0w8qaHmekSnTatcGFeDB7Hr6+FDMBbPh9xXvvxGSQgYvf7tGqtEQmmHgnHDmu8/apq64a0ORDAdWw==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/coordinates\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/coordinates.tgz\",\n      \"integrity\": \"sha512-6jBP10gOqyFDAtNxXj04FD5wIAReO86fMvs4CJGDXX1ANQBJ/Lk/BT/c+YYCroRJXa+cgUpH0IkQN6jEYpjunw==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"affine\": \"file:affine.tgz\",\n        \"palette\": \"file:palette.tgz\"\n      }\n    },\n    \"node_modules/doc-info\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/doc-info.tgz\",\n      \"integrity\": \"sha512-5I/LIXjRCVj02crQqBt7kuvbrLf9uwDG5qbyEV/pskdd6K2ZML8Hphc5aM3oEawwBaC1n0OdjQ48l8y1EWWPww==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/draw-kit\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/draw-kit.tgz\",\n      \"integrity\": \"sha512-X5bNyQwAjZf7XpNPy4jnDPN2Ryow8GtYbfKC1y1qud8if4fhnrDjSW2bUXHJNCpt2/9+6TWHI4J6NtOEJWJskw==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"coordinates\": \"file:coordinates.tgz\",\n        \"glyph-core\": \"file:glyph-core.tgz\",\n        \"ink-pack\": \"file:ink-pack.tgz\"\n      }\n    },\n    \"node_modules/export-svg\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/export-svg.tgz\",\n      \"integrity\": \"sha512-q8gnPs5/T2PWikgoS9h+iLUVje6W9I3pooArkEd0zycsy19KtAlRsEdrjRprH8QjzaQenNziTlnWRXdDIbb1jg==\",\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"svg-codec\": \"file:svg-codec.tgz\"\n      }\n    },\n    \"node_modules/fake-window\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/fake-window.tgz\",\n      \"integrity\": \"sha512-HUJ1DBCqLSosTCoKCiiqE5PkE4UK7WtXggrLwY4fn2eTGT0HXbOsLXnXNk+u38hHslzLwg0IkXjs3M8umYE/Zw==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/glyph-core\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/glyph-core.tgz\",\n      \"integrity\": \"sha512-z+3NmVu4wRvG0tkoLDS7TAQAK/QQaFPe0hHsWP+otJv/w26iOIrxpdrVds4djhYh5Oth8ThFG/Fqhv8cAXf3Fg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"glyph-table\": \"file:glyph-table.tgz\"\n      }\n    },\n    \"node_modules/glyph-table\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/glyph-table.tgz\",\n      \"integrity\": \"sha512-Xdu9SUmuWr3sbjPjeefTL0nCHi2/vEreeHYWUhs3+eZ9x0UlNQjyf+9IxHFTgw87zlETeOLacf+aswuk99cPFg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/ink-index\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/ink-index.tgz\",\n      \"integrity\": \"sha512-4kOVT3f0ysBcQcglqLePZ3S/Egex3FR60Zf6ny2CKCg+Uh+gR3vhzAdWl3TwXs8OhBvNArCTRxh1RvVwcPO6fw==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/ink-pack\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/ink-pack.tgz\",\n      \"integrity\": \"sha512-HP6pqPXXaMN6UKt11WjfpRuwxCalpNcDz1cOa6aystbLfTsBP7985Lwl1f/jggI/ETLX9LzPAOz0P9NQ6uttRg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"ink-index\": \"file:ink-index.tgz\",\n        \"palette\": \"file:palette.tgz\"\n      }\n    },\n    \"node_modules/page-reader\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/page-reader.tgz\",\n      \"integrity\": \"sha512-ywBM6PH0JP6h03I2OgC3hVgmJrHd2ljQhxlnPcVMBqUZRRlBgj+MWlLFuTNjlPJVi8HryiMl5Rlf+4WggO68OA==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"theme-core\": \"file:theme-core.tgz\"\n      }\n    },\n    \"node_modules/page-tags\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/page-tags.tgz\",\n      \"integrity\": \"sha512-Hce7GJgaipJyi/rMGyRJUlNH8nONBow7UPrtl4X0UiHhFIk4MirQ8r2GgwslKQhp7gCgyyAHXMt+dc7MSEBDsg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/palette\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/palette.tgz\",\n      \"integrity\": \"sha512-ULMMt7AOXqYf4uHgBN+GHlyyJTbFhqwPSd86+GJsvGXy2LWYCdfObsZ8G5gLm5YvCweh2BOJDtw2cYGrlsUcOA==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/svg-codec\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/svg-codec.tgz\",\n      \"integrity\": \"sha512-r8jibatMs3IUweJyhARzG7Mqqf4UYLGE8OXT3Y5z+U5rHyep+sNMBcal2o6B6IeROVnDdVz1eZUr8wL4YsImKw==\",\n      \"license\": \"MIT\",\n      \"optional\": true\n    },\n    \"node_modules/test-view\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/test-view.tgz\",\n      \"integrity\": \"sha512-4gePDuSm5O8GcgVMBaizQFRBogppYWgZm5qQ8hAId3sbfb9+QRTve0FAXTPoC46l+eU6BSS4FrV/4iiUVxydvQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"fake-window\": \"file:fake-window.tgz\"\n      }\n    },\n    \"node_modules/text-norm\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/text-norm.tgz\",\n      \"integrity\": \"sha512-fjj4Nfwvbi/FoApgOOabPYFii8Viilp6/wgg6H9umzyg5SKPPqRzT2gpqaEYMS3ZHn4JMYhHyupPrxLbKSXrhg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/text-search\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/text-search.tgz\",\n      \"integrity\": \"sha512-XCmVDjDkoLC76UEcG+FbO+XSTX69PD0I3z6arIseokIbGyZP6O28L90/MY0QDIz+cGhsw5Qn+a2s68adMZyuhg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"page-tags\": \"file:page-tags.tgz\",\n        \"text-norm\": \"file:text-norm.tgz\",\n        \"word-table\": \"file:word-table.tgz\"\n      }\n    },\n    \"node_modules/theme-core\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/theme-core.tgz\",\n      \"integrity\": \"sha512-z3Ov7xbjhIkxYw3p+dQtwwFL3GgjsBW8XugmdCkxTvulkONDryTrDWuFbFhdnK7a4CdoX//rFL9C8QUbKIbr0g==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/word-table\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/word-table.tgz\",\n      \"integrity\": \"sha512-6hHMNN9FwxNIHi3KnLWfp6VoK/+XygMLkpKYhbi6gCeME5hApVCbTDq2+XhjI3y8iiDzLIJ6OQe4XvmA9Qlm5Q==\",\n      \"license\": \"MIT\"\n    }\n  }\n}\n","before":"{\n  \"name\": \"studio\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"studio\",\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"page-reader\": \"file:fixtures/page-reader.tgz\",\n        \"text-search\": \"file:fixtures/text-search.tgz\"\n      },\n      \"devDependencies\": {\n        \"@zine/print-pdf\": \"file:fixtures/zine-print-pdf.tgz\",\n        \"@zine/share-png\": \"file:fixtures/zine-share-png.tgz\",\n        \"test-view\": \"file:fixtures/test-view.tgz\"\n      },\n      \"optionalDependencies\": {\n        \"export-svg\": \"file:fixtures/export-svg.tgz\"\n      }\n    },\n    \"node_modules/@zine/print-pdf\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/zine-print-pdf.tgz\",\n      \"integrity\": \"sha512-Kl21z4Vf49uaVrVsHYbmYGX8MmdTL89DDgD0CoUqEysMOEA2aQu3Ra4ibttFyUWS380xncCLU1kzncYb/16w9A==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"draw-kit\": \"file:draw-kit.tgz\"\n      }\n    },\n    \"node_modules/@zine/share-png\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/zine-share-png.tgz\",\n      \"integrity\": \"sha512-07NejXkZQgmxLRkYfT/KSV6KIW4PnMKIICjmANR32MWncjATHVelQG5EvWiBfGnA6oMB+Toi6ikJOMWVWJA1sQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"draw-kit\": \"file:draw-kit.tgz\"\n      }\n    },\n    \"node_modules/affine\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/affine.tgz\",\n      \"integrity\": \"sha512-Sbn2e4IzX0w8qaHmekSnTatcGFeDB7Hr6+FDMBbPh9xXvvxGSQgYvf7tGqtEQmmHgnHDmu8/apq64a0ORDAdWw==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/coordinates\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/coordinates.tgz\",\n      \"integrity\": \"sha512-6jBP10gOqyFDAtNxXj04FD5wIAReO86fMvs4CJGDXX1ANQBJ/Lk/BT/c+YYCroRJXa+cgUpH0IkQN6jEYpjunw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"affine\": \"file:affine.tgz\",\n        \"palette\": \"file:palette.tgz\"\n      }\n    },\n    \"node_modules/doc-info\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/doc-info.tgz\",\n      \"integrity\": \"sha512-5I/LIXjRCVj02crQqBt7kuvbrLf9uwDG5qbyEV/pskdd6K2ZML8Hphc5aM3oEawwBaC1n0OdjQ48l8y1EWWPww==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/draw-kit\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/draw-kit.tgz\",\n      \"integrity\": \"sha512-X5bNyQwAjZf7XpNPy4jnDPN2Ryow8GtYbfKC1y1qud8if4fhnrDjSW2bUXHJNCpt2/9+6TWHI4J6NtOEJWJskw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"coordinates\": \"file:coordinates.tgz\",\n        \"glyph-core\": \"file:glyph-core.tgz\",\n        \"ink-pack\": \"file:ink-pack.tgz\"\n      }\n    },\n    \"node_modules/export-svg\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/export-svg.tgz\",\n      \"integrity\": \"sha512-q8gnPs5/T2PWikgoS9h+iLUVje6W9I3pooArkEd0zycsy19KtAlRsEdrjRprH8QjzaQenNziTlnWRXdDIbb1jg==\",\n      \"license\": \"MIT\",\n      \"optional\": true,\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"svg-codec\": \"file:svg-codec.tgz\"\n      }\n    },\n    \"node_modules/fake-window\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/fake-window.tgz\",\n      \"integrity\": \"sha512-HUJ1DBCqLSosTCoKCiiqE5PkE4UK7WtXggrLwY4fn2eTGT0HXbOsLXnXNk+u38hHslzLwg0IkXjs3M8umYE/Zw==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/glyph-core\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/glyph-core.tgz\",\n      \"integrity\": \"sha512-z+3NmVu4wRvG0tkoLDS7TAQAK/QQaFPe0hHsWP+otJv/w26iOIrxpdrVds4djhYh5Oth8ThFG/Fqhv8cAXf3Fg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"glyph-table\": \"file:glyph-table.tgz\"\n      }\n    },\n    \"node_modules/glyph-table\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/glyph-table.tgz\",\n      \"integrity\": \"sha512-Xdu9SUmuWr3sbjPjeefTL0nCHi2/vEreeHYWUhs3+eZ9x0UlNQjyf+9IxHFTgw87zlETeOLacf+aswuk99cPFg==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/ink-index\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/ink-index.tgz\",\n      \"integrity\": \"sha512-4kOVT3f0ysBcQcglqLePZ3S/Egex3FR60Zf6ny2CKCg+Uh+gR3vhzAdWl3TwXs8OhBvNArCTRxh1RvVwcPO6fw==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/ink-pack\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/ink-pack.tgz\",\n      \"integrity\": \"sha512-HP6pqPXXaMN6UKt11WjfpRuwxCalpNcDz1cOa6aystbLfTsBP7985Lwl1f/jggI/ETLX9LzPAOz0P9NQ6uttRg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"ink-index\": \"file:ink-index.tgz\",\n        \"palette\": \"file:palette.tgz\"\n      }\n    },\n    \"node_modules/page-reader\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/page-reader.tgz\",\n      \"integrity\": \"sha512-ywBM6PH0JP6h03I2OgC3hVgmJrHd2ljQhxlnPcVMBqUZRRlBgj+MWlLFuTNjlPJVi8HryiMl5Rlf+4WggO68OA==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"theme-core\": \"file:theme-core.tgz\"\n      }\n    },\n    \"node_modules/page-tags\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/page-tags.tgz\",\n      \"integrity\": \"sha512-Hce7GJgaipJyi/rMGyRJUlNH8nONBow7UPrtl4X0UiHhFIk4MirQ8r2GgwslKQhp7gCgyyAHXMt+dc7MSEBDsg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/palette\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/palette.tgz\",\n      \"integrity\": \"sha512-ULMMt7AOXqYf4uHgBN+GHlyyJTbFhqwPSd86+GJsvGXy2LWYCdfObsZ8G5gLm5YvCweh2BOJDtw2cYGrlsUcOA==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/svg-codec\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/svg-codec.tgz\",\n      \"integrity\": \"sha512-r8jibatMs3IUweJyhARzG7Mqqf4UYLGE8OXT3Y5z+U5rHyep+sNMBcal2o6B6IeROVnDdVz1eZUr8wL4YsImKw==\",\n      \"license\": \"MIT\",\n      \"optional\": true\n    },\n    \"node_modules/test-view\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/test-view.tgz\",\n      \"integrity\": \"sha512-4gePDuSm5O8GcgVMBaizQFRBogppYWgZm5qQ8hAId3sbfb9+QRTve0FAXTPoC46l+eU6BSS4FrV/4iiUVxydvQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"fake-window\": \"file:fake-window.tgz\"\n      }\n    },\n    \"node_modules/text-norm\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/text-norm.tgz\",\n      \"integrity\": \"sha512-fjj4Nfwvbi/FoApgOOabPYFii8Viilp6/wgg6H9umzyg5SKPPqRzT2gpqaEYMS3ZHn4JMYhHyupPrxLbKSXrhg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/text-search\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/text-search.tgz\",\n      \"integrity\": \"sha512-XCmVDjDkoLC76UEcG+FbO+XSTX69PD0I3z6arIseokIbGyZP6O28L90/MY0QDIz+cGhsw5Qn+a2s68adMZyuhg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"page-tags\": \"file:page-tags.tgz\",\n        \"text-norm\": \"file:text-norm.tgz\",\n        \"word-table\": \"file:word-table.tgz\"\n      }\n    },\n    \"node_modules/theme-core\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/theme-core.tgz\",\n      \"integrity\": \"sha512-z3Ov7xbjhIkxYw3p+dQtwwFL3GgjsBW8XugmdCkxTvulkONDryTrDWuFbFhdnK7a4CdoX//rFL9C8QUbKIbr0g==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/word-table\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/word-table.tgz\",\n      \"integrity\": \"sha512-6hHMNN9FwxNIHi3KnLWfp6VoK/+XygMLkpKYhbi6gCeME5hApVCbTDq2+XhjI3y8iiDzLIJ6OQe4XvmA9Qlm5Q==\",\n      \"license\": \"MIT\"\n    }\n  }\n}\n","sizes":"{\n  \"schema\": \"omitmap.sizes.v1\",\n  \"lock_sha256\": \"918b3da9d6105dd58a59652f7d5cca5c2f4cf310841a9c9f12409f19692ba3b1\",\n  \"values\": [\n    193,\n    193,\n    96,\n    179,\n    100,\n    220,\n    185,\n    106,\n    158,\n    12394,\n    20582,\n    179,\n    189,\n    102,\n    98,\n    102,\n    187,\n    102,\n    255,\n    104,\n    5736\n  ]\n}\n","swap":"{\n  \"name\": \"studio\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"studio\",\n      \"version\": \"1.0.0\",\n      \"dependencies\": {\n        \"@zine/print-pdf\": \"file:fixtures/zine-print-pdf.tgz\",\n        \"@zine/share-png\": \"file:fixtures/zine-share-png.tgz\",\n        \"page-reader\": \"file:fixtures/page-reader.tgz\",\n        \"test-view\": \"file:fixtures/test-view.tgz\",\n        \"text-search\": \"file:fixtures/text-search.tgz\"\n      },\n      \"devDependencies\": {\n        \"export-svg\": \"file:fixtures/export-svg.tgz\"\n      }\n    },\n    \"node_modules/@zine/print-pdf\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/zine-print-pdf.tgz\",\n      \"integrity\": \"sha512-Kl21z4Vf49uaVrVsHYbmYGX8MmdTL89DDgD0CoUqEysMOEA2aQu3Ra4ibttFyUWS380xncCLU1kzncYb/16w9A==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"draw-kit\": \"file:draw-kit.tgz\"\n      }\n    },\n    \"node_modules/@zine/share-png\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/zine-share-png.tgz\",\n      \"integrity\": \"sha512-07NejXkZQgmxLRkYfT/KSV6KIW4PnMKIICjmANR32MWncjATHVelQG5EvWiBfGnA6oMB+Toi6ikJOMWVWJA1sQ==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"draw-kit\": \"file:draw-kit.tgz\"\n      }\n    },\n    \"node_modules/affine\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/affine.tgz\",\n      \"integrity\": \"sha512-Sbn2e4IzX0w8qaHmekSnTatcGFeDB7Hr6+FDMBbPh9xXvvxGSQgYvf7tGqtEQmmHgnHDmu8/apq64a0ORDAdWw==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/coordinates\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/coordinates.tgz\",\n      \"integrity\": \"sha512-6jBP10gOqyFDAtNxXj04FD5wIAReO86fMvs4CJGDXX1ANQBJ/Lk/BT/c+YYCroRJXa+cgUpH0IkQN6jEYpjunw==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"affine\": \"file:affine.tgz\",\n        \"palette\": \"file:palette.tgz\"\n      }\n    },\n    \"node_modules/doc-info\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/doc-info.tgz\",\n      \"integrity\": \"sha512-5I/LIXjRCVj02crQqBt7kuvbrLf9uwDG5qbyEV/pskdd6K2ZML8Hphc5aM3oEawwBaC1n0OdjQ48l8y1EWWPww==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/draw-kit\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/draw-kit.tgz\",\n      \"integrity\": \"sha512-X5bNyQwAjZf7XpNPy4jnDPN2Ryow8GtYbfKC1y1qud8if4fhnrDjSW2bUXHJNCpt2/9+6TWHI4J6NtOEJWJskw==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"coordinates\": \"file:coordinates.tgz\",\n        \"glyph-core\": \"file:glyph-core.tgz\",\n        \"ink-pack\": \"file:ink-pack.tgz\"\n      }\n    },\n    \"node_modules/export-svg\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/export-svg.tgz\",\n      \"integrity\": \"sha512-q8gnPs5/T2PWikgoS9h+iLUVje6W9I3pooArkEd0zycsy19KtAlRsEdrjRprH8QjzaQenNziTlnWRXdDIbb1jg==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"svg-codec\": \"file:svg-codec.tgz\"\n      }\n    },\n    \"node_modules/fake-window\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/fake-window.tgz\",\n      \"integrity\": \"sha512-HUJ1DBCqLSosTCoKCiiqE5PkE4UK7WtXggrLwY4fn2eTGT0HXbOsLXnXNk+u38hHslzLwg0IkXjs3M8umYE/Zw==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/glyph-core\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/glyph-core.tgz\",\n      \"integrity\": \"sha512-z+3NmVu4wRvG0tkoLDS7TAQAK/QQaFPe0hHsWP+otJv/w26iOIrxpdrVds4djhYh5Oth8ThFG/Fqhv8cAXf3Fg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"glyph-table\": \"file:glyph-table.tgz\"\n      }\n    },\n    \"node_modules/glyph-table\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/glyph-table.tgz\",\n      \"integrity\": \"sha512-Xdu9SUmuWr3sbjPjeefTL0nCHi2/vEreeHYWUhs3+eZ9x0UlNQjyf+9IxHFTgw87zlETeOLacf+aswuk99cPFg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/ink-index\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/ink-index.tgz\",\n      \"integrity\": \"sha512-4kOVT3f0ysBcQcglqLePZ3S/Egex3FR60Zf6ny2CKCg+Uh+gR3vhzAdWl3TwXs8OhBvNArCTRxh1RvVwcPO6fw==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/ink-pack\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/ink-pack.tgz\",\n      \"integrity\": \"sha512-HP6pqPXXaMN6UKt11WjfpRuwxCalpNcDz1cOa6aystbLfTsBP7985Lwl1f/jggI/ETLX9LzPAOz0P9NQ6uttRg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"ink-index\": \"file:ink-index.tgz\",\n        \"palette\": \"file:palette.tgz\"\n      }\n    },\n    \"node_modules/page-reader\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/page-reader.tgz\",\n      \"integrity\": \"sha512-ywBM6PH0JP6h03I2OgC3hVgmJrHd2ljQhxlnPcVMBqUZRRlBgj+MWlLFuTNjlPJVi8HryiMl5Rlf+4WggO68OA==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"theme-core\": \"file:theme-core.tgz\"\n      }\n    },\n    \"node_modules/page-tags\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/page-tags.tgz\",\n      \"integrity\": \"sha512-Hce7GJgaipJyi/rMGyRJUlNH8nONBow7UPrtl4X0UiHhFIk4MirQ8r2GgwslKQhp7gCgyyAHXMt+dc7MSEBDsg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/palette\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/palette.tgz\",\n      \"integrity\": \"sha512-ULMMt7AOXqYf4uHgBN+GHlyyJTbFhqwPSd86+GJsvGXy2LWYCdfObsZ8G5gLm5YvCweh2BOJDtw2cYGrlsUcOA==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/svg-codec\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/svg-codec.tgz\",\n      \"integrity\": \"sha512-r8jibatMs3IUweJyhARzG7Mqqf4UYLGE8OXT3Y5z+U5rHyep+sNMBcal2o6B6IeROVnDdVz1eZUr8wL4YsImKw==\",\n      \"dev\": true,\n      \"license\": \"MIT\"\n    },\n    \"node_modules/test-view\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/test-view.tgz\",\n      \"integrity\": \"sha512-4gePDuSm5O8GcgVMBaizQFRBogppYWgZm5qQ8hAId3sbfb9+QRTve0FAXTPoC46l+eU6BSS4FrV/4iiUVxydvQ==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"fake-window\": \"file:fake-window.tgz\"\n      }\n    },\n    \"node_modules/text-norm\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/text-norm.tgz\",\n      \"integrity\": \"sha512-fjj4Nfwvbi/FoApgOOabPYFii8Viilp6/wgg6H9umzyg5SKPPqRzT2gpqaEYMS3ZHn4JMYhHyupPrxLbKSXrhg==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/text-search\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/text-search.tgz\",\n      \"integrity\": \"sha512-XCmVDjDkoLC76UEcG+FbO+XSTX69PD0I3z6arIseokIbGyZP6O28L90/MY0QDIz+cGhsw5Qn+a2s68adMZyuhg==\",\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"doc-info\": \"file:doc-info.tgz\",\n        \"page-tags\": \"file:page-tags.tgz\",\n        \"text-norm\": \"file:text-norm.tgz\",\n        \"word-table\": \"file:word-table.tgz\"\n      }\n    },\n    \"node_modules/theme-core\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/theme-core.tgz\",\n      \"integrity\": \"sha512-z3Ov7xbjhIkxYw3p+dQtwwFL3GgjsBW8XugmdCkxTvulkONDryTrDWuFbFhdnK7a4CdoX//rFL9C8QUbKIbr0g==\",\n      \"license\": \"MIT\"\n    },\n    \"node_modules/word-table\": {\n      \"version\": \"1.0.0\",\n      \"resolved\": \"file:fixtures/word-table.tgz\",\n      \"integrity\": \"sha512-6hHMNN9FwxNIHi3KnLWfp6VoK/+XygMLkpKYhbi6gCeME5hApVCbTDq2+XhjI3y8iiDzLIJ6OQe4XvmA9Qlm5Q==\",\n      \"license\": \"MIT\"\n    }\n  }\n}\n"}</script>
+  <script>"use strict";
+
+// A package-lock describes install locations. Distinct copies of a single
+// version must stay distinct, while a hoisted location must be counted once.
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.OmitGraph = factory();
+})(globalThis, function () {
+  const LIMIT = 16 * 1024 * 1024;
+  const MAX_LOCATIONS = 25000,
+    MAX_EDGES = 160000,
+    MAX_ROOTS = 800;
+  const TARGETS = Object.freeze([
+    "all",
+    "linux-x64-glibc",
+    "linux-x64-musl",
+    "linux-arm64-glibc",
+    "linux-arm64-musl",
+    "darwin-arm64",
+    "darwin-x64",
+    "win32-x64",
+    "win32-arm64",
+    "win32-ia32",
+    "freebsd-x64",
+  ]);
+  const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const safe = (s, limit) =>
+    typeof s === "string" &&
+    s.length > 0 &&
+    s.length <= limit &&
+    !/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s);
+  // npm allows old package names with upper case. Avoid pretending that a
+  // path, protocol or dependency specifier is a literal request name.
+  const part = (s) => /^[A-Za-z0-9_.~-]+$/.test(s) && s !== "." && s !== ".." && s !== "node_modules";
+  function validName(s) {
+    if (!safe(s, 255)) return false;
+    const p = s.split("/");
+    return p.length === 1
+      ? part(s)
+      : p.length === 2 && p[0][0] === "@" && part(p[0].slice(1)) && part(p[1]);
+  }
+  function fail(code, en, zh) {
+    const error = Error(en);
+    error.code = code;
+    error.zh = zh;
+    throw error;
+  }
+  const inputError = () =>
+    fail("json", "Choose a valid UTF-8 JSON file.", "请选择有效的 UTF-8 JSON 文件。");
+  const locationError = () =>
+    fail(
+      "path",
+      "Use canonical, project-relative npm paths. External links are unsupported.",
+      "只支持项目内的标准 npm 相对路径，暂不支持指向项目外的链接。",
+    );
+  const shapeError = () =>
+    fail(
+      "shape",
+      "Check the lockfile package records, dependency names and version fields.",
+      "请检查锁文件中的包记录、依赖名和版本字段。",
+    );
+  const sizeError = () =>
+    fail(
+      "limit",
+      "File exceeds the local analysis limits. See the guide for supported sizes.",
+      "文件超出本地分析上限，请查看帮助中的大小限制。",
+    );
+  function json(text, max = LIMIT) {
+    if (typeof text !== "string") inputError();
+    if (text.length > max || new TextEncoder().encode(text).length > max) sizeError();
+    text = text.replace(/^\uFEFF/, "");
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      inputError();
+    }
+    // JSON.parse accepts repeated keys. A shadowed package or dependency can
+    // change every result. Compare decoded keys separately for each object.
+    const levels = [];
+    let n = 0;
+    // A single string can be almost as long as the file. Walk its escapes
+    // once instead of building a backtracking stack for the full match.
+    for (let i = 0; i < text.length; i++) {
+      const v = text[i];
+      if (v === "{" || v === "[") {
+        if (++n > 1800000 || levels.length >= 96) sizeError();
+        levels.push(v === "{" ? new Set() : null);
+      } else if (v === "}" || v === "]") {
+        if (++n > 1800000) sizeError();
+        levels.pop();
+      } else if (v === '"') {
+        if (++n > 1800000) sizeError();
+        const start = i;
+        while (++i < text.length && text[i] !== '"') {
+          if (text[i] === "\\") ++i;
+        }
+        let j = i + 1;
+        while (j < text.length && /\s/.test(text[j])) j++;
+        if (text[j] !== ":") continue;
+        const key = JSON.parse(text.slice(start, i + 1)),
+          names = levels.at(-1);
+        if (!names || /[\ud800-\udfff]/u.test(key)) inputError();
+        if (names.has(key))
+          fail(
+            "duplicate",
+            "Duplicate JSON key. Recreate the lockfile before comparing.",
+            "JSON 字段重复，请重新生成锁文件后再比较。",
+          );
+        names.add(key);
+      }
+    }
+    return data;
+  }
+
+  function parsePath(path) {
+    if (path === "") return { kind: "root", name: "" };
+    if (!safe(path, 1536) || /[\\:*?"<>|]/.test(path)) locationError();
+    const parts = path.split("/");
+    if (
+      parts.length > 64 ||
+      parts.some(
+        (s) => !s || s === "." || s === ".." || s.trim() !== s || s.endsWith(".") || s.length > 255,
+      )
+    )
+      locationError();
+    let i = parts.indexOf("node_modules");
+    if (i === -1) return { kind: "local", name: parts.at(-1) };
+    let name;
+    while (i < parts.length) {
+      if (parts[i++] !== "node_modules" || i === parts.length) locationError();
+      name = parts[i++];
+      if (name.startsWith("@")) {
+        if (i === parts.length) locationError();
+        name += "/" + parts[i++];
+      }
+      if (!validName(name)) locationError();
+    }
+    return { kind: "package", name };
+  }
+
+  function directories(path) {
+    const dirs = [];
+    for (let dir = path; ; ) {
+      if (!dir) {
+        dirs.push("node_modules/");
+        break;
+      }
+      if (dir !== "node_modules" && !dir.endsWith("/node_modules")) dirs.push(dir + "/node_modules/");
+      dir = dir.slice(0, Math.max(0, dir.lastIndexOf("/")));
+    }
+    return dirs;
+  }
+
+  function requests(pkg, allowDev) {
+    const result = new Map();
+    const peerMeta = pkg.peerDependenciesMeta;
+    if (peerMeta !== undefined && !record(peerMeta)) shapeError();
+    // Match npm 11 Arborist's effective edge order on the root and local
+    // packages. If a request is duplicated in devDependencies, npm ci
+    // --omit=dev can omit it even if it also appears in dependencies.
+    for (const [field, type] of [
+      ["peerDependencies", "peer"],
+      ["dependencies", "prod"],
+      ["optionalDependencies", "optional"],
+      ["devDependencies", "dev"],
+    ]) {
+      if (!allowDev && type === "dev") continue;
+      const values = pkg[field];
+      if (values === undefined) continue;
+      if (!record(values)) shapeError();
+      for (const [name, spec] of Object.entries(values)) {
+        if (!validName(name) || typeof spec !== "string" || spec.length > 8192) shapeError();
+        let kind = type;
+        if (type === "peer" && peerMeta && Object.hasOwn(peerMeta, name)) {
+          const meta = peerMeta[name];
+          if (!record(meta) || ("optional" in meta && typeof meta.optional !== "boolean")) shapeError();
+          if (meta.optional) kind = "peerOptional";
+        }
+        result.set(name, { name, kind, duplicate: result.has(name) });
+      }
+    }
+    return [...result.values()].sort((a, b) => compare(a.name, b.name));
+  }
+  function parse(text) {
+    const lock = json(text);
+    if (
+      !record(lock) ||
+      ![2, 3].includes(lock.lockfileVersion) ||
+      !record(lock.packages) ||
+      !Object.hasOwn(lock.packages, "")
+    )
+      fail(
+        "version",
+        "Choose npm package-lock.json v2 or v3 with a packages map and root entry.",
+        "请选择含 packages 和根项目记录的 npm package-lock.json v2 或 v3。",
+      );
+    const paths = Object.keys(lock.packages).sort(compare);
+    if (paths.length > MAX_LOCATIONS + 1) sizeError();
+    const nodes = [],
+      byPath = new Map(),
+      locations = [],
+      projects = [];
+    let requestCount = 0;
+    for (const path of paths) {
+      const pkg = lock.packages[path];
+      if (!record(pkg)) shapeError();
+      const info = parsePath(path);
+      if (pkg.link !== undefined && typeof pkg.link !== "boolean") shapeError();
+      if (pkg.version !== undefined && !safe(pkg.version, 512)) shapeError();
+      if (pkg.name !== undefined && !safe(pkg.name, 512)) shapeError();
+      if (pkg.integrity !== undefined && typeof pkg.integrity !== "string") shapeError();
+      if (pkg.resolved !== undefined && typeof pkg.resolved !== "string") shapeError();
+      const name = info.kind === "package" ? info.name : pkg.name || info.name || "(root)";
+      const edges = requests(pkg, info.kind !== "package");
+      requestCount += edges.length;
+      if (requestCount > MAX_EDGES) sizeError();
+      const node = {
+        id: nodes.length,
+        path,
+        name,
+        kind: info.kind,
+        edges,
+        version: pkg.version || "",
+        published: pkg.name || name,
+        integrity: pkg.integrity || "",
+        resolved: pkg.resolved || "",
+        conditional: !!(pkg.os || pkg.cpu || pkg.libc),
+        restrictions: [pkg.os, pkg.cpu, pkg.libc].map(restriction),
+        bundled: pkg.inBundle === true,
+        ordinal: -1,
+      };
+      if (pkg.link) {
+        if (info.kind !== "package" || (pkg.resolved !== "" && !safe(pkg.resolved, 1536)) || edges.length)
+          locationError();
+        node.kind = "link";
+        node.destination = pkg.resolved === "." ? "" : pkg.resolved;
+      } else if (node.kind === "package") {
+        node.ordinal = locations.length;
+        locations.push(node);
+      } else projects.push(node);
+      nodes.push(node);
+      byPath.set(path, node);
+    }
+    // Resolve only paths already present in this JSON. Never dereference
+    // resolved URLs, git specifiers, tarballs or arbitrary local filenames.
+    for (const item of nodes) {
+      if (item.kind !== "link") continue;
+      const target = byPath.get(item.destination);
+      if (!target || !["local", "root"].includes(target.kind)) locationError();
+      item.target = target.id;
+    }
+    let probes = 0;
+    for (const item of nodes) {
+      if (!item.edges.length) continue;
+      const prefixes = directories(item.path);
+      for (const edge of item.edges) {
+        edge.to = -1;
+        for (const prefix of prefixes) {
+          if (++probes > 1500000) sizeError();
+          const neighbor = byPath.get(prefix + edge.name);
+          if (neighbor) {
+            edge.to = neighbor.kind === "link" ? neighbor.target : neighbor.id;
+            edge.link = neighbor.kind === "link";
+            break;
+          }
+        }
+      }
+    }
+    return { nodes, byPath, locations, projects, version: lock.lockfileVersion };
+  }
+
+  function restriction(value) {
+    if (value === undefined) return null;
+    const list = typeof value === "string" ? [value] : value;
+    if (
+      !Array.isArray(list) ||
+      list.length > 128 ||
+      !list.every((name) => safe(name, 80) && /^!?[0-9A-Za-z._-]+$/.test(name))
+    )
+      shapeError();
+    return list;
+  }
+  function applies(node, target) {
+    if (target === "all" || !node.conditional) return true;
+    const environment = target.split("-");
+    return node.restrictions.every((list, i) => {
+      if (!list) return true;
+      const name = environment[i];
+      if (!name || list.includes("!" + name)) return false;
+      if (list.length === 1 && list[0] === "any") return true;
+      return list.includes(name) || list.every((token) => token.startsWith("!"));
+    });
+  }
+
+  // An optional component may itself have a mandatory, incompatible
+  // child. Walk required edges backwards until reaching an optional
+  // boundary. This also handles cycles without a recursion depth limit.
+  function incompatible(graph, origin, rules) {
+    if (rules.target === "all") return null;
+    const reverse = Array.from({ length: graph.nodes.length }, () => []);
+    const blocked = new Set();
+    for (const n of graph.nodes) {
+      if (!applies(n, rules.target)) blocked.add(n.id);
+      for (const e of n.edges) {
+        if (
+          e.to < 0 ||
+          e.kind === "optional" ||
+          e.kind === "peerOptional" ||
+          (e.kind === "peer" && rules.ignorePeers) ||
+          (e.kind === "dev" && (n !== origin || !rules.includeDev))
+        )
+          continue;
+        reverse[e.to].push(n.id);
+      }
+    }
+    for (const id of blocked) for (const parent of reverse[id]) blocked.add(parent);
+    if (blocked.has(origin.id))
+      fail(
+        "unsupported",
+        "The selected project or a required dependency excludes this target. Choose another platform.",
+        "所选项目或必需依赖不支持该目标平台，请更换目标。",
+      );
+    return blocked;
+  }
+
+  function policy(options = {}) {
+    const target = options.target ?? "all";
+    if (!TARGETS.includes(target))
+      fail(
+        "target",
+        "Choose a supported platform from the target list.",
+        "请从列表中选择受支持的目标平台。",
+      );
+    return {
+      project: options.project || "",
+      target,
+      includeDev: !!options.includeDev,
+      omitOptional: !!options.omitOptional,
+      ignorePeers: !!options.ignorePeers,
+    };
+  }
+
+  function weight() {
+    return { count: 0, bytes: 0, measured: 0 };
+  }
+
+  function add(dst, src) {
+    dst.count += src.count;
+    dst.bytes += src.bytes;
+    dst.measured += src.measured;
+    return dst;
+  }
+
+  function validateSizes(graph, sizes) {
+    if (sizes === undefined || sizes === null) return;
+    let total = 0;
+    if (
+      Array.isArray(sizes) &&
+      sizes.length === graph.locations.length &&
+      sizes.every(
+        (n) => n === null || (Number.isSafeInteger(n) && n >= 0 && Number.isSafeInteger((total += n))),
+      )
+    )
+      return;
+    fail(
+      "sizes",
+      "Use the unedited measurement file for this exact lockfile.",
+      "请使用当前锁文件对应的原始测量文件。",
+    );
+  }
+
+  function view(graph, options = {}, sizes = null) {
+    const rules = policy(options);
+    validateSizes(graph, sizes);
+    const origin = graph.byPath.get(rules.project);
+    if (!origin || !["local", "root"].includes(origin.kind))
+      fail(
+        "project",
+        "Choose the root or an existing local project in both lockfiles.",
+        "请选择根目录或两份锁文件中都存在的本地项目。",
+      );
+    const blocked = incompatible(graph, origin, rules);
+    const notes = {
+      platformSkipped: 0,
+      absentOptional: 0,
+      optionalPeers: 0,
+      omittedOptional: 0,
+      ignoredPeers: 0,
+      conditional: 0,
+      bundled: 0,
+      linked: 0,
+      overlapping: 0,
+    };
+    const outgoing = new Array(graph.nodes.length);
+    function edges(node) {
+      if (outgoing[node.id]) return outgoing[node.id];
+      const items = [];
+      for (const ref of node.edges) {
+        if (ref.duplicate) notes.overlapping++;
+        if (ref.kind === "dev" && (!rules.includeDev || node !== origin)) continue;
+        if (ref.kind === "peerOptional") {
+          notes.optionalPeers++;
+          continue;
+        }
+        if (ref.kind === "peer" && rules.ignorePeers) {
+          notes.ignoredPeers++;
+          continue;
+        }
+        if (ref.kind === "optional" && rules.omitOptional) {
+          notes.omittedOptional++;
+          continue;
+        }
+        if (ref.to < 0) {
+          if (ref.kind === "optional") {
+            notes.absentOptional++;
+            continue;
+          }
+          try {
+            if (ref.kind === "peer")
+              fail(
+                "peer",
+                "Required peer missing. Check the lockfile or explicitly exclude peer edges.",
+                "缺少必需的同级依赖，请核对锁文件或明确选择忽略同级依赖。",
+              );
+            fail(
+              "missing",
+              "A required dependency location is missing. Use a complete npm lockfile.",
+              "缺少必需的依赖位置，请使用完整的 npm 锁文件。",
+            );
+          } catch (err) {
+            err.request = { from: node.path, name: ref.name, kind: ref.kind };
+            throw err;
+          }
+        }
+        if (blocked?.has(ref.to)) {
+          notes.platformSkipped++;
+          continue;
+        }
+        if (ref.link) notes.linked++;
+        items.push(ref);
+      }
+      outgoing[node.id] = items;
+      return items;
+    }
+
+    const roots = edges(origin).map((edge, i) => ({
+      ...edge,
+      i,
+      total: weight(),
+      exclusive: weight(),
+    }));
+    if (roots.length > MAX_ROOTS) sizeError();
+    const byName = new Map(roots.map((r) => [r.name, r]));
+    const owners = Array.from({ length: graph.nodes.length }, () => []);
+    const mark = new Uint16Array(graph.nodes.length),
+      queue = new Uint32Array(graph.nodes.length);
+    let steps = 0;
+    // One visit per (direct request, location). The stamp also stops
+    // cycles. Re-entering the selected project never reactivates a cut.
+    for (const request of roots) {
+      let start = 0,
+        end = 0;
+      const stamp = request.i + 1;
+      function enqueue(i) {
+        if (i === origin.id || mark[i] === stamp) return;
+        mark[i] = stamp;
+        queue[end++] = i;
+      }
+      enqueue(request.to);
+      while (start < end) {
+        const i = queue[start++];
+        owners[i].push(request.i);
+        const out = edges(graph.nodes[i]);
+        steps += out.length + 1;
+        if (steps > 8000000) sizeError();
+        for (const edge of out) enqueue(edge.to);
+      }
+    }
+
+    const records = [],
+      groups = new Map(),
+      totals = weight(),
+      lookup = new Map();
+    for (const node of graph.locations) {
+      const ids = owners[node.id];
+      if (!ids.length) continue;
+      const key = ids.join(",");
+      if (!groups.has(key)) groups.set(key, { ids, ...weight() });
+      const group = groups.get(key);
+      const size = sizes?.[node.ordinal] ?? null;
+      const row = { node, ids: group.ids, count: 1, bytes: size ?? 0, measured: Number(size !== null) };
+      if (node.bundled) notes.bundled++;
+      if (node.conditional) notes.conditional++;
+      records.push(row);
+      lookup.set(node.path, row);
+      add(group, row);
+      add(totals, row);
+    }
+    for (const group of groups.values()) {
+      for (const i of group.ids) add(roots[i].total, group);
+      if (group.ids.length === 1) add(roots[group.ids[0]].exclusive, group);
+    }
+    return {
+      graph,
+      origin,
+      rules,
+      roots,
+      byName,
+      outgoing,
+      records,
+      groups,
+      totals,
+      lookup,
+      notes,
+      measured: !!sizes,
+    };
+  }
+
+  function trace(state, path, name) {
+    const row = state.lookup.get(path);
+    const direct = state.byName.get(name);
+    if (!row || !direct || !row.ids.includes(direct.i))
+      fail(
+        "trace",
+        "Choose a reachable location and one of its direct owners.",
+        "请选择可达的安装位置和能到达它的直接依赖。",
+      );
+    const parent = new Map(),
+      queue = [];
+    function discover(from, edge) {
+      if (edge.to !== state.origin.id && !parent.has(edge.to)) {
+        parent.set(edge.to, { from, edge });
+        queue.push(edge.to);
+      }
+    }
+    discover(state.origin.id, direct);
+    for (let j = 0; j < queue.length && !parent.has(row.node.id); ++j) {
+      const current = queue[j];
+      for (const edge of state.outgoing[current]) discover(current, edge);
+    }
+    const chain = [];
+    let id = row.node.id;
+    while (id !== state.origin.id) {
+      const hop = parent.get(id),
+        node = state.graph.nodes[id];
+      if (!hop) throw Error("No witness for indexed location.");
+      chain.push({
+        name: hop.edge.name,
+        kind: hop.edge.kind,
+        link: !!hop.edge.link,
+        path: node.path,
+        version: node.version,
+        published: node.published,
+      });
+      id = hop.from;
+    }
+    return chain.reverse();
+  }
+
+  return Object.freeze({
+    LIMIT,
+    MAX_ROOTS,
+    TARGETS,
+    applies,
+    compare,
+    record,
+    validName,
+    parsePath,
+    fail,
+    json,
+    parse,
+    policy,
+    weight,
+    add,
+    validateSizes,
+    view,
+    trace,
+  });
+});
+</script>
+  <script>"use strict";
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./graph.js"));
+  else root.OmitPlans = factory(root.OmitGraph);
+})(globalThis, function (G) {
+  const { weight, add, fail } = G;
+
+  function selected(view, names) {
+    if (
+      !Array.isArray(names) ||
+      new Set(names).size !== names.length ||
+      names.some((name) => !view.byName.has(name))
+    )
+      fail(
+        "selection",
+        "Choose distinct direct dependencies from the current view.",
+        "请选择当前范围内的直接依赖，不能重复。",
+      );
+    return names.map((name) => view.byName.get(name).i).sort((a, b) => a - b);
+  }
+  function namesOf(view, ids) {
+    return ids.map((i) => view.roots[i].name);
+  }
+  function evaluate(view, drop = [], keep = []) {
+    const cuts = new Set(selected(view, drop)),
+      pins = new Set(selected(view, keep));
+    for (const n of cuts)
+      if (pins.has(n))
+        fail("pinned", "A dependency cannot be kept and removed at once.", "同一项不能既保留又移除。");
+    const groups = new Map();
+    const totals = {
+      gone: weight(),
+      solo: weight(),
+      joint: weight(),
+      held: weight(),
+      other: weight(),
+      remaining: weight(),
+    };
+    for (const group of view.groups.values()) {
+      let n = 0;
+      for (const id of group.ids) if (cuts.has(id)) ++n;
+      let status;
+      if (n === group.ids.length) {
+        status = n === 1 ? "solo" : "joint";
+        add(totals.gone, group);
+      } else {
+        status = n ? "held" : "other";
+        add(totals.remaining, group);
+      }
+      groups.set(group.ids, status);
+      add(totals[status], group);
+    }
+    return { cuts, pins, groups, totals };
+  }
+
+  function join(a, b) {
+    const out = [];
+    let i = 0,
+      j = 0;
+    while (i < a.length || j < b.length) {
+      if (j === b.length || (i < a.length && a[i] < b[j])) out.push(a[i++]);
+      else out.push(b[j++]);
+    }
+    return out;
+  }
+  // Prefer a larger count (or fully observed byte weight), then more
+  // locations, then a stable lexicographic ordering. The third rule does
+  // not depend on the order of fields in a JSON file.
+  function ahead(a, b) {
+    if (a.score !== b.score) return a.score > b.score;
+    if (a.count !== b.count) return a.count > b.count;
+    for (let i = 0; i < a.ids.length; ++i) {
+      if (a.ids[i] !== b.ids[i]) return a.ids[i] < b.ids[i];
+    }
+    return false;
+  }
+  const zero = () => ({ ids: [], score: 0, count: 0 });
+  function better(current, choice) {
+    if (!current || ahead(choice, current)) return choice;
+    return current;
+  }
+  const PLAN_LIMIT = 6;
+
+  // For a budget k, a group is relevant only if all its owners can be
+  // removed together. Joining owners of such groups partitions the problem
+  // into independent components. Do this afresh for each attempted cap.
+  function components(state, pins, k) {
+    const parent = state.roots.map((r) => r.i),
+      gains = new Map();
+    function find(i) {
+      while (parent[i] !== i) {
+        parent[i] = parent[parent[i]];
+        i = parent[i];
+      }
+      return i;
+    }
+    for (const [key, value] of state.groups) {
+      if (value.ids.length > k || value.ids.some((n) => pins.has(n))) continue;
+      gains.set(key, value);
+      const base = find(value.ids[0]);
+      for (const id of value.ids) parent[find(id)] = base;
+    }
+    const byPart = new Map();
+    for (const r of state.roots) {
+      if (pins.has(r.i)) continue;
+      const group = find(r.i);
+      if (!byPart.has(group)) byPart.set(group, []);
+      byPart.get(group).push(r.i);
+    }
+    let work = 0,
+      combinations = 0;
+    for (const part of byPart.values()) {
+      // When adding a new owner there are at most 2^(j-1) newly
+      // satisfied groups, exactly the subsets containing that owner.
+      let ways = 1;
+      for (let j = 1; j <= Math.min(k, part.length); ++j) {
+        ways = (ways * (part.length - j + 1)) / j;
+        work += ways * (1 << (j - 1));
+        combinations += ways;
+      }
+    }
+    return { parts: [...byPart.values()], gains, work, combinations };
+  }
+
+  function bestPerPart(part, gains, k, metric) {
+    const best = [zero()],
+      chosen = [];
+    function extend(first, subsets, score, count) {
+      for (let pos = first; pos < part.length; ++pos) {
+        const id = part[pos],
+          next = [];
+        let sum = score,
+          n = count;
+        for (const key of subsets) {
+          const extended = key ? key + "," + id : String(id);
+          next.push(extended);
+          const row = gains.get(extended);
+          if (row) {
+            sum += row[metric];
+            n += row.count;
+          }
+        }
+        chosen.push(id);
+        const size = chosen.length,
+          prev = best[size];
+        // Traversal is lexicographic, so a tie always keeps the earlier plan.
+        if (!prev || sum > prev.score || (sum === prev.score && n > prev.count))
+          best[size] = { ids: chosen.slice(), score: sum, count: n };
+        if (size < k && pos + 1 < part.length) extend(pos + 1, subsets.concat(next), sum, n);
+        chosen.pop();
+      }
+    }
+    extend(0, [""], 0, 0);
+    return best;
+  }
+
+  function frontier(state, { keep = [], limit = 4, metric = "count" } = {}) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > PLAN_LIMIT || !["bytes", "count"].includes(metric))
+      fail(
+        "budget",
+        "Use a review budget of 1–6 and a supported metric.",
+        "请使用 1 至 6 的预算和受支持的排序方式。",
+      );
+    if (metric === "bytes" && (!state.measured || state.totals.measured !== state.totals.count))
+      fail(
+        "partial",
+        "Byte ranking requires a measurement for every reachable location.",
+        "按字节排名需要每个可达位置都有测量值。",
+      );
+    const pins = new Set(selected(state, keep)),
+      size = state.roots.length - pins.size;
+    let k = Math.min(limit, size),
+      spec;
+    while (k > 0) {
+      spec = components(state, pins, k);
+      if (spec.work <= 1600000) break;
+      k--;
+    }
+    if (!k) return { rows: [], capped: false, metric, components: 0, combinations: 0 };
+    let best = [zero()];
+    // Exact knapsack over the independent best plans. For a fixed number
+    // of removals within a component no lower score can improve a union.
+    for (const part of spec.parts) {
+      const local = bestPerPart(part, spec.gains, k, metric);
+      const merged = [];
+      best.forEach((a, i) =>
+        local.forEach((b, j) => {
+          if (i + j > k) return;
+          const option = { ids: join(a.ids, b.ids), score: a.score + b.score, count: a.count + b.count };
+          merged[i + j] = better(merged[i + j], option);
+        }),
+      );
+      best = merged;
+    }
+    return {
+      rows: best.slice(1).map((row) => ({
+        names: namesOf(state, row.ids),
+        count: row.count,
+        score: row.score,
+        joint: row.count - row.ids.reduce((n, id) => n + state.roots[id].exclusive.count, 0),
+      })),
+      metric,
+      capped: k < Math.min(limit, size),
+      components: spec.parts.length,
+      combinations: spec.combinations,
+    };
+  }
+
+  // The unit is one locked location. An equivalent version at another
+  // location is intentionally treated as a move out plus a move in.
+  function sameRelease(a, b) {
+    if (!a.version || a.version !== b.version || a.published !== b.published) return false;
+    if (a.integrity || b.integrity) return a.integrity === b.integrity;
+    return a.resolved === b.resolved;
+  }
+  function changes(now, olderGraph) {
+    if (!olderGraph) return null;
+    const before = G.view(olderGraph, now.rules);
+    const priorAll = now.rules.includeDev ? before : G.view(olderGraph, { ...now.rules, includeDev: true });
+    const counts = {
+      before: before.totals.count,
+      after: now.totals.count,
+      lockedBefore: before.graph.locations.length,
+      lockedAfter: now.graph.locations.length,
+      entered: 0,
+      promoted: 0,
+      left: 0,
+      retained: 0,
+      changed: 0,
+      redirected: 0,
+    };
+    const status = new Map(),
+      left = [];
+    for (const row of now.records) {
+      const node = row.node,
+        old = before.lookup.get(node.path);
+      let kind;
+      if (old) {
+        counts.retained++;
+        if (!sameRelease(node, old.node)) {
+          counts.changed++;
+          kind = "changed";
+        } else {
+          const a = namesOf(now, row.ids),
+            b = namesOf(before, old.ids);
+          if (a.length !== b.length || a.some((name, i) => b[i] !== name)) {
+            counts.redirected++;
+            kind = "redirected";
+          } else kind = "same";
+        }
+      } else {
+        counts.entered++;
+        const previous = priorAll.lookup.get(node.path);
+        if (previous && sameRelease(node, previous.node)) {
+          kind = "promoted";
+          counts.promoted++;
+        } else kind = "entered";
+      }
+      status.set(node.path, kind);
+    }
+    for (const row of before.records) if (!now.lookup.has(row.node.path)) left.push(row);
+    counts.left = left.length;
+    return { before, priorAll, counts, status, left };
+  }
+
+  return Object.freeze({ selected, namesOf, evaluate, frontier, changes, PLAN_LIMIT });
+});
+</script>
+  <script>"use strict";
+(function (root, factory) {
+  if (typeof module === "object" && module.exports)
+    module.exports = factory(require("./graph.js"), require("node:crypto").webcrypto);
+  else root.OmitSnapshot = factory(root.OmitGraph, root.crypto);
+})(globalThis, function (G, crypto) {
+  const schema = "omitmap.sizes.v1";
+  const LIMIT = 1024 * 1024;
+  const badSnapshot = () =>
+    G.fail(
+      "snapshot",
+      "Use the measurement JSON made from this exact lockfile. Re-run measure if it changed.",
+      "测量文件必须对应当前锁文件，如有改动请重新测量。",
+    );
+
+  async function fingerprint(text) {
+    if (!crypto?.subtle?.digest)
+      G.fail(
+        "crypto",
+        "Open the local file in a current browser to verify measurements.",
+        "请在新版浏览器中打开本地文件，以核对测量结果。",
+      );
+    const raw = new TextEncoder().encode(text.replace(/^\uFEFF/, ""));
+    const result = await crypto.subtle.digest("SHA-256", raw);
+    return Array.from(new Uint8Array(result), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function make(text, graph, values) {
+    G.validateSizes(graph, values);
+    if (!Array.isArray(values)) badSnapshot();
+    return { schema, lock_sha256: await fingerprint(text), values };
+  }
+  async function decode(input, text, graph) {
+    const data = G.json(input, LIMIT);
+    if (
+      !G.record(data) ||
+      Object.keys(data).length !== 3 ||
+      data.schema !== schema ||
+      !Array.isArray(data.values) ||
+      typeof data.lock_sha256 !== "string" ||
+      data.lock_sha256 !== (await fingerprint(text))
+    )
+      badSnapshot();
+    G.validateSizes(graph, data.values);
+    return data.values;
+  }
+
+  return Object.freeze({ schema, LIMIT, make, decode });
+});
+</script>
+  <script>"use strict";
+(function (root, factory) {
+  if (typeof module === "object" && module.exports)
+    module.exports = factory(require("./graph.js"), require("./plans.js"));
+  else root.OmitReport = factory(root.OmitGraph, root.OmitPlans);
+})(globalThis, function (G, P) {
+  const { fail } = G;
+
+  function checkLimits(state, change, limits = {}) {
+    const tests = [];
+    for (const id of Object.keys(limits)) {
+      const cap = limits[id];
+      if (!["records", "promoted", "growth"].includes(id) || !Number.isSafeInteger(cap) || cap < 0)
+        fail("gate", "Use a non-negative integer for each limit.", "上限必须是非负整数。");
+      if (id !== "records" && !change)
+        fail(
+          "baseline",
+          "Promotion and growth limits require a baseline.",
+          "转入和增长上限需要提供旧版锁文件。",
+        );
+      if (id === "promoted" && state.rules.includeDev)
+        fail(
+          "promoted",
+          "Checking development promotions requires excluding dev dependencies.",
+          "核对从开发范围转入的依赖时，请排除开发依赖。",
+        );
+      // Only the actual input counts. A hypothetical removal cannot
+      // turn a failing check green.
+      const value =
+        id === "records"
+          ? state.totals.count
+          : id === "growth"
+            ? change.counts.after - change.counts.before
+            : change.counts.promoted;
+      tests.push({ id, value, cap, pass: value <= cap });
+    }
+    return tests;
+  }
+
+  function amount(item, measured) {
+    return measured
+      ? { count: item.count, measured: item.measured, fileBytes: item.bytes }
+      : { count: item.count };
+  }
+
+  function summary(state, plan, impact, change, limits = {}) {
+    const metric = plan.metric;
+    const { rules, totals, notes, roots, measured } = state;
+    const tests = checkLimits(state, change, limits);
+    return {
+      schema: "omitmap.counts.v1",
+      lockfileVersion: state.graph.version,
+      target: rules.target,
+      scope: rules.project ? "local" : "root",
+      includeDev: rules.includeDev,
+      omitOptional: rules.omitOptional,
+      ignorePeers: rules.ignorePeers,
+      locked: state.graph.locations.length,
+      direct: roots.length,
+      reachable: amount(totals, measured),
+      notes: { ...notes },
+      comparison: change ? { ...change.counts } : null,
+      gate: tests.length ? { pass: tests.every((x) => x.pass), tests } : null,
+      removal: {
+        kept: impact.pins.size,
+        selected: impact.cuts.size,
+        ...Object.fromEntries(Object.entries(impact.totals).map(([key, t]) => [key, amount(t, measured)])),
+      },
+      best: {
+        metric,
+        capped: plan.capped,
+        rows: plan.rows.map((row, i) => ({
+          removals: i + 1,
+          count: row.count,
+          joint: row.joint,
+          ...(metric === "bytes" ? { fileBytes: row.score } : {}),
+        })),
+      },
+    };
+  }
+
+  function detailed(state, plan, impact, change, limits = {}) {
+    const counts = summary(state, plan, impact, change, limits);
+    const groups = [...state.groups.values()];
+    const indices = new Map(groups.map((g, i) => [g.ids, i]));
+    return {
+      ...counts,
+      schema: "omitmap.details.v1",
+      project: state.origin.path,
+      selected: P.namesOf(state, [...impact.cuts]),
+      kept: P.namesOf(state, [...impact.pins]),
+      candidates: plan.rows.map((row) => row.names),
+      directRequests: state.roots.map((root) => ({
+        name: root.name,
+        kind: root.kind,
+        link: root.link,
+        exclusive: amount(root.exclusive, state.measured),
+        reachable: amount(root.total, state.measured),
+      })),
+      ownerSets: groups.map((group) => group.ids),
+      locations: state.records.map((row) => ({
+        path: row.node.path,
+        name: row.node.name,
+        package: row.node.published,
+        version: row.node.version,
+        owners: indices.get(row.ids),
+        result: impact.groups.get(row.ids),
+        change: change?.status.get(row.node.path) ?? null,
+        ...(state.measured ? { fileBytes: row.measured ? row.bytes : null } : {}),
+      })),
+      left: change?.left.map((row) => row.node.path) || [],
+    };
+  }
+
+  function noteLabels(t) {
+    return {
+      platformSkipped: t("Skipped by platform", "因平台跳过"),
+      absentOptional: t("Missing optional requests", "缺少可选项"),
+      optionalPeers: t("Optional peers skipped", "跳过可选同级项"),
+      omittedOptional: t("Optional requests omitted", "排除可选项"),
+      ignoredPeers: t("Peer requests ignored", "忽略同级项"),
+      conditional: t("Platform restrictions", "有平台限制的位置"),
+      bundled: t("Bundled locations", "捆绑位置"),
+      linked: t("Links followed", "跟随的链接"),
+      overlapping: t("Overlapping declarations", "有多种声明的依赖"),
+    };
+  }
+
+  function markdown(report, zh = false) {
+    const t = (en, cn) => (zh ? cn : en);
+    const current = report.reachable,
+      delta = report.comparison,
+      drop = report.removal;
+    const n = (v, singular, plural, cn) => (zh ? v + cn : v + " " + (v === 1 ? singular : plural));
+    const scope =
+      report.scope === "root" ? t("Root project", "根项目") : t("One local project", "单个本地项目");
+    const kinds = [
+      scope,
+      report.target,
+      report.includeDev ? t("include dev", "包含开发依赖") : t("exclude dev", "排除开发依赖"),
+      report.omitOptional ? t("exclude optional", "排除可选依赖") : t("include optional", "包含可选依赖"),
+      report.ignorePeers
+        ? t("exclude peers", "排除同级依赖")
+        : t("include required peers", "包含必需同级依赖"),
+    ];
+    const lines = [
+      "# OmitMap",
+      "",
+      kinds.join(" · "),
+      "",
+      n(report.direct, "direct request", "direct requests", " 项直接依赖") +
+        " · " +
+        n(current.count, "reachable location", "reachable locations", " 个可达位置") +
+        " · " +
+        n(report.locked, "locked location", "locked locations", " 个锁定位置"),
+      "",
+    ];
+    if (current.measured !== undefined) {
+      lines.push(
+        n(current.fileBytes, "measured byte", "measured bytes", " 个测量字节") +
+          " · " +
+          current.measured +
+          "/" +
+          current.count +
+          " " +
+          t("locations measured", "个位置已测量"),
+        "",
+      );
+    }
+    if (delta) {
+      lines.push(
+        "## " + t("Compared with the baseline", "与旧版比较"),
+        "",
+        delta.before +
+          " → " +
+          delta.after +
+          " · " +
+          n(delta.entered, "newly reachable", "newly reachable", " 个新进入范围") +
+          " · " +
+          n(delta.left, "left", "left", " 个离开范围") +
+          (report.includeDev
+            ? ""
+            : " · " + n(delta.promoted, "from dev only", "from dev only", " 个从开发范围转入")),
+        "",
+        n(
+          delta.changed,
+          "release changed or uncertain",
+          "releases changed or uncertain",
+          " 个版本或来源变化或无法匹配",
+        ) +
+          " · " +
+          n(delta.redirected, "owner set changed", "owner sets changed", " 个位置更换直接引入者"),
+        "",
+      );
+    }
+    if (report.gate) {
+      lines.push(
+        "## " + (report.gate.pass ? t("Within limits", "未超过上限") : t("Over limit", "超过上限")),
+        "",
+      );
+      const labels = {
+        records: t("Reachable", "可达位置数"),
+        growth: t("Net growth", "净增位置数"),
+        promoted: t("From dev", "从开发范围转入"),
+      };
+      for (const x of report.gate.tests)
+        lines.push(
+          "- " +
+            labels[x.id] +
+            " · " +
+            x.value +
+            " / " +
+            x.cap +
+            " · " +
+            (x.pass ? "OK" : t("Review", "复核")),
+        );
+      lines.push("");
+    }
+    const bytes = report.best.metric === "bytes";
+    if (drop.selected)
+      lines.push(
+        "## " + t("Simulated removal", "模拟移除"),
+        "",
+        n(drop.selected, "selected", "selected", " 项已选") +
+          " · " +
+          n(drop.gone.count, "unreachable", "unreachable", " 个位置不可达") +
+          " · " +
+          n(drop.joint.count, "only together", "only together", " 个需同时移除才不可达") +
+          " · " +
+          n(drop.remaining.count, "remaining", "remaining", " 个位置仍可达"),
+        "",
+      );
+    if (drop.selected && drop.gone.measured !== undefined)
+      lines.push(
+        drop.gone.fileBytes +
+          " " +
+          t("known file bytes in these locations", "个已测量的不可达文件字节") +
+          " · " +
+          drop.gone.measured +
+          "/" +
+          drop.gone.count +
+          " " +
+          t("measured", "个位置已测量"),
+        "",
+      );
+    if (report.best.rows.length) {
+      lines.push(
+        "## " +
+          t("Best combinations", "最优组合") +
+          " · " +
+          (bytes ? t("file bytes", "按文件字节数") : t("locations", "按安装位置数")),
+        "",
+        t("| Direct requests | Unreachable | Only together |", "| 移除项数 | 不可达位置 | 仅共同移除 |") +
+          (bytes ? t(" Bytes |", " 字节数 |") : ""),
+        "| --- | --- | --- |" + (bytes ? " --- |" : ""),
+      );
+      for (const row of report.best.rows)
+        lines.push(
+          "| " +
+            row.removals +
+            " | " +
+            row.count +
+            " | " +
+            row.joint +
+            " |" +
+            (bytes ? " " + row.fileBytes + " |" : ""),
+        );
+      lines.push("");
+      if (report.best.capped)
+        lines.push(
+          t("Larger combinations exceeded the exact search budget.", "更大组合超过了精确搜索上限。"),
+          "",
+        );
+    }
+    const caveats = Object.entries(report.notes).filter(([, v]) => v > 0);
+    const notes = noteLabels(t);
+    if (caveats.length)
+      lines.push(
+        t("Graph notes", "图中需留意的情况") +
+          " · " +
+          caveats.map(([key, v]) => notes[key] + " " + v).join(" · "),
+        "",
+      );
+    lines.push(
+      t(
+        "Fixed npm lock graph. Reinstalling may resolve a different tree. Check use in your app separately.",
+        "按当前锁文件模拟。重新安装时可能重新解析依赖，请另行检查应用是否使用这些包。",
+      ),
+    );
+    return lines.join("\n") + "\n";
+  }
+
+  return Object.freeze({ checkLimits, summary, detailed, markdown, noteLabels });
+});
+</script>
+  <script>"use strict";
+
+(() => {
+  const G = window.OmitGraph,
+    P = window.OmitPlans,
+    R = window.OmitReport,
+    S = window.OmitSnapshot;
+  const get = (id) => document.getElementById(id);
+  const set = (id, value) => {
+    get(id).textContent = value;
+  };
+  const hide = (id, value) => {
+    get(id).hidden = !!value;
+  };
+  const press = (el, value) => el.setAttribute("aria-pressed", String(value));
+  const node = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const button = (cls, text, callback) => {
+    const el = node("button", cls, text);
+    el.type = "button";
+    el.addEventListener("click", callback);
+    return el;
+  };
+  const svg = (tag, attrs = {}) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+  const sample = JSON.parse(get("example").textContent);
+  const phrases = [...document.querySelectorAll("[data-zh]")].map((el) => [el, el.textContent]);
+  const labels = [...document.querySelectorAll("[data-label]")].map((el) => [
+    el,
+    el.getAttribute("aria-label"),
+  ]);
+  const hints = [...document.querySelectorAll("[data-hint]")].map((el) => [el, el.placeholder]);
+  let zh =
+    /^zh\b/i.test(navigator.language) ||
+    ["#studio-zh", "#promotions-zh", "#swap-zh"].includes(location.hash);
+  let demo = true,
+    data = null,
+    view = null,
+    delta = null,
+    plan = null,
+    impact = null;
+  let cuts = new Set(),
+    pins = new Set(),
+    metric = "count",
+    filter = "",
+    locationId = "",
+    owner = "";
+  let fileJob = 0,
+    rootsLimit = 50,
+    pageLimit = 50,
+    compareOpen = false;
+  const t = (en, cn) => (zh ? cn : en);
+  const number = (n) => n.toLocaleString(zh ? "zh-CN" : "en-US");
+  const shorten = (text, n) =>
+    Array.from(text).length <= n
+      ? text
+      : Array.from(text)
+          .slice(0, n - 1)
+          .join("") + "…";
+  const focus = (id) => {
+    get(id).focus({ preventScroll: true });
+    get(id).scrollIntoView({ block: "start" });
+  };
+  const bytes = (n) => {
+    if (n < 1024) return number(n) + " B";
+    const unit = Math.min(5, Math.floor(Math.log(n) / Math.log(1024)));
+    return (n / 1024 ** unit).toFixed(1) + " " + ["B", "KiB", "MiB", "GiB", "TiB", "PiB"][unit];
+  };
+  const points = (value) => (metric === "bytes" ? bytes(value.bytes) : number(value.count));
+  const errorText = (err) =>
+    err?.zh ? t(err.message, err.zh) : t("Unable to review these files.", "无法分析这些文件。");
+
+  const studio = ["@zine/print-pdf", "@zine/share-png"];
+  const fullSize = () => view.measured && view.totals.measured === view.totals.count;
+  const projectName = (path) => path || t("Root project", "根项目");
+  const platform = (id) => (id === "all" ? t("All platforms", "所有平台") : id);
+  const packageName = (entry) => entry.name + (entry.version ? "@" + entry.version : "");
+  const kindLabel = (kind) =>
+    ({
+      prod: t("Regular", "常规"),
+      dev: t("Development", "开发"),
+      optional: t("Optional", "可选"),
+      peer: t("Peer", "同级"),
+    })[kind];
+  const impactLabel = (id) =>
+    ({
+      "": t("All in scope", "全部可达位置"),
+      gone: t("Would leave", "将不再可达"),
+      solo: t("Alone", "单独减少"),
+      joint: t("Only together", "仅一起移除才减少"),
+      held: t("Kept by others", "其他依赖仍需要"),
+      other: t("Unaffected", "不受影响"),
+      promoted: t("From dev", "从开发范围转入"),
+      entered: t("All arrivals", "全部新进入位置"),
+      changed: t("Release changed", "版本或来源变化"),
+      redirected: t("Owners changed", "引入者变化"),
+      left: t("Departures", "已离开范围"),
+    })[id];
+  const badgeLabel = (id) => (id === "entered" ? t("Arrival", "新进入") : impactLabel(id));
+  const cutsMatch = (names) => names.length === cuts.size && names.every((name) => cuts.has(name));
+  const on = (id, callback) => get(id).addEventListener("click", callback);
+  const option = (value, title) => {
+    const item = node("option", null, title);
+    item.value = value;
+    return item;
+  };
+  const isGone = (kind) => kind === "solo" || kind === "joint";
+  const groupFor = (row) => impact.groups.get(row.ids);
+
+  function language() {
+    document.documentElement.lang = t("en", "zh-CN");
+    document.title = t("OmitMap · Shared npm dependencies", "OmitMap · 共享 npm 依赖分析");
+    for (const [item, en] of phrases) item.textContent = t(en, item.dataset.zh);
+    for (const [item, en] of labels) item.setAttribute("aria-label", t(en, item.dataset.label));
+    for (const [item, en] of hints) item.placeholder = t(en, item.dataset.hint);
+    set("lang", t("中文", "English"));
+    get("lang").lang = t("zh-CN", "en");
+  }
+
+  function prompt() {
+    if (!demo)
+      return t(
+        "Pick direct requests to simulate leaving them out. Use the lock to keep essentials.",
+        "勾选直接依赖来模拟移除。用锁形按钮保护必须保留的项。",
+      );
+    if (data.swap && delta && delta.counts.before === 19 && delta.counts.after === 19)
+      return t(
+        "Both releases install 19 packages. Compare lockfiles to see which two dev packages took the place of SVG export.",
+        "两次安装都有 19 个包。比较锁文件，看看哪两个开发依赖替换了原先的 SVG 导出功能。",
+      );
+    if (studio.some((name) => pins.has(name)))
+      return t(
+        "A protected exporter still needs the eight shared packages. Every plan keeps them.",
+        "受保护的导出工具仍需使用 8 个共享依赖，所以每个推荐方案都会保留它们。",
+      );
+    const selected = studio.filter((name) => cuts.has(name));
+    if (selected.length === 2)
+      return t(
+        "Removing PDF or PNG export alone saves one package. Untick either to see why eight others stay.",
+        "单独移除 PDF 或 PNG 导出工具，只能少装 1 个包。取消勾选其中一个，看看 8 个共享依赖为什么还在。",
+      );
+    if (selected.length) {
+      const remaining = selected[0] === studio[0] ? "PNG" : "PDF";
+      return t(
+        remaining +
+          " export still needs eight drawing packages. Select it too to remove nine more locations.",
+        remaining + " 导出工具仍需要 8 个绘图依赖。再选中它，就能多减少 9 个安装位置。",
+      );
+    }
+    return t(
+      "Try picking the PDF and PNG exporters together. Eight locations disappear only when both are selected.",
+      "试试同时勾选 PDF 和 PNG 导出工具。只有两项都选中，才会少装那 8 个共享依赖。",
+    );
+  }
+  function heading() {
+    const rules = view.rules;
+    hide("tryExamples", !demo);
+    set(
+      "sourceLabel",
+      demo
+        ? data.swap
+          ? t("Studio update · Sample", "工作室更新 · 示例")
+          : t("Print studio · Sample", "印刷工作室 · 示例")
+        : t("Your lockfile", "本地锁文件"),
+    );
+    set(
+      "scope",
+      [
+        projectName(rules.project),
+        rules.includeDev ? t("Dev included", "含开发依赖") : t("Dev excluded", "不含开发依赖"),
+        ...(rules.omitOptional ? [t("Optional excluded", "排除可选依赖")] : []),
+        ...(rules.ignorePeers ? [t("Peers ignored", "忽略同级依赖")] : []),
+        platform(rules.target),
+      ].join("  ·  "),
+    );
+    hide("sample", demo);
+    hide("difference", !delta);
+    if (delta) {
+      const d = delta.counts;
+      set("deltaTitle", t("Compare lockfiles", "比较两份锁文件"));
+      set("deltaValue", number(d.before) + " → " + number(d.after) + t(" in scope", " 个可达位置"));
+    } else {
+      set("deltaTitle", "");
+      set("deltaValue", "");
+    }
+    const msg = R.noteLabels(t);
+    set(
+      "notes",
+      Object.keys(msg)
+        .filter((k) => view.notes[k])
+        .map((k) => msg[k] + " " + number(view.notes[k]))
+        .join(" · "),
+    );
+    const missing = view.totals.count - view.totals.measured;
+    let sizeInfo = t(
+      "For file sizes, attach a measurement made with the OmitMap CLI. See Guide.",
+      "如需按文件大小统计，请附上 OmitMap 命令行工具生成的测量文件。详见使用说明。",
+    );
+    if (view.measured) {
+      sizeInfo = fullSize()
+        ? t(
+            "Size totals use regular file lengths. Shared locations count once.",
+            "文件大小按常规文件长度求和，共享位置只计一次。",
+          )
+        : t(
+            number(missing) + " locations have unknown sizes. Size ranking is unavailable.",
+            number(missing) + " 个位置的大小未知，暂时无法按大小排名。",
+          );
+    }
+    set("measureNote", sizeInfo);
+    get("byBytes").disabled = !fullSize();
+    get("byBytes").title = fullSize() ? "" : sizeInfo;
+    get("byBytes").setAttribute("aria-describedby", "measureNote");
+  }
+
+  function lockIcon(locked) {
+    const icon = svg("svg", {
+      "aria-hidden": "true",
+      width: 18,
+      height: 18,
+      viewBox: "0 0 22 22",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 1.7,
+      "stroke-linecap": "round",
+    });
+    icon.append(
+      svg("rect", { x: 4, y: 9, width: 14, height: 11, rx: 3 }),
+      svg("path", { d: locked ? "M7 9V6a4 4 0 1 1 8 0v3 M11 13v3" : "M7 9V6a4 4 0 0 1 7.9-.8 M11 13v3" }),
+    );
+    return icon;
+  }
+
+  function switchPick(name) {
+    if (pins.has(name)) return;
+    if (cuts.has(name)) cuts.delete(name);
+    else cuts.add(name);
+    update();
+  }
+  function switchPin(name) {
+    if (pins.has(name)) pins.delete(name);
+    else {
+      cuts.delete(name);
+      pins.add(name);
+    }
+    update(true);
+  }
+  function replaceList(list, children) {
+    const current = document.activeElement;
+    const key = list.contains(current) ? current.dataset.focus : null;
+    const top = list.scrollTop;
+    list.replaceChildren(...children);
+    if (key !== undefined && key !== null) {
+      const next = [...list.querySelectorAll("[data-focus]")].find(
+        (el) => el.dataset.focus === key && !el.disabled,
+      );
+      next?.focus({ preventScroll: true });
+    }
+    list.scrollTop = top;
+  }
+
+  function roots() {
+    const query = get("rootSearch").value.trim().toLowerCase();
+    const matches = view.roots.filter((r) => r.name.toLowerCase().includes(query));
+    const rows = matches.slice(0, rootsLimit).map((item) => {
+      const name = item.name,
+        chosen = cuts.has(name),
+        kept = pins.has(name);
+      const row = node("div", "rootLine gridLine" + (kept ? " pinned" : chosen ? " chosen" : ""));
+      const label = node("label");
+      const check = node("input");
+      check.type = "checkbox";
+      check.checked = chosen;
+      check.disabled = kept;
+      check.dataset.focus = "drop:" + name;
+      const hint =
+        kindLabel(item.kind) +
+        " · " +
+        t("Reach ", "可达 ") +
+        number(item.total.count) +
+        " · " +
+        t("Alone ", "单独减少 ") +
+        number(item.exclusive.count);
+      check.setAttribute("aria-label", t("Leave out ", "模拟移除 ") + name + " · " + hint);
+      check.addEventListener("change", () => switchPick(name));
+      label.title = hint;
+      label.append(check, node("span", "", name));
+      const pin = button("pin", "", () => switchPin(name));
+      press(pin, kept);
+      pin.dataset.focus = "keep:" + name;
+      pin.title = (kept ? t("Unlock ", "解除保护 ") : t("Keep ", "保护 ")) + name;
+      pin.setAttribute("aria-label", t("Keep ", "保护 ") + name);
+      pin.append(lockIcon(kept));
+      row.append(
+        label,
+        node("span", "reach", number(item.total.count)),
+        node("span", "exclusive", number(item.exclusive.count)),
+        pin,
+      );
+      return row;
+    });
+    replaceList(get("rootList"), rows);
+    hide("rootSearchBox", view.roots.length <= 8);
+    hide("showMoreRoots", matches.length <= rootsLimit);
+    hide("emptyRoots", matches.length > 0);
+    set(
+      "emptyRoots",
+      view.roots.length
+        ? t("No matching direct requests.", "没有符合条件的直接依赖。")
+        : t(
+            "No active requests here. Change scope to include dev dependencies or choose another project.",
+            "当前范围没有直接依赖。可修改范围以包含开发依赖或选择其他项目。",
+          ),
+    );
+    get("reset").disabled = !cuts.size;
+  }
+
+  function overview() {
+    const size = metric === "bytes",
+      totals = impact.totals;
+    press(get("byCount"), !size);
+    press(get("byBytes"), size);
+    set("gone", points(totals.gone));
+    set(
+      "goneLabel",
+      size
+        ? t(
+            "across " + number(totals.gone.count) + " locations",
+            "涉及 " + number(totals.gone.count) + " 个位置",
+          )
+        : t(totals.gone.count === 1 ? "location would leave" : "locations would leave", "个位置将不再可达"),
+    );
+    get("gone").title = size ? number(totals.gone.bytes) + " B" : "";
+    get("transition").replaceChildren(points(view.totals), node("span", "", "→"), points(totals.remaining));
+    const chart = svg("svg", { viewBox: "0 0 1200 36", preserveAspectRatio: "none" });
+    const discrete = !size && view.totals.count <= 80;
+    const width = view.totals[metric];
+    let offset = 0;
+    for (const [key, color, label] of [
+      ["solo", "#8cebd2", "solo"],
+      ["joint", "#ffc974", "joint"],
+      ["remaining", "#5d658e", "remain"],
+    ]) {
+      set(label, points(totals[key]));
+      get(label).title = size ? number(totals[key].bytes) + " B" : "";
+      const total = totals[key][metric];
+      if (!total) continue;
+      const count = discrete ? total : 1;
+      const step = (1200 * total) / width / count;
+      const gap = discrete ? Math.min(5, step * 0.14) : 0;
+      for (let n = 0; n < count; n++) {
+        chart.append(
+          svg("rect", {
+            x: offset + gap / 2,
+            y: 0,
+            width: step - gap,
+            height: 36,
+            rx: discrete ? 4 : 0,
+            fill: color,
+          }),
+        );
+        offset += step;
+      }
+    }
+    get("strip").replaceChildren(chart);
+  }
+
+  // Show one example across edits, so removing a second request visibly
+  // changes the fate of the same location. The trace lists every owner.
+  function representative() {
+    const find = (kind) => view.records.find((row) => groupFor(row) === kind);
+    return (
+      find("joint") ||
+      find("held") ||
+      view.records.find((row) => row.ids.length === 2) ||
+      find("solo") ||
+      view.records[0]
+    );
+  }
+  function sampleRoute() {
+    const row = view.lookup.get(locationId) || representative();
+    const area = get("routes");
+    if (!row) {
+      set("routeTitle", t("No reachable locations", "没有可达位置"));
+      area.replaceChildren();
+      set("note", "");
+      hide("note", true);
+      hide("investigate", true);
+      return;
+    }
+    const id = row.node.path;
+    const names = P.namesOf(view, row.ids);
+    const kept = names.filter((name) => !cuts.has(name));
+    const gone = !kept.length;
+    const shown = names.slice(0, 2);
+    // Prefer a mixed witness if some requests have already been cut.
+    if (!gone && kept.length < names.length && names.length > 2) {
+      shown[0] = names.find((name) => cuts.has(name));
+      shown[1] = kept[0];
+    }
+    const label = shorten(row.node.name, 44);
+    set(
+      "routeTitle",
+      gone
+        ? t("Why " + label + " leaves", label + " 为什么会移除")
+        : t("Why " + label + " stays", label + " 为什么会保留"),
+    );
+    get("routeTitle").title = id;
+    hide("investigate", false);
+    get("investigate").onclick = () => inspectOne(id);
+    const flow = node("div", "flow"),
+      from = node("div", "from");
+    const paths = svg("svg", {
+      viewBox: "0 0 100 100",
+      preserveAspectRatio: "none",
+      "aria-hidden": "true",
+    });
+    shown.forEach((name, i) => {
+      const out = cuts.has(name);
+      const control = button("pathBox", "", () => switchPick(name));
+      const marker = node("span", "marker " + (out ? "drop" : "keep"), out ? "×" : "✓");
+      marker.setAttribute("aria-hidden", "true");
+      control.append(node("span", "", shorten(name, 42)), marker);
+      control.title = pins.has(name) ? t("Protected", "已保护") : name;
+      control.dataset.focus = "flow:" + name;
+      control.disabled = pins.has(name);
+      press(control, out);
+      const suffix = shorten(name, 42) === name ? "" : " " + name;
+      control.append(node("span", "sr", t(" · Leave out", " · 模拟移除") + suffix));
+      from.append(control);
+      const y = shown.length === 1 ? 50 : i ? 77 : 23;
+      paths.append(
+        svg("path", {
+          d: "M0 " + y + " C53 " + y + " 47 50 100 50",
+          stroke: out ? "#ffc974" : "#8cebd2",
+          "stroke-dasharray": out ? "5 4" : "none",
+        }),
+      );
+    });
+    const target = node("div", "pathBox to" + (gone ? " lost" : ""));
+    target.title = id;
+    target.append(
+      node("strong", "", label),
+      node(
+        "span",
+        "",
+        t(
+          number(kept.length) + " of " + number(names.length) + " still reach it",
+          number(names.length) + " 个引入者中剩 " + number(kept.length) + " 个",
+        ),
+      ),
+    );
+    flow.append(from, paths, target);
+    replaceList(area, [flow]);
+    const extra = names.length - 2;
+    const indirect = shown.some((name) => view.byName.get(name).to !== row.node.id);
+    const note = [];
+    if (extra > 0)
+      note.push(
+        t(number(extra) + " more in the trace.", "另有 " + number(extra) + " 个引入者，详见路径。"),
+      );
+    if (indirect) note.push(t("Lines include indirect paths.", "连线包含间接引入路径。"));
+    set("note", note.join(" "));
+    hide("note", !note.length);
+  }
+
+  function choices() {
+    const result = [];
+    for (const row of plan.rows) {
+      const many = row.names.length;
+      const act = button("choice", "", () => {
+        cuts = new Set(row.names);
+        impact = P.evaluate(view, [...cuts], [...pins]);
+        const example = representative();
+        if (example) resetList(example.node.path);
+        get("rootSearch").value = "";
+        rootsLimit = 50;
+        update();
+        const first = get("rootList").querySelector(".chosen");
+        if (first) first.scrollIntoView({ block: "nearest" });
+        focus("directTitle");
+      });
+      act.dataset.focus = "best:" + many;
+      press(act, cutsMatch(row.names));
+      const title = node("span", "row");
+      const value = metric === "count" ? number(row.count) : bytes(row.score);
+      title.append(
+        node("span", "", t("Pick " + many, "选 " + many + " 项")),
+        node("strong", "", t("Save ", "减少 ") + value),
+      );
+      const keys = node("span", "keys");
+      row.names.forEach((name, index) => keys.append(node("span", "", (index ? "+ " : "") + name)));
+      act.append(title, keys);
+      result.push(act);
+    }
+    replaceList(get("choices"), result);
+    const units = metric === "count" ? t("locations", "位置数") : t("measured file size", "实测文件大小");
+    set(
+      "rankNote",
+      plan.rows.length
+        ? t(
+            "Each plan saves the most " + units + " for that many picks. Select one to try it.",
+            "按" + units + "分别计算。选择一组即可查看移除效果。",
+          )
+        : t("No unprotected requests in this scope.", "当前范围没有未受保护的依赖。"),
+    );
+    hide("choices", !result.length);
+    hide("unlockAll", !pins.size);
+    hide("rankWarning", !plan.capped);
+    set(
+      "rankWarning",
+      plan.capped
+        ? t(
+            "Larger plans exceeded the work limit. All plans shown are exact. Lock essential requests to narrow the search.",
+            "更大的组合超出计算上限，已列出的都是精确解。可保护必须保留的项来缩小搜索范围。",
+          )
+        : "",
+    );
+  }
+
+  function comparison() {
+    const active = !!delta && compareOpen;
+    hide("versions", !active);
+    get("difference").setAttribute("aria-expanded", String(active));
+    get("difference").setAttribute("aria-controls", "versions");
+    get("deltaStats").replaceChildren();
+    set("deltaDetail", "");
+    if (!active) return;
+    const info = delta.counts;
+    const pair = (before, after) => number(before) + " → " + number(after);
+    for (const [label, value] of [
+      [t("All locked locations", "锁定位置总数"), pair(info.lockedBefore, info.lockedAfter)],
+      [t("In this scope", "当前范围可达"), pair(info.before, info.after)],
+      [t("Arrivals", "新进入范围"), number(info.entered)],
+      [t("Departures", "离开范围"), number(info.left)],
+    ]) {
+      const unit = node("div");
+      unit.append(node("span", "small", label), node("strong", "", value));
+      get("deltaStats").append(unit);
+    }
+    const lines = [];
+    if (demo && data.swap && info.before === 19 && info.after === 19)
+      lines.push(
+        t(
+          "SVG export moved into development. The preview tool and its window helper moved out. Growth is zero, with two new arrivals to review.",
+          "SVG 导出模块移到了开发范围，预览工具和它用的窗口模块转入常规依赖。净增长为零，仍有两个新进入的位置值得检查。",
+        ),
+      );
+    else if (!view.rules.includeDev) {
+      lines.push(
+        t(
+          "Of " +
+            number(info.entered) +
+            " arrivals, " +
+            number(info.promoted) +
+            " have a matching release at the same path previously reachable only with dev dependencies.",
+          number(info.entered) +
+            " 个新进入的位置中，有 " +
+            number(info.promoted) +
+            " 个原先只有包含开发依赖时才能到达，位置和版本记录都没变。",
+        ),
+      );
+    }
+    if (info.retained && !info.changed)
+      lines.push(
+        t(
+          "The " +
+            number(info.retained) +
+            " retained locations have matching releases. Direct owners changed for " +
+            number(info.redirected) +
+            ".",
+          "保留的 " +
+            number(info.retained) +
+            " 个位置均与旧版记录匹配，其中 " +
+            number(info.redirected) +
+            " 个更换了直接引入者。",
+        ),
+      );
+    else if (info.retained)
+      lines.push(
+        t(
+          "Of " +
+            number(info.retained) +
+            " retained locations, " +
+            number(info.changed) +
+            " changed release or could not be matched and " +
+            number(info.redirected) +
+            " switched direct owners.",
+          number(info.retained) +
+            " 个一直可达的位置中，有 " +
+            number(info.changed) +
+            " 个版本或来源变化或无法匹配，另有 " +
+            number(info.redirected) +
+            " 个更换了直接引入者。",
+        ),
+      );
+    set("deltaDetail", lines.join(zh ? "" : " "));
+    hide("promotions", view.rules.includeDev);
+    for (const [id, prop] of [
+      ["promotions", "promoted"],
+      ["entered", "entered"],
+      ["departed", "left"],
+    ]) {
+      get(id).disabled = !info[prop];
+    }
+  }
+
+  const diffFilters = ["promoted", "entered", "changed", "redirected", "left"];
+  function filters() {
+    const ids = ["", "gone", "solo", "joint", "held", "other"];
+    if (delta) ids.push(...diffFilters.filter((id) => id !== "promoted" || !view.rules.includeDev));
+    get("filter").replaceChildren(...ids.map((id) => option(id, impactLabel(id))));
+    get("filter").value = filter;
+  }
+
+  function matches(row) {
+    if (!filter || filter === "left") return true;
+    const kind = groupFor(row),
+      status = delta?.status.get(row.node.path);
+    return (
+      filter === kind ||
+      filter === status ||
+      (filter === "gone" && isGone(kind)) ||
+      (filter === "entered" && status === "promoted")
+    );
+  }
+
+  function pathBox(state, row, title, chosen) {
+    const card = node("div", "route");
+    const heading = node("h4", "", title);
+    card.append(heading);
+    const names = P.namesOf(state, row.ids);
+    let source = names.includes(chosen) ? chosen : names[0];
+    const chain = node("ol", "chain");
+    let route = [],
+      start = 0;
+    const limit = 24;
+    const prev = button("link", t("Previous steps", "上一步骤"), () => {
+      start = Math.max(start - limit, 0);
+      draw();
+    });
+    const next = button("link", t("Next steps", "后续步骤"), () => {
+      start += limit;
+      draw();
+    });
+    const part = node("span", "small"),
+      pages = node("div", "row");
+    const draw = () => {
+      chain.replaceChildren();
+      chain.start = start + 1;
+      route.slice(start, start + limit).forEach((hop) => {
+        const li = node("li");
+        const kind = kindLabel(hop.kind) + (hop.link ? t(" link", "链接") : "");
+        li.append(node("span", "edgeType", kind + "  "), node("b", "", packageName(hop)));
+        if (hop.published && hop.name !== hop.published) {
+          li.append(node("small", "", "  → " + hop.published));
+        }
+        li.append(node("span", "small", hop.path || projectName("")));
+        chain.append(li);
+      });
+      pages.hidden = route.length <= limit;
+      prev.disabled = start === 0;
+      next.disabled = start + limit >= route.length;
+      part.textContent =
+        number(start + 1) +
+        "–" +
+        number(Math.min(start + limit, route.length)) +
+        " / " +
+        number(route.length);
+    };
+    const go = () => {
+      start = 0;
+      route = G.trace(state, row.node.path, source);
+      draw();
+    };
+    if (state !== view && names.length > 1) {
+      const pick = node("select");
+      pick.setAttribute("aria-label", t("Earlier direct owner", "旧版直接引入者"));
+      pick.append(...names.map((name) => option(name, name)));
+      pick.value = source;
+      pick.addEventListener("change", () => {
+        source = pick.value;
+        go();
+      });
+      card.append(pick);
+    }
+    pages.append(prev, part, next);
+    card.append(chain, pages);
+    go();
+    return card;
+  }
+
+  function witness(row) {
+    const earlier = filter === "left";
+    const current = earlier ? delta.before : view;
+    const select = get("selectOwners"),
+      owners = get("owners"),
+      paths = get("paths");
+    owners.replaceChildren();
+    paths.replaceChildren();
+    select.onclick = null;
+    select.hidden = earlier || !row;
+    select.disabled = false;
+    select.title = "";
+    if (!row) {
+      set("locationTitle", t("No matches", "没有符合条件的位置"));
+      set("locationPath", "");
+      set("verdict", t("Change the filter or search term.", "请调整筛选条件或搜索词。"));
+      return;
+    }
+    const names = P.namesOf(current, row.ids);
+    if (!names.includes(owner)) owner = names[0];
+    const pkg = row.node,
+      key = pkg.path;
+    const status = earlier ? "left" : delta?.status.get(key);
+    const caption = earlier ? impactLabel("left") : badgeLabel(groupFor(row));
+    const extra = [];
+    if (!earlier && view.measured)
+      extra.push(row.measured ? number(row.bytes) + " B" : t("Size unknown", "大小未知"));
+    if (status && status !== "left" && status !== "same") extra.push(badgeLabel(status));
+    set("locationTitle", packageName(pkg));
+    set("locationPath", key);
+    const left = names.filter((name) => !cuts.has(name));
+    const details = earlier
+      ? t(number(names.length) + " earlier direct owners", number(names.length) + " 个旧版直接引入者")
+      : t(
+          number(left.length) + " of " + number(names.length) + " direct owners remain",
+          number(names.length) + " 个直接引入者中，剩余 " + number(left.length) + " 个",
+        );
+    set("verdict", [caption, details, ...extra].join(" · "));
+    const drawPaths = () => {
+      const previous = status === "promoted" ? delta.priorAll : delta?.before;
+      const old = previous?.lookup.get(key);
+      paths.replaceChildren(
+        pathBox(
+          current,
+          row,
+          earlier
+            ? t("Before", "旧版路径")
+            : delta
+              ? t("Current path", "当前路径")
+              : t("One shortest path", "一条最短路径"),
+          owner,
+        ),
+      );
+      if (!earlier && old) {
+        paths.append(
+          pathBox(
+            previous,
+            old,
+            status === "promoted"
+              ? t("Before · dev included", "旧版路径 · 包含开发依赖")
+              : t("Before", "旧版路径"),
+            owner,
+          ),
+        );
+      }
+    };
+    if (!earlier) {
+      const blocked = names.some((name) => pins.has(name));
+      select.disabled = blocked;
+      if (blocked) {
+        select.title = t("Unlock protected owners first.", "请先解除对引入者的保护。");
+        set("selectOwners", t("Protected owner", "有受保护的引入者"));
+      } else {
+        set("selectOwners", t("Select all owners", "选中全部引入者"));
+      }
+      select.onclick = () => {
+        if (!blocked) {
+          cuts = new Set(names);
+          resetList(key);
+          update();
+          focus("summaryTitle");
+        }
+      };
+      for (const name of names) {
+        const btn = button("owner", name, () => {
+          owner = name;
+          for (const el of owners.children) press(el, el === btn);
+          drawPaths();
+        });
+        btn.dataset.focus = "source:" + name;
+        press(btn, name === owner);
+        owners.append(btn);
+      }
+    }
+    drawPaths();
+  }
+
+  function list(ensure = false) {
+    const query = get("search").value.trim().toLowerCase();
+    const all = filter === "left" ? delta.left : view.records;
+    const rows = all.filter(
+      (row) =>
+        matches(row) &&
+        (!query ||
+          row.node.path.toLowerCase().includes(query) ||
+          packageName(row.node).toLowerCase().includes(query) ||
+          row.node.published?.toLowerCase().includes(query)),
+    );
+    let index = rows.findIndex((row) => row.node.path === locationId);
+    if (index < 0) {
+      index = 0;
+      locationId = rows[0]?.node.path || "";
+      owner = "";
+    }
+    // Bring the chosen row into the first page on a jump from the chart.
+    // Do not build thousands of off-screen controls for a late selection.
+    const visibleRows = rows.slice(0, pageLimit);
+    if (index >= pageLimit) {
+      visibleRows.pop();
+      visibleRows.unshift(rows[index]);
+    }
+    const items = visibleRows.map((row) => {
+      const li = node("li"),
+        path = row.node.path;
+      const kind = diffFilters.includes(filter)
+        ? filter === "left"
+          ? "left"
+          : delta.status.get(path)
+        : groupFor(row);
+      const pick = button("pick", "", () => {
+        locationId = path;
+        owner = "";
+        for (const item of get("items").querySelectorAll(".pick")) item.removeAttribute("aria-current");
+        pick.setAttribute("aria-current", "true");
+        witness(row);
+        sampleRoute();
+        if (window.matchMedia("(max-width:849px)").matches) focus("locationTitle");
+      });
+      pick.title = path;
+      pick.dataset.focus = "item:" + path;
+      if (path === locationId) pick.setAttribute("aria-current", "true");
+      pick.append(
+        node("span", "mono", packageName(row.node)),
+        node("span", "badge " + kind, badgeLabel(kind)),
+      );
+      pick.append(node("span", "sr", " · " + path));
+      li.append(pick);
+      return li;
+    });
+    replaceList(get("items"), items);
+    const active = get("items").querySelector('[aria-current="true"]');
+    if (ensure && active) {
+      const parent = get("items");
+      const top = active.getBoundingClientRect().top - parent.getBoundingClientRect().top;
+      if (top < 0 || top + active.offsetHeight > parent.clientHeight) parent.scrollTop += top - 6;
+    }
+    hide("showMore", visibleRows.length >= rows.length);
+    set(
+      "matchCount",
+      t(
+        "Showing " + number(items.length) + " of " + number(rows.length) + " matches",
+        "显示 " + number(items.length) + " 项，共 " + number(rows.length) + " 个匹配",
+      ),
+    );
+    witness(rows[index]);
+  }
+
+  function resetList(key = "", kind = "") {
+    filter = kind;
+    get("search").value = "";
+    get("filter").value = kind;
+    locationId = key;
+    owner = "";
+    pageLimit = 50;
+    get("items").scrollTop = 0;
+  }
+
+  function inspectOne(path, choice = "") {
+    resetList(path, choice);
+    list(true);
+    sampleRoute();
+    focus("inspectTitle");
+  }
+  function update(replan = false, ensure = false) {
+    if (replan) plan = P.frontier(view, { keep: [...pins], metric });
+    impact = P.evaluate(view, [...cuts], [...pins]);
+    set("lead", prompt());
+    roots();
+    overview();
+    choices();
+    list(ensure);
+    sampleRoute();
+    set(
+      "announcements",
+      t(
+        number(cuts.size) + " selected, " + number(pins.size) + " protected.",
+        "已选择 " + number(cuts.size) + " 项，已保护 " + number(pins.size) + " 项。",
+      ),
+    );
+  }
+
+  function loadData(next, rules, isSample, showDelta = false) {
+    // Parse, resolve and plan before replacing the last good session. A
+    // missing peer in a baseline must leave all previous picks intact.
+    const state = G.view(next.graph, rules, next.sizes);
+    const diff = P.changes(state, next.before);
+    const best = P.frontier(state);
+    const chosen = isSample && studio.every((name) => state.byName.has(name)) ? studio : [];
+    const result = P.evaluate(state, chosen);
+    data = next;
+    view = state;
+    delta = diff;
+    plan = best;
+    impact = result;
+    demo = isSample;
+    compareOpen = !!diff && showDelta;
+    metric = "count";
+    pins = new Set();
+    cuts = new Set(chosen);
+    rootsLimit = 50;
+    get("rootSearch").value = "";
+    get("rootList").scrollTop = 0;
+    get("project").replaceChildren();
+    get("target").replaceChildren();
+    set("scopeStatus", "");
+    set("uploadStatus", "");
+    get("files").reset();
+    set("globalError", "");
+    hide("globalError", true);
+    const start =
+      isSample && state.lookup.has("node_modules/draw-kit")
+        ? "node_modules/draw-kit"
+        : representative()?.node.path || "";
+    if (isSample && next.swap && showDelta) resetList("node_modules/test-view", "entered");
+    else resetList(start);
+    filters();
+    heading();
+    comparison();
+    hide("workspace", false);
+    update(false, true);
+  }
+
+  function sampleData(showDelta = false, swap = false) {
+    loadData(
+      {
+        graph: G.parse(swap ? sample.swap : sample.after),
+        before: G.parse(swap ? sample.after : sample.before),
+        sizes: swap ? null : JSON.parse(sample.sizes).values,
+        swap,
+      },
+      {},
+      true,
+      showDelta,
+    );
+  }
+  function showSettings() {
+    const rules = view.rules;
+    const common = data.graph.projects.filter(
+      (project) => !data.before || ["root", "local"].includes(data.before.byPath.get(project.path)?.kind),
+    );
+    get("project").replaceChildren(
+      ...common.map((project) => option(project.path, projectName(project.path))),
+    );
+    get("project").value = rules.project;
+    get("target").replaceChildren(...G.TARGETS.map((id) => option(id, platform(id))));
+    get("target").value = rules.target;
+    get("dev").checked = rules.includeDev;
+    get("opt").checked = rules.omitOptional;
+    get("peer").checked = rules.ignorePeers;
+    set("scopeStatus", "");
+    get("preferences").showModal();
+  }
+  get("scopeForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const rules = {
+      project: get("project").value,
+      target: get("target").value,
+      includeDev: get("dev").checked,
+      omitOptional: get("opt").checked,
+      ignorePeers: get("peer").checked,
+    };
+    try {
+      loadData(data, rules, demo);
+      get("preferences").close();
+      focus("headline");
+    } catch (err) {
+      set("scopeStatus", errorText(err));
+    }
+  });
+
+  function cancelFileRead() {
+    ++fileJob;
+    get("run").disabled = false;
+    set("uploadStatus", "");
+  }
+  async function read(file, max) {
+    if (!file || file.size > max)
+      G.fail("file", "Check the selected file and its size.", "请检查选择的文件和文件大小。");
+    try {
+      const content = await file.arrayBuffer();
+      return new TextDecoder("utf-8", { fatal: true }).decode(content);
+    } catch {
+      G.fail("utf8", "The file could not be read as UTF-8.", "无法以 UTF-8 读取文件。");
+    }
+  }
+  const file = (id) => get(id).files[0];
+  get("files").addEventListener("change", cancelFileRead);
+  get("upload").addEventListener("cancel", cancelFileRead);
+  get("upload").addEventListener("close", () => {
+    if (!get("upload").open) {
+      cancelFileRead();
+      get("files").reset();
+    }
+  });
+  get("files").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const job = ++fileJob;
+    const current = file("currentFile"),
+      prior = file("beforeFile"),
+      sizes = file("sizeFile");
+    const ignorePeers = get("skipPeers").checked;
+    get("run").disabled = true;
+    set("uploadStatus", t("Reading locally…", "正在本地读取…"));
+    try {
+      const raw = await read(current, G.LIMIT);
+      if (job !== fileJob) return;
+      const graph = G.parse(raw);
+      const old = prior ? await read(prior, G.LIMIT) : null;
+      if (job !== fileJob) return;
+      const before = prior ? G.parse(old) : null;
+      const values = sizes ? await S.decode(await read(sizes, S.LIMIT), raw, graph) : null;
+      if (job !== fileJob || !get("upload").open) return;
+      loadData({ graph, before, sizes: values }, { ignorePeers }, false);
+      get("upload").close();
+      focus("headline");
+    } catch (err) {
+      if (job === fileJob) set("uploadStatus", errorText(err));
+    } finally {
+      if (job === fileJob) get("run").disabled = false;
+    }
+  });
+
+  function download(markdown) {
+    const summary = R.summary(view, plan, impact, delta);
+    const content = markdown ? R.markdown(summary, zh) : JSON.stringify(summary, null, 2) + "\n";
+    const url = URL.createObjectURL(
+      new Blob([content], {
+        type: markdown ? "text/markdown;charset=utf-8" : "application/json",
+      }),
+    );
+    const anchor = node("a");
+    anchor.href = url;
+    anchor.download = markdown ? "omitmap-summary.md" : "omitmap-counts.json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  for (const dismiss of document.querySelectorAll(".dismiss")) {
+    dismiss.addEventListener("click", () => {
+      const dialog = dismiss.closest("dialog");
+      if (dialog.id === "upload") cancelFileRead();
+      dialog.close();
+    });
+  }
+  on("guide", () => get("instructions").showModal());
+  function changeExample(swap) {
+    if (!demo) return;
+    get("instructions").close();
+    sampleData(swap, swap);
+    focus(swap ? "compareTitle" : "headline");
+  }
+  on("firstExample", () => changeExample(false));
+  on("swapExample", () => changeExample(true));
+  on("settings", showSettings);
+  on("open", () => {
+    cancelFileRead();
+    get("files").reset();
+    get("upload").showModal();
+  });
+  on("sample", () => {
+    cancelFileRead();
+    sampleData();
+    focus("headline");
+  });
+  on("lang", () => {
+    zh = !zh;
+    language();
+    filters();
+    heading();
+    comparison();
+    update();
+  });
+  on("reset", () => {
+    cuts.clear();
+    update();
+    get("directTitle").focus({ preventScroll: true });
+  });
+  on("unlockAll", () => {
+    pins.clear();
+    update(true);
+    get("bestTitle").focus({ preventScroll: true });
+  });
+  on("byCount", () => {
+    metric = "count";
+    update(true);
+  });
+  on("byBytes", () => {
+    if (fullSize()) {
+      metric = "bytes";
+      update(true);
+    }
+  });
+  on("difference", () => {
+    compareOpen = true;
+    comparison();
+    focus("compareTitle");
+  });
+  on("closeDelta", () => {
+    compareOpen = false;
+    comparison();
+    focus("difference");
+  });
+  for (const [id, kind] of [
+    ["promotions", "promoted"],
+    ["entered", "entered"],
+    ["departed", "left"],
+  ]) {
+    on(id, () => inspectOne("", kind));
+  }
+  get("rootSearch").addEventListener("input", () => {
+    rootsLimit = 50;
+    get("rootList").scrollTop = 0;
+    roots();
+  });
+  on("showMoreRoots", () => {
+    const pos = rootsLimit;
+    rootsLimit += 50;
+    roots();
+    get("rootList").children[pos]?.querySelector("input:enabled,button").focus();
+  });
+  function changeList() {
+    filter = get("filter").value;
+    get("items").scrollTop = 0;
+    pageLimit = 50;
+    locationId = "";
+    owner = "";
+    list();
+    sampleRoute();
+  }
+  get("search").addEventListener("input", changeList);
+  get("filter").addEventListener("change", changeList);
+  on("showMore", () => {
+    const pos = pageLimit;
+    pageLimit += 50;
+    list();
+    get("items").children[pos]?.querySelector(".pick").focus();
+  });
+  on("toPlan", () => focus("directTitle"));
+  on("backList", () => focus("search"));
+  on("json", () => download(false));
+  on("md", () => download(true));
+
+  try {
+    const swap = ["#swap", "#swap-zh"].includes(location.hash);
+    const compare = swap || ["#promotions", "#promotions-zh"].includes(location.hash);
+    language();
+    sampleData(compare, swap);
+    if (compare) requestAnimationFrame(() => focus("compareTitle"));
+  } catch (err) {
+    hide("workspace", true);
+    hide("globalError", false);
+    set("globalError", errorText(err));
+  }
+})();
+</script>
+</body>
+</html>

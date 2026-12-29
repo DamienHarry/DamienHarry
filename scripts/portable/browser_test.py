@@ -219,6 +219,16 @@ def main():
                 tool.locator("#applyShift").click()
                 tool.locator("#jumpLast").click()
                 assert tool.locator("#segmentNum").inner_text()=="#24 / 24"
+            if name=="omitmap":
+                assert tool.locator("#gone").inner_text()=="10"
+                assert tool.locator("#joint").inner_text()=="8"
+                tool.locator(".from button").first.click()
+                assert tool.locator("#gone").inner_text()=="1"
+                assert tool.locator(".pathBox.to.lost").count()==0
+                tool.locator("#guide").click()
+                tool.locator("#swapExample").click()
+                assert tool.locator("#deltaStats strong").all_inner_texts()==["21 → 21","19 → 19","2","2"]
+                assert tool.locator(".pick").count()==2
             if name=="buildslip":
                 assert tool.locator("#track i.passed").count()==4
                 assert tool.locator("#track i.over").count()==2
@@ -230,6 +240,11 @@ def main():
                 assert tool.locator(".pcNum").all_inner_texts()==["+10","+13"]
                 tool.locator("#pcBack").click()
                 assert tool.locator("#track i.over").count()==1
+                tool.locator("#tryNpm").click()
+                assert tool.locator("#input-npm").input_value()=="0"
+                assert tool.locator(".npmTrack .arriving").count()==2
+                tool.locator("#input-npm").fill("2")
+                assert tool.locator("#track i.passed").count()==1
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()

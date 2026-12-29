@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 25 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 26 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下十七款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十八款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -121,6 +121,14 @@
 [打开 Source Shelf](https://damienharry.github.io/DamienHarry/projects/source-shelf-browser/#review-zh) · [下载示例报告](projects/source-shelf-browser/examples/duet-report.json) · [中文用法](https://github.com/DamienHarry/source-shelf-browser/blob/main/README.zh-CN.md)
 
 第一条引语把 15 毫秒标成了 S1。对照两份笔记，S1 记录的是 18 毫秒，S2 第二行才有这句原话。点「多处重复」查看两条指示灯记录。展开「为 Pandoc 或 Zotero 准备参考文献」，预览去掉查询参数和锚点的网址再保存。试用示例不会打开本机笔记。
+
+### 18. 单独移除各少装一个包，为什么一起移除能少装十个？
+
+[试用 OmitMap](https://damienharry.github.io/DamienHarry/demos/omitmap/#studio-zh) · [源码](https://github.com/DamienHarry/omitmap) · [中文指南和命令行](https://github.com/DamienHarry/omitmap/blob/main/README.zh-CN.md)
+
+取消勾选 PDF 或 PNG 导出工具，看看另一项如何保住 8 个共享依赖。再锁住其中一项，观察其他最优组合。点「比较两份锁文件」可以看到，虽然两份文件都锁定了 21 个位置，排除开发依赖后实际安装却从 9 个增加到了 19 个。
+
+再看[总数不变的更新](https://damienharry.github.io/DamienHarry/demos/omitmap/#swap-zh)。前后都是 19 个位置，但有 2 个离开、2 个转入。[用 BuildSlip 检查进入数](https://damienharry.github.io/DamienHarry/demos/buildslip/#npm-zh)，把上限从 0 改为 2，就能看到结果变化。
 
 ## 可以组合使用的项目
 

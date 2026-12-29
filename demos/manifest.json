@@ -19,6 +19,11 @@
     "html_sha256": "32c773805cbb628db390ef3c5ee696a26083222411b596c9c7911ccf0a78c7d8",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   },
+  "omitmap": {
+    "source": "https://github.com/DamienHarry/omitmap",
+    "html_sha256": "714fde14f4797d9d69ae0c9ba329a2bf6b1f6e1078b634c111b4460690a11099",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
+  },
   "maskpair": {
     "source": "https://github.com/DamienHarry/maskpair",
     "html_sha256": "44d0bdb27f7e70d42b16a6dadd523116cfba0ae2267a1ea998aea3c746b7cfd5",
@@ -41,7 +46,7 @@
   },
   "buildslip": {
     "source": "https://github.com/DamienHarry/buildslip",
-    "html_sha256": "d69fff9990e17cd33bd51d9040ad47c039e1f376217ee97eecfc306bbc90886d",
+    "html_sha256": "1618016c93ed0a0244a4a4fc0a46966f02fe45fe5350cc49d054c8ebf38b56a9",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   }
 }
