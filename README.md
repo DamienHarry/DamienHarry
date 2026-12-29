@@ -23,7 +23,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 ## Three things to try in a minute
 
 - **Find a regenerated answer.** [Try a ZIP](https://damienharry.github.io/chat-export-branch-reader/) in [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader). Search for `Lantern Bay`, compare both answers and save the coastal route.
-- **Align subtitles.** [Reset the timing](https://damienharry.github.io/bilingual-subtitle-weaver/) in [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver). Estimate the shift, confirm −450 ms and snap by 80 ms to remove brief flashes.
+- **Align subtitles.** [Try the drift demo](https://damienharry.github.io/bilingual-subtitle-weaver/#drift) in [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver). A fixed shift matches 3 of 48 cue edges. A time scale correction matches all 48.
 - **Review a Jupyter change.** [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Press **R** and export a pull request checklist without the source.
 
 以上八款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。

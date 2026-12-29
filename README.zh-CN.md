@@ -52,7 +52,7 @@
 
 [打开双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/) · [源码与对齐方法](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明)
 
-重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。检查合并后的六个区间，同一句中文字幕会跨越两句英文。
+重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。检查合并后的六个区间，同一句中文字幕会跨越两句英文。还可以[试用漂移示例](https://damienharry.github.io/bilingual-subtitle-weaver/#drift)，对比 3 个和 48 个边界对齐时的双语占比。
 
 ### 8. 怎么交接 Jupyter 审阅进度？
 

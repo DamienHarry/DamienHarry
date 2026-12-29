@@ -107,6 +107,13 @@ def main():
                 tool.locator("#sheetInfo").wait_for()
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
+            if name=="bilingual-subtitle-weaver":
+                tool.locator("#watch").click()
+                tool.locator("#applyShift").wait_for()
+                assert "24/25" in tool.locator("#applyShift").inner_text()
+                tool.locator("#applyShift").click()
+                tool.locator("#jumpLast").click()
+                assert tool.locator("#segmentNum").inner_text()=="#24 / 24"
             if name=="buildslip":
                 assert tool.locator("#track i.passed").count()==4
                 assert tool.locator("#track i.over").count()==2
