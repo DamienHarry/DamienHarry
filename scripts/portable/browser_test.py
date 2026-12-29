@@ -140,6 +140,19 @@ def main():
                 tool.locator("#sheetInfo").wait_for()
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
+            if name=="subtitle-offset-studio":
+                tool.locator("#openCuts").click()
+                tool.locator("#cueRows .cue").first.wait_for(timeout=9000)
+                assert tool.locator("#cueRows .cue").count()==2
+                assert tool.locator("#cutStart").input_value()=="6000"
+                tool.locator("#agreed").check()
+                assert tool.locator("#saveTrack").is_enabled()
+                tool.locator("#late").click()
+                assert tool.locator("#cutStart").input_value()=="8000"
+                assert not tool.locator("#agreed").is_checked()
+                assert tool.locator("#saveTrack").is_disabled()
+                tool.locator("#openShift").click()
+                tool.locator("#studio").wait_for(timeout=9000)
             if name=="bilingual-subtitle-weaver":
                 tool.locator("#watch").click()
                 tool.locator("#applyShift").wait_for()

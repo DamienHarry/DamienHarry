@@ -41,7 +41,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | Compare DeepSeek and Kimi drafts, flag unknown sources and check verbatim quotes against excerpts. |
 | [CloseCast](https://github.com/DamienHarry/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
 | [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
-| [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Retimestamp SubRip captions after a video is cut, reordered or repeated. |
+| [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Follow a camera through an OpenTimelineIO or CSV edit. Audit every trimmed or repeated subtitle. |
 
 ### More research and editor tools
 
@@ -72,7 +72,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Filter study sessions by date, compare subject totals and export notes. [Open journal](https://damienharry.github.io/study-session-ledger/) |
 | [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events. [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
 | [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript. [Try the outline](https://damienharry.github.io/article-heading-map/) |
-| [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | Shift SRT and WebVTT timings and trim cues crossing zero. [Adjust subtitles](https://damienharry.github.io/subtitle-offset-studio/) |
+| [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | [Find a cut](https://damienharry.github.io/subtitle-offset-studio/#cuts) from two subtitle versions, preview the translation or [correct drift](https://damienharry.github.io/subtitle-offset-studio/). |
 | [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV. [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
 
 ### Additional offline tools

@@ -8,7 +8,7 @@
 
 ## 先用示例试一遍
 
-以下十款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十一款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -75,6 +75,14 @@
 [打开 JSON 站点示例](https://damienharry.github.io/json-pointer-diff/#stops) · [源码与指南](https://github.com/DamienHarry/json-pointer-diff)
 
 点「按位置」，会看到 12 处差异。再点「按编号」，只剩 5 步。选中 HILL，它从第 3 站移到了第 1 站，站台和时间也改了。可导出正向、撤销补丁，或只分享不含原始值的统计。
+
+### 11. 删了十秒视频，译文该从哪里改？
+
+[打开剪辑后校时](https://damienharry.github.io/subtitle-offset-studio/#cuts) · [源码与示例](https://github.com/DamienHarry/subtitle-offset-studio)
+
+气球示例中，第 6 秒到第 8 秒都可能是删减起点。比较「最早」和「最晚」，第 3 句会消失或保留，第 5 句可能被裁短。可以播放本地成片核对，再保存 SRT 或 LosslessCut 秒数清单。
+
+有剪辑工程时，[Cutline Conform](https://github.com/DamienHarry/cutline-conform) 可直接读取 OpenTimelineIO 时间线。示例中第 2 句在两个镜头里重复出现，中间给另一台摄像机留出 1.5 秒。
 
 ## 可以组合使用的项目
 

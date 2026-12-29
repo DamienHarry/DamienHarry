@@ -114,8 +114,8 @@
     "project": "https://github.com/DamienHarry/study-session-ledger"
   },
   "subtitle-offset-studio": {
-    "bytes": 14597,
-    "html_sha256": "2deae7290eb2f540805803b6854cf5cd9ff70bf129c596646912a43e9a937139",
+    "bytes": 80986,
+    "html_sha256": "5ceb600164108c665414c0cda7d555af40c83e63d31c5e31bf116674900969d4",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/subtitle-offset-studio"
   },

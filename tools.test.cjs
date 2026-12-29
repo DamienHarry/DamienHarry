@@ -176,7 +176,16 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.ok(recommend(["csv"],"signal").includes("@close-to-close-audit"));
   assert.ok(recommend(["json"],"标签").includes("@cc-switch-inventory"));
   assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
-  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","close-price-lab"]);
+  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","close-price-lab","subtitle-offset-studio"]);
+  assert.deepEqual(recommend(["csv"],"","media","offline"),["subtitle-offset-studio"]);
+  assert.equal(classify("two-cameras.OTIO"),"otio");
+  assert.equal(classify("two-cameras.otioz"),null);
+  assert.equal(ids("OpenTimelineIO")[0],"cutline-conform");
+  assert.equal(ids("剪辑后校时")[0],"subtitle-offset-studio");
+  assert.deepEqual(recommend(["otio"]),["cutline-conform"]);
+  assert.equal(recommend(["srt","otio"])[0],"cutline-conform");
+  assert.equal(recommend(["csv","srt"])[0],"subtitle-offset-studio");
+  assert.equal(recommend(["csv"],"losslesscut")[0],"subtitle-offset-studio");
   assert.deepEqual(recommend(["chat"],"","ai"),["chat-export-branch-reader"]);
   for(const name of ["ChatGPT-Export-2026.ZIP","openai_export.zip","branch-reader-example.zip","Conversations.zip"]){
     assert.equal(classify(name),"chatzip");
