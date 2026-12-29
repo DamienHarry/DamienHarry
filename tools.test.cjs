@@ -121,9 +121,16 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.deepEqual(recommend([classify("库存.XLSX")]),["@rowtrail"]);
   assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail"]);
   assert.equal(classify("report.xlsm"),null);
-  assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
+  assert.deepEqual(recommend(["har"]),["@har-silhouette","llm-stream-inspector"]);
+  assert.deepEqual(recommend([classify("streams.har.json")],"","ai"),["llm-stream-inspector"]);
+  assert.deepEqual(recommend([classify("split.case.json")]),["llm-stream-inspector"]);
+  assert.equal(classify("unknown.case.json"),"json");
+  assert.equal(classify("x.harpack"),null);
+  assert.equal(classify("x.splitcase"),null);
+  assert.deepEqual(ids("HAR SSE"),["llm-stream-inspector"]);
+  assert.deepEqual(ids("分块乱码"),["llm-stream-inspector"]);
   for(const name of ["capture.har.zip","request.HAR.GZ","trace.zip","run-Trace-3.zip","0-trace.network","run.network.gz","two-runs.zip"]){
-    assert.equal(classify(name),"har");
+    assert.equal(classify(name),"harpack");
     assert.deepEqual(recommend([classify(name)]),["@har-silhouette"]);
   }
   for(const name of ["stacktrace.zip","trace.tar.gz","archive.gz","two-runs.zip.bak"])assert.equal(classify(name),null);
@@ -172,7 +179,7 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(ids("ChatGPT ZIP")[0],"chat-export-branch-reader");
   assert.deepEqual(recommend(["har"],"","media"),[]);
   assert.deepEqual(recommend(["unknown","constructor"]),ids(""));
-  assert.deepEqual(ids(".har"),["@har-silhouette"]);
+  assert.deepEqual(ids(".har"),["@har-silhouette","llm-stream-inspector"]);
   assert.throws(()=>prepare(["code","@something","Name","Guide","简介","words","v1.0.0"]));
 });
 test("all file matches stay local and user strings stay out of navigation",()=>{

@@ -20,13 +20,14 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 21 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
-## Three things to try in a minute
+## Four quick experiments
 
 - **Find a regenerated answer.** [Try a ZIP](https://damienharry.github.io/chat-export-branch-reader/) in [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader). Search for `Lantern Bay`, compare both routes and choose **Excerpt** to hide place names in just the last exchange.
 - **Align subtitles.** [Try the drift demo](https://damienharry.github.io/bilingual-subtitle-weaver/#drift) in [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver). A fixed shift matches 3 of 48 cue edges. A time scale correction matches all 48.
 - **Spot a failing cell whose code never changed.** [Open saved outputs](https://damienharry.github.io/ipynb-diff-desk/#outputs) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Select **New errors** and jump to the unchanged assertion.
+- **Find the missing last event.** [Open a three-event stream](https://damienharry.github.io/llm-stream-inspector/) in [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector). Two events can dispatch. See why the last one is still pending.
 
-以上八款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+以上九款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
 
 <details>
 <summary>Browse the full project list · 查看更多项目</summary>
@@ -58,7 +59,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 | Project | What to try |
 | --- | --- |
-| [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Reconstruct assistant text and inspect individual server-sent events. [Open inspector](https://damienharry.github.io/llm-stream-inspector/) |
+| [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Inspect SSE framing and UTF-8 splits. [Try three HAR responses](https://damienharry.github.io/llm-stream-inspector/#har) |
 | [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Generate a JSON Patch and its inverse, including escaped keys. [Compare documents](https://damienharry.github.io/json-pointer-diff/) |
 | [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | Clear Jupyter output, execution timing and widget state before sharing. [Python CLI and tests](https://github.com/DamienHarry/notebook-output-cleaner) |
 | [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Choose CSV or TSV columns to share in a GitHub Markdown table. [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |

@@ -110,6 +110,14 @@ def main():
                 tool.locator('[data-mode="newError"]').click()
                 tool.locator(".resItem").click()
                 assert tool.locator("#cellTitle").inner_text()=="A7 → B5"
+            if name=="llm-stream-inspector":
+                assert tool.locator("#sent").inner_text()=="2"
+                assert tool.locator("#intact").inner_text()=="🌊"
+                tool.locator("#demo").select_option("har")
+                tool.locator("#load").click()
+                tool.locator("#entry").select_option("1")
+                tool.locator("#loadBody").click()
+                assert tool.locator("#sent").inner_text()=="4"
             if name=="har-silhouette":
                 tool.locator("#guide").click()
                 tool.locator("#exampleTracks").click()

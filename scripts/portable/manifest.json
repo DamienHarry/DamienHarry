@@ -66,8 +66,8 @@
     "project": "https://github.com/DamienHarry/json-pointer-diff"
   },
   "llm-stream-inspector": {
-    "bytes": 11739,
-    "html_sha256": "743d7df180d8ae417369e1e391bb3e433ed7d8ec53fa94c8ff41863664de3975",
+    "bytes": 55490,
+    "html_sha256": "cda762504cac7675cec7c267e443159d07b1178ea09940f464dad80ddd397894",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/llm-stream-inspector"
   },
