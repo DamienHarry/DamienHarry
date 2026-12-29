@@ -1,9 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alloy Tie-Line Audit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Alloy Tie-Line Audit</title>
 <style>
 :root{--ink:#182e33;--muted:#4d6667;--accent:#87432d;--rule:#c3d2cd;--paper:#f6f8f3}*{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}main{width:min(1050px,calc(100% - 2rem));margin:3rem auto}header{border-top:5px solid var(--accent);padding:1.5rem 0;border-bottom:1px solid var(--rule)}h1{font:500 clamp(2.6rem,6vw,4.6rem)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0 0 .65rem}h2,h3{line-height:1.25}h2{font-size:1.25rem}p{margin:.5rem 0}section{margin:1rem 0;padding:1.25rem;background:#fff;border:1px solid var(--rule);border-radius:8px}.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}label{display:block;font-weight:600}input,textarea,select,button{font:inherit;border:1px solid #8ba5a1;border-radius:.35rem}input,textarea,select{padding:.5rem;width:100%;background:white;color:var(--ink);margin:.3rem 0 .7rem}textarea,pre{font:14px/1.55 ui-monospace,Consolas,monospace}textarea{min-height:12rem}button{padding:.45rem .8rem;color:var(--ink);background:white;cursor:pointer}button.primary{background:var(--accent);color:white}button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.scroll{overflow:auto}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent)}small,.hint{color:var(--muted)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid var(--rule);vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere}#status{min-height:1.5em;font-weight:600}a{color:var(--accent)}
-</style></head><body><main><header><h1>Alloy Tie-Line Audit</h1><p>从二相区系线端点反算相分数，并检查成分读数的不确定范围。</p></header><section><h2>Composition and reading bounds</h2><div class="grid"><label>α endpoint (wt%)<input id="a" type="number" step="any" value="10"></label><label>Bulk C₀ (wt%)<input id="c" type="number" step="any" value="40"></label><label>β endpoint (wt%)<input id="b" type="number" step="any" value="70"></label><label>± α endpoint<input id="da" type="number" step="any" value="1"></label><label>± bulk<input id="dc" type="number" step="any" value="2"></label><label>± β endpoint<input id="db" type="number" step="any" value="1"></label><label>Sample mass (g)<input id="mass" type="number" step="any" value="100"></label></div><small>Use wt% for all three compositions at one temperature. ± entries are absolute percentage-point bounds.</small></section><section><h2>Tie line · 系线</h2><svg id="chart" viewBox="0 0 720 92" role="img" aria-label="Phase composition endpoints and bulk composition" style="width:100%;height:auto"></svg><table><tbody id="result"></tbody></table><div class="actions"><button id="save" class="primary">Export calculation</button></div></section><p id="status" role="status" aria-live="polite"></p></main><script>
+.grid>*{min-width:0}button,h1,h2,h3,#status,td{overflow-wrap:anywhere}button{max-width:100%}
+button[aria-pressed=true]{color:#fff;background:var(--accent)}
+button:focus-visible{outline-offset:2px}
+@media(max-width:560px){main{margin:1.3rem auto;width:calc(100% - 1.3rem)}h1{font-size:2.1rem}section{padding:1rem}body{font-size:15px}}
+</style></head><body><main><header><h1>Alloy Tie-Line Audit</h1><p>从二相区系线端点反算相分数，并检查成分读数的不确定范围。</p></header><section><h2>Composition and reading bounds</h2><div class="grid"><label>α endpoint (wt%)<input id="a" type="number" step="any" value="10"></label><label>Bulk C₀ (wt%)<input id="c" type="number" step="any" value="40"></label><label>β endpoint (wt%)<input id="b" type="number" step="any" value="70"></label><label>± α endpoint<input id="da" type="number" step="any" value="1"></label><label>± bulk<input id="dc" type="number" step="any" value="2"></label><label>± β endpoint<input id="db" type="number" step="any" value="1"></label><label>Sample mass (g)<input id="mass" type="number" step="any" value="100"></label></div><small>Use wt% for all three compositions at one temperature. ± entries are absolute percentage-point bounds.</small></section><section><h2>Tie line · 系线</h2><svg id="chart" viewBox="0 0 720 92" role="img" aria-label="Phase composition endpoints and bulk composition" style="width:100%;height:auto"></svg><div class="scroll"><table><tbody id="result"></tbody></table></div>
+<small>Mass ranges assume the sample mass is exact. Each extreme uses a single consistent set of composition readings.</small>
+<div class="scroll"><table><caption>β fraction at each limit · 极值读数</caption>
+<thead><tr><th>Bound</th><th>α</th><th>Bulk</th><th>β</th><th>Fraction</th></tr></thead><tbody id="cases"></tbody></table></div><div class="actions"><button id="save" class="primary">Export calculation</button></div></section><p id="status" role="status" aria-live="polite"></p></main><script>
 "use strict";
 const el = id => document.getElementById(id);
 function save(name, text, type="text/plain;charset=utf-8") {
@@ -16,29 +25,50 @@ function tieLine(a,c,b,da,dc,db,mass) {
   if([da,dc,db].some(x=>x<0)||mass<=0)throw Error("Uncertainties must be nonnegative and sample mass positive.");
   if(a-da<0||b+db>100||c-dc<0||c+dc>100)throw Error("Compositions must stay within 0–100 wt%.");
   if(a+da>=b-db || a+da>c-dc || c+dc>b-db)throw Error("The input ranges do not guarantee Cα ≤ C₀ ≤ Cβ and distinct endpoints. Check the two-phase assumption.");
-  const beta=(c-a)/(b-a), samples=[];
-  for(const left of [a-da,a+da])for(const bulk of [c-dc,c+dc])for(const right of [b-db,b+db])samples.push((bulk-left)/(right-left));
-  const lo=Math.min(...samples),hi=Math.max(...samples);
-  return {alpha:1-beta,beta,alphaBounds:[1-hi,1-lo],betaBounds:[lo,hi],alphaMass:mass*(1-beta),
-          betaMass:mass*beta,reconstructed:(1-beta)*a+beta*b,dbeta_dC0:1/(b-a)};
+  const span=b-a,rate=1/span;
+  if(!Number.isFinite(rate))throw Error("The endpoints are too close to resolve in floating-point arithmetic.");
+  const beta=(c-a)/span,alpha=(b-c)/span,samples=[];
+  for(const left of [a-da,a+da])for(const bulk of [c-dc,c+dc])for(const right of [b-db,b+db]){
+    const beta=(bulk-left)/(right-left),alpha=(right-bulk)/(right-left);
+    samples.push({left,bulk,right,beta,alpha});
+  }
+  const bounds=key=>[Math.min(...samples.map(x=>x[key])),Math.max(...samples.map(x=>x[key]))];
+  const alphaBounds=bounds("alpha"),betaBounds=bounds("beta");
+  const betaLimits=betaBounds.map(value=>samples.find(row=>row.beta===value));
+  return {alpha,beta,alphaBounds,betaBounds,alphaMass:mass*alpha,betaMass:mass*beta,
+    alphaMassBounds:alphaBounds.map(x=>mass*x),betaMassBounds:betaBounds.map(x=>mass*x),
+    betaLimits,reconstructed:alpha*a+beta*b,dbeta_dC0:rate,dbeta_dCa:-alpha*rate,dbeta_dCb:-beta*rate};
+}
+function format(value){
+  return (value!==0 && (Math.abs(value)<1e-5 || Math.abs(value)>=1e6))?value.toExponential(5):value.toFixed(5);
+}
+function range(bounds){
+  return bounds.map(format).join(" – ");
+
 }
 const fields=["a","c","b","da","dc","db","mass"];let last=null;
 function render(){
-  last=null;el("save").disabled=true;el("result").replaceChildren();el("chart").replaceChildren();
+  last=null;el("save").disabled=true;el("result").replaceChildren();el("chart").replaceChildren();el("cases").replaceChildren();
   try {
     const v=fields.map(k=>el(k).value.trim()===""?NaN:Number(el(k).value));
     const [a,c,b]=v;last=tieLine(...v);
     const ns="http://www.w3.org/2000/svg",svg=el("chart");
     function shape(tag,attrs,txt=""){const n=document.createElementNS(ns,tag);for(const [k,val] of Object.entries(attrs))n.setAttribute(k,val);n.textContent=txt;svg.append(n);return n;}
-    const X=x=>35+6.5*x;shape("line",{x1:X(0),x2:X(100),y1:49,y2:49,stroke:"#cbd3cc","stroke-width":4});
+    const X=x=>50+6.2*x;shape("line",{x1:X(0),x2:X(100),y1:49,y2:49,stroke:"#cbd3cc","stroke-width":4});
     shape("line",{x1:X(a),x2:X(b),y1:49,y2:49,stroke:"#844731","stroke-width":5});
-    for(const [x,label,y,color] of [[a,"α",72,"#425c67"],[c,"C₀",25,"#a24224"],[b,"β",72,"#425c67"]]){
+    for(const [x,label,y,color] of [[a,"α",b-a<14?68:74,"#425c67"],[c,"C₀",25,"#a24224"],[b,"β",b-a<14?86:74,"#425c67"]]){
       shape("circle",{cx:X(x),cy:49,r:6,fill:color});shape("text",{x:X(x),y,"text-anchor":"middle",fill:color},label+" "+x.toFixed(2));
     }
     for(const [label,value] of [["α fraction",last.alpha],["β fraction",last.beta],["α mass (g)",last.alphaMass],["β mass (g)",last.betaMass],
-      ["β range",last.betaBounds.map(x=>x.toFixed(5)).join(" – ")],["α range",last.alphaBounds.map(x=>x.toFixed(5)).join(" – ")],
-      ["Recovered bulk (wt%)",last.reconstructed],["β sensitivity per wt% C₀",last.dbeta_dC0]]){
-      const row=el("result").insertRow();row.insertCell().textContent=label;row.insertCell().textContent=typeof value==="number"?value.toFixed(5):value;
+      ["β range",range(last.betaBounds)],["α range",range(last.alphaBounds)],
+      ["α mass range (g)",range(last.alphaMassBounds)],["β mass range (g)",range(last.betaMassBounds)],
+      ["Recovered bulk (wt%)",last.reconstructed],["β sensitivity per wt% C₀",last.dbeta_dC0],
+      ["β sensitivity per wt% Cα",last.dbeta_dCa],["β sensitivity per wt% Cβ",last.dbeta_dCb]]){
+      const row=el("result").insertRow();row.insertCell().textContent=label;row.insertCell().textContent=typeof value==="number"?format(value):value;
+    }
+    for(const [i,limit] of last.betaLimits.entries()){
+      const row=el("cases").insertRow();row.insertCell().textContent=i?"High":"Low";
+      for(const key of ["left","bulk","right","beta"])row.insertCell().textContent=format(limit[key]);
     }
     el("save").disabled=false;el("status").textContent="Mass balance residual: "+(last.reconstructed-c).toExponential(2)+" wt%.";
   }catch(e){el("status").textContent=e.message;}

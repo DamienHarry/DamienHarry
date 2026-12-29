@@ -1,9 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physics Notebook Atlas</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Physics Notebook Atlas</title>
 <style>
 :root{--ink:#182e33;--muted:#4d6667;--accent:#25615a;--rule:#c3d2cd;--paper:#f6f8f3}*{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}main{width:min(1050px,calc(100% - 2rem));margin:3rem auto}header{border-top:5px solid var(--accent);padding:1.5rem 0;border-bottom:1px solid var(--rule)}h1{font:500 clamp(2.6rem,6vw,4.6rem)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0 0 .65rem}h2,h3{line-height:1.25}h2{font-size:1.25rem}p{margin:.5rem 0}section{margin:1rem 0;padding:1.25rem;background:#fff;border:1px solid var(--rule);border-radius:8px}.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}label{display:block;font-weight:600}input,textarea,select,button{font:inherit;border:1px solid #8ba5a1;border-radius:.35rem}input,textarea,select{padding:.5rem;width:100%;background:white;color:var(--ink);margin:.3rem 0 .7rem}textarea,pre{font:14px/1.55 ui-monospace,Consolas,monospace}textarea{min-height:12rem}button{padding:.45rem .8rem;color:var(--ink);background:white;cursor:pointer}button.primary{background:var(--accent);color:white}button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.scroll{overflow:auto}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent)}small,.hint{color:var(--muted)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid var(--rule);vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere}#status{min-height:1.5em;font-weight:600}a{color:var(--accent)}
-</style></head><body><main><header><h1>Physics Notebook Atlas</h1><p>把物理笔记整理成知识依赖图。点选概念可以追溯公式、前置知识和来源。</p></header><section><label>Notebook · 知识笔记<textarea id="notes" spellcheck="false"></textarea></label><small>Use # Topic, @needs Topic and @source Reference on separate lines. All other lines are note text.</small><div class="actions"><button class="primary" id="build">Build map · 生成图</button><button id="keep">Save locally</button><button id="md">Export notes</button><button id="dot">Export Graphviz</button></div><label>Import notes<input type="file" id="import" accept=".md,.txt"></label></section><section><h2>Concept map · 知识图</h2><div class="scroll"><svg id="diagram" role="img" aria-label="Prerequisite map from left to right"></svg></div><div id="map" class="grid"></div></section><section><h2 id="card">Card</h2><pre id="details"></pre><h3>Sources · 来源</h3><pre id="sources"></pre><div id="adjacent" class="actions"></div></section><p id="status" role="status" aria-live="polite"></p></main><script>
+.grid>*{min-width:0}button,h1,h2,h3,#status,td{overflow-wrap:anywhere}button{max-width:100%}
+button[aria-pressed=true]{color:#fff;background:var(--accent)}
+button:focus-visible{outline-offset:2px}
+@media(max-width:560px){main{margin:1.3rem auto;width:calc(100% - 1.3rem)}h1{font-size:2.1rem}section{padding:1rem}body{font-size:15px}}
+</style></head><body><main><header><h1>Physics Notebook Atlas</h1><p>把物理笔记整理成知识依赖图。点选概念可以追溯公式、前置知识和来源。</p></header><section><label>Notebook · 知识笔记<textarea id="notes" spellcheck="false" autocomplete="off" maxlength="1000000"></textarea></label><small>Use # Topic, @needs Topic and @source Reference on separate lines. All other lines are note text.</small><div class="actions"><button class="primary" id="build">Build map · 生成图</button><button id="keep">Save locally</button><button id="forget">Forget saved copy</button><button id="md">Export notes</button><button id="dot">Export Graphviz</button></div><label>Import notes<input type="file" id="import" accept=".md,.txt"></label>
+<small>Use UTF-8, up to 1 MiB. Saving is optional. Browser storage is shared with pages on this origin. Use an offline copy for private work and export notes for backup.</small>
+<p id="status" role="status" aria-live="polite"></p>
+</section><section><h2>Concept map · 知识图</h2><div class="scroll"><svg id="diagram" role="img" aria-label="Prerequisite map from left to right"></svg></div><div id="map" class="grid"></div></section><section><h2 id="card">Card</h2><pre id="details"></pre><h3>Sources · 来源</h3><pre id="sources"></pre><div id="adjacent" class="actions"></div></section>
+<section><h2>Study path · 学习顺序</h2>
+<p class="hint">All prerequisites of the selected concept, earliest first. Each topic appears once. The checklist includes titles only.</p>
+<ol id="order"></ol>
+<button id="plan" disabled>Export study checklist</button>
+</section></main><script>
 "use strict";
 const el = id => document.getElementById(id);
 function save(name, text, type="text/plain;charset=utf-8") {
@@ -12,10 +26,13 @@ function save(name, text, type="text/plain;charset=utf-8") {
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function parseNotes(text) {
+  if(text.length>1000000)throw Error("Keep notes within 1,000,000 characters.");
+  if(text.charCodeAt(0)===0xfeff)text=text.slice(1);
   const notes=new Map();
   let current;
   for(const [i,raw] of text.replace(/\r\n?/g,"\n").split("\n").entries()){
     const line=raw.trim();
+    if(["#","@source","@needs"].includes(line))throw Error("Incomplete directive on line "+(i+1));
     if(line.startsWith("# ")){
       const title=line.slice(2).trim();
       if(!title || title.length>100 || notes.has(title)) throw Error("Duplicate or invalid title on line "+(i+1));
@@ -42,6 +59,27 @@ function parseNotes(text) {
   for(const title of notes.keys())level(title);
   return {notes,depth};
 }
+function studyPath(model,title){
+  if(!model.notes.has(title))throw Error("Choose a known topic.");
+  const wanted=new Set();
+  function add(name){
+    if(wanted.has(name))return;
+    for(const pre of model.notes.get(name).needs)add(pre);
+    wanted.add(name);
+  }
+  add(title);
+  return Array.from(wanted).sort((a,b)=>model.depth.get(a)-model.depth.get(b));
+}
+function checklist(model,title){
+  // One literal code span per single-line title, even when titles contain backticks.
+  const quote=value=>{
+    let span=1;
+    for(const match of value.matchAll(/\x60+/g))span=Math.max(span,match[0].length+1);
+    const ticks=String.fromCharCode(96).repeat(span);
+    return ticks+" "+value+" "+ticks;
+  };
+  return "# Physics study checklist\n\n"+studyPath(model,title).map(t=>"- [ ] "+quote(t)).join("\n")+"\n";
+}
 function dotGraph(model) {
   const q=s=>JSON.stringify(s);
   const lines=["digraph Physics {","  rankdir=LR;"];
@@ -54,8 +92,17 @@ function dotGraph(model) {
 const demo="# 相干叠加\n两束光的相位差在观测时间内保持稳定。\n@source 课堂示例 · 相干条件\n\n# 光程差\nΔ = n₂l₂ − n₁l₁；相位差 φ = 2πΔ/λ₀。\n@source 课堂示例 · 光程与相位\n\n# 双缝条纹间距\n@needs 相干叠加\n@needs 光程差\nΔx ≈ λL/d（近轴、远场，空气中）。\n@source 课堂示例 · 杨氏双缝\n\n# 可见度\n@needs 相干叠加\nV = (Imax − Imin)/(Imax + Imin)。测量同一对相邻极值。\n@source 课堂示例 · 条纹对比度";
 let model=null, active="";
 const key="physics-atlas-notes-v1";
+let saved=null,revision=0;
 function show(title) {
+  if(!model)return;
   active=title;const n=model.notes.get(title);
+  const order=el("order");order.replaceChildren();
+  for(const topic of studyPath(model,title)){
+    const item=document.createElement("li");
+    item.textContent=topic;item.style.overflowWrap="anywhere";
+    order.append(item);
+  }
+  el("plan").disabled=false;
   el("card").textContent=n.title;el("details").textContent=n.body.join("\n").trim() || "No note text.";
   el("sources").textContent=n.sources.join("\n") || "No source recorded.";
   el("adjacent").replaceChildren();
@@ -88,6 +135,12 @@ function drawMap(parsed) {
   }
 }
 
+function clearMap(){
+  model=null;
+  for(const id of ["diagram","map","adjacent","order","sources","details"])el(id).replaceChildren();
+  el("card").textContent="Card";
+  el("plan").disabled=el("dot").disabled=true;
+}
 function build() {
   try {
     model=parseNotes(el("notes").value);drawMap(model);const map=el("map");map.replaceChildren();
@@ -99,12 +152,48 @@ function build() {
     show(model.notes.has(active)?active:model.notes.keys().next().value);
     el("dot").disabled=false;el("status").textContent=model.notes.size+" cards · "+[...model.notes.values()].reduce((a,v)=>a+v.needs.length,0)+" prerequisite links";
     return true;
-  } catch(e) {el("status").textContent=e.message;el("dot").disabled=true;el("diagram").replaceChildren();el("map").replaceChildren();el("adjacent").replaceChildren();el("card").textContent="Card";el("details").textContent=el("sources").textContent="";model=null;return false;}
+  } catch(e) {clearMap();el("status").textContent=e.message;return false;}
 }
-el("build").onclick=build;el("notes").oninput=()=>{el("dot").disabled=true;el("status").textContent="Edited · rebuild to update the map.";};
-el("keep").onclick=()=>{if(build())try{localStorage.setItem(key,el("notes").value);el("status").textContent="Saved in this browser.";}catch{el("status").textContent="Local storage unavailable. Download the notes to keep a copy.";}};
+el("build").onclick=()=>{revision++;build();};
+el("notes").oninput=()=>{revision++;clearMap();el("status").textContent="Edited · rebuild to update the map.";};
+function unchanged(){
+  if(localStorage.getItem(key)===saved)return true;
+  el("status").textContent="The saved copy changed in another tab. Export this draft, then reload to see the latest copy.";
+  return false;
+}
+el("keep").onclick=()=>{
+  revision++;
+  if(build())try{
+    if(!unchanged())return;
+    localStorage.setItem(key,el("notes").value);
+    saved=el("notes").value;el("forget").disabled=false;
+    el("status").textContent="Saved in this browser.";
+  }catch{el("status").textContent="Local storage unavailable. Download the notes to keep a copy.";}
+};
+el("forget").onclick=()=>{
+  if(saved===null||!confirm("Remove the saved browser copy? The open draft will remain."))return;
+  try{
+    if(!unchanged())return;
+    localStorage.removeItem(key);saved=null;el("forget").disabled=true;
+    el("status").textContent="Saved copy removed. This tab still holds your draft.";
+  }catch{el("status").textContent="Unable to clear the saved copy in this browser.";}
+};
 el("md").onclick=()=>save("physics-notes.md",el("notes").value);
-el("dot").onclick=()=>{if(build())save("physics-map.dot",dotGraph(model));};
-el("import").onchange=async e=>{const f=e.target.files[0];if(f)try{const draft=await f.text();parseNotes(draft);el("notes").value=draft;build();}catch(err){el("status").textContent=err.message;}e.target.value="";};
-try{el("notes").value=localStorage.getItem(key)??demo;}catch{el("notes").value=demo;}build();
+el("dot").onclick=()=>{if(model)save("physics-map.dot",dotGraph(model));};
+el("plan").onclick=()=>{if(model)save("study-path.md",checklist(model,active));};
+el("import").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  const token=++revision;
+  try{
+    if(f.size>1024*1024)throw Error("Choose a file no larger than 1 MiB.");
+    const draft=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+    if(token!==revision)return;
+    parseNotes(draft);
+    el("notes").value=draft;build();
+  }catch(err){if(token===revision)el("status").textContent=err.message;}
+};
+try{saved=localStorage.getItem(key);}catch{}
+el("forget").disabled=saved===null;
+el("notes").value=saved??demo;build();
 </script></body></html>
