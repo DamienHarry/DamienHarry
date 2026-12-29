@@ -60,8 +60,8 @@
     "project": "https://github.com/DamienHarry/har-silhouette"
   },
   "heading-bridge": {
-    "bytes": 339514,
-    "html_sha256": "d6fd0055e65abb41b5ca809d8f9d476126271918baaa9640650b417493c0a5b3",
+    "bytes": 346786,
+    "html_sha256": "32c773805cbb628db390ef3c5ee696a26083222411b596c9c7911ccf0a78c7d8",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/heading-bridge"
   },

@@ -108,7 +108,7 @@
 
 [打开 Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/) · [原稿](https://github.com/DamienHarry/heading-bridge/blob/main/examples/guide.md) · [中文用法和 GitHub Action](https://github.com/DamienHarry/heading-bridge/blob/main/README.zh-CN.md)
 
-`#setup-1` 在两种渲染器中跳到第 16 行的安装说明，在另一种渲染器中却打开第 20 行的录音预设。选择「GitHub 风格」，点「试用示例网页」看实际结果。再点「预览修改 → 核对修改后副本 → 试用示例网页」，检查五条链接能否全部跳对。
+`#gain-1` 在两种渲染器中跳到第 16 行的户外增益说明，在另一种渲染器中却打开第 20 行的近距离人声预设。选择「GitHub 风格」，点「试用示例网页」看实际结果。再点「预览修改 → 核对修改后副本 → 试用示例网页」，检查五条链接能否全部跳对。最后点[「试用地址互换」](https://damienharry.github.io/DamienHarry/demos/heading-bridge/#swap)，看看五个锚点全部存在时能不能认出被调换的两条链接。
 
 ## 可以组合使用的项目
 

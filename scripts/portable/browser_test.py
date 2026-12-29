@@ -150,7 +150,7 @@ def main():
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
             if name=="heading-bridge":
-                assert tool.locator("#current").inner_text()=="#setup-1"
+                assert tool.locator("#current").inner_text()=="#gain-1"
                 tool.locator("#prefer").click()
                 tool.locator('[data-profile="github"]').click()
                 tool.locator("#tryPage").click()
@@ -159,6 +159,8 @@ def main():
                 tool.locator("#preview").click()
                 tool.locator("#tryPage").click()
                 assert tool.locator("#obsRows [data-state=correct]").count()==5
+                tool.locator("#trySwap").click()
+                assert tool.locator("#obsRows [data-state=rerouted]").count()==2
             if name=="duet-evidence":
                 tool.locator("#now mark strong").wait_for(timeout=9000)
                 assert tool.locator("#old mark strong").inner_text()=="15"

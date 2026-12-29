@@ -22,7 +22,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 ## Five quick experiments
 
-- **Find the working link that opens the wrong chapter.** [Try Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/). One link lands on line 16 or 20 depending on the renderer. Choose a heading and [check the rebuilt page](https://github.com/DamienHarry/heading-bridge).
+- **Find the working link that opens the wrong chapter.** [Try Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/). One link lands on line 16 or 20 depending on the renderer. [Swap two addresses](https://damienharry.github.io/DamienHarry/demos/heading-bridge/#swap) and catch the change in the saved HTML. [Source](https://github.com/DamienHarry/heading-bridge).
 - **Find a regenerated answer.** [Try a ZIP](https://damienharry.github.io/chat-export-branch-reader/) in [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader). Search for `Lantern Bay`, compare both routes and choose **Excerpt** to hide place names in just the last exchange.
 - **Align subtitles.** [Try the drift demo](https://damienharry.github.io/bilingual-subtitle-weaver/#drift) in [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver). A fixed shift matches 3 of 48 cue edges. A time scale correction matches all 48.
 - **Spot a failing cell whose code never changed.** [Open saved outputs](https://damienharry.github.io/ipynb-diff-desk/#outputs) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Select **New errors**. Then [spot a one-digit edit in a cleaned copy](https://damienharry.github.io/ipynb-diff-desk/#clean).
