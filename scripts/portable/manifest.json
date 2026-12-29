@@ -66,8 +66,8 @@
     "project": "https://github.com/DamienHarry/llm-stream-inspector"
   },
   "maskpair": {
-    "bytes": 207026,
-    "html_sha256": "fc6be8e38b191308954e3a4a6d73946d578b63b1b111db3420285e983acaf1f9",
+    "bytes": 207068,
+    "html_sha256": "6275a53c10795bdba0e35cdfa59fadc3518b1afadf24e6faea53e7dbc6a88300",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/maskpair"
   },

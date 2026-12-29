@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FnxrQJAOWj684gnrq8YR7b2DHiRrDLVuwoZrPP3gwGc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nSSRpuCbcpeYda+CuOgv+x/Z/VEppcJKXINlfEHxKDo='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="description" content="Cover matching areas on two screenshots and compare the remaining pixels. Download flattened PNGs, a Markdown summary, or a reusable MaskPair layout. No upload.">
 <title>MaskPair · Shield two screenshots before comparing them</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23191c26'/%3E%3Cpath d='M7 9h19v16H7z' fill='%23ff8057'/%3E%3Cpath d='M14 15h19v16H14z' fill='%23fff'/%3E%3Cpath d='M14 15h12v10H14z' fill='%23191c26'/%3E%3C/svg%3E">
@@ -311,7 +311,7 @@ dialog:has([data-page="grid"]:not([hidden])){width:min(735px,94%)}
 </section>
 <section data-page="grid" hidden>
 <p data-t="gridHint"></p>
-<img id="mapImage" alt="" width="816" height="600">
+<div id="mapHolder"></div>
 <div class="row locate" id="locate">
   <label for="spot" data-t="activeCells"></label>
   <select id="spot"></select>
@@ -1659,7 +1659,7 @@ function closePage(){
     if(previewLink)URL.revokeObjectURL(previewLink);
     previewLink="";
     $("saveMapPNG").removeAttribute("href");$("saveMapPNG").hidden=true;
-    $("mapImage").removeAttribute("src");$("mapImage").alt="";
+    $("mapHolder").replaceChildren();
     $("spot").replaceChildren();
   }
   if(page==="open"){
@@ -1856,8 +1856,11 @@ function saveImage(id,name){
 }
 function openMap(){
   const map=result.map;
-  $("mapImage").alt=t("gridAlt")+" · "+(map.cells.join(", ")||t("noActive"));
-  $("mapImage").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(engine.mapSVG(map,zh));
+  const preview=new Image(816,600);
+  preview.id="mapImage";
+  preview.alt=t("gridAlt")+" · "+(map.cells.join(", ")||t("noActive"));
+  preview.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(engine.mapSVG(map,zh));
+  $("mapHolder").replaceChildren(preview);
   $("spot").replaceChildren(...map.cells.map(address=>new Option(address,address)));
   $("locate").hidden=!map.cells.length;
   $("noActive").hidden=!!map.cells.length;
