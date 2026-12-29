@@ -37,4 +37,38 @@ function simulate(method, stepsPerPeriod, periods) {
 function csv(result) {
   return ["t,x,v,energy", ...result.points.map(p => [p.t, p.x, p.v, p.energy].join(","))].join("\n") + "\n";
 }
-if (typeof module !== "undefined") module.exports = {simulate, csv};
+
+const METHODS = ["Euler", "Symplectic Euler", "Velocity Verlet"];
+const distance = ({x,v,t}) => Math.hypot(x - Math.cos(t), v + Math.sin(t));
+const ratio = (coarse,fine) => fine > 0 ? coarse/fine : null;
+
+// Pair index i with 2i at exactly the same elapsed time. Peaks are computed on
+// each native grid to reproduce the independent FieldAtlas oscillator lesson.
+function comparison(steps,periods) {
+  if (!Number.isInteger(steps) || steps < 8 || steps > 256)
+    throw Error("Choose 8–256 steps for a paired run.");
+  return METHODS.map(method => {
+    const coarse=simulate(method,steps,periods), fine=simulate(method,2*steps,periods);
+    const coarseError=coarse.points.map(distance), fineError=fine.points.map(distance);
+    return {method,coarse,fine,coarseError,fineError,
+      finalRatio:ratio(coarse.endError,fine.endError),
+      peakRatio:ratio(Math.max(...coarseError),Math.max(...fineError))};
+  });
+}
+function sampleRun(run,index) {
+  if(!Number.isInteger(index)||index<0||index>=run.coarse.points.length)throw Error("Sample outside trajectory.");
+  const current=run.coarse.points[index];
+  const {t}=current;
+  return {current, exact:{x:Math.cos(t),v:-Math.sin(t),t,energy:0.5},
+    coarseError:run.coarseError[index],fineError:run.fineError[2*index],
+    sampleRatio:ratio(run.coarseError[index],run.fineError[2*index])};
+}
+function comparisonCsv(runs) {
+  const out=["method,step,t,coarse_error,half_step_error,ratio,relative_energy_error"];
+  for(const run of runs)run.coarse.points.forEach((p,i)=>{
+    const here=sampleRun(run,i);
+    out.push([run.method,i,p.t,here.coarseError,here.fineError,here.sampleRatio??"",p.energy/0.5-1].join(","));
+  });
+  return out.join("\n")+"\n";
+}
+if (typeof module !== "undefined") module.exports = {simulate,csv,comparison,sampleRun,comparisonCsv};

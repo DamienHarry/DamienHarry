@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Inspect harmonic oscillator errors at any sample. Compare Euler, symplectic Euler and velocity Verlet as the time step halves.">
 <title>Phase Loom · Harmonic oscillator</title><link rel="stylesheet" href="style.css"></head>
 <body><header><div class="wrap"><p class="mark">Phase Loom</p><p>Numerical physics notebook</p></div></header>
 <main class="wrap"><h1>Where does the energy go?</h1>
@@ -8,9 +10,29 @@
 <label>Steps per period <output id="stepsLabel" for="steps">48</output><input id="steps" type="range" min="8" max="240" step="1" value="48"></label>
 <label>Periods <output id="periodsLabel" for="periods">3</output><input id="periods" type="range" min="1" max="10" value="3"></label>
 <button type="button" id="download">Export trajectory CSV</button></form>
+<section id="inspector" aria-label="Inspect the orbit">
+  <div class="toolbar">
+    <button id="play" type="button">Play</button>
+    <label for="frame">Sample <output id="position" for="frame"></output></label>
+    <input id="frame" type="range" min="0" step="1" value="12">
+    <button class="light" id="quarter">First quarter</button>
+    <button class="light" id="end">End</button>
+  </div>
+  <div class="readout" id="readout"></div>
+</section>
 <section class="grid"><article><h2>Phase portrait</h2><p><span class="swatch teal"></span> Numerical orbit <span class="swatch gray"></span> Exact orbit</p>
 <svg id="plot" viewBox="0 0 420 380" role="img" aria-label="Position versus velocity; numerical and exact orbit on equal axes"></svg></article>
 <article><h2>Energy error</h2><p>Relative change from the initial energy over time.</p><svg id="energy" viewBox="0 0 420 220" role="img" aria-label="Relative energy error versus time"></svg>
 <dl><div><dt>Largest absolute energy error</dt><dd id="de"></dd></div><div><dt>Final phase-space distance to exact</dt><dd id="dx"></dd></div><div><dt>Distance with half-size steps</dt><dd id="half"></dd></div></dl></article></section>
-<details><summary>Equations and a first experiment</summary><p>Use x′ = v and v′ = −x, starting at x = 1 and v = 0. The exact orbit has energy (x² + v²)/2 = 0.5. Compare Euler with Velocity Verlet at 24 steps per period. Doubling the steps keeps the elapsed physical time fixed. The phase portrait uses the same scale on both axes for each run.</p></details>
+<section id="compare">
+<div class="toolbar"><h2>Does halving the step help?</h2><button class="light" id="lesson">Try the 32-step lesson</button></div>
+<p>Each ratio divides the state error by the error after doubling the resolution. The sample and endpoint columns compare the same physical instant. Peak values come from each complete grid.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Method</th><th>State error</th><th>Half step</th><th>Sample ratio</th><th>Final ratio</th><th>Peak ratio</th></tr></thead>
+  <tbody id="methods"></tbody>
+</table></div>
+<p id="observation"></p>
+<div class="toolbar"><a href="https://github.com/DamienHarry/fieldatlas/tree/main/examples/oscillator" rel="noreferrer">Reproduce the lesson in FieldAtlas</a><button id="compareCsv">Export comparison CSV</button></div>
+</section>
+<details><summary>Equations and a first experiment</summary><p>Use x′ = v and v′ = −x, starting at x = 1 and v = 0. The exact orbit has energy (x² + v²)/2 = 0.5. Compare Euler with Velocity Verlet at 24 steps per period. Doubling the steps keeps the elapsed physical time fixed. The phase portrait uses the same scale on both axes for each run. The orange dots identify the current numerical state and energy. The hollow circle marks the exact state. The first-quarter control uses the closest available grid point. Choose a multiple of four for the exact quarter period.</p></details>
 </main><script src="orbit.js"></script><script src="ui.js"></script></body></html>
