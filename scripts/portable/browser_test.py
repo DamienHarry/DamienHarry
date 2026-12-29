@@ -1,0 +1,106 @@
+"""Optional Playwright checks of the local build, samples and actual ZIP."""
+from base64 import b64decode
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+from zipfile import ZipFile
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = "https://toolbox.test/"
+
+
+def main():
+    engine = os.getenv("TEST_ENGINE", "chromium")
+    if engine not in ("chromium", "firefox", "webkit"):
+        raise ValueError("Use chromium, firefox or webkit")
+    html = (ROOT / "offline.html").read_text(encoding="utf-8")
+    payload = json.loads(html.split('<script type="application/json" id="payload">')[1].split("</script>")[0])
+    apps = {p["id"]: p for p in payload["apps"]}
+    errors = []
+
+    def respond(route):
+        if route.request.url == PAGE:
+            return route.fulfill(body=html, content_type="text/html; charset=utf-8")
+        if route.request.url.startswith(("blob:", "data:")):
+            return route.continue_()
+        errors.append("Unexpected network request")
+        route.abort()
+
+    with sync_playwright() as pw:
+        browser = getattr(pw, engine).launch(executable_path=os.getenv(engine.upper()+"_PATH") or None)
+        context = browser.new_context(locale="zh-CN", accept_downloads=True, offline=engine=="chromium")
+        context.route("**/*", respond)
+        context.on("page", lambda p: p.on("pageerror", lambda e: errors.append(str(e))))
+        page = context.new_page()
+        page.set_default_timeout(10000)
+        page.goto(PAGE)
+        get = page.locator
+
+        def check_zip(expected):
+            with page.expect_download() as event:
+                get("#save").click()
+            item = event.value
+            assert item.suggested_filename == "damienharry-tools.zip"
+            with ZipFile(BytesIO(item.path().read_bytes())) as z:
+                assert z.testzip() is None
+                assert set(z.namelist()) == {k+".html" for k in expected} | {
+                    "index.html", "licenses.txt", "sha256sums.txt"}
+                assert b"<script" not in z.read("index.html")
+                for k in expected:
+                    rec = apps[k]
+                    assert z.read(k+".html") == b64decode(rec["data"])
+                    assert payload["licenses"][rec["license"]].encode() in z.read("licenses.txt")
+                    assert (rec["sha256"]+"  "+k+".html").encode() in z.read("sha256sums.txt")
+
+        for width in (320, 375, 768, 950, 1320):
+            page.set_viewport_size({"width":width,"height":865})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        assert get("article").count() == len(apps)
+        for i in range(get(".preset").count()):
+            get(".preset").nth(i).click()
+            expected = get("input:checked").evaluate_all("els=>els.map(e=>e.value)")
+            assert len(expected)>=2
+            check_zip(expected)
+        get("#clear").click()
+        assert not get("#save").get_attribute("href")
+        page.keyboard.press("/")
+        get("#query").fill("．ＰＮＧ")
+        assert get("article:visible h3").all_inner_texts() == ["MaskPair"]
+        get("#select").click()
+        get("#lang").click()
+        check_zip(["maskpair"])
+        get("#query").fill("")
+        get("#select").click()
+        check_zip(apps)
+        for i, name in enumerate(apps):
+            with context.expect_page(timeout=10000) as event:
+                get("article").nth(i).locator(".actions a").first.click()
+            tool = event.value
+            tool.wait_for_load_state(timeout=10000)
+            tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
+            assert tool.url.startswith("blob:") and tool.title(), name
+            assert tool.evaluate("!window.opener")
+            if name in ("study-session-ledger", "physics-notebook-atlas"):
+                assert tool.locator("#temporary").is_visible()
+            if name=="study-session-ledger":
+                tool.locator("#subject").fill("Offline fixture")
+                tool.locator("button[type=submit]").click()
+                assert "Offline fixture" in tool.locator("#entries").inner_text()
+                with tool.expect_download() as saved:
+                    tool.locator("#backup").click()
+                rows=json.loads(saved.value.path().read_bytes())
+                assert len(rows)==1 and rows[0]["subject"]=="Offline fixture"
+            if name=="physics-notebook-atlas":
+                assert tool.locator("#keep").is_disabled()
+            tool.close()
+        assert not errors, errors
+        context.close()
+        browser.close()
+        print(f"Checked {len(apps)} launches, both languages, layouts and ZIP selection in {engine}.")
+
+
+if __name__ == "__main__":
+    main()

@@ -27,7 +27,7 @@ nav{min-height:68px}
 nav a{text-decoration:none}
 .brand{font-weight:670;letter-spacing:-.4px;color:var(--fg);font-size:18px;gap:10px}
 .brand svg{display:block}
-.meta{font-size:14px;gap:22px}
+.meta{font-size:14px;gap:22px}#pack{font-weight:650}#pack:hover{text-decoration:underline}
 .hero{padding:28px 0 21px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.16;letter-spacing:-.048em;font-weight:680;text-wrap:balance}
@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--rule);margin:32px 0 45px;padding-top:19px;colo
 footer p{max-width:88ch}
 @media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.frame{padding:0 24px}.filters{gap:4px}.filters button{padding:6px 10px}}
 @media(max-width:690px){
-.frame{padding:0 16px}nav{min-height:62px}.meta{gap:10px}.meta a{display:none}
+.frame{padding:0 16px}nav{min-height:62px}.meta{gap:10px}.meta #guide{display:none}.meta #pack{font-size:13px}
 .hero{padding:28px 0 20px}.hero p{font-size:15px}
 .grid{grid-template-columns:minmax(0,1fr);gap:13px}article{padding:17px 18px}
 .find{flex-wrap:wrap;gap:10px}.search{flex:1 1 100%;padding:0 12px}
@@ -133,12 +133,14 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 .filters{flex-wrap:nowrap;overflow:auto;padding:4px 3px;margin:7px -3px 0}.filters button{flex-shrink:0}
 .stats{font-size:13px;margin-top:5px;gap:5px}
 }
+@media(max-width:410px){nav .brand{font-size:16px;gap:6px}.meta{gap:8px}.meta button{font-size:13px;padding:6px 9px}nav .brand svg{width:25px}}
+@media(max-width:360px){nav .brand svg{display:none}}
 </style>
 </head>
 <body>
 <header><nav class="frame row">
 <a class="brand row" href="https://github.com/DamienHarry"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#005750"/><path d="M10 11H30M10 20H26M10 29H21" stroke="white" stroke-width="4"/></svg>DamienHarry</a>
-<div class="row meta"><a id="guide" href="https://github.com/DamienHarry/DamienHarry">GitHub</a><button id="lang" type="button">中文</button></div>
+<div class="row meta"><a id="pack" href="https://damienharry.github.io/DamienHarry/offline.html">Build a ZIP</a><a id="guide" href="https://github.com/DamienHarry/DamienHarry">GitHub</a><button id="lang" type="button">中文</button></div>
 </nav></header>
 <main class="frame">
 <section class="hero"><h1 id="intro">Find a tool for your task</h1>
@@ -467,6 +469,7 @@ function reset(){
 function translate(){
   document.documentElement.lang=zh?"zh":"en";
   $("lang").textContent=label("中文","English");
+  $("pack").textContent=label("Build a ZIP","离线打包");
   $("intro").textContent=label("Find a tool for your task","按用途查找开源工具");
   $("desc").textContent=label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
   $("route").setAttribute("aria-label",label("Find by file type","按文件类型查找"));

@@ -1,0 +1,90 @@
+"use strict";
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const {join} = require("node:path");
+const vm = require("node:vm");
+const {createHash} = require("node:crypto");
+const {spawnSync} = require("node:child_process");
+const zip = require("./scripts/portable/zip.js");
+
+const read = p=>readFileSync(join(__dirname,p),"utf8").replace(/\r\n/g,"\n");
+const html=read("offline.html"), tools=read("tools.html");
+const lock=JSON.parse(read("scripts/portable/manifest.json"));
+const data=JSON.parse(html.split('<script type="application/json" id="payload">')[1].split("</script>")[0]);
+const table=tools.split('<script id="catalog">')[1].split("</script>")[0];
+const offered=JSON.parse(vm.runInNewContext(table+";JSON.stringify(catalog.filter(t=>t.file))",{}, {timeout:1500}));
+const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+
+test("every standalone download appears once, with its exact source, size and license",()=>{
+  assert.deepEqual(data.apps.map(t=>t.id),offered.map(t=>t.slug));
+  assert.equal(data.apps.length, Object.keys(lock).length);
+  for (const [i,p] of data.apps.entries()) {
+    const source=offered[i];
+    assert.deepEqual([p.en,p.zh,p.name,p.repo],[source.en,source.cn,source.name,source.repo]);
+    const raw=zip.unpackBase64(p.data), license=data.licenses[p.license];
+    assert.deepEqual(lock[p.id],{html_sha256:digest(raw), license_sha256:digest(license),
+      project:source.repo,bytes:raw.length});
+    assert.equal(raw.length,p.bytes);
+    assert.equal(digest(raw),p.sha256);
+    assert.equal(digest(license),p.license);
+    assert.match(license,/^MIT License[\s\S]*Copyright/);
+    if(p.id==="maskpair")assert.match(Buffer.from(raw).toString("utf8"),/ISC License[\s\S]+Mapbox/);
+  }
+});
+
+test("the picker embeds its scripts and forbids external data requests",()=>{
+  const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  assert.equal(js.length,2);
+  for (const code of js) {
+    new vm.Script(code);
+    assert.doesNotMatch(code,/\.innerHTML\s*=|\b(?:fetch|localStorage|sessionStorage|indexedDB|XMLHttpRequest|WebSocket)\b/);
+  }
+  assert.match(html,/connect-src 'none'/);
+  assert.doesNotMatch(html,/<script\b[^>]*\bsrc=|<link\b[^>]*rel="stylesheet"/i);
+  assert.match(tools,/id="pack" href="https:\/\/damienharry\.github\.io\/DamienHarry\/offline\.html"/);
+});
+
+test("the writer rejects paths, duplicate names, device names and oversized archives",()=>{
+  const byte=new Uint8Array([1]);
+  for(const key of ["../test.html","foo/bar.txt","C:foo.txt","A.html","com1.txt","con.html",
+      "test.html.exe","n\u0000x.html","a".repeat(65)+".txt","./a.html",""]) {
+    assert.throws(()=>zip.archive([[key,byte]]));
+  }
+  assert.throws(()=>zip.archive([]));
+  assert.throws(()=>zip.archive([["item.html",byte],["item.html",byte]]));
+  assert.throws(()=>zip.archive([["item.html",new Uint8Array(32*1024*1024+1)]]));
+  assert.throws(()=>zip.makeFiles([],data,true));
+  assert.throws(()=>zip.makeFiles([{...data.apps[0],bytes:3}],data,false));
+  assert.equal(zip.crc32(Buffer.from("123456789")),0xcbf43926);
+});
+
+test("a selected ZIP contains only the chosen tools, their licenses, hashes and a static index",()=>{
+  const chosen=[data.apps[0],data.apps[2]];
+  const files=zip.makeFiles(chosen,data,true);
+  assert.deepEqual(files.map(([n])=>n),["index.html",chosen[0].id+".html",chosen[1].id+".html","licenses.txt","sha256sums.txt"]);
+  assert.match(files[0][1],/我的离线工具/);
+  assert.doesNotMatch(files[0][1],/<script|https?:\/\//i);
+  assert.doesNotMatch(files[0][1],/HAR Silhouette/);
+  assert.ok(files[3][1].includes("pixelmatch 8.0.0"));
+  assert.equal(files[4][1].trim().split("\n").length,2);
+  const injection=zip.landing([{...chosen[0],name:"<script>x</script>",en:'A & B <img src="x">'}],false);
+  assert.ok(injection.includes("A &amp; B &lt;img"));
+  assert.doesNotMatch(injection,/<script|<img/);
+});
+
+test("Python's independent ZIP reader checks every byte and CRC in the full export",async()=>{
+  const files=zip.makeFiles(data.apps,data,false);
+  const bytes=Buffer.from(await zip.archive(files).arrayBuffer());
+  const copy=Buffer.from(await zip.archive(files).arrayBuffer());
+  assert.deepEqual(bytes,copy);
+  const code=[
+    "import hashlib,io,json,sys,zipfile",
+    "with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as archive:",
+    "    if archive.testzip() is not None: raise ValueError('CRC failure')",
+    "    print(json.dumps({p:hashlib.sha256(archive.read(p)).hexdigest() for p in archive.namelist()}))"
+  ].join("\n");
+  const proc=spawnSync(process.env.PYTHON||(process.platform==="win32"?"python":"python3"),["-I","-c",code],{input:bytes,timeout:15000});
+  assert.equal(proc.status,0,String(proc.stderr||proc.error));
+  assert.deepEqual(JSON.parse(proc.stdout),Object.fromEntries(files.map(([n,f])=>[n,digest(f)])));
+});

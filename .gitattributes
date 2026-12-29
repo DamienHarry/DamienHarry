@@ -1,0 +1,4 @@
+/offline.html text eol=lf linguist-generated=true
+/demos/*/index.html text eol=lf linguist-generated=true
+/assets/*.svg text eol=lf linguist-generated=true
+/scripts/portable/manifest.json text eol=lf

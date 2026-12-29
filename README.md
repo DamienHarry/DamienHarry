@@ -2,7 +2,7 @@
 
 I build tools for checking what changed in data, code and media. Try a sample, inspect the result and take the tool offline.
 
-[**Find a tool by task or file type · 按用途和文件类型查找**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline HTML](https://damienharry.github.io/DamienHarry/tools.html#all/offline) · [中文指南](./README.zh-CN.md)
+[**Find a tool by task or file type · 按用途和文件类型查找**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Build an offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
 | [RowTrail · Compare CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [HAR Silhouette · Inspect a slow page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) | [MaskPair · Compare screenshots](https://damienharry.github.io/DamienHarry/demos/maskpair/) |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ I build tools for checking what changed in data, code and media. Try a sample, i
 
 All three run as a single HTML file and also offer a command line. The examples are synthetic. Keep original browser captures private and review timing reports before sharing.
 
+**[Pack a custom offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Select any of 19 tools, or start with the bug report, data review, subtitles or physics set. Download the ZIP, extract it and open `index.html`. The files, licenses and checksums are built into the [single-page picker](./offline.html). No sign-up, build step or upload.
+
 ## Three things to try in a minute
 
 | Task | Try the sample | Source |
@@ -20,7 +22,7 @@ All three run as a single HTML file and also offer a command line. The examples 
 | Align two subtitle files | [Reset timing and estimate the shift](https://damienharry.github.io/bilingual-subtitle-weaver/). Confirm −450 ms, then snap by 80 ms to remove brief flashes. | [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) |
 | Review a Jupyter change | [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/), press **R** and export a pull request checklist without the source. | [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) |
 
-以上五款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+以上六款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
 
 <details>
 <summary>Browse the full project list · 查看更多项目</summary>

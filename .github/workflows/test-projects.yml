@@ -2,9 +2,9 @@ name: Bundled project checks
 on:
   push:
     branches: [main]
-    paths: ['projects/**', 'demos/**', 'scripts/**', 'assets/**', 'tools.html', 'tools.test.cjs', '.github/workflows/test-projects.yml']
+    paths: ['projects/**', 'demos/**', 'scripts/**', 'assets/**', 'tools.html', 'offline.html', 'tools.test.cjs', 'portable.test.cjs', '.github/workflows/test-projects.yml']
   pull_request:
-    paths: ['projects/**', 'demos/**', 'scripts/**', 'assets/**', 'tools.html', 'tools.test.cjs', '.github/workflows/test-projects.yml']
+    paths: ['projects/**', 'demos/**', 'scripts/**', 'assets/**', 'tools.html', 'offline.html', 'tools.test.cjs', 'portable.test.cjs', '.github/workflows/test-projects.yml']
   workflow_dispatch:
 permissions:
   contents: read

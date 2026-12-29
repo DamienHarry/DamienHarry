@@ -37,6 +37,7 @@ The command verifies the directory, its three illustrations, the standalone buil
 
 - Edit the table entries in `tools.html`. Prefix an embedded project's folder with `@`. Its demo and download must resolve to the same bundled `index.html`. A release tag links to historical notes. Downloads use the current standalone HTML instead. For a multi-file app, add an explicit exception or build an offline page as described in the [portable gallery](demos/).
 - Keep filenames, paths and search terms out of bookmarks and storage. File suggestions may inspect `File.name` only. Do not read user files or launch a tool automatically.
+- The [offline toolbox](scripts/portable/) embeds the HTML and license bytes of the downloadable tools. Regenerate it from reviewed local checkouts after such a tool changes. Check the source hashes before committing the generated file.
 - After changing a featured illustration in `tools.html`, run `node scripts/cards.cjs` to regenerate the SVGs in `assets/`.
 - MaskPair is maintained in its own repository. Regenerate its HTML there, then refresh the portable gallery. The release must retain the pixelmatch license and inline script digest.
 - For RowTrail and HAR Silhouette, edit the source under `projects/<name>/src/` and run `node build.cjs` inside the project. If synchronizing a standalone copy, check the source, tests, docs, example data and generated HTML together. Keep each repository's workflow configuration separate.

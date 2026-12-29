@@ -14,7 +14,8 @@ def stages():
         raise RuntimeError("Install Node.js 22 or later")
     yield ROOT, [sys.executable, "-B", "scripts/demos.py", "--check"]
     yield ROOT, [node, "scripts/cards.cjs", "--check"]
-    yield ROOT, [node, "--test", "tools.test.cjs"]
+    yield ROOT, [sys.executable, "-B", "scripts/portable/build.py", "--check"]
+    yield ROOT, [node, "--test", "tools.test.cjs", "portable.test.cjs"]
     for folder in sorted((ROOT / "projects").iterdir()):
         if not folder.is_dir() or folder.name.startswith("."):
             continue
@@ -44,7 +45,7 @@ def main():
             tested.add(name)
         try:
             result = subprocess.run(command, cwd=folder, timeout=90,
-                                    env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+                                    env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHON": sys.executable})
             if result.returncode:
                 failures.append(name)
         except subprocess.TimeoutExpired:

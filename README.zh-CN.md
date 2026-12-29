@@ -1,8 +1,10 @@
 # DamienHarry 的开源工具
 
-[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline) · [English](README.md)
+[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html) · [English](README.md)
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
+
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 19 款工具里任选，或从问题复现、数据审阅、字幕整理和物理学习四组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 

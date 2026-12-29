@@ -1,0 +1,116 @@
+{
+  "alloy-tie-line-audit": {
+    "bytes": 8498,
+    "html_sha256": "28e6e665dcd3bcc5b47225f9ef7c5b1eea3dc91d48fb4444acaba47ac94c820f",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/DamienHarry/tree/main/projects/alloy-tie-line-audit"
+  },
+  "bilingual-subtitle-weaver": {
+    "bytes": 51347,
+    "html_sha256": "90986cc3da03dc05bfd0f962a506165ca81017e29dda70e8d2ccd4afa08b6ee7",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/bilingual-subtitle-weaver"
+  },
+  "chat-export-branch-reader": {
+    "bytes": 40145,
+    "html_sha256": "f25b8688e8ea5ce63a80e54a99a9ec4305f575d2df8e09a849084105dcdaf2da",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/chat-export-branch-reader"
+  },
+  "close-price-lab": {
+    "bytes": 13518,
+    "html_sha256": "b10f9d693d58a36f2297864fa2cbdf27272fda6c33dade505b77cd3ea5b2850d",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/close-price-lab"
+  },
+  "csv-markdown-workbench": {
+    "bytes": 12304,
+    "html_sha256": "33c8b304898e8e5042e3e3f334133689358e5098220926197d658050ec605bbb",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/csv-markdown-workbench"
+  },
+  "cueharbor": {
+    "bytes": 17564,
+    "html_sha256": "2c91f9ae3cfd78f150961b3d99147ed925bb38a36a0aa22c63a1beeaa56bc9a2",
+    "license_sha256": "f17b2defddfe353afc18f23118bfb009b582ae334aa11c956c495b86e3a0b832",
+    "project": "https://github.com/DamienHarry/cueharbor"
+  },
+  "fieldatlas": {
+    "bytes": 31386,
+    "html_sha256": "299d0dde6ba78d55e9f7d817384dc413705b2e07e3639e2385e6a630323633f7",
+    "license_sha256": "3d666bfac86c4b5ea27de93cb0fde611a607ce9b97aa0bd8627c5a9fd53a56b5",
+    "project": "https://github.com/DamienHarry/fieldatlas"
+  },
+  "har-silhouette": {
+    "bytes": 60563,
+    "html_sha256": "59e2700b3448853784562bb0e57ddd1f3a8a7c1e070860f313605fc8f0922c6a",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/har-silhouette"
+  },
+  "ipynb-diff-desk": {
+    "bytes": 47167,
+    "html_sha256": "b4111867aed7c672884a32930387e9a1e56811288b1e37a7293e1daa06ab4e97",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/ipynb-diff-desk"
+  },
+  "json-pointer-diff": {
+    "bytes": 12562,
+    "html_sha256": "bb4914fd1d0dd2f56a9d6e9fb57330d67ffdb78d8a5490ce67fb3d38837b9b59",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/json-pointer-diff"
+  },
+  "llm-stream-inspector": {
+    "bytes": 11739,
+    "html_sha256": "743d7df180d8ae417369e1e391bb3e433ed7d8ec53fa94c8ff41863664de3975",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/llm-stream-inspector"
+  },
+  "maskpair": {
+    "bytes": 194713,
+    "html_sha256": "a1d0375ae52dd921751ef30882305e6cc58991605fc20acb64b60163a1018f82",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/maskpair"
+  },
+  "phase-loom": {
+    "bytes": 18206,
+    "html_sha256": "773c4be7564e215b168b34b2d05659b3397a303ace2520563eb2cc39389b812f",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/phase-loom"
+  },
+  "physics-notebook-atlas": {
+    "bytes": 13741,
+    "html_sha256": "13297f1f834763bc69bec661ae6bf4bb87b6e272baf5aa29d0b1023ae964ca28",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/DamienHarry/tree/main/projects/physics-notebook-atlas"
+  },
+  "review-calendar-ics": {
+    "bytes": 15302,
+    "html_sha256": "b00ea81e7a53620a45a7245ab9ff564ec85c61d331c3f3f14fb6d7930f9a95e0",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/review-calendar-ics"
+  },
+  "rowtrail": {
+    "bytes": 65515,
+    "html_sha256": "9421a10718dc5cbdf51c9c5e24f43909a4b0a86b3790afb3f7c9e04fb127a757",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/rowtrail"
+  },
+  "streamloom": {
+    "bytes": 24966,
+    "html_sha256": "e15eb3fc4e0e64a634453d3f70ad802e2178920270eeea193ede458ab2467ea9",
+    "license_sha256": "416044054ecbac6a6a5a1bc3bef8706a8326ddd264e5b9bfb7f8642a87d200fa",
+    "project": "https://github.com/DamienHarry/streamloom"
+  },
+  "study-session-ledger": {
+    "bytes": 18482,
+    "html_sha256": "7164c36e7b74b10fc7026e551c28b45ff2dccda7271ac7a2e99cfaaae8227f04",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/study-session-ledger"
+  },
+  "subtitle-offset-studio": {
+    "bytes": 14597,
+    "html_sha256": "2deae7290eb2f540805803b6854cf5cd9ff70bf129c596646912a43e9a937139",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/subtitle-offset-studio"
+  }
+}
