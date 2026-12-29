@@ -74,6 +74,14 @@ A span budget of 429 fails the second check. Both inputs must have zero skipped 
 - [HAR 1.2](https://github.com/ahmadnassri/har-spec/blob/master/versions/1.2.md) already includes TLS in `connect`. The app rounds cumulative phase boundaries. Unattributed time goes to **Other**. A significant overrun marks the whole duration as inconsistent. The p95 uses the nearest rank among measured waits only.
 - Site numbers are local to one capture. The tool does not join sessions, replay requests, inspect payloads or contact a recorded endpoint.
 
+## Combine checks in one review
+
+Compare the 430 ms increase with a 250 ms limit. Use the two-run comparison JSON to include the earlier span and the reason for the change. Open the `har-silhouette-compare/1` file in [BuildSlip](https://github.com/DamienHarry/buildslip) on its own or with the other reports from the same run.
+
+```sh
+node silhouette.cjs examples/demo.har --baseline examples/baseline.json > timing.json
+```
+
 ## Develop
 
 Edit the files under [src](./src/). The HTML, CLI and reports use the same projection and timeline analysis.

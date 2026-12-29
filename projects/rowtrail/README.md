@@ -77,6 +77,14 @@ The last command exits **1** for the four changed records, two additions and one
 
 All exports cover the entire comparison. Search and filters affect the view only. The page makes no application data requests and stores no session. Loading the hosted demo contacts GitHub Pages. Use a trusted offline copy for sensitive tables. Review even aggregate counts before sharing.
 
+## Combine checks in one review
+
+Count changed rows alongside test results and coverage. The sample has four edits, two additions and one removal. Use the default statistics JSON to omit keys and cell values. Open the `rowtrail-counts/1` file in [BuildSlip](https://github.com/DamienHarry/buildslip) on its own or with the other reports from the same run.
+
+```sh
+node rowtrail.cjs examples/before.csv examples/after.csv --key sku > rows.json
+```
+
 ## Develop
 
 Edit files in [src](./src/), then run the following. The checked-in page is generated deterministically from the same engine as the CLI.

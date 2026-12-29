@@ -14,7 +14,9 @@ I build tools for checking what changed in data, code and media. Try a sample, i
 
 Click any image for a working example with synthetic data. Each tool fits in a single HTML file and has a CLI. Keep original captures and test reports private.
 
-**[Pack a custom offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Select any of 20 tools, or start with the bug report, data review, subtitles or physics set. Download the ZIP, extract it and open `index.html`. The files, licenses and checksums are built into the [single-page picker](./offline.html). No sign-up, build step or upload.
+**[BuildSlip](https://github.com/DamienHarry/buildslip)** combines these four JSON summaries with Lighthouse and Istanbul coverage. [Try the six checks](https://damienharry.github.io/DamienHarry/demos/buildslip/). The sample page took 430 ms longer to load. Raise the limit from 250 to 430 ms and see which check still fails. [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
+
+**[Pack a custom offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Select any of 21 tools, or start with the build review, data review, subtitles or physics set. Download the ZIP, extract it and open `index.html`. The files, licenses and checksums are built into the [single-page picker](./offline.html). No sign-up, build step or upload.
 
 ## Three things to try in a minute
 
@@ -24,7 +26,7 @@ Click any image for a working example with synthetic data. Each tool fits in a s
 | Align two subtitle files | [Reset timing and estimate the shift](https://damienharry.github.io/bilingual-subtitle-weaver/). Confirm −450 ms, then snap by 80 ms to remove brief flashes. | [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) |
 | Review a Jupyter change | [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/), press **R** and export a pull request checklist without the source. | [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) |
 
-以上七款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+以上八款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
 
 <details>
 <summary>Browse the full project list · 查看更多项目</summary>

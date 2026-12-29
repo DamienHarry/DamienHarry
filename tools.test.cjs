@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -127,6 +127,15 @@ test("suggestions have real targets, favor multi-format matches and respect othe
     assert.deepEqual(recommend([classify(name)]),["suite-delta","json-pointer-diff"]);
   }
   assert.ok(recommend(["json"]).includes("suite-delta"));
+  assert.equal(ids("覆盖率")[0],"buildslip");
+  for(const name of ["coverage-summary.json","private.COVERAGE-SUMMARY.JSON","lighthouse.json","lighthouse-report-1.json","web.lighthouse.2.json"]){
+    assert.equal(classify(name),"build");
+    assert.deepEqual(recommend([classify(name)]),["buildslip","json-pointer-diff"]);
+  }
+  assert.equal(classify("notlighthouse.json"),"json");
+  assert.equal(classify("coverage-final.json"),"json");
+  assert.equal(classify("notes.build"),null);
+  assert.ok(recommend(["json"]).includes("buildslip"));
   assert.deepEqual(recommend([classify("lecture.WEBM")]),["@vscode-video-margins"]);
   assert.ok(recommend(["csv"],"稀释曲线").includes("@transect-diversity"));
   assert.ok(recommend(["csv"],"signal").includes("@close-to-close-audit"));

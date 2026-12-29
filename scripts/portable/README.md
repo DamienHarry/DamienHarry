@@ -2,7 +2,7 @@
 
 [Open the picker](https://damienharry.github.io/DamienHarry/offline.html) · [Standalone page](../../offline.html) · [Source and license checksums](manifest.json)
 
-Prepare tools for a class, a bug report or a long journey. Choose a set, adjust the checkboxes and download a ZIP. Extract the entire folder and open `index.html`. Use **Selected only** to check the contents before exporting. The ZIP has a static index, the original HTML pages, license notices and a SHA-256 list for the tools. It has no installer. The bundled examples are synthetic.
+Prepare tools for a class, a build review or a long journey. Choose a set, adjust the checkboxes and download a ZIP. Extract the entire folder and open `index.html`. Use **Selected only** to check the contents before exporting. The ZIP has a static index, the original HTML pages, license notices and a SHA-256 list for the tools. It has no installer. The bundled examples are synthetic.
 
 The picker holds the tool files in memory. It never receives what you import into a tool. It does not send searches or selections to a server. Launch links open original HTML bytes in a new tab without an opener. Source links go to GitHub. Saving notes depends on the browser and the way it scopes storage for local files. Keep a backup and use the same extracted file to reopen saved notes. Review screenshots, reports and text before sharing them.
 

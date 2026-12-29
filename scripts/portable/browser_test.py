@@ -83,6 +83,11 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="buildslip":
+                assert tool.locator("#track i.passed").count()==4
+                assert tool.locator("#track i.over").count()==2
+                tool.locator("#input-timing").fill("430")
+                assert tool.locator("#track i.over").count()==1
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()

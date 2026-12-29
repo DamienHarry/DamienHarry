@@ -4,9 +4,9 @@
   const source = JSON.parse($("payload").textContent);
   const list = source.apps;
   const presets = [
-    ["Report a bug","问题复现","har-silhouette maskpair suite-delta json-pointer-diff",
+    ["Review a build","构建审查","rowtrail har-silhouette maskpair suite-delta buildslip",
      "M9 4h6m-3 0v3M5 8h14v12H5zM2 11h3m-3 5h3m14-5h3m-3 5h3M9 12h6m-6 4h4"],
-    ["Review data","数据审阅","rowtrail csv-markdown-workbench ipynb-diff-desk",
+    ["Review data","数据审阅","rowtrail csv-markdown-workbench ipynb-diff-desk json-pointer-diff",
      "M3 4h18v16H3zM3 10h18m-12 0v10m6-10v10"],
     ["Edit subtitles","字幕整理","cueharbor subtitle-offset-studio bilingual-subtitle-weaver",
      "M2 5h20v14H2zM6 14h3m3 0h6m-12-4h7m3 0h2"],

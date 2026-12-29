@@ -15,6 +15,7 @@ ASSETS = {
     "phase-loom": ["orbit.js", "ui.js"],
     "streamloom": [],
     "suite-delta": [],
+    "buildslip": [],
 }
 
 
@@ -52,7 +53,7 @@ def check(name, raw):
         raise ValueError(f"{name} requires an external file")
     if "connect-src 'none'" not in raw and "default-src 'none'" not in raw:
         raise ValueError(f"{name} has no network policy")
-    if name in ("maskpair", "suite-delta"):
+    if name in ("maskpair", "suite-delta", "buildslip"):
         code = re.search('<script id="runtime">(.*?)</script>', raw, re.S)
         if not code or content_hash(code[1]) not in raw.split("<title>")[0]:
             raise ValueError(f"{name} script digest mismatch")

@@ -57,4 +57,12 @@ node rowtrail.cjs --replay examples/inventory.case.json --check
 
 搜索和筛选只影响显示。所有导出都覆盖整份对比。统计 JSON 和 Markdown 只含汇总。明细 JSON 含主键、表头、记录号和变更值。规则文件含列名。在线加载会访问 GitHub Pages，应用本身不上传文件，不保存会话。敏感数据建议使用可信的离线副本处理。
 
+## 一起审阅多项检查
+
+用统计 JSON 汇总变化行数。示例中修改 4 行、新增 2 行、删除 1 行，共 7 行，导出时省略主键和单元格内容。 把 `rowtrail-counts/1` 文件导入 [BuildSlip](https://github.com/DamienHarry/buildslip)，也可以加入同一次运行的其他报告。
+
+```sh
+node rowtrail.cjs examples/before.csv examples/after.csv --key sku > rows.json
+```
+
 [测试与开发说明](./README.md#develop) · [MIT 许可证](./LICENSE)

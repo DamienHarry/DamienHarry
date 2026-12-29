@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-XKWNwimcRQtZS8gfWW27GFjW//8wPw96uCyiICtfCPA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
+<title>BuildSlip · Local CI report review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
+<style>:root{--bg:#f4f6f4;--ivory:#fcfcf9;--paper:#fff;--ink:#152f31;--mute:#52696b;--line:#dce4e2;--dark:#143638;--green:#006348;--mint:#ddf5e8;--lime:#c8f49c;--red:#a0320f;--rust:#ffad87;--peach:#ffede5;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Noto Sans CJK SC",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body.dropping{outline:3px dashed var(--green);outline-offset:-5px}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.defs{width:0;height:0;position:absolute}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.04em}
+h1{font-size:clamp(27px,3.2vw,39px);font-weight:690}
+h2{font-size:20px;font-weight:660}
+h3{font-size:17px;font-weight:650}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3{letter-spacing:0}
+p{color:var(--mute)}
+a{color:var(--green);text-underline-offset:3px;font-weight:580}
+button,input,textarea{color:inherit;font-family:inherit;font-size:14px;line-height:1.45;font-weight:560;border:1px solid #c6d3d0;background:var(--paper);padding:10px 15px;border-radius:9px;min-width:0}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;min-height:38px}
+button:disabled{opacity:.53;cursor:default}
+button:not(:disabled):hover{background:#f3f8f5;border-color:#839b92}
+button.primary{background:#075e4f;color:#fff;border-color:#075e4f}
+button.primary:not(:disabled):hover{background:#014a40;border-color:#014a40}
+button.plain{background:none;border-color:transparent;color:var(--mute);font-size:13px;font-weight:570;padding:5px 8px;min-height:34px}
+button.plain:not(:disabled):hover{background:#e8f1ed;border-color:transparent;color:#134c3a}
+button.icon{min-height:36px;min-width:36px;padding:7px}
+:focus-visible{outline:3px solid #227e70;outline-offset:3px}
+.flex,.spread{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+nav{min-height:69px}
+.brand{gap:9px}.brand svg{width:35px;height:35px}
+.brand strong{font-weight:720;font-size:23px;letter-spacing:-1px}
+.navActions button{font-size:13px;padding:7px 11px;min-height:36px}
+.private{gap:6px;color:var(--mute);font-size:13px;margin-right:10px}
+.private svg{width:16px;height:16px;color:var(--green)}
+.intro{padding:37px 0 27px;gap:20px}
+.intro p{margin-top:8px;font-size:15px}
+.openButtons{gap:10px}
+.demo,.count{background:#e2f0e7;color:#24604c;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:650}
+.count{font:600 14px var(--mono);padding:4px 8px;background:#eef3f0;color:#385957}
+#error{background:var(--peach);color:#8e3212;padding:12px 18px;margin-bottom:17px;border-radius:10px;border:1px solid #ebc4b6}
+#stage{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);gap:22px;align-items:start}
+.panel,.slip{box-shadow:0 2px 4px #142b2903,0 10px 22px #142b2904;min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.lead,.bottom{padding:17px 23px;gap:6px}
+.lead .flex{gap:7px}
+#draft{color:var(--green)}
+#reset svg{width:15px;height:15px}
+.row{display:grid;grid-template-columns:minmax(183px,1.65fr) minmax(95px,.9fr) minmax(112px,.95fr) minmax(124px,.9fr);gap:11px;align-items:center;padding:14px 23px}
+.titles{background:#f6f8f7;border-block:1px solid var(--line);color:var(--mute);font-size:12px;font-weight:620;padding-block:10px}
+.titles span:last-child{text-align:end}
+.titles span:nth-child(3){padding-left:23px}
+.check+.check{border-top:1px solid #e6ece9}
+button.more{justify-content:start;text-align:left;min-width:0;min-height:46px;gap:11px;border:0;background:transparent;padding:0}
+button.more:not(:disabled):hover{background:transparent;color:#00674d}
+button.more:hover b{text-decoration:underline;text-underline-offset:3px}
+.glyph{width:36px;height:36px;display:grid;place-items:center;color:#275955;background:#e3f0eb;border-radius:10px;flex-shrink:0}
+.glyph svg{width:20px;height:20px}
+#check-tests .glyph{color:#6146a3;background:#f0ebff}
+#check-timing .glyph{color:#215485;background:#e5f1fe}
+#check-rows .glyph{color:#0f6141;background:#e1f5e6}
+#check-pixels .glyph{color:#845022;background:#fbecdc}
+#check-performance .glyph{color:#9e3c37;background:#fbe7e5}
+.caption{display:block}
+.caption b{display:block;font-weight:630;font-size:15px}
+.caption small{display:block;color:var(--mute);font-size:12px;font-weight:450;margin-top:2px}
+.chevron{flex-shrink:0;width:6px;height:6px;transform:rotate(45deg);border:solid #677e79;border-width:0 1.5px 1.5px 0;align-self:center;margin:-5px 3px 0 0}
+.more[aria-expanded=true] .chevron{transform:rotate(-135deg);margin-top:4px}
+.number{font:620 16px/1.4 var(--mono);white-space:nowrap;letter-spacing:-.04em}
+.limit{display:flex;align-items:center;gap:9px}
+.limit .op{font:500 17px var(--mono);color:#536965;min-width:14px}
+.limit input{font:550 15px/1.25 var(--mono);padding:9px;border-radius:8px;width:min(96px,calc(100% - 23px));background:#f9fbfa;min-height:38px}
+.limit input:focus{background:white;border-color:var(--green)}
+.limit input[readonly]{border-color:transparent;background:none;color:#546966;cursor:default}
+.limit input[aria-invalid=true]{border-color:var(--red);color:var(--red)}
+.result{padding:5px 9px;border-radius:7px;font-size:12px;font-weight:625;color:#805105;background:#fff3cd;justify-self:end;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.result:before{content:"";display:block;width:7px;height:7px;border-radius:100%;background:currentColor}
+[data-state=over] .result,[data-state=invalid] .result{color:var(--red);background:var(--peach)}
+[data-state=passed] .result{color:var(--green);background:var(--mint)}
+[data-state=unset] .result{color:#4d6265;background:#eef2f2}
+.tip,.invalid{margin:0 23px 14px;padding:10px 14px;background:#f5f8f6;border-left:3px solid #c1d7cb;font-size:13px;line-height:1.65}
+.tip b{font-weight:580}.tip p{margin-top:3px}
+.invalid{color:var(--red);background:var(--peach);border-color:var(--red)}
+.bottom{border-top:1px solid var(--line);background:#fbfcfb;padding-block:14px}
+.bottom p{font-size:13px}
+.bottom button{font-size:13px;padding:7px 11px;min-height:35px}
+aside{min-width:0}
+.slip{color:#f7fbef;background:var(--dark);border-radius:18px 18px 0 0;position:relative;padding:24px 25px 22px}
+.slip:after{content:"";position:absolute;bottom:-8px;height:9px;left:0;right:0;background:radial-gradient(circle at 50% 100%,transparent 5px,var(--dark) 5.8px) top center/16px 9px repeat-x}
+.eyebrow{border-bottom:1px solid #3e5c5d;padding-bottom:16px}
+.eyebrow h2{font-size:13px;font-weight:630;letter-spacing:.05em;text-transform:uppercase;color:#c9eadf}
+#mode{font-size:12px;color:#c5d9d6}
+#verdict{margin:21px 0 12px;font-size:clamp(23px,2.2vw,30px);line-height:1.18;font-weight:620;letter-spacing:-.045em;text-wrap:balance}
+#track{display:flex;gap:4px;margin:16px 0 11px}
+#track i{flex:1 1 1px;height:9px;border-radius:3px;background:#f5d783}
+#track .over,#track .invalid{background:var(--rust)}#track .passed{background:var(--lime)}
+#track .unset{background:#9bb8b6}
+#summary{color:#e3f0e7;font-size:14px}
+.rule{border-top:1px dashed #61807b;margin:19px 0 15px}
+.figures{font-size:12px;color:#c4d8d4;margin-bottom:10px}
+.figures b{font-weight:570}
+.item{font-size:14px;padding:5px 0;gap:3px}
+.item strong{color:#f5d783;font:600 15px/1.4 var(--mono)}
+.item.passed strong{color:var(--lime)}.item.over strong{color:var(--rust)}
+.slip button{width:100%;padding:9px 12px}
+.slip button:focus-visible{outline-color:var(--lime)}
+button.copy{background:var(--lime);border-color:var(--lime);color:#153828;font-weight:665;min-height:44px;margin-top:4px}
+button.copy:not(:disabled):hover{background:#ddffb6;border-color:#ddffb6}
+button.preview{margin-top:9px;color:#f1f6ef;border-color:#557578;background:transparent;min-height:42px}
+button.preview:not(:disabled):hover{background:#244548;border-color:#a8bcb7}
+.safe{color:#bbd4ce;text-align:center;font-size:12px;line-height:1.5;margin-top:13px}
+.margins{font-size:12px;color:var(--mute);line-height:1.55;margin:22px 9px 0}
+.blank{text-align:center;padding:65px 25px}
+.blank>svg{width:42px;height:42px;color:var(--green);margin-bottom:10px}
+.blank p{max-width:50ch;margin:12px auto 20px}
+footer{margin:17px 0 26px;font-size:13px;color:var(--mute)}
+footer .flex{gap:12px}
+footer .plain:first-child{color:var(--green)}
+dialog{color:var(--ink);max-width:min(94%,670px);width:670px;max-height:90vh;background:white;border:1px solid var(--line);border-radius:16px;padding:23px 26px 25px;box-shadow:0 15px 60px #102e3420}
+dialog::backdrop{background:#03282570}
+#body p,#body ul{margin:13px 0 0;font-size:14px;line-height:1.7}
+#body h3{margin-top:19px}
+#body ul{padding-left:24px}
+#markdown{margin:16px 0;width:100%;display:block;min-height:160px;height:41vh;font:13px/1.6 var(--mono);color:var(--ink);background:#f6f9f7;padding:13px 15px;resize:vertical}
+.downloads button{padding-inline:13px}
+@media(max-width:1160px){
+  .wrap{width:95%}.intro{padding:27px 0 22px}
+  #stage{gap:15px;grid-template-columns:minmax(0,1fr) 312px}
+  .row{padding:13px 16px;grid-template-columns:minmax(170px,1.6fr) minmax(96px,.86fr) minmax(102px,.85fr) minmax(115px,.8fr);gap:6px}
+  .titles{padding-block:9px}
+  .lead,.bottom{padding-right:16px;padding-left:16px}
+  .slip{padding:21px 19px 19px}
+  .caption b{font-size:14px}
+  .glyph{width:32px;height:32px}
+  button.more{gap:8px}
+  .number{font-size:15px}
+  .result{font-size:12px;padding:5px 8px}
+  .limit input{padding-inline:7px}
+  .item{font-size:13px}
+}
+@media(max-width:985px){
+  .wrap{width:min(94%,770px)}
+  #stage{grid-template-columns:minmax(0,1fr)}
+  .slip{padding:24px}
+  .intro{gap:15px}
+  .intro p{font-size:14px}
+  .caption b{font-size:15px}
+  #items{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  .slip button{width:calc(50% - 6px)}
+  .slip .preview{margin:4px 0 0 7px;min-height:44px}
+  .safe{text-align:left}
+  #verdict{font-size:26px}
+  .item{font-size:14px}
+}
+@media(max-width:680px){
+  .private{display:none}
+  .navActions{gap:6px}
+  nav{min-height:58px}
+  .brand{gap:7px}.brand strong{font-size:21px}.brand svg{width:30px;height:30px}
+  .navActions button,.navActions button.icon{padding:6px 8px;font-size:13px;min-height:34px}
+  .openButtons{width:100%}
+  .openButtons button{flex:1 1 1px;min-height:42px;padding:8px 7px;font-size:13px}
+  .intro{padding:22px 0 16px}
+  .intro p{margin-top:6px}.intro .flex{gap:8px}
+  .panel,.slip{border-radius:14px}.slip{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .lead{padding:12px;gap:6px}
+  .lead .flex{gap:4px}
+  .lead button.plain{padding:5px;font-size:12px}
+  h2{font-size:18px}
+  .titles{display:none}
+  #rows{border-top:1px solid var(--line)}
+  .row{padding:12px 15px;grid-template-columns:minmax(0,1fr) minmax(106px,.75fr);grid-template-areas:"source result" "number limit";gap:7px 10px}
+  .more{grid-area:source}
+  .row .result{grid-area:result}
+  .reading{grid-area:number;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .reading .sr{position:static;clip-path:none;width:auto;height:auto;font-size:12px;color:var(--mute)}
+  .limit{grid-area:limit;justify-content:end;gap:6px}
+  .limit:before{content:"Limit";font-weight:450;font-size:12px;color:var(--mute)}
+  :lang(zh) .limit:before{content:"阈值"}
+  .limit input{width:calc(100% - 53px);max-width:103px;font-size:16px;padding:7px}
+  .caption b{font-size:14px}
+  .check button.more{min-height:43px}
+  .tip,.invalid{margin:2px 13px 13px;font-size:13px}
+  .bottom{padding:11px 15px}
+  .bottom p{font-size:12px}
+  .slip{padding:20px}
+  #items{display:block}
+  .slip button{width:100%}
+  .slip .preview{margin:9px 0 0}
+  .safe{text-align:center}
+  dialog{padding:17px}
+  .downloads{gap:7px}
+  .downloads button{padding:7px 10px;font-size:13px}
+  footer .flex{gap:8px}
+}
+@media(max-width:415px){
+  .wrap{width:95%}.intro .flex{gap:6px}
+  .brand{gap:4px}.brand svg{width:27px;height:27px}.brand strong{font-size:19px}
+  .navActions{gap:4px}
+  .navActions button,.navActions button.icon{font-size:12px;padding:6px 7px;min-width:28px}
+  .openButtons button{font-size:12px;gap:5px}
+  .intro{padding:18px 0 14px}
+  .row{padding:11px 12px;grid-template-columns:minmax(0,1fr) 121px;column-gap:4px}
+  .result{padding:5px 7px;font-size:11px}
+  .number{font-size:14px}
+  .lead .flex{gap:3px}
+  .lead h2{font-size:16px}
+  .lead button.plain{padding:4px 3px;font-size:12px}
+  #reset svg{display:none}
+  .limit{gap:3px}
+  .limit input{width:75px;padding-inline:6px}
+  .caption b{font-size:13px}
+  .glyph{width:26px;height:29px;border-radius:8px}
+  .glyph svg{width:17px;height:17px}
+  .more .chevron{display:none}
+  .slip{padding-inline:16px}
+  .item{font-size:13px}
+  .item strong{font-size:14px}
+  .bottom{padding:11px 12px}
+  .bottom p{max-width:49%}
+  button.more{gap:6px}
+  footer{font-size:12px}
+}
+@media(forced-colors:active){
+  .result:before{border:1px solid CanvasText}
+  .slip{border:1px solid CanvasText}
+}</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V5h7l2 2h8v3M6 11h16l-3 8H3z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-tests" viewBox="0 0 24 24"><path d="m3 7 2 2 4-5m3 3h9M3 15l5 5m0-5-5 5m9-3h9"/></symbol>
+  <symbol id="i-timing" viewBox="0 0 24 24"><path d="M5 4h5m-2 5h12m-7 5h5M4 19h11M2 4v16"/></symbol>
+  <symbol id="i-pixels" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M4 15l4-4 4 4m0 0 4-3 4 4"/><circle cx="16" cy="8" r="1"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></symbol>
+  <symbol id="i-performance" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4zm8-5 5-6M6 12h1m5-6v1m6 5h1"/><circle cx="12" cy="14" r="1.4"/></symbol>
+  <symbol id="i-coverage" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11zM15 3.5a9 9 0 0 1 5.5 5.5H15z"/></symbol>
+</svg>
+<header><nav class="wrap spread">
+  <div class="brand flex">
+    <svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" fill="#123236" rx="10"/><path fill="#c6f491" d="M10 7h20v26l-5-3-5 3-5-3-5 3z"/><path d="m15 18 3 3 7-7" stroke="#123236" stroke-width="3"/></svg>
+    <strong>BuildSlip</strong>
+  </div>
+  <div class="navActions flex">
+    <span class="private flex"><svg><use href="#i-lock"/></svg><span data-t="local"></span></span>
+    <button id="guide" class="plain" data-t="guide"></button>
+    <button id="lang"></button>
+    <button id="offline" class="icon" data-aria="offline"><svg><use href="#i-download"/></svg></button>
+  </div>
+</nav></header>
+<main class="wrap">
+  <section class="intro spread">
+    <div>
+      <div class="flex"><h1 data-t="headline">What needs a closer look?</h1><span class="demo" id="sample" data-t="example"></span></div>
+      <p data-t="sub"></p>
+    </div>
+    <div class="flex openButtons">
+      <input type="file" hidden multiple id="reports" accept=".json,application/json">
+      <input type="file" hidden id="limits" accept=".json,application/json">
+      <button id="loadLimits"><svg><use href="#i-gear"/></svg><span data-t="loadLimits"></span></button>
+      <button id="open" class="primary"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
+    </div>
+  </section>
+  <p role="alert" id="error" hidden></p>
+  <div id="stage" hidden>
+    <section class="panel">
+      <div class="spread lead">
+        <div class="flex"><h2 data-t="checks"></h2><span id="count" class="count"></span></div>
+        <div class="flex"><button class="plain" id="draft" data-t="draft"></button>
+        <button class="plain" id="reset"><svg><use href="#i-undo"/></svg><span data-t="reset"></span></button></div>
+      </div>
+      <div class="row titles" aria-hidden="true"><span data-t="metric"></span><span data-t="reading"></span><span data-t="limit"></span><span data-t="status"></span></div>
+      <div id="rows"></div>
+      <div class="bottom spread">
+        <p id="hint" data-t="hint"></p>
+        <button id="getLimits"><svg><use href="#i-download"/></svg><span data-t="getLimits"></span></button>
+      </div>
+    </section>
+    <aside aria-labelledby="quickHeading">
+      <section class="slip">
+        <div class="spread eyebrow"><h2 id="quickHeading" data-t="quick"></h2><span id="mode"></span></div>
+        <h3 id="verdict"></h3>
+        <div id="track" aria-hidden="true"></div>
+        <p id="summary" role="status"></p>
+        <div class="rule"></div>
+        <div class="spread figures"><b data-t="attention"></b><span data-t="margin"></span></div>
+        <div id="items"></div>
+        <div class="rule"></div>
+        <button class="copy" id="copy"><svg><use href="#i-copy"/></svg><span data-t="copy" id="copyTitle"></span></button>
+        <button id="preview" class="preview"><svg><use href="#i-file"/></svg><span data-t="preview"></span></button>
+        <p class="safe" data-t="safe"></p>
+      </section>
+      <p class="margins" data-t="interpret"></p>
+    </aside>
+  </div>
+  <section class="blank panel" id="empty" hidden>
+    <svg><use href="#i-open"/></svg>
+    <h2 data-t="emptyTitle"></h2>
+    <p data-t="emptyBody"></p>
+    <button id="formats" data-t="formats"></button>
+  </section>
+  <footer class="spread">
+    <div class="flex"><button id="example" class="plain" data-t="demo"></button><button class="plain" id="clear" data-t="clear"></button></div>
+    <div class="flex"><span data-t="privacy"></span><a href="https://github.com/DamienHarry/buildslip" target="_blank" rel="noreferrer noopener">GitHub ↗</a></div>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="spread"><h2 id="modalTitle"></h2><button id="close" class="icon" data-aria="close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<noscript>Enable JavaScript to review reports locally. 请启用 JavaScript 以在本地检查报告。</noscript>
+<script id="runtime">
+/*
+MIT License
+
+Copyright (c) 2026 DamienHarry
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(()=>{
+"use strict";
+/* BuildSlip · MIT. Parse locally and keep only the measurements used in the review. */
+"use strict";
+const SlipInput=(()=>{
+  const maxBytes=12*1024*1024;
+  const maxFiles=6;
+  const messages={
+    size:["Use up to six reports, 12 MiB each. A limits file may be up to 64 KiB.","最多六份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
+    file:["Choose readable local files.","请选择可读的本地文件。"],
+    json:["Choose a valid UTF-8 JSON file.","请选择有效的 UTF-8 JSON 文件。"],
+    depth:["This JSON exceeds the nesting or field limit.","JSON 超过嵌套或字段数量限制。"],
+    repeated:["Repeated JSON keys can change a result. Use an unambiguous export.","JSON 中的重复键可能改变结果，请重新导出。"],
+    unknown:["Unsupported report. Use Lighthouse, Istanbul or a supported aggregate export.","未识别的报告。请使用 Lighthouse、Istanbul 或支持的汇总导出。"],
+    invalid:["The measurements or totals disagree. Check the original report.","测量值或总数不一致，请核对原报告。"],
+    duplicate:["Only one report per tool can represent a run.","一次运行中每个工具只能提供一份报告。"],
+    policy:["Use a BuildSlip limits file with supported numeric thresholds.","请选择 BuildSlip 规则文件，使用支持的数值阈值。"],
+    separate:["Load trusted limits separately from the reports.","请将可信的规则文件与报告分开载入。"],
+    empty:["Choose at least one report or a limits file.","请至少选择一份报告或载入规则。"],
+    noLimits:["Set a valid limit for at least one measurement.","请至少设置一项有效阈值。"]
+  };
+  class SlipError extends Error{
+    constructor(code){super(messages[code][0]);this.code=code;}
+    local(zh){return messages[this.code][+!!zh];}
+  }
+  function need(ok,code="invalid"){if(!ok)throw new SlipError(code);}
+  const object=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+  const integer=(v,max=100_000_000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+  const has=(v,key)=>Object.hasOwn(v,key);
+  const integers=(v,keys,max)=>object(v)&&keys.split(" ").every(k=>integer(v[k],max));
+  const total=array=>array.reduce((a,b)=>a+b,0);
+
+  // JSON.parse accepts duplicate names. Check each object independently,
+  // including escaped spellings, before using the normalized values.
+  // Syntax was already validated, so a string followed by a colon is a key.
+  function uniqueKeys(text){
+    const stack=[];
+    let count=0;
+    for(let i=0;i<text.length;i++){
+      const c=text[i];
+      if(c==="{"||c==="["){
+        need(stack.length<100,"depth");
+        stack.push(c==="["?null:new Set());
+      }else if(c==="}"||c==="]")stack.pop();
+      else if(c==='"'){
+        const start=i;
+        while(text[++i]!=='"')if(text[i]==="\\")i++;
+        const end=i+1;
+        while(i+1<text.length&&text.charCodeAt(i+1)<=32)i++;
+        if(text[i+1]!==":")continue;
+        need(++count<=500_000&&end-start<=65536,"depth");
+        const key=JSON.parse(text.slice(start,end)),keys=stack.at(-1);
+        need(!keys.has(key),"repeated");
+        keys.add(key);
+      }
+    }
+  }
+  function parse(bytes,policy=false){
+    need(bytes.byteLength<=(policy?65536:maxBytes),"size");
+    let text,value;
+    try{
+      text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+      value=JSON.parse(text);
+    }catch{throw new SlipError("json");}
+    uniqueKeys(text);
+    return value;
+  }
+
+  const testStates=["pass","flaky","unexpected","known","skip","unclear","absent"];
+  function tests(v){
+    const a=v.before,b=v.current,z=v.ambiguous;
+    need(integers(v,"retained lost gained matched added removed")&&
+      integers(z,"groups before current beforePass currentPass")&&typeof v.projectsChanged==="boolean");
+    for(const side of [a,b]){
+      need(integers(side,"total pass known skip flaky unexpected unclear projects errors")&&
+        side.total<=50000&&side.total===total(testStates.slice(0,-1).map(k=>side[k]))&&
+        typeof side.sharded==="boolean"&&typeof side.mismatch==="boolean");
+    }
+    need(z.beforePass<=Math.min(z.before,a.pass)&&z.currentPass<=Math.min(z.current,b.pass)&&
+      2*z.groups<=z.before+z.current&&(!z.groups)===(z.before+z.current===0));
+    need(a.total===v.matched+v.removed+z.before&&b.total===v.matched+v.added+z.current&&
+      a.pass===v.retained+v.lost+z.beforePass&&b.pass===v.retained+v.gained+z.currentPass);
+    const m=v.matrix;
+    need(Array.isArray(v.states)&&v.states.length===7&&v.states.every((s,i)=>s===testStates[i])&&
+      Array.isArray(m)&&m.length===7&&m.every(row=>Array.isArray(row)&&row.length===7&&row.every(n=>integer(n))));
+    const column=i=>total(m.map(row=>row[i]));
+    need(!m[6][6]&&m[0][0]===v.retained&&total(m[0])===v.retained+v.lost&&
+      column(0)===v.retained+v.gained&&total(m[6])===v.added&&column(6)===v.removed&&
+      total(m.map(total))===v.added+v.removed+v.matched);
+    for(let i=0;i<6;i++)need(total(m[i])<=a[testStates[i]]&&column(i)<=b[testStates[i]]);
+    const uncertain=!!(z.groups||a.sharded||b.sharded||a.errors||b.errors||a.mismatch||b.mismatch||
+      a.unclear||b.unclear||!a.pass||!b.total);
+    const guard=uncertain?"review":v.lost?"lost":b.unexpected?"unexpected":"kept";
+    need(v.guard===guard);
+    const reasons=[];
+    if(uncertain)reasons.push("testInput");
+    if(v.projectsChanged)reasons.push("scope");
+    if(b.unexpected)reasons.push("unexpected");
+    return {kind:"tests",value:v.lost,facts:{retained:v.retained,gained:v.gained,unexpected:b.unexpected},reasons};
+  }
+  function timing(v){
+    const a=v.baseline,b=v.current,d=v.delta;
+    need(v.unit==="ms"&&object(d));
+    const fields="requests skipped span peak idle alone overlap errors unknownStatus partial inconsistent measuredWaits soloWait soloOther soloUncertain";
+    for(const t of [a,b]){
+      need(integers(t,fields,86400000)&&t.requests>=1&&t.requests+t.skipped<=10000&&
+        t.span===t.idle+t.alone+t.overlap&&t.alone===t.soloWait+t.soloOther+t.soloUncertain&&
+        t.errors+t.unknownStatus<=t.requests&&t.partial<=t.requests&&t.inconsistent<=t.requests&&
+        t.peak<=t.requests&&t.measuredWaits<=t.requests);
+    }
+    for(const key of fields.split(" "))need(d[key]===b[key]-a[key]);
+    const reasons=[];
+    if([a,b].some(t=>t.partial||t.inconsistent||t.skipped||t.unknownStatus))reasons.push("capture");
+    if(d.errors>0)reasons.push("errors");
+    return {kind:"timing",value:d.span,facts:{baseline:a.span,current:b.span,idle:d.idle,wait:d.soloWait},reasons};
+  }
+  function pixels(v){
+    need(integers(v,"width height hidden visible changed regions rectangles")&&
+      v.width>=1&&v.height>=1&&v.width<=8192&&v.height<=8192&&v.width*v.height<=8388608&&
+      v.width*v.height===v.visible+v.hidden&&v.changed<=v.visible&&v.regions<=v.changed&&
+      v.rectangles<=128&&v.fraction===(v.visible?v.changed/v.visible:null));
+    return {kind:"pixels",value:v.visible?v.changed:null,
+      facts:{visible:v.visible,hidden:v.hidden},reasons:v.visible?[]:["covered"]};
+  }
+  function rows(v){
+    need(integers(v,"before after same changed added removed changedCells addedColumns removedColumns unresolvedGroups unresolvedBefore unresolvedAfter")&&
+      v.before<=100000&&v.after<=100000&&v.before===v.same+v.changed+v.removed+v.unresolvedBefore&&
+      v.after===v.same+v.changed+v.added+v.unresolvedAfter&&v.changedCells>=v.changed&&
+      v.changedCells<=v.changed*256&&v.unresolvedGroups<=v.unresolvedBefore+v.unresolvedAfter&&
+      (!v.unresolvedGroups)===(v.unresolvedBefore+v.unresolvedAfter===0));
+    const reasons=[];
+    if(v.unresolvedGroups)reasons.push("rowKeys");
+    if(v.addedColumns||v.removedColumns)reasons.push("columns");
+    return {kind:"rows",value:v.changed+v.added+v.removed,
+      facts:{changed:v.changed,added:v.added,removed:v.removed,cells:v.changedCells},reasons};
+  }
+  function performance(v){
+    const category=v.categories?.performance,score=category?.score;
+    need(typeof v.lighthouseVersion==="string"&&v.lighthouseVersion.length>0&&
+      (category?.id===undefined||category.id==="performance"));
+    if(v.runtimeError||score===null||category===undefined)
+      return {kind:"performance",value:null,facts:{},reasons:["noScore"]};
+    need(typeof score==="number"&&score>=0&&score<=1);
+    // Truncate to a hundredth of a point, avoiding a binary rounding penalty
+    // when the reported score is exactly representable at the chosen scale.
+    const scaled=Math.round(score*10000);
+    const points=(scaled/10000===score?scaled:Math.floor(score*10000))/100;
+    return {kind:"performance",value:points,facts:{},reasons:[]};
+  }
+  function coverage(v){
+    const lines=v.total.lines;
+    need(integers(lines,"total covered skipped")&&lines.covered<=lines.total&&lines.skipped<=lines.total);
+    const value=lines.total?Math.floor(lines.covered*10000/lines.total)/100:null;
+    const reasons=[];
+    if(!lines.total)reasons.push("noLines");
+    if(lines.skipped)reasons.push("skippedLines");
+    return {kind:"coverage",value,facts:{covered:lines.covered,total:lines.total},reasons};
+  }
+  function project(v){
+    need(object(v),"unknown");
+    if(has(v,"format")){
+      switch(v.format){
+        case "suite-delta/1":return tests(v);
+        case "har-silhouette-compare/1":return timing(v);
+        case "maskpair-counts/1":return pixels(v);
+        case "rowtrail-counts/1":return rows(v);
+        case "buildslip-limits/1":throw new SlipError("separate");
+        default:throw new SlipError("unknown");
+      }
+    }
+    const lhr=has(v,"lighthouseVersion"),nyc=object(v.total)&&has(v.total,"lines");
+    need(lhr!==nyc,"unknown");
+    return lhr?performance(v):coverage(v);
+  }
+  function group(items){
+    need(items.length<=maxFiles,"size");
+    const reports={};
+    for(const item of items){
+      need(!has(reports,item.kind),"duplicate");
+      reports[item.kind]=item;
+    }
+    return reports;
+  }
+  return Object.freeze({maxBytes,maxFiles,SlipError,object,need,parse,project,group});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=SlipInput;
+"use strict";
+const BuildSlip=(function(input){
+  const format="buildslip-limits/1";
+  const metrics={
+    tests:{key:"maxLostTests",source:"SuiteDelta",max:50000},
+    timing:{key:"maxSpanIncreaseMs",source:"HAR Silhouette",max:86400000},
+    pixels:{key:"maxChangedPixels",source:"MaskPair",max:8388608},
+    rows:{key:"maxChangedRows",source:"RowTrail",max:200000},
+    performance:{key:"minPerformance",source:"Lighthouse",min:true,max:100},
+    coverage:{key:"minLineCoverage",source:"Istanbul",min:true,max:100}
+  };
+  const kinds=Object.freeze(Object.keys(metrics));
+  for(const m of Object.values(metrics))Object.freeze(m);
+  Object.freeze(metrics);
+  const has=(o,k)=>Object.hasOwn(o,k);
+  const {need,object}=input;
+
+  function validate(kind,n){
+    const m=metrics[kind];
+    need(typeof n==="number"&&n>=0&&n<=m.max&&
+      (m.min?Math.round(n*100)/100===n:Number.isSafeInteger(n)),"policy");
+    return n;
+  }
+  function fromText(kind,text){
+    need(typeof text==="string"&&text.length<=20&&
+      (metrics[kind].min?/^\d+(?:\.\d{1,2})?$/:/^\d+$/).test(text),"policy");
+    return validate(kind,Number(text));
+  }
+  function limits(raw){
+    need(object(raw)&&raw.format===format,"policy");
+    const values={};
+    for(const kind of kinds){
+      const {key}=metrics[kind];
+      if(has(raw,key))values[kind]=validate(kind,raw[key]);
+    }
+    const size=Object.keys(values).length;
+    need(size>0&&size+1===Object.keys(raw).length,"policy");
+    return values;
+  }
+  function exportLimits(thresholds){
+    const data={format};
+    for(const kind of kinds){
+      if(has(thresholds,kind))data[metrics[kind].key]=validate(kind,thresholds[kind]);
+    }
+    need(Object.keys(data).length>1,"noLimits");
+    return data;
+  }
+  function observed(reports,thresholds={}){
+    const next={...thresholds};
+    for(const kind of kinds){
+      const r=reports[kind];
+      if(r&&r.value!==null&&!r.reasons.length&&!has(next,kind))next[kind]=Math.max(0,r.value);
+    }
+    return next;
+  }
+  // A report may be informative and still not be good evidence. A larger
+  // allowance cannot turn an incomplete capture or a missing report green.
+  function assess(reports,thresholds={}){
+    const rows=[];
+    const counts={passed:0,over:0,review:0,missing:0,unset:0};
+    for(const kind of kinds){
+      const signal=reports[kind];
+      const limit=has(thresholds,kind)?validate(kind,thresholds[kind]):null;
+      if(!signal&&limit===null)continue;
+      const value=signal?.value??null;
+      const minimum=!!metrics[kind].min;
+      const margin=limit===null||value===null?null:Math.round((minimum?value-limit:limit-value)*100)/100;
+      const state=!signal?"missing":signal.reasons.length||value===null?"review":
+        limit===null?"unset":margin<0?"over":"passed";
+      counts[state]++;
+      rows.push({kind,state,value,rule:minimum?"min":"max",limit,margin,
+        facts:signal?.facts||{},reasons:signal?.reasons||[]});
+    }
+    need(rows.length,"empty");
+    const verdict=counts.missing||counts.review?"review":counts.over?"over":counts.unset?"unset":"passed";
+    return {format:"buildslip/1",verdict,counts,rows};
+  }
+  return Object.freeze({format,metrics,kinds,fromText,limits,exportLimits,observed,assess});
+})(typeof module!=="undefined"&&module.exports?require("./input.js"):SlipInput);
+if(typeof module!=="undefined"&&module.exports)module.exports=BuildSlip;
+"use strict";
+const SlipReport=(function(core){
+  const labels={
+    tests:["Lost clean tests","丢失的稳定测试"],
+    timing:["Span change","总跨度变化"],
+    pixels:["Changed pixels","可见像素变化"],
+    rows:["Changed rows","变化行数"],
+    performance:["Performance","性能评分"],
+    coverage:["Line coverage","行覆盖率"],
+    passed:["Within limit","达标"],over:["Outside limit","未达标"],
+    missing:["Missing report","缺报告"],unset:["No limit","未设阈值"],review:["Needs review","需核对"],
+    status:["Result","结果"],metric:["Check","检查项"],reading:["Observed","实测值"],
+    limit:["Limit","阈值"],detail:["Context","依据"],margin:["Margin","余量"],
+    testInput:["Resolve the test report warnings first.","请先核对测试报告中的警告。"],
+    scope:["The project selection changed.","项目集合有变化。"],
+    unexpected:["There are unexpected test results.","本次有意外测试结果。"],
+    capture:["Timing or status information is incomplete.","时序或响应状态不完整。"],
+    errors:["HTTP error responses increased.","HTTP 错误响应增多。"],
+    covered:["Every pixel is hidden.","所有像素都被遮挡。"],
+    rowKeys:["Some row identities are unresolved.","部分行的主键不能用于配对。"],
+    columns:["Columns were added or removed.","存在列的增删。"],
+    noScore:["No valid Lighthouse performance score.","没有可用的 Lighthouse 性能评分。"],
+    noLines:["There are no measurable lines.","没有可计量的代码行。"],
+    skippedLines:["Some lines were skipped.","存在跳过的代码行。"],
+    caveat:["Only supplied reports and configured limits are covered. Check that the runs, filters and environments are comparable.",
+      "仅核对已提供的报告和已设阈值。请确认各报告对应同一次检查，筛选与环境可比。"],
+    calendar:["This summary omits input names, paths, URLs, source, screenshots and logs. Review the numbers before sharing.",
+      "汇总省略了输入文件名、路径、网址、源码、截图和日志。分享前请复核数值。"],
+    reviewTitle:["Review required","需要核对"],
+    overTitle:["Limits exceeded","存在未达标项"],
+    passedTitle:["All listed checks within limits","列出的检查均达标"],
+    unsetTitle:["Set limits to complete the review","设置阈值后可判断是否达标"]
+  };
+  const statuses=["passed","over","review","missing","unset"];
+  function make(zh=false){
+    const t=k=>labels[k][+zh];
+    const fmt=n=>n.toLocaleString(zh?"zh-CN":"en-US",{maximumFractionDigits:2});
+    const signed=n=>(n>0?"+":"")+fmt(n);
+    const measure=(key,n,sign=false)=>n===null?"—":(sign?signed(n):fmt(n))+
+      (key==="coverage"?"%":key==="timing"?" ms":"");
+    const observed=row=>measure(row.kind,row.value,row.kind==="timing");
+    const rule=row=>row.limit===null?"—":(row.rule==="min"?"≥ ":"≤ ")+measure(row.kind,row.limit);
+    const delta=row=>row.margin===null?"—":signed(row.margin)+
+      (row.kind==="coverage"?(zh?" 个百分点":" pp"):row.kind==="timing"?" ms":"");
+    const title=data=>t(data.verdict+"Title");
+    const breakdown=data=>statuses.filter(st=>data.counts[st]).map(st=>t(st)+" "+fmt(data.counts[st])).join(" · ");
+    function facts(row){
+      if(row.state==="missing")return zh?"规则要求此报告。":"The limits file requires this report.";
+      const f=row.facts;
+      switch(row.kind){
+        case "tests":return zh?fmt(f.retained)+" 项保留，"+fmt(f.gained)+" 项新增通过，"+fmt(f.unexpected)+" 项意外":
+          fmt(f.retained)+" retained, "+fmt(f.gained)+" gained, "+fmt(f.unexpected)+" unexpected";
+        case "timing":return fmt(f.baseline)+" → "+fmt(f.current)+" ms"+(zh?"，空闲 ":", idle ")+signed(f.idle)+
+          (zh?" ms，独占等待 ":" ms, solo wait ")+signed(f.wait)+" ms";
+        case "pixels":return zh?fmt(f.visible)+" 个可见，"+fmt(f.hidden)+" 个已遮挡":
+          fmt(f.visible)+" visible, "+fmt(f.hidden)+" masked";
+        case "rows":return zh?fmt(f.changed)+" 行修改，"+fmt(f.added)+" 行新增，"+fmt(f.removed)+" 行删除":
+          fmt(f.changed)+" edited, "+fmt(f.added)+" added, "+fmt(f.removed)+" removed";
+        case "performance":return zh?"Lighthouse 性能类别，满分 100":"Lighthouse performance out of 100";
+        case "coverage":return zh?fmt(f.total)+" 行中覆盖了 "+fmt(f.covered)+" 行":
+          fmt(f.covered)+" of "+fmt(f.total)+" lines covered";
+      }
+    }
+    function explanation(row){
+      return [facts(row),...row.reasons.map(t)].join(" ");
+    }
+    const headers=["metric","reading","limit","margin","status","detail"].map(t);
+    const cells=row=>[t(row.kind),observed(row),rule(row),delta(row),t(row.state),explanation(row)];
+    function markdown(data){
+      const table=row=>"| "+row.join(" | ")+" |";
+      return ["## BuildSlip · "+title(data),"","**"+breakdown(data)+"**","",
+        table(headers),"| --- | ---: | ---: | ---: | --- | --- |",...data.rows.map(row=>table(cells(row))),
+        "",t("caveat"),"",t("calendar"),""].join("\n");
+    }
+    function html(data){
+      const escape=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+      const element=(tag,text)=>"<"+tag+">"+escape(text)+"</"+tag+">";
+      const rows=data.rows.map(row=>'<tr class="'+row.state+'">'+cells(row).map((value,i)=>
+        i?'<td data-label="'+escape(headers[i])+'">'+escape(value)+'</td>':
+          '<th scope="row">'+escape(value)+'<small>'+core.metrics[row.kind].source+'</small></th>').join("")+"</tr>");
+      return ["<!doctype html>",'<html lang="'+(zh?"zh-CN":"en")+'"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">',
+        element("title","BuildSlip · "+title(data)),
+        "<style>",
+        "*{box-sizing:border-box}body{background:#f2f5f2;color:#123331;margin:0;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}",
+        "main{max-width:1100px;width:94%;margin:4vh auto;padding:3%;background:white;border:1px solid #cfdfd9;border-radius:17px}",
+        "h1{font-size:clamp(23px,4vw,36px);line-height:1.2;letter-spacing:-.03em;margin:12px 0}header strong{color:#066650;letter-spacing:.08em}",
+        "table{margin:25px auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-top:1px solid #d1ddd9;padding:12px 8px}",
+        "thead th{font-size:13px;background:#eff5f1;color:#48635e}td:not(:last-child){white-space:nowrap}td:nth-child(5){font-weight:650;color:#805100}",
+        ".passed td:nth-child(5){color:#00654c}.over td:nth-child(5){color:#ad381a}small{font-weight:450;display:block;color:#536967}",
+        "footer{font-size:13px;color:#49625e}footer p{margin:6px 0}tr{break-inside:avoid}",
+        "@media(max-width:870px){table,tbody,tr,td,th{display:block}tr{margin:18px 0}td{border:0;padding:3px 8px}th{padding-top:10px}td:before{content:attr(data-label);display:inline-block;min-width:105px;color:#52645e;font-size:13px;font-weight:500}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}}",
+        "@media print{main{width:100%;border:0;margin:0;padding:0}body{background:white;font-size:11px}th,td{padding:7px 4px}}",
+        "</style></head><body><main><header><strong>BUILDSLIP</strong>",
+        element("h1",title(data)),element("p",breakdown(data)),"</header><table><thead><tr>",
+        headers.map(v=>element("th",v)).join(""),"</tr></thead><tbody>",rows.join("\n"),"</tbody></table><footer>",
+        element("p",t("caveat")),element("p",t("calendar")),"</footer></main></body></html>",""].join("\n");
+    }
+    return Object.freeze({t,fmt,signed,measure,observed,rule,delta,title,breakdown,facts,explanation,markdown,html});
+  }
+  return Object.freeze({make,statuses:Object.freeze(statuses)});
+})(typeof module!=="undefined"&&module.exports?require("./core.js"):BuildSlip);
+if(typeof module!=="undefined"&&module.exports)module.exports=SlipReport;
+const sample={"files":[{"format":"suite-delta/1","before":{"total":22,"pass":18,"flaky":1,"unexpected":0,"known":1,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"current":{"total":26,"pass":21,"flaky":1,"unexpected":0,"known":2,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"matched":21,"added":5,"removed":1,"retained":14,"lost":4,"gained":7,"ambiguous":{"groups":0,"before":0,"current":0,"beforePass":0,"currentPass":0},"projectsChanged":false,"states":["pass","flaky","unexpected","known","skip","unclear","absent"],"matrix":[[14,1,0,1,1,0,1],[1,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,1,0,0,0],[1,0,0,0,1,0,0],[0,0,0,0,0,0,0],[5,0,0,0,0,0,0]],"guard":"lost","cautions":[]},{"format":"har-silhouette-compare/1","unit":"ms","baseline":{"requests":15,"skipped":0,"span":2410,"peak":6,"idle":80,"alone":785,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":480,"soloWait":480,"soloOther":305,"soloUncertain":0},"current":{"requests":15,"skipped":0,"span":2840,"peak":6,"idle":280,"alone":1015,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":710,"soloWait":710,"soloOther":305,"soloUncertain":0},"delta":{"requests":0,"skipped":0,"span":430,"peak":0,"idle":200,"alone":230,"overlap":0,"errors":0,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":0,"p95Wait":230,"soloWait":230,"soloOther":0,"soloUncertain":0},"status":{"baseline":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"current":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"delta":{"unknown":0,"1xx":0,"2xx":0,"3xx":0,"4xx":0,"5xx":0}},"resources":[{"kind":"document","baseline":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"script","baseline":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"style","baseline":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"current":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"image","baseline":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"current":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"font","baseline":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"data","baseline":{"requests":3,"measuredWaits":3,"p95Wait":480,"errors":0},"current":{"requests":3,"measuredWaits":3,"p95Wait":710,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":230,"errors":0}},{"kind":"media","baseline":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"current":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0}},{"kind":"other","baseline":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}}]},{"format":"maskpair-counts/1","width":880,"height":540,"threshold":0.1,"includeAA":false,"rectangles":1,"hidden":15088,"visible":460112,"changed":540,"fraction":0.0011736272907466008,"regions":2},{"format":"rowtrail-counts/1","before":12,"after":13,"same":7,"changed":4,"added":2,"removed":1,"changedCells":7,"addedColumns":0,"removedColumns":0,"unresolvedGroups":0,"unresolvedBefore":0,"unresolvedAfter":0},{"lighthouseVersion":"13.9.1","requestedUrl":"https://example.invalid/fictional-store","categories":{"performance":{"id":"performance","score":0.93}}},{"total":{"lines":{"total":300,"covered":280,"skipped":0,"pct":93.33},"statements":{"total":344,"covered":320,"skipped":0,"pct":93.02},"functions":{"total":20,"covered":18,"skipped":0,"pct":90},"branches":{"total":67,"covered":58,"skipped":0,"pct":86.56}}}],"limits":{"format":"buildslip-limits/1","maxLostTests":0,"maxSpanIncreaseMs":250,"maxChangedPixels":600,"maxChangedRows":10,"minPerformance":90,"minLineCoverage":90}};
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+const core=BuildSlip,src=SlipInput;
+const pristine="<!doctype html>\n"+document.documentElement.outerHTML+"\n";
+const words={
+  headline:["What needs a closer look?","哪些检查需要再看一眼？"],
+  example:["Example","示例"],local:["Files stay local","文件仅在本机处理"],
+  offline:["Download offline app","下载离线应用"],guide:["Guide","指南"],
+  sub:["Drop JSON reports from one run together. Adjust limits and share a review.","一次拖入同一轮的 JSON 报告，调整阈值后分享检查结果。"],
+  open:["Open reports","打开报告"],loadLimits:["Load limits","载入规则"],
+  checks:["Checks","检查项"],draft:["Fill blank limits","补齐空阈值"],reset:["Reset limits","重置阈值"],
+  hint:["A blank limit leaves a check unrated.","阈值留空时，该项不判定达标。"],
+  draftTip:["Fill empty limits with the current readings. Existing limits stay in place.","用当前实测值填补空缺，不覆盖已有阈值。"],
+  getLimits:["Save limits","保存规则"],quick:["Review summary","审查摘要"],
+  attention:["Check","检查项"],custom:["Edited","已调整"],loaded:["Loaded","已载入"],none:["No limits","未设阈值"],
+  interpret:["A negative margin is the distance to the limit. Missing or incomplete evidence still needs review.",
+    "负数表示距离达标还差多少。材料不完整时，即使数值达标也要核对。"],
+  copy:["Copy Markdown","复制 Markdown"],copied:["Copied","复制成功"],preview:["Preview & export","预览与导出"],
+  safe:["Numbers and fixed labels only. Review before sharing.","只保留数值与固定标签，分享前请复核。"],
+  privacy:["No uploads or saved inputs.","不上传或保存输入。"],
+  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to six JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
+    "一起拖入最多六份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
+  formats:["Supported reports","支持的格式"],demo:["Load example","载入示例"],clear:["Clear","清空"],close:["Close","关闭"],
+  maximum:["Maximum","上限"],minimum:["Minimum","下限"],invalid:["Check the limits","请核对阈值"],
+  invalidTip:["Use a whole number from 0 to ","请输入整数，范围为 0 至 "],
+  decimalTip:["Use 0–100, up to 2 decimals.","输入 0 到 100，最多两位小数。"],
+  invalidSummary:["Fix invalid entries to export.","请修正无效设置再导出。"],
+  reportOnly:["Choose a report before exporting.","请先选择一份报告。"],
+  loadingLabel:["Reading locally…","正在本机读取…"],preserved:["The previous view was kept.","已保留原有视图。"],
+  first:["The first real import clears the example, including its limits.","首次载入真实文件会清除示例及其规则。"],
+  help1:["Choose one JSON report per tool. A new batch replaces all reports and keeps your own limits. Load a trusted limits file separately. Input files have a 12 MiB limit each.",
+    "每种工具限一份 JSON。一次载入整组报告，原报告全部替换，自定阈值保留。请单独载入可信的规则文件。每份报告不超过 12 MiB。"],
+  help2:["Set limits directly in the list. A saved limit also requires that report next time. Fill blank limits uses the current measurements as a draft. Review it before using it in CI.",
+    "直接在列表里设置阈值。保存了某项规则，下一次就会要求提供对应报告。「补齐空阈值」使用本次数值起草规则，接入持续集成前请复核。"],
+  help3:["Select a check to see its basis. In the example, change the span limit from 250 to 430 ms. The timing passes at equality, but four clean tests are still lost.",
+    "点检查项查看依据。示例中把总跨度阈值从 250 改成 430 毫秒，计时项刚好达标，仍能看到 4 项稳定测试丢失。"],
+  help4:["A report can contain secrets. Raw source, names, paths, URLs and logs are discarded. Counts may still reveal sensitive patterns. Opening the hosted app contacts GitHub Pages.",
+    "原报告可能含敏感信息。应用只提取所需计数，不保留源码、名称、路径、网址和日志。数据分布仍可能敏感。打开在线版会访问 GitHub Pages。"],
+  shareHint:["Review the full summary below. Save a static HTML page, Markdown or aggregate JSON. The limits file stores numbers and metric keys only.",
+    "请先复核下面的完整摘要。可保存无脚本 HTML、Markdown 或汇总 JSON。规则文件只存数值和检查项标识。"],
+  manual:["Select and copy the Markdown below.","请选中下方 Markdown 手动复制。"],
+  static:["Static HTML","静态 HTML"],summaryJSON:["Summary JSON","汇总 JSON"],
+  stripped:["Input paths, test titles and URLs are omitted.","省略了输入路径、测试名和网址。"],
+  units:["points","分"],unrated:["Check limits","检查阈值"],
+  pending:["Waiting for reports","等待报告"],require:["Required","需提供"],
+  exampleMode:["Sample limits","示例规则"],sourceGuide:["Report formats","报告格式"]
+};
+const helpFormats={
+  tests:["SuiteDelta summary","SuiteDelta 汇总"],
+  timing:["HAR Silhouette comparison JSON","HAR Silhouette 两次对比 JSON"],
+  pixels:["MaskPair counts","MaskPair 计数"],
+  rows:["RowTrail counts","RowTrail 计数"],
+  performance:["Lighthouse JSON report","Lighthouse JSON 报告"],
+  coverage:["Istanbul / nyc coverage-summary.json","Istanbul / nyc 的 coverage-summary.json"]
+};
+const formulas={
+  tests:["Clean tests that changed or went missing. A project change or unexpected result needs review.",
+    "计入不再稳定通过或消失的检查。项目集合变化或意外结果需单独核对。"],
+  timing:["Current request span minus baseline span. Added HTTP errors and incomplete captures need review.",
+    "本次请求总跨度减去基准总跨度。HTTP 错误增加或采集不完整需核对。"],
+  pixels:["Differences in the visible parts of the two images. Check the masks and tolerance in the source tool.",
+    "比较两张图未遮挡区域的变化像素。请在原工具核对遮挡范围和容差。"],
+  rows:["Edited, added and removed rows combined. Unresolved keys or changed columns require review.",
+    "修改、新增和移除的行数之和。主键未解决或表头增删时需核对。"],
+  performance:["Performance category score × 100. Check device and network settings across runs.",
+    "性能类别分数乘以 100。请核对运行时的设备和网络设置。"],
+  coverage:["Covered lines divided by total lines. The percentage is rounded down to two decimals.",
+    "已覆盖行数除以总行数，百分数向下取两位小数。"]
+};
+let zh=/^zh/i.test(navigator.language),r=SlipReport.make(zh);
+const t=k=>words[k]?words[k][+zh]:r.t(k);
+let reports={},limits={},saved={},editing={},demo=false,changed=false,data=null,loading=false;
+let generation=0,revision=0,copyReset;
+function el(tag,cls,text){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+function icon(key){
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg"),use=document.createElementNS(ns,"use");
+  use.setAttribute("href","#i-"+key);
+  svg.setAttribute("aria-hidden","true");svg.append(use);
+  return svg;
+}
+function button(key,id,fn){
+  const node=el("button",null,t(key));node.type="button";node.id=id;node.onclick=fn;return node;
+}
+function notice(text=""){
+  $("error").hidden=!text;$("error").textContent=text;
+}
+function translate(){
+  r=SlipReport.make(zh);
+  document.documentElement.lang=zh?"zh-CN":"en";
+  $("lang").textContent=zh?"English":"中文";$("lang").lang=zh?"en":"zh-CN";
+  for(const node of all("[data-t]"))node.textContent=t(node.dataset.t);
+  for(const node of all("[data-aria]")){
+    node.title=t(node.dataset.aria);node.setAttribute("aria-label",node.title);
+  }
+  $("draft").title=t("draftTip");
+}
+function measurement(kind){
+  const field=core.metrics[kind];
+  const panel=el("div","check");panel.id="check-"+kind;
+  const row=el("div","row");
+  const more=el("button","more");
+  const glyph=el("i","glyph");glyph.append(icon(kind));
+  const label=el("span","caption");
+  label.append(el("b",null,t(kind)),el("small",null,field.source));
+  more.append(glyph,label,el("i","chevron"));
+  const tip=el("div","tip");tip.id="tip-"+kind;tip.hidden=true;
+  more.setAttribute("aria-expanded","false");more.setAttribute("aria-controls",tip.id);
+  more.onclick=()=>{tip.hidden=!tip.hidden;more.setAttribute("aria-expanded",String(!tip.hidden));};
+  const value=el("div","reading");
+  const screen=el("span","sr",t("reading")+" ");
+  value.append(screen,el("strong","number"));
+  const input=el("input");
+  input.type="text";input.inputMode=field.min?"decimal":"numeric";input.autocomplete="off";
+  input.maxLength=15;input.placeholder="—";input.id="input-"+kind;
+  input.setAttribute("aria-label",t(kind)+" · "+t(field.min?"minimum":"maximum")+
+    (kind==="timing"?" ms":kind==="coverage"?" %":""));
+  input.value=editing[kind]??String(limits[kind]??"");
+  input.readOnly=!reports[kind];input.disabled=loading;
+  const limit=el("label","limit");
+  limit.append(el("span","op",field.min?"≥":"≤"),input);
+  const result=el("span","result");
+  const reason=el("p","invalid");reason.id="warning-"+kind;reason.hidden=true;
+  reason.textContent=field.min?t("decimalTip"):t("invalidTip")+r.fmt(field.max)+(zh?"。":".");
+  input.setAttribute("aria-describedby",reason.id);
+  input.oninput=()=>{
+    editing[kind]=input.value;
+    changed=true;notice();refresh();
+  };
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==="Escape"){
+      e.preventDefault();input.value=String(saved[kind]??"");input.oninput();
+    }
+    if(e.key==="Enter")input.blur();
+  };
+  row.append(more,value,limit,result);panel.append(row,reason,tip);
+  return panel;
+}
+function parseSettings(){
+  const values={},invalid=new Set();
+  for(const kind of core.kinds){
+    const field=$("input-"+kind);
+    if(!field)continue;
+    if(field.value.trim()!==""){
+      try{values[kind]=core.fromText(kind,field.value.trim());}
+      catch{invalid.add(kind);}
+    }
+    field.setAttribute("aria-invalid",String(invalid.has(kind)));
+    $("warning-"+kind).hidden=!invalid.has(kind);
+  }
+  return {values,invalid};
+}
+function updateCard(row,invalid){
+  const panel=$("check-"+row.kind);
+  const state=invalid?"invalid":row.state;
+  panel.dataset.state=state;
+  panel.querySelector(".number").textContent=r.observed(row);
+  panel.querySelector(".result").textContent=t(state==="invalid"?"unrated":state);
+  const tip=$("tip-"+row.kind);
+  tip.replaceChildren(el("b",null,r.explanation(row)),el("p",null,formulas[row.kind][+zh]));
+  if(row.reasons.length&&tip.hidden&&!tip.dataset.seen){
+    tip.dataset.seen="1";tip.hidden=false;
+    panel.querySelector(".more").setAttribute("aria-expanded","true");
+  }
+}
+function refresh(){
+  revision++;clearTimeout(copyReset);$("copyTitle").textContent=t("copy");
+  const {values,invalid}=parseSettings();
+  const empty=!Object.keys(reports).length&&!Object.keys(values).length;
+  const valid=!invalid.size;
+  limits=values;
+  const present=Object.keys(reports).length;
+  const disabled=loading||!valid||!present;
+  $("copy").disabled=$("preview").disabled=disabled;
+  $("getLimits").disabled=loading||!valid||!Object.keys(limits).length;
+  $("draft").disabled=disabled||Object.keys(core.observed(reports,values)).length===Object.keys(values).length;
+  $("reset").disabled=loading||!changed;
+  $("open").disabled=$("loadLimits").disabled=loading;
+  $("clear").disabled=empty&&!loading;
+  $("stage").hidden=empty;$("empty").hidden=!empty;
+  $("sample").hidden=!demo;$("example").hidden=demo&&!changed;
+  if(empty){
+    data=null;
+    for(const id of ["mode","count","verdict","summary","track","items"])$(id).replaceChildren();
+    return;
+  }
+  const view=core.assess(reports,values);
+  data=valid?view:null;
+  const rows=view.rows;
+  $("count").textContent=String(rows.length);
+  $("mode").textContent=t(changed?"custom":demo?"exampleMode":Object.keys(saved).length?"loaded":"none");
+  $("verdict").textContent=valid?r.title(view):t("invalid");
+  $("summary").textContent=valid?r.breakdown(view):t("invalidSummary");
+  const bar=$("track"),list=$("items");
+  bar.replaceChildren();list.replaceChildren();
+  for(const row of rows){
+    const bad=invalid.has(row.kind);
+    const state=bad?"invalid":row.state;
+    const mark=el("i",state);bar.append(mark);
+    const item=el("div","spread item "+state);
+    const stat=bad||row.state==="review"||row.margin===null?"—":r.delta(row);
+    item.append(el("span",null,t(row.kind)),el("strong",null,stat));
+    list.append(item);
+    updateCard(row,bad);
+  }
+}
+function render(){
+  translate();
+  const rows=$("rows");
+  rows.replaceChildren(...core.kinds.filter(k=>reports[k]||Object.hasOwn(limits,k)||
+    Object.hasOwn(editing,k)).map(measurement));
+  refresh();
+}
+function setRun(group,values,isDemo=false){
+  reports=group;limits={...values};saved={...values};editing={};
+  changed=false;demo=isDemo;loading=false;
+  notice();render();
+}
+function loadDemo(){
+  generation++;
+  setRun(src.group(sample.files.map(src.project)),core.limits(sample.limits),true);
+}
+
+async function load(files,policy=false){
+  if(!files.length||$("modal").open)return;
+  const ticket=++generation;
+  loading=true;notice(t("loadingLabel"));refresh();
+  for(const field of all(".limit input"))field.disabled=true;
+  try{
+    src.need(files.length<=(policy?1:src.maxFiles),"size");
+    const records=[];
+    for(const file of files){
+      src.need(file.size<=(policy?65536:src.maxBytes),"size");
+      const raw=await file.arrayBuffer();
+      if(ticket!==generation)return;
+      const obj=src.parse(raw,policy);
+      records.push(policy?core.limits(obj):src.project(obj));
+    }
+    if(policy)setRun(demo?{}:reports,records[0]);
+    else{
+      const group=src.group(records);
+      // If a limit edit is invalid, leave that edit and the last run intact.
+      if(!demo&&parseSettings().invalid.size)throw new src.SlipError("policy");
+      setRun(group,demo?{}:limits);
+    }
+  }catch(err){
+    if(ticket!==generation)return;
+    loading=false;
+    for(const field of all(".limit input"))field.disabled=false;
+    refresh();
+    const issue=err instanceof src.SlipError?err:new src.SlipError("file");
+    notice(issue.local(zh)+(!$("stage").hidden?" "+t("preserved"):""));
+  }
+}
+function save(filename,text,type="application/json"){
+  const url=URL.createObjectURL(new Blob([text],{type:type+";charset=utf-8"}));
+  const anchor=el("a");anchor.download="buildslip"+filename;anchor.href=url;
+  document.body.append(anchor);anchor.click();anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function modal(title){
+  $("modalTitle").textContent=t(title);
+  $("body").replaceChildren();
+  $("modal").showModal();
+  return $("body");
+}
+function guide(){
+  const root=modal("guide");
+  root.append(el("p",null,t("help1")),el("p",null,t("first")),el("h3",null,t("sourceGuide")));
+  const list=el("ul");
+  for(const key of core.kinds)list.append(el("li",null,helpFormats[key][+zh]));
+  root.append(list,el("p",null,t("help2")),el("p",null,t("help3")),el("p",null,t("help4")));
+}
+const json=data=>JSON.stringify(data,null,2)+"\n";
+function preview(manual=false){
+  if(!data||loading)return;
+  const root=modal("preview");
+  const text=r.markdown(data);
+  const box=el("textarea");box.readOnly=true;box.spellcheck=false;
+  box.setAttribute("aria-label","Markdown");box.id="markdown";box.value=text;
+  const buttons=el("div","flex downloads");
+  const md=el("button",null,"Markdown");md.id="saveMd";
+  md.onclick=()=>save("-summary.md",text,"text/markdown");
+  buttons.append(md,button("static","saveHtml",()=>save("-summary.html",r.html(data),"text/html")),
+    button("summaryJSON","saveJson",()=>save("-summary.json",json(data))));
+  root.append(el("p",null,t(manual?"manual":"shareHint")),box,buttons);
+  if(manual){box.focus();box.select();}
+}
+$("copy").onclick=async()=>{
+  if(!data||loading)return;
+  const id=revision;
+  try{
+    await navigator.clipboard.writeText(r.markdown(data));
+    if(id!==revision)return;
+    $("copyTitle").textContent=t("copied");
+    clearTimeout(copyReset);
+    copyReset=setTimeout(()=>{$("copyTitle").textContent=t("copy");},2200);
+  }catch{
+    if(id===revision&&!$("modal").open)preview(true);
+  }
+};
+$("preview").onclick=()=>preview();
+$("close").onclick=()=>$("modal").close();
+$("modal").onclose=()=>{if(!$("modal").open)$("body").replaceChildren();};
+$("getLimits").onclick=()=>save("-limits.json",json(core.exportLimits(limits)));
+$("offline").onclick=()=>save(".html",pristine,"text/html");
+$("lang").onclick=()=>{
+  zh=!zh;notice();render();
+  if(loading)notice(t("loadingLabel"));
+};
+$("example").onclick=loadDemo;
+$("guide").onclick=$("formats").onclick=guide;
+$("clear").onclick=()=>{generation++;setRun({},{});};
+$("draft").onclick=()=>{
+  limits=core.observed(reports,limits);editing={};changed=true;
+  notice();render();
+};
+$("reset").onclick=()=>{
+  limits={...saved};editing={};changed=false;
+  notice();render();
+};
+for(const [trigger,id] of [["open","reports"],["loadLimits","limits"]]){
+  $(trigger).onclick=()=>$(id).click();
+  $(id).onchange=event=>{
+    const files=Array.from(event.target.files);event.target.value="";
+    load(files,id==="limits");
+  };
+}
+document.addEventListener("dragover",event=>{
+  if(event.dataTransfer?.types.includes("Files")){
+    event.preventDefault();document.body.classList.add("dropping");
+  }
+});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("dropping");});
+document.addEventListener("drop",event=>{
+  document.body.classList.remove("dropping");
+  if(!event.dataTransfer?.files.length)return;
+  event.preventDefault();
+  load([...event.dataTransfer.files]);
+});
+loadDemo();
+})();
+</script>
+</body>
+</html>

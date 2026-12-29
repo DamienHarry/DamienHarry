@@ -39,6 +39,6 @@ The command verifies the directory, its four profile illustrations, the standalo
 - Keep filenames, paths and search terms out of bookmarks and storage. File suggestions may inspect `File.name` only. Do not read user files or launch a tool automatically.
 - The [offline toolbox](scripts/portable/) embeds the HTML and license bytes of the downloadable tools. Regenerate it from reviewed local checkouts after such a tool changes. Check the source hashes before committing the generated file.
 - After changing a featured illustration in `tools.html`, run `node scripts/cards.cjs` to regenerate the SVGs in `assets/`.
-- MaskPair and SuiteDelta each have their own repository. Regenerate their HTML there before refreshing the portable gallery. Both pages need the matching inline script digest. MaskPair also needs the pixelmatch notice.
+- BuildSlip, MaskPair and SuiteDelta each have their own repository. Regenerate their HTML there before refreshing the portable gallery. All three pages need the matching inline script digest. MaskPair also needs the pixelmatch notice.
 - For RowTrail and HAR Silhouette, edit the source under `projects/<name>/src/` and run `node build.cjs` inside the project. If synchronizing a standalone copy, check the source, tests, docs, example data and generated HTML together. Keep each repository's workflow configuration separate.
 - Check both languages, a narrow screen, keyboard navigation and the empty state. Confirm the synthetic examples still produce the values shown in the README.

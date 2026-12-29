@@ -53,4 +53,12 @@ node silhouette.cjs examples/demo.har --baseline examples/baseline.json --max-sp
 
 支持最长 24 小时、最多 1 万个请求、32 MiB 以内的 UTF-8 文件。可用记录必须有带时区的开始时间和非负持续时间。时间精度为毫秒。连接计时已经包含 TLS。无法归入具体阶段的时间计入「其他」。
 
+## 一起审阅多项检查
+
+用两次记录的对比 JSON 检查总跨度。示例增加 430 毫秒，超过 250 毫秒的上限 180 毫秒，还可以看出哪些时间段发生了变化。 把 `har-silhouette-compare/1` 文件导入 [BuildSlip](https://github.com/DamienHarry/buildslip)，也可以加入同一次运行的其他报告。
+
+```sh
+node silhouette.cjs examples/demo.har --baseline examples/baseline.json > timing.json
+```
+
 [格式与边界](./docs/format.md) · [开发测试](./README.md#develop) · [MIT 许可证](./LICENSE)
