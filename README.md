@@ -69,8 +69,8 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | Project | What to try |
 | --- | --- |
 | [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes. [Map the example](https://damienharry.github.io/DamienHarry/demos/fieldatlas/) |
-| [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Filter study sessions by date, compare subject totals and export notes. [Open journal](https://damienharry.github.io/study-session-ledger/) |
-| [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events. [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
+| [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | [Try the sample journal](https://damienharry.github.io/study-session-ledger/#review) and export one date per subject without notes. |
+| [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | [Why do nine reviews fail to fit in twelve slots?](https://damienharry.github.io/review-calendar-ics/#balance) Compare two ways to resolve the conflict. |
 | [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript. [Try the outline](https://damienharry.github.io/article-heading-map/) |
 | [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | [Find a cut](https://damienharry.github.io/subtitle-offset-studio/#cuts) from two subtitle versions, preview the translation or [correct drift](https://damienharry.github.io/subtitle-offset-studio/). |
 | [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV. [Explore sample prices](https://damienharry.github.io/close-price-lab/) |

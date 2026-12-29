@@ -326,12 +326,12 @@ const collection=[
   ["media","subtitle-offset-studio","Subtitle Offset Studio","Locate cuts from two subtitle versions, retime a translation or correct clock drift.","比较长短两版字幕，找出剪切范围，校准译文或修正时间漂移。","srt webvtt vtt csv losslesscut timing delay sync subtitle subtitles drift 剪辑后校时 保留清单 偏移 延迟 字幕校准","demo"],
   ["code","csv-markdown-workbench","CSV Markdown Workbench","Convert comma- or tab-separated data into a GitHub Markdown table.","把 CSV 或 TSV 数据整理成 GitHub Markdown 表格。","csv tsv md table 转换 表格","demo"],
   ["ai","llm-stream-inspector","LLM Stream Inspector","Spot a missing final event in SSE or HAR. Replay a split emoji using synthetic chunks.","检查 SSE 或 HAR 中未派发的结束标记，用合成数据复现分块乱码。","sse server-sent events streaming chat HAR UTF-8 EventSource 流式响应 大模型 乱码","demo"],
-  ["study","review-calendar-ics","Review Calendar","Plan spaced reviews around unavailable dates and export an all-day calendar.","避开不便日期，设置间隔复习计划并导出全天日历。","ics iCal schedule repetition 复习计划 日程","demo"],
+  ["study","review-calendar-ics","Review Calendar","Fit spaced reviews around daily limits and days off. See why a schedule cannot fit.","多科复习排期，找出挤在哪几天。导入休息日，导出全天日历。","ics iCal calendar json study dates schedule planner spaced repetition 复习计划 日程 每日上限 学习日","demo"],
   ["research","fieldatlas","FieldAtlas","Find missing prerequisites, trace cycles and see which topics depend on a physics note.","从物理笔记追溯缺少的先修概念，定位循环和受影响的主题。","physics concepts graph atlas notebook 知识图谱 先修","demo"],
   ["media","cutline-conform","Cutline Conform","Move SRT captions with an OpenTimelineIO edit or a CSV keep list. Review repeated shots.","用 OTIO 工程或保留清单重排字幕，核对重复镜头和多机位切换。","otio opentimelineio subrip srt csv edit subtitles video 剪辑 字幕 时间轴 切点"],
   ["code","notebook-output-cleaner","Notebook Output Cleaner","Remove outputs, execution timing and widget state before sharing a Jupyter notebook.","分享 Jupyter 笔记本前清理输出、执行计时和组件状态。","python ipynb clear 清除 运行结果"],
   ["media","cueharbor","CueHarbor","Convert legacy Chinese subtitles, select a role and export the time spans to keep.","转换旧编码中文字幕，按行当筛选并导出要保留的剪辑区间。","encoding vtt speaker captions subtitles 转码 字幕","demo"],
-  ["study","study-session-ledger","Study Session Ledger","Search study sessions, add up minutes and export notes.","检索学习记录、汇总学习分钟数并导出笔记。","log study time tracking 学习时长","demo"],
+  ["study","study-session-ledger","Study Session Ledger","Filter study sessions, total minutes and export the latest study dates without notes.","筛选学习日志，汇总时长，为每科导出不含笔记的最近学习日。","log study time tracking json backup journal 学习时长 导出学习日","demo"],
   ["ai","papertrail-bridge","PaperTrail Bridge","Compare citations in a draft and its peer critique. Check saved publication notices.","对比草稿和互审意见的引文，检查已保存的更正和撤稿记录。","citations references llm evidence 论文 引用"],
   ["research","yieldtrace","YieldTrace","Plot offset proof stress, compare fitted intervals and locate the two original measurements.","绘制规定塑性延伸强度，对比拟合区间，追溯两条原始测量记录。","mechanics materials stress strain 拉伸试验 材料力学"],
   ["research","canopy-census","Canopy Census","Compare species lists and find which changes in counts or proportions explain the difference.","比较物种组成，定位数量和占比发生变化的物种。","ecology diversity species 生态学 多样性"],
@@ -400,7 +400,9 @@ const formats={
   otio:["cutline-conform"],
   srt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor","cutline-conform"],
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
-  ics:["rehearsal-delta"],
+  ics:["review-calendar-ics","rehearsal-delta"],
+  studyplan:["review-calendar-ics","json-pointer-diff"],
+  journal:["study-session-ledger","json-pointer-diff"],
   chat:["chat-export-branch-reader","json-pointer-diff"],
   chatzip:["chat-export-branch-reader"],
   playwright:["suite-delta","json-pointer-diff"],
@@ -409,7 +411,7 @@ const formats={
   patch:["buildslip"],
   lcov:["buildslip"],
   diff:["buildslip"],
-  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins"],
+  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins","review-calendar-ics","study-session-ledger"],
   webm:["@vscode-video-margins"],
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
@@ -428,13 +430,15 @@ function classify(name){
   if(/^(?:.*[._-])?(?:lcov|current|coverage)\.info$/.test(base))return "lcov";
   if(/^(?:.*[._-])?coverage-final\.json$/.test(base))return "build";
   if(/^(?:.*[._-])?(?:coverage-summary|lighthouse(?:[._-][a-z0-9._-]+)?)\.json$/.test(base))return "build";
+  if(/^(?:study-dates|review-plan)(?: \(\d+\))?\.json$/.test(base))return "studyplan";
+  if(/^study-sessions(?: \(\d+\))?\.json$/.test(base))return "journal";
   if(/^conversations?(?:[-_][\d]+)?\.json$/.test(base))return "chat";
   const dot=base.lastIndexOf(".");
   if(dot<0)return null;
   const key=base.slice(dot+1);
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
-  if(key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -522,7 +526,7 @@ function card(p){
   const h2=el("h2");
   const title=el("a",null,p.name);title.href=p.repo;h2.append(title);
   const links=el("div","actions");
-  if(p.live)links.append(link(p.live,label("Try demo","试用"),p,"go"));
+  if(p.live)links.append(link(p.slug==="review-calendar-ics"?p.live+"#balance":p.live,label("Try demo","试用"),p,"go"));
   if(p.file){
     const title=label("↓ HTML","↓ 下载");
     const download=link(p.file,title,p);
@@ -541,7 +545,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

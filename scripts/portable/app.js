@@ -10,7 +10,7 @@
      "M3 4h18v16H3zM3 10h18m-12 0v10m6-10v10"],
     ["Edit subtitles","字幕整理","cueharbor subtitle-offset-studio bilingual-subtitle-weaver",
      "M2 5h20v14H2zM6 14h3m3 0h6m-12-4h7m3 0h2"],
-    ["Study physics","物理学习","fieldatlas physics-notebook-atlas phase-loom review-calendar-ics",
+    ["Study physics","物理学习","fieldatlas physics-notebook-atlas phase-loom study-session-ledger review-calendar-ics",
      "M12 6Q7 3 2 6v13q5-3 10 0 5-3 10 0V6q-5-3-10 0v13"]
   ].map(([en,cn,ids,path])=>({en,cn,ids:ids.split(" "),path}));
   const chosen = new Set(presets[0].ids);

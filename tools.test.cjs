@@ -183,6 +183,19 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(ids("OpenTimelineIO")[0],"cutline-conform");
   assert.equal(ids("剪辑后校时")[0],"subtitle-offset-studio");
   assert.deepEqual(recommend(["otio"]),["cutline-conform"]);
+  assert.deepEqual(recommend(["ics"]),["review-calendar-ics","rehearsal-delta"]);
+  assert.deepEqual(recommend(["ics"],"","study","offline"),["review-calendar-ics"]);
+  for(const name of ["study-dates.json","review-plan (2).json","REVIEW-PLAN.JSON"]){
+    assert.equal(classify(name),"studyplan");
+    assert.equal(recommend([classify(name)])[0],"review-calendar-ics");
+  }
+  assert.equal(classify("study-sessions.json"),"journal");
+  assert.equal(recommend(["journal"])[0],"study-session-ledger");
+  assert.equal(classify("my.studyplan"),null);
+  assert.equal(classify("txt.journal"),null);
+  assert.equal(classify("personal-study-dates.json"),"json");
+  assert.equal(ids("多科复习")[0],"review-calendar-ics");
+  assert.equal(ids("导出学习日")[0],"study-session-ledger");
   assert.equal(recommend(["srt","otio"])[0],"cutline-conform");
   assert.equal(recommend(["csv","srt"])[0],"subtitle-offset-studio");
   assert.equal(recommend(["csv"],"losslesscut")[0],"subtitle-offset-studio");

@@ -182,10 +182,24 @@ def main():
                 assert tool.locator("#found").inner_text()=="1"
             if name in ("study-session-ledger", "physics-notebook-atlas"):
                 assert tool.locator("#temporary").is_visible()
+            if name=="review-calendar-ics":
+                tool.locator("#openPlanner").click()
+                tool.locator("#raiseSlots").wait_for(timeout=9000)
+                assert "8 / 9" in tool.locator("#planMetrics").inner_text()
+                tool.locator("#raiseSlots").click()
+                assert "9 / 9" in tool.locator("#planMetrics").inner_text()
+                assert tool.locator("#exportEvents").is_enabled()
+                tool.locator("#planUndo").click()
+                assert tool.locator("#exportEvents").is_disabled()
             if name=="study-session-ledger":
                 tool.locator("#subject").fill("Offline fixture")
                 tool.locator("button[type=submit]").click()
                 assert "Offline fixture" in tool.locator("#entries").inner_text()
+                tool.locator("#studyDates summary").click()
+                with tool.expect_download() as handoff:
+                    tool.locator("#saveDates").click()
+                dates=json.loads(handoff.value.path().read_bytes())
+                assert dates=={"format":"study-dates/1","topics":[{"topic":"Topic 01","studied":tool.locator("#day").input_value()}]}
                 with tool.expect_download() as saved:
                     tool.locator("#backup").click()
                 rows=json.loads(saved.value.path().read_bytes())

@@ -8,7 +8,7 @@
 
 ## 先用示例试一遍
 
-以下十一款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十二款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -84,7 +84,15 @@
 
 有剪辑工程时，[Cutline Conform](https://github.com/DamienHarry/cutline-conform) 可直接读取 OpenTimelineIO 时间线。示例中第 2 句在两个镜头里重复出现，中间给另一台摄像机留出 1.5 秒。
 
+### 12. 有十二个空位，为什么九次复习还排不完？
+
+[打开多科排期](https://damienharry.github.io/review-calendar-ics/#balance) · [源码与算法](https://github.com/DamienHarry/review-calendar-ics)
+
+三科都在 2 月 27 日学完，首次复习只剩 28 日和 29 日可选。29 日休息，28 日只能安排两次。给 28 日加一个位置，再撤销并试试允许前后挪动 2 天。两种方案都能排满，分别改动 2 次和 4 次复习。
+
 ## 可以组合使用的项目
+
+- **从笔记到计划**　[试用四条学习日志](https://damienharry.github.io/study-session-ledger/#review)，每科只导出最近一次学习日期，默认省略原科目名、笔记和时长。再到多科排期点「导入 JSON」。
 
 - **模型调用**　[打开 HAR 示例](https://damienharry.github.io/llm-stream-inspector/#har)，选 #3，再点「查看响应」。把这份合成 SSE 保存到本机，交给 [StreamLoom](https://damienharry.github.io/DamienHarry/demos/streamloom/) 查看两次交错调用的 4 个参数片段。真实 SSE 可能含隐私信息。
 - **研究复核**　从 [Source Shelf](projects/source-shelf-browser) 勾选摘录，交给 [Deep Brain Research](projects/deep-brain-research) 离线复核保存的回答。用 [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) 转换两份研究草稿，再由 [Duet Evidence](projects/duet-evidence) 核对引用编号和直接引文。引用一致也可能得出错误结论，需要回到证据本身核实。

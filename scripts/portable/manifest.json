@@ -90,8 +90,8 @@
     "project": "https://github.com/DamienHarry/DamienHarry/tree/main/projects/physics-notebook-atlas"
   },
   "review-calendar-ics": {
-    "bytes": 15302,
-    "html_sha256": "b00ea81e7a53620a45a7245ab9ff564ec85c61d331c3f3f14fb6d7930f9a95e0",
+    "bytes": 92299,
+    "html_sha256": "6c1858b8f0e9d52f4d9a905b90e70b928b1cbe4f79fe2b282dc283928cc6e89f",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/review-calendar-ics"
   },
@@ -108,8 +108,8 @@
     "project": "https://github.com/DamienHarry/streamloom"
   },
   "study-session-ledger": {
-    "bytes": 18482,
-    "html_sha256": "7164c36e7b74b10fc7026e551c28b45ff2dccda7271ac7a2e99cfaaae8227f04",
+    "bytes": 27556,
+    "html_sha256": "2ff5c0b8bc00ba2e7ad13852a3d1ff5d414c21feb9672a142b833e1ee4100cd7",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/study-session-ledger"
   },
