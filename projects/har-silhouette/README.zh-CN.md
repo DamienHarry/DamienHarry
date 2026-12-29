@@ -25,9 +25,20 @@
 
 展开「等待样本、HTTP 状态与资源类型」，点击「数据」。瀑布图会按等待时间从长到短排列本次的三条数据请求。第 11 个请求等待响应的 710 毫秒中，有 580 毫秒没有其他请求在运行。等待 p95 也恰好是 710 毫秒。这个分位数不能与五类时间相加。
 
-打开自己的文件时，先打开本次记录，再点「添加基准」选择先前的记录。也可一次拖入两份，基准在前，核对跨度后可「交换顺序」。每份都允许使用 HAR 或可重开的 JSON。打开一份新文件会替换整组记录。「导出报告」将两份记录的对比汇总与本次单独导出分开列出。
+打开自己的文件时，先打开本次记录，再点「添加基准」选择先前的记录。也可一次拖入两份，基准在前，核对跨度后可「交换顺序」。每份都可以使用 HAR、可重开的 JSON 或 Playwright 网络记录。打开一份新文件会替换整组记录。「导出报告」将两份记录的对比汇总与本次单独导出分开列出。
 
 请尽量保持操作、缓存状态和记录窗口一致，多次采样后再判断。应用不会跨记录配对单个请求或站点编号。资源类型的比例或等待样本覆盖率变化也会影响 p95，无法仅凭差值断定原因。
+
+## 直接读取 Playwright 追踪包
+
+在「使用指南」里选「试用双记录 ZIP」，或拖入[练习包](./examples/two-runs.zip)。选择第 1 条为基准、第 2 条为本次，点「对比两次记录」，同样能看到多出的 430 毫秒。这个练习包有两份虚构的网络记录和一个无关的文本附件，仅用于分析时序，不能回放浏览器操作。
+
+![在一个 ZIP 中选择两份记录，也可单独查看其中一份](./docs/tracks-zh-CN.png)
+
+- 可以直接拖入 `trace.zip`、`recording.har.zip`、[gzip 压缩的 HAR](./examples/demo.har.gz) 或单独的 `.network` 文件。只有一份非空记录时，应用会直接打开。
+- ZIP 内的记录按目录顺序从 1 开始编号。可只打开一份，也可以在同一个压缩包内选两份对比。编号不代表时间先后，请核对所选测试和浏览器上下文是否可比。
+- ZIP 和 ZIP64 仅识别根目录的 `.har` 或 `.network` 文件，支持未加密的存储和 Deflate 压缩。单独的 gzip 文件限一条数据流。若浏览器不支持解压，请先在本机提取相应文件。
+- 应用只解压选中的网络记录，跳过截图、源码和资源附件。网络记录本身仍可能含有请求头和正文，请保管好整个压缩包。计时仅反映追踪中实际记录的请求，部分阶段可能缺失，注意查看覆盖提示。
 
 ## 隐私范围
 
@@ -41,6 +52,9 @@
 
 ```sh
 node silhouette.cjs examples/demo.har --format markdown --zh
+node silhouette.cjs examples/demo.har.gz --baseline examples/baseline.json --strict
+node silhouette.cjs examples/two-runs.zip --list-tracks
+node silhouette.cjs examples/two-runs.zip --track 2 --baseline examples/two-runs.zip --baseline-track 1 --format markdown --zh
 node silhouette.cjs examples/demo.har --max-wait 750 --max-errors 1 --strict
 node silhouette.cjs examples/demo.har --format html --zh > report.html
 node silhouette.cjs examples/demo.har --baseline examples/baseline.json --format markdown --zh
@@ -51,7 +65,7 @@ node silhouette.cjs examples/demo.har --baseline examples/baseline.json --max-sp
 
 重定向请用新的文件名。正常退出码为 0，超出阈值或所需数据不足为 1，输入错误为 2。等待时间按有效记录的最近秩取 p95。严格模式会检查跳过的记录、缺失或冲突的计时、未知状态码。
 
-支持最长 24 小时、最多 1 万个请求、32 MiB 以内的 UTF-8 文件。可用记录必须有带时区的开始时间和非负持续时间。时间精度为毫秒。连接计时已经包含 TLS。无法归入具体阶段的时间计入「其他」。
+`--list-tracks` 可查看记录序号、类型、字节数和大小检查结果，不列出原始文件名。ZIP 中有多条记录时，命令行必须明确选择。每份记录支持最长 24 小时、最多 1 万个请求、解压后最多 32 MiB 的 UTF-8 数据。可用记录必须有带时区的开始时间和非负持续时间。时间精度为毫秒。连接计时已经包含 TLS。无法归入具体阶段的时间计入「其他」。
 
 ## 一起审阅多项检查
 

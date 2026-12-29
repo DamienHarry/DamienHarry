@@ -18,8 +18,8 @@
     "project": "https://github.com/DamienHarry/buildslip"
   },
   "chat-export-branch-reader": {
-    "bytes": 65903,
-    "html_sha256": "82badc775b10cbceb4663a1c8977e67d153a392cf86bd3bb3ad16c9f8278c8f2",
+    "bytes": 67698,
+    "html_sha256": "4ee13ad41747087c07382ce5fcf7293c82189221bc49d3cc1665349c4b068ca9",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/chat-export-branch-reader"
   },
@@ -48,8 +48,8 @@
     "project": "https://github.com/DamienHarry/fieldatlas"
   },
   "har-silhouette": {
-    "bytes": 82883,
-    "html_sha256": "c08d5862b96e99715d7a65b7def4318c33fcc323fff65fa3480387c6386fa122",
+    "bytes": 103905,
+    "html_sha256": "fd7a0eceaf1918c3daf16a623ac6fa82da3d293b0b407838443c589fa2e627d7",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/har-silhouette"
   },

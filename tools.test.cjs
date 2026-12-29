@@ -95,7 +95,7 @@ test("extension and export-name recognition never depends on file contents",()=>
     "conversations-004.json":"chat","CONVERSATION.JSON":"chat","conversations_1.json":"chat",
     "archive.tsv":"tsv","实验.IPYNB":"ipynb",".vtt":"vtt","one.webvtt":"vtt","a.markdown":"md",
     "folder.har/note.json":"json","report.csv.exe":null,"payload.__proto__":null,"abc.chat":null,
-    "capture.har.zip":null,"no suffix":null,"README":null
+    "capture.rar.zip":null,"no suffix":null,"README":null
   };
   for(const [name,kind] of Object.entries(samples))assert.equal(classify(name),kind,name);
   const files=Object.keys(samples).map(name=>new Proxy({name},{get(t,key){
@@ -120,6 +120,14 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail"]);
   assert.equal(classify("report.xlsm"),null);
   assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
+  for(const name of ["capture.har.zip","request.HAR.GZ","trace.zip","run-Trace-3.zip","0-trace.network","run.network.gz","two-runs.zip"]){
+    assert.equal(classify(name),"har");
+    assert.deepEqual(recommend([classify(name)]),["@har-silhouette"]);
+  }
+  for(const name of ["stacktrace.zip","trace.tar.gz","archive.gz","two-runs.zip.bak"])assert.equal(classify(name),null);
+  assert.deepEqual(ids("trace.zip"),["@har-silhouette"]);
+  assert.deepEqual(ids(".har.gz"),["@har-silhouette"]);
+  assert.deepEqual(ids("Playwright trace"),["@har-silhouette"]);
   assert.deepEqual(recommend([classify("pair-A.PNG")]),["maskpair"]);
   assert.equal(ids("截图对比")[0],"maskpair");
   assert.equal(ids("测试报告")[0],"suite-delta");

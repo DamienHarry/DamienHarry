@@ -6,7 +6,13 @@ const Silhouette=(()=>{
   const PHASES=["blocked","dns","connect","send","wait","receive","other"];
   const KINDS=["document","script","style","image","font","data","media","other"];
   const issues={
-    size:["Use a file of at most 32 MiB.","文件大小上限为 32 MiB。"],
+    size:["Each selected capture must fit in 32 MiB after decompression.","每份选定记录解压后需在 32 MiB 以内。"],
+    archive:["Cannot read this archive. Choose an unencrypted ZIP or a single gzip stream, or extract a capture first.","压缩文件无法读取，请选用未加密的 ZIP 或单条 gzip 数据流，也可先解压一份记录。"],
+    noTracks:["No nonempty HAR or Playwright .network file at the top level of this ZIP.","ZIP 根目录未找到非空的 HAR 或 Playwright .network 文件。"],
+    directory:["This ZIP directory exceeds the local limits. Extract the capture you need.","ZIP 目录超出读取限制，请先解压需要的记录。"],
+    trace:["Expected one Playwright resource snapshot per line in the .network file.","请选择每行包含一条 Playwright 网络快照的 .network 文件。"],
+    canceled:["Import canceled.","已取消导入。"],
+    compression:["This browser cannot decompress this file. Extract it locally and open the capture.","当前浏览器不支持此压缩格式，请先在本地解压，再打开记录。"],
     utf8:["Choose a UTF-8 file.","请选择 UTF-8 文件。"],
     json:["Invalid JSON. Use a HAR or a Silhouette JSON report.","JSON 格式无效，请选择 HAR 文件或 Silhouette 报告。"],
     shape:["Expected a HAR log with an entries array.","HAR 文件需要包含 log.entries 数组。"],

@@ -90,6 +90,12 @@ def main():
                 tool.locator("#selectionNote").wait_for()
                 assert "Lantern Bay" in tool.locator("#messageList").inner_text()
                 assert tool.locator("#path").input_value()=="1"
+            if name=="har-silhouette":
+                tool.locator("#guide").click()
+                tool.locator("#exampleTracks").click()
+                tool.locator("#compareTracks").click()
+                tool.locator("#comparison").wait_for()
+                assert tool.locator("#delta").inner_text()=="+430 ms"
             if name=="rowtrail":
                 tool.locator("#example").click()
                 tool.locator("#content .choice").nth(2).click()

@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Turn a local HAR into a timing-only waterfall. Find gaps, measure request overlap, and share a static report without URLs, headers or bodies.">
+<meta name="description" content="Compare HAR and Playwright trace ZIP files locally. Find idle gaps, measure request overlap and share a timing report without URLs, headers or bodies.">
 <title>HAR Silhouette · Network waterfall</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230f1723' rx='9'/%3E%3Cpath d='M7 11h15M12 20h20M19 29h13' stroke='%236bdcf2' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -41,14 +41,15 @@
       <p id="desc" data-t="desc"></p>
     </div>
     <div class="flex actions">
-      <input type="file" hidden id="baseFile" accept=".har,.json,application/json">
-      <input type="file" multiple hidden id="file" accept=".har,.json,application/json">
+      <input type="file" hidden id="baseFile" accept=".har,.json,.network,.gz,.zip,application/json,application/zip,application/gzip">
+      <input type="file" multiple hidden id="file" accept=".har,.json,.network,.gz,.zip,application/json,application/zip,application/gzip">
       <button id="load"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
       <button id="compare" aria-controls="comparison"><svg><use href="#i-compare"/></svg><span id="compareLabel"></span></button>
       <button id="share" class="primary"><svg><use href="#i-download"/></svg><span data-t="export"></span></button>
     </div>
   </section>
   <p id="notice" role="alert" hidden></p>
+  <p id="sources" class="disclosure" hidden></p>
   <div id="landing" class="panel" hidden>
     <svg><use href="#i-pulse"/></svg>
     <h2 data-t="landing"></h2><p data-t="types"></p>
@@ -130,7 +131,7 @@
   </section>
   <footer class="pair">
     <div class="flex"><svg><use href="#i-lock"/></svg><span data-t="privacy"></span></div>
-    <div class="flex links"><button id="clear" data-t="clear" class="plain"></button><button class="plain" id="offline" data-t="saveApp"></button><a href="https://github.com/DamienHarry/DamienHarry/tree/main/projects/har-silhouette" rel="noreferrer">GitHub ↗</a></div>
+    <div class="flex links"><button id="clear" data-t="clear" class="plain"></button><button class="plain" id="offline" data-t="saveApp"></button><a href="https://github.com/DamienHarry/har-silhouette" rel="noreferrer">GitHub ↗</a></div>
   </footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
@@ -141,9 +142,13 @@
 <script id="engine">
 @@CORE@@
 </script>
+<script id="inputs">
+@@INPUTS@@
+</script>
 <script id="reports">
 @@REPORTS@@
 </script>
+<script type="application/octet-stream" id="sampleTracks">@@TRACKS@@</script>
 <script type="application/json" id="prior">@@BASELINE@@</script>
 <script type="application/json" id="sample">@@SAMPLE@@</script>
 <script>

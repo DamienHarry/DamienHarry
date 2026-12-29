@@ -1,8 +1,13 @@
 # Local browser captures can contain private headers, cookies and payloads.
 *.[hH][aA][rR]
 *.[hH][aA][rR].[jJ][sS][oO][nN]
-*.har.gz
+*.[hH][aA][rR].[gG][zZ]
+*.[nN][eE][tT][wW][oO][rR][kK]
+*.[zZ][iI][pP]
 !examples/demo.har
+!examples/demo.har.gz
+!examples/two-runs.zip
+!examples/sample-zip64.zip
 
 # Default downloads can still expose a timing pattern.
 /silhouette.json

@@ -207,3 +207,16 @@ dialog button.choice{width:100%;text-align:start;align-items:flex-start;flex-dir
   #elapsedBars{margin:12px 0}
 }
 @media(max-width:380px){#swap svg{display:none}.changeHead h2{font-size:15px}}
+
+#sources{font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.7}
+#content .choice b,#content .choice small{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+
+.trackBox{margin:18px 0 22px;padding:14px;border-radius:12px;border:1px solid #345266;background:#101b29}
+.trackBox h3{margin:0;line-height:1.35}
+.trackBox p{color:var(--sub);font-size:13px}
+.trackBox label{display:block;font-size:13px;color:var(--sub);margin:10px 0}
+.trackBox select{display:block;margin-top:4px;max-width:100%;width:100%;min-width:0;font-size:14px}
+.trackBox button{margin-top:4px}
+.trackButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.trackButtons button{white-space:normal;height:auto;min-height:40px}
+@media(max-width:440px){dialog{padding:15px}.trackBox{padding:10px}.trackBox select{font-size:13px}}

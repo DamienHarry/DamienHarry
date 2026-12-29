@@ -2,3 +2,5 @@
 *.png binary
 *.webp binary
 /index.html linguist-generated=true
+*.gz binary
+*.zip binary

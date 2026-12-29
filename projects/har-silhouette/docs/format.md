@@ -52,3 +52,19 @@ span  = idle + soloWait + soloOther + soloUncertain + overlap
 ```
 
 `status` counts each HTTP family and unknown statuses. The `resources` array contains one row per fixed type, including absent types. Each side includes request count, known wait count, p95 wait and HTTP error count for the type. These aggregates cannot reconstruct a waterfall. Keep a portable report to load a baseline again. No filename, relative start time, site or individual request number is included in a comparison.
+
+## Archive inputs
+
+Silhouette reads an unencrypted local file. ZIP and ZIP64 are single-disk archives. A usable capture is a nonempty top-level file ending in `.har` or `.network`. A trace with more than one capture requires a selection. Members are numbered in central-directory order after empty entries, nested paths and unsupported extensions are skipped. The CLI list shows only ordinal, kind, container, byte count and the size check. The size check alone does not verify the data.
+
+| Resource | Bound |
+| --- | --- |
+| Central directory | 16 MiB, up to 100,000 entries |
+| Candidate captures | 128, with names up to 1,024 bytes |
+| One selected file | 32 MiB after decompression, up to 64 KiB of additional compressed overhead |
+| Compression | ZIP Store or Deflate, or a single gzip stream |
+| Network snapshots | One Playwright `resource-snapshot` event per nonblank line, at most 10,000 events |
+
+For a ZIP with no archive comment, the reader starts with the 22-byte end record, then reads the central directory, selected headers and selected member data. With an archive comment it may need up to the final 65,557 bytes to locate that record. This small search can include adjacent bytes. A ZIP64 directory needs a locator and an extended end record. Selected members are checked against their headers or streaming descriptors, length and CRC-32. These checks detect common corruption and cannot authenticate a file. The app never saves unpacked resources. Memory use can exceed the on-disk file size. Use trusted inputs.
+
+The `.network` parser accepts UTF-8 JSON lines of the form `{"type":"resource-snapshot","snapshot":{}}` and applies the same projection as a HAR to each snapshot. Playwright's trace format can change. Unrecognized event types stop the import. Keep action traces, screenshots and resource folders private. An incomplete trace can have missing requests or timings. Start and end times refer to the recorded requests on that track. A selected number or filename is not added to exported reports.

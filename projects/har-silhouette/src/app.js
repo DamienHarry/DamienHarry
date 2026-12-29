@@ -7,7 +7,18 @@ const color=["#8497b8","#ec91be","#ad95ff","#70d4ba","#f2b269","#6acedf","#69738
 const phaseText=[["Queue","排队"],["DNS","DNS"],["Connect","连接"],["Send","发送"],["Wait","等待"],["Receive","接收"],["Other","其他"]];
 const text={
   title:["Network waterfall","请求瀑布图"],sample:["Sample capture","模拟记录"],local:["Local processing","本机处理"],
-  desc:["Drop one HAR to inspect, or two to compare. Put the baseline first.","拖入一份 HAR 查看时序，或拖入两份进行对比，基准记录在前。"],
+  desc:["Drop a HAR, .har.gz or Playwright trace ZIP. To compare two runs, put the baseline first.","拖入 HAR、.har.gz 或 Playwright 追踪 ZIP。对比两份记录时，基准在前。"],
+  trackName:["Track","记录"],pickTrack:["Choose a network track","选择网络记录"],
+  trackHelp:["Track numbers follow ZIP order. Only selected captures are decompressed. Screenshots, source code and attachments stay packed.","按压缩包顺序编号。只解压选中的记录，不解压截图、源码和附件。"],
+  trackLarge:["Exceeds 32 MiB","超过 32 MiB"],
+  zipExample:["Try a two-run ZIP","试用双记录 ZIP"],
+  getZip:["Save sample ZIP","下载示例 ZIP"],
+  pickBoth:["Compare two tracks in this ZIP","对比此 ZIP 中的两份记录"],
+  chooseOne:["Or open one track","或单独打开一份"],
+  selectSide:["Pick a baseline and a different current track. The order follows the ZIP directory.","选择基准和本次记录，两者不能相同。编号按 ZIP 目录顺序排列。"],
+  trackInfo:["Playwright network","Playwright 网络"],
+  pickAgain:["Reopen the ZIP to select a different track.","重新打开 ZIP 可以选择其他记录。"],
+  compressed:["Pick one HAR or .network file from the root of a ZIP. For a Playwright trace, this shows recorded network snapshots only. It does not replay the session. Keep all trace archives private.","ZIP 仅支持根目录下的 HAR 或 .network 文件。Playwright 追踪仅显示网络快照，无法回放操作。请勿公开原始追踪包。"],
   compare:["Compare runs","对比两次记录"],exitCompare:["End comparison","结束对比"],addBase:["Add baseline","添加基准"],
   comparison:["Where did the time go?","时间差在哪里？"],swap:["Swap runs","交换顺序"],
   spanChange:["change in span","跨度变化"],elapsed:["Elapsed · ms","时间 · 毫秒"],
@@ -29,7 +40,7 @@ const text={
   changes:["Both captures","两份记录"],onlyCurrent:["Current capture only","仅本次记录"],
   fourth:["Compare two captures","比较两次记录"],
   step4:["Try Compare runs in the sample. For your own data, open the current capture and choose Add baseline for the earlier one. Or drop two files, baseline first. Check the totals and swap if needed. One new file replaces the whole view. Never mix a sample with private data.","示例中可以直接点「对比两次记录」。使用自有文件时，先打开本次记录，再点「添加基准」选择之前的记录。也可一次拖入两份文件，基准在前。请核对跨度，必要时交换顺序。新打开一份文件会替换整个视图。示例和个人记录分开使用。"],
-  open:["Open HAR","打开 HAR"],export:["Export report","导出报告"],guide:["Guide","使用指南"],
+  open:["Open file","打开文件"],export:["Export report","导出报告"],guide:["Guide","使用指南"],
   span:["Total span","记录跨度"],requests:["Requests","请求数"],peak:["Peak in flight","并发峰值"],active:["Concurrency","并发趋势"],
   wait95:["p95 wait","等待 p95"],duration:["Duration","耗时"],start:["Start time","开始时间"],site:["Site","站点"],
   type:["Resource","资源"],all:["All","全部"],issues:["HTTP errors","HTTP 错误"],solo:["Solo time","单独占用"],
@@ -45,8 +56,8 @@ const text={
   noActive:["Other requests cover this whole interval.","此区间内始终有其他请求并行。"],zero:["No measurable duration at millisecond precision.","毫秒精度下没有可测时长。"],
   alone:["No other captured request was active during this time.","在这段时间内，没有其他已记录的请求同时运行。"],
   saveApp:["Save offline app","下载离线版"],privacy:["URLs, headers and bodies stay out of these reports.","报告不含网址、请求头或正文。"],
-  clear:["Clear","清空"],landing:["Drop a HAR or a Silhouette report","拖入 HAR 或 Silhouette 报告"],
-  types:["UTF-8 · 32 MiB · 10,000 requests · 24-hour span","UTF-8 · 32 MiB · 最多 1 万个请求 · 跨度不超过 24 小时"],
+  clear:["Clear","清空"],landing:["Drop a HAR, Playwright trace or portable report","拖入 HAR、Playwright 追踪或可重开报告"],
+  types:["UTF-8 · gzip or ZIP · 32 MiB per capture · 10,000 requests · 24-hour span","UTF-8 · 支持 gzip 或 ZIP · 单份 32 MiB · 最多 1 万个请求 · 跨度不超过 24 小时"],
   loadSample:["Load sample","载入示例"],one:["Choose one file, or two with the baseline first.","请选择一份文件，或选择两份，基准在前。"],reading:["Reading locally…","正在本机读取…"],
   kept:["Previous view retained.","保留上次视图。"],quality:["All timings accounted for","计时数据完整"],view:["Select a request","请选择请求"],
   html:["Static HTML","静态 HTML"],htmlHint:["A script-free waterfall with the 300 longest requests and totals for the full capture.","无需脚本即可查看。展示耗时最长的 300 个请求及完整汇总。"],
@@ -59,6 +70,7 @@ const text={
   step2:["Bars use the first valid request as time zero. # is the original entry number. S1, S2 and so on group HTTP origins inside one file only. The p95 is the nearest rank among recorded waits. No timings are inferred from absent phases. TLS is included in Connect.","第一条有效请求为零点，# 表示原文件中的序号。S1、S2 等站点编号只在本文件内有效。等待 p95 用有记录的等待时长按最近秩计算。缺失阶段不做推测，TLS 已包含在连接内。"],
   step3:["Open a local HAR exported by browser developer tools, or a portable JSON from this app. Keep real captures off issue trackers and public repositories. This app discards raw fields and makes no network requests. Browser extensions and downloaded reports are outside its control.","选择浏览器开发者工具导出的本地 HAR，或本应用导出的可重开 JSON。请勿公开原始记录。应用不请求外部数据，解析后仅保留白名单字段。浏览器扩展和下载后文件的使用不受应用控制。"]
 };
+const sources=new WeakMap();
 let zh=/^zh/i.test(navigator.language), result=null, sample=false, loadId=0;
 let baseline=null, comparison=null, reading=false;
 let mode="all", category="all", order="start", selection=0, zoom=false, rows=[], windowRange=[0,1];
@@ -359,7 +371,7 @@ function renderComparison(){
 }
 
 function render(){
-  translate();renderComparison();
+  translate();renderComparison();renderSources();
   $("tag").hidden=!sample;$("results").hidden=!result;$("landing").hidden=!!result;
   $("share").disabled=reading||!result;$("clear").disabled=!reading&&!result;
   if(result){overview();updateFilters();refreshRows();if(rows.length)choose(selection,true);}
@@ -374,6 +386,7 @@ function render(){
 function use(data,example=false,prior=null) {
   const analyzed=data?h.analyze(data):null;
   const changes=prior?h.compare(prior,analyzed.data):null;
+  if(analyzed && sources.has(data))sources.set(analyzed.data,sources.get(data));
   result=analyzed;sample=example;baseline=prior;comparison=changes;reading=false;
   $("breakdown").open=false;
   mode=category="all";order="start";zoom=false;
@@ -417,6 +430,69 @@ function share(){
   choice("json",".json",d=>JSON.stringify(h.portable(d))+"\n","application/json");
   choice("totals","-counts.json",d=>JSON.stringify(h.totals(d),null,2)+"\n","application/json");
 }
+function trackLabel({kind,container,track},count){
+  const name=kind==="network"?t("trackInfo"):kind==="har"?"HAR":"";
+  const place=container==="zip"?"ZIP":container==="gzip"?"gzip":"";
+  const number=count>1?t("trackName")+" "+track+" / "+count:"";
+  return [name,place,number].filter(Boolean).join(" · ");
+}
+function renderSources(){
+  const names=[];
+  let multiple=false;
+  for(const [key,data] of [["base",baseline],["current",result?.data]]){
+    const info=sources.get(data);
+    if(!info)continue;
+    const label=trackLabel(info,info.count);
+    if(label)names.push((baseline?t(key)+" · ":"")+label);
+    multiple=multiple||info.count>1;
+  }
+  $("sources").hidden=!names.length;
+  if(multiple)names.push(t("pickAgain"));
+  $("sources").textContent=names.join("   /   ");
+}
+function pickTrack(tracks,side,both){
+  const main=dialog(t("pickTrack")+(both?"":" · "+t(side)));
+  main.append(el("p",null,t("trackHelp")));
+  return new Promise((resolve,reject)=>{
+    let choice=null;
+    $("modal").addEventListener("close",()=>{
+      if(choice)resolve(choice);
+      else reject(new h.CaptureError("canceled"));
+    },{once:true});
+    const fits=tracks.filter(x=>x.size<=h.MAX_BYTES);
+    if(both && fits.length>1){
+      const box=el("section","trackBox");
+      box.append(el("h3",null,t("pickBoth")),el("p",null,t("selectSide")));
+      const fields=["base","current"].map((key,i)=>{
+        const label=el("label",null,t(key));
+        const select=el("select");
+        select.id="zip-"+key;
+        select.replaceChildren(...fits.map(entry=>new Option(
+          "#"+entry.track+" · "+(entry.kind==="network"?t("trackInfo"):"HAR")+" · "+fmt(entry.size)+" B",String(entry.track))));
+        select.selectedIndex=i;
+        label.append(select);box.append(label);
+        return select;
+      });
+      const confirm=button(t("compare"),"primary",()=>{
+        choice=fields.map(field=>tracks[Number(field.value)-1]);
+        $("modal").close();
+      });
+      confirm.id="compareTracks";
+      for(const select of fields)select.onchange=()=>{confirm.disabled=fields[0].value===fields[1].value;};
+      box.append(confirm);main.append(box,el("h3",null,t("chooseOne")));
+    }
+    for(const entry of tracks){
+      const option=button("","choice",()=>{choice=[entry];$("modal").close();});
+      option.disabled=entry.size>h.MAX_BYTES;
+      const bytes=fmt(entry.size)+(zh?" 字节":" bytes");
+      option.append(el("b",null,trackLabel(entry,tracks.length)),
+        el("small",null,bytes+(option.disabled?" · "+t("trackLarge"):"")));
+      main.append(option);
+    }
+    $("modal").scrollTop=0;
+    (main.querySelector("select,button:enabled")||$("close")).focus({preventScroll:true});
+  });
+}
 async function load(files,asBaseline=false){
   if(!files.length || $("modal").open || (asBaseline&&(!result||sample)))return;
   const id=++loadId;
@@ -425,14 +501,22 @@ async function load(files,asBaseline=false){
   $("share").disabled=$("compare").disabled=$("swap").disabled=true;
   $("clear").disabled=false;notify(t("reading"));
   try{
-    if(files.some(f=>f.size>h.MAX_BYTES))throw new h.CaptureError("size");
+    const active=()=>loadId===id;
     // Read sequentially. Discard raw input as each side is projected and
     // keep the previous view intact until both files have validated.
     const values=[];
-    for(const file of files){
-      const bytes=await file.arrayBuffer();
-      if(loadId!==id)return;
-      values.push(h.decode(bytes));
+    for(const [i,file] of files.entries()){
+      const tracks=await CaptureInput.index(CaptureInput.fromBlob(file),{extension:file.name,active});
+      if(!active())return;
+      const side=asBaseline || (files.length===2 && i===0)?"base":"current";
+      const chosen=tracks.length===1?tracks:await pickTrack(tracks,side,!asBaseline&&files.length===1);
+      for(const entry of chosen){
+        const data=await entry.load();
+        if(!active())return;
+        const {kind,container,track}=entry;
+        sources.set(data,{kind,container,track,count:tracks.length});
+        values.push(data);
+      }
     }
     if(asBaseline)use(result.data,false,values[0]);
     else use(values[values.length-1],false,values.length===2?values[0]:null);
@@ -447,10 +531,21 @@ async function load(files,asBaseline=false){
 $("guide").onclick=()=>{
   const main=dialog(t("guide"));
   for(const [key,i] of ["first","second","third","fourth"].entries())main.append(el("h3",null,t(i)),el("p",null,t("step"+(key+1))));
-  main.append(el("p",null,t("types")),button(t("loadSample"),null,()=>{$("modal").close();$("demo").click();}));
+  const fixture=()=>Uint8Array.from(atob($("sampleTracks").textContent),c=>c.charCodeAt(0));
+  const example=button(t("zipExample"),"primary",()=>{
+    const file=new File([fixture()],"two-runs.zip",{type:"application/zip"});
+    $("modal").addEventListener("close",()=>load([file]),{once:true});
+    $("modal").close();
+  });
+  example.id="exampleTracks";
+  const download=button(t("getZip"),null,()=>save("two-runs.zip",fixture(),"application/zip"));
+  download.id="getTracks";
+  const links=el("div","trackButtons");
+  links.append(example,download,button(t("loadSample"),null,()=>{$("modal").close();$("demo").click();}));
+  main.append(el("p",null,t("compressed")),el("p",null,t("types")),links);
 };
 $("close").onclick=()=>$("modal").close();
-$("modal").onclose=()=>{$("content").replaceChildren();};
+$("modal").onclose=()=>{if(!$("modal").open)$("content").replaceChildren();};
 $("lang").onclick=()=>{zh=!zh;render();if(reading)notify(t("reading"));};
 $("compare").onclick=()=>{
   if(baseline)use(sample?demoReport:result.data,sample);

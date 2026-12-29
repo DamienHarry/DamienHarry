@@ -1,6 +1,9 @@
 """Optional offline end-to-end tests against the bundled page."""
+import gzip
+import io
 import json
 import os
+import zipfile
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -190,6 +193,69 @@ def main():
         assert not get("#span").get_attribute("title") and not get("#wait95").get_attribute("title")
         assert not get("#elapsed").inner_text() and get("#compare").is_hidden()
         click("#demo")
+        # Compressed input and multi-track decisions stay local.
+        click("#guide")
+        with page.expect_download() as fixture:
+            click("#getTracks")
+        assert fixture.value.path().read_bytes()==(ROOT/"examples/two-runs.zip").read_bytes()
+        click("#exampleTracks")
+        expect(get("#compareTracks")).to_be_enabled()
+        for w in (320,375,650,1320):
+            page.set_viewport_size({"width":w,"height":890})
+            assert get("#modal").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        get("#zip-base").select_option("2")
+        assert get("#compareTracks").is_disabled()
+        get("#zip-current").select_option("1")
+        click("#compareTracks")
+        expect(get("#delta")).to_have_text("-430 ms")
+        assert "Track 2 / 2" in get("#sources").inner_text()
+        click("#swap")
+        expect(get("#delta")).to_have_text("+430 ms")
+        assert "Track 1 / 2" in get("#sources").inner_text().split("Current")[0]
+        click("#share")
+        assert json.loads(download(page,"#content .choice:nth-of-type(2)"))==example
+        get("#file").set_input_files(ROOT/"examples/two-runs.zip")
+        get("#compareTracks").wait_for()
+        page.keyboard.press("Escape")
+        expect(get("#notice")).to_contain_text("canceled")
+        assert get("#delta").inner_text()=="+430 ms"
+        get("#file").set_input_files(ROOT/"examples/two-runs.zip")
+        get("#content .choice").nth(0).click()
+        expect(get("#comparison")).to_be_hidden()
+        expect(get("#span")).to_have_attribute("title","2,410 ms")
+        get("#file").set_input_files(ROOT/"examples/demo.har.gz")
+        expect(get("#sources")).to_have_text("gzip")
+        expect(get("#span")).to_have_attribute("title","2,840 ms")
+        get("#baseFile").set_input_files(ROOT/"examples/two-runs.zip")
+        get("#content .choice").nth(0).click()
+        expect(get("#delta")).to_have_text("+430 ms")
+        assert not get("#compareTracks").count()
+        get("#file").set_input_files(ROOT/"examples/sample-zip64.zip")
+        expect(get("#comparison")).to_be_hidden()
+        expect(get("#sources")).to_have_text("HAR · ZIP")
+        def compressed(contents,name="PRIVATE_DATA.har.gz"):
+            return {"name":name,"buffer":contents,"mimeType":"application/octet-stream"}
+        with io.BytesIO() as out:
+            with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("resources/PRIVATE_SCREENSHOT.png",b"PRIVATE_PAYLOAD")
+                archive.writestr("PRIVATE_FILENAME.har",json.dumps(data))
+            zipped=compressed(out.getvalue(),"PRIVATE_FILENAME.har.zip")
+        get("#file").set_input_files([zipped,compressed(gzip.compress(raw.encode()))])
+        expect(get("#comparison")).to_be_visible()
+        click("#share")
+        assert json.loads(download(page,"#content .choice:nth-of-type(2)"))==cmp
+        assert "PRIVATE_" not in get("body").text_content()
+        assert "PRIVATE_" not in download(page,"#offline")
+        get("#file").set_input_files(compressed(gzip.compress(raw.encode())[:-6]))
+        expect(get("#notice")).to_contain_text("retained")
+        assert get("#comparison").is_visible()
+        get("#file").set_input_files(compressed(gzip.compress(b"x"*(32*1024*1024+1))))
+        expect(get("#notice")).to_contain_text("32 MiB")
+        assert get("#comparison").is_visible() and get("#count").inner_text()=="15"
+        get("#file").set_input_files(compressed(b"not a trace","PRIVATE_FILE.network"))
+        expect(get("#notice")).to_contain_text(".network")
+        click("#clear")
+        assert get("#sources").is_hidden() and not get("#sources").text_content()
         assert not problems, problems
         print("Passed offline imports, exports, disclosures, controls and layouts", browser.version)
         browser.close()
