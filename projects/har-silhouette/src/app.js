@@ -196,8 +196,12 @@ function drawPage(){
     if(row.quality!=="ok")resource.append(el("span","error","*"));
     item.append(el("span","number",String(row.no)),resource,el("span","origin",Report.site(row)),
       paintTrack(row),el("span","ms",duration(row.duration)));
-    aria(item,["#"+row.no,Report.kind(row,zh),Report.site(row),Report.status(row),
-      t("start")+" "+ms(row.at),t("duration")+" "+ms(row.duration),t("solo")+" "+ms(row.solo)].join(" · "));
+    // The native name follows the visible columns, including at narrow
+    // widths. Supply extra timing details separately for assistive technology.
+    const details=[Report.site(row),Report.status(row),t("start")+" "+ms(row.at),
+      t("duration")+" "+ms(row.duration),t("solo")+" "+ms(row.solo)].join(" · ");
+    item.setAttribute("aria-description",details);
+    item.title="#"+row.no+" · "+Report.kind(row,zh)+" · "+details;
     frag.append(item);
   }
   if(!rows.length) {

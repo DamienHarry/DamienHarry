@@ -12,6 +12,8 @@ Download `index.html` and open it in a browser. Select a concept to read its for
 
 Build validates duplicate names, unknown prerequisites and cycles. Save locally persists a valid notebook in this browser. Export notes makes a portable editable copy. Export Graphviz writes a directed graph for rendering with `dot -Tsvg physics-map.dot -o physics-map.svg`. Exported arrows point from a prerequisite to the concept that uses it. Formulas retain the author's text. The 80-card limit keeps the in-browser view usable.
 
+The offline toolbox preview always opens a temporary notebook, even when browser storage is available. It leaves saved notes untouched. If you see the **Temporary notebook** notice, export your draft before closing or refreshing.
+
 ## Plan a study session
 
 Select **双缝条纹间距**, then **Export study checklist**. The list includes 相干叠加 and 光程差 before the selected topic. A shared prerequisite appears only once. The Markdown checklist contains card titles only. Check these for sensitive information before sharing.

@@ -62,4 +62,6 @@ node --test core.test.cjs cli.test.cjs
 
 The suite checks 800 generated timelines against an independent millisecond counter, validates portable reports, and plants synthetic markers in private fields. The optional [browser test](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed, optionally setting `CHROMIUM_PATH`. It serves the release from memory and fails on unexpected requests.
 
+Chromium is the default. Install the other Playwright engines with `python -m playwright install firefox webkit`. Set `TEST_ENGINE` to `firefox` or `webkit` to run the same offline suite in each engine. These are development checks only.
+
 [MIT](./LICENSE) · [Contributing](./CONTRIBUTING.md)

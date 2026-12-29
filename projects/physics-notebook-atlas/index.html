@@ -9,10 +9,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Inter",sy
 button[aria-pressed=true]{color:#fff;background:var(--accent)}
 button:focus-visible{outline-offset:2px}
 @media(max-width:560px){main{margin:1.3rem auto;width:calc(100% - 1.3rem)}h1{font-size:2.1rem}section{padding:1rem}body{font-size:15px}}
+
+.scroll:focus-visible{outline:3px solid #2164ab;outline-offset:3px}
 </style></head><body><main><header><h1>Physics Notebook Atlas</h1><p>把物理笔记整理成知识依赖图。点选概念可以追溯公式、前置知识和来源。</p></header><section><label>Notebook · 知识笔记<textarea id="notes" spellcheck="false" autocomplete="off" maxlength="1000000"></textarea></label><small>Use # Topic, @needs Topic and @source Reference on separate lines. All other lines are note text.</small><div class="actions"><button class="primary" id="build">Build map · 生成图</button><button id="keep">Save locally</button><button id="forget">Forget saved copy</button><button id="md">Export notes</button><button id="dot">Export Graphviz</button></div><label>Import notes<input type="file" id="import" accept=".md,.txt"></label>
 <small>Use UTF-8, up to 1 MiB. Saving is optional. Browser storage is shared with pages on this origin. Use an offline copy for private work and export notes for backup.</small>
+<p id="temporary" hidden><strong>Temporary notebook · 临时笔记</strong><br>Use Export notes before closing or refreshing. 关闭或刷新前请导出笔记。</p>
 <p id="status" role="status" aria-live="polite"></p>
-</section><section><h2>Concept map · 知识图</h2><div class="scroll"><svg id="diagram" role="img" aria-label="Prerequisite map from left to right"></svg></div><div id="map" class="grid"></div></section><section><h2 id="card">Card</h2><pre id="details"></pre><h3>Sources · 来源</h3><pre id="sources"></pre><div id="adjacent" class="actions"></div></section>
+</section><section><h2>Concept map · 知识图</h2><div class="scroll" role="region" tabindex="0" aria-label="Prerequisite diagram · 先修关系图"><svg id="diagram" role="img" aria-label="Prerequisite map from left to right"></svg></div><div id="map" class="grid"></div></section><section><h2 id="card">Card</h2><pre id="details"></pre><h3>Sources · 来源</h3><pre id="sources"></pre><div id="adjacent" class="actions"></div></section>
 <section><h2>Study path · 学习顺序</h2>
 <p class="hint">All prerequisites of the selected concept, earliest first. Each topic appears once. The checklist includes titles only.</p>
 <ol id="order"></ol>
@@ -162,6 +165,7 @@ function unchanged(){
   return false;
 }
 el("keep").onclick=()=>{
+  if(temporary)return;
   revision++;
   if(build())try{
     if(!unchanged())return;
@@ -193,7 +197,10 @@ el("import").onchange=async e=>{
     el("notes").value=draft;build();
   }catch(err){if(token===revision)el("status").textContent=err.message;}
 };
-try{saved=localStorage.getItem(key);}catch{}
+let temporary=location.protocol==="blob:";
+if(!temporary)try{saved=localStorage.getItem(key);}catch{temporary=true;}
+el("temporary").hidden=!temporary;
+el("keep").disabled=temporary;
 el("forget").disabled=saved===null;
 el("notes").value=saved??demo;build();
 </script></body></html>

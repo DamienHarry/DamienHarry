@@ -23,8 +23,13 @@ def put(page, selector, text):
 def main():
     problems = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        context = browser.new_context(offline=True, locale="en-US")
+        engine = os.getenv("TEST_ENGINE", "chromium")
+        if engine not in ("chromium", "firefox", "webkit"):
+            raise ValueError("TEST_ENGINE must be chromium, firefox or webkit")
+        browser = getattr(p, engine).launch(executable_path=os.getenv(engine.upper()+"_PATH") or None)
+        # Firefox and WebKit apply network emulation before route interception.
+        # All engines allow only the in-memory fixture below.
+        context = browser.new_context(offline=(engine=="chromium"), locale="en-US")
         html = (ROOT / "index.html").read_bytes()
 
         def route(request):

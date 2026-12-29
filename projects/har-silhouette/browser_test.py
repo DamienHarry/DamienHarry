@@ -24,8 +24,13 @@ def load(page, text):
 def main():
     problems = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        context = browser.new_context(offline=True, locale="en-US")
+        engine = os.getenv("TEST_ENGINE", "chromium")
+        if engine not in ("chromium", "firefox", "webkit"):
+            raise ValueError("TEST_ENGINE must be chromium, firefox or webkit")
+        browser = getattr(p, engine).launch(executable_path=os.getenv(engine.upper()+"_PATH") or None)
+        # Firefox and WebKit apply network emulation before route interception.
+        # All engines allow only the in-memory fixture below.
+        context = browser.new_context(offline=(engine=="chromium"), locale="en-US")
         pages = {ORIGIN: (ROOT / "index.html").read_bytes()}
 
         def route(request):
@@ -46,6 +51,11 @@ def main():
         assert "610 ms" in get("#detail .hint").inner_text()
         for lang in ["en", "zh-CN"]:
             assert get("html").get_attribute("lang") == lang
+            # Keep the button name in sync with its visible columns.
+            row = get("#rows button").nth(10)
+            assert not row.get_attribute("aria-label")
+            assert "610 ms" in row.get_attribute("aria-description")
+            assert "840 ms" in row.inner_text()
             for width in [320, 375, 768, 960, 1340]:
                 page.set_viewport_size({"width":width, "height":950})
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (lang, width)

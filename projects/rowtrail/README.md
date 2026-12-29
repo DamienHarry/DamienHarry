@@ -70,6 +70,8 @@ node --test core.test.cjs cli.test.cjs
 
 Tests include 600 independently matched table pairs, 200 CSV round trips, and parity between the shipped HTML and CLI. The optional [browser check](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed. Set `CHROMIUM_PATH` for a system browser. All content is served from memory and external requests fail the test.
 
+Chromium is the default. Install the other Playwright engines with `python -m playwright install firefox webkit`. Set `TEST_ENGINE` to `firefox` or `webkit` to run the same offline suite in each engine. These are development checks only.
+
 Related tools include [daff](https://github.com/paulfitz/daff) for tabular patches and [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) for publishing selected columns. RowTrail uses its own parser and matching logic.
 
 [MIT](./LICENSE) · [Contributing](./CONTRIBUTING.md)
