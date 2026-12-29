@@ -11,7 +11,7 @@
   },
   "maskpair": {
     "source": "https://github.com/DamienHarry/maskpair",
-    "html_sha256": "a1d0375ae52dd921751ef30882305e6cc58991605fc20acb64b60163a1018f82",
+    "html_sha256": "fc6be8e38b191308954e3a4a6d73946d578b63b1b111db3420285e983acaf1f9",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   },
   "phase-loom": {
