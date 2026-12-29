@@ -18,7 +18,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 23 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 24 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Five quick experiments
 
@@ -72,7 +72,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes. [Map the example](https://damienharry.github.io/DamienHarry/demos/fieldatlas/) |
 | [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | [Try the sample journal](https://damienharry.github.io/study-session-ledger/#review) and export one date per subject without notes. |
 | [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | [Why do nine reviews fail to fit in twelve slots?](https://damienharry.github.io/review-calendar-ics/#balance) Compare two ways to resolve the conflict. |
-| [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript. [Try the outline](https://damienharry.github.io/article-heading-map/) |
+| [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Save a reading list on MDN, Wikipedia or the Python docs. [Check a moved section](https://damienharry.github.io/article-heading-map/#moved). |
 | [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | [Find a cut](https://damienharry.github.io/subtitle-offset-studio/#cuts) from two subtitle versions, preview the translation or [correct drift](https://damienharry.github.io/subtitle-offset-studio/). |
 | [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV. [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
 

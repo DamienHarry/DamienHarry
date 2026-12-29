@@ -353,7 +353,7 @@ const collection=[
   ["ai","papertrail-bridge","PaperTrail Bridge","Compare citations in a draft and its peer critique. Check saved publication notices.","对比草稿和互审意见的引文，检查已保存的更正和撤稿记录。","citations references llm evidence 论文 引用"],
   ["research","yieldtrace","YieldTrace","Plot offset proof stress, compare fitted intervals and locate the two original measurements.","绘制规定塑性延伸强度，对比拟合区间，追溯两条原始测量记录。","mechanics materials stress strain 拉伸试验 材料力学"],
   ["research","canopy-census","Canopy Census","Compare species lists and find which changes in counts or proportions explain the difference.","比较物种组成，定位数量和占比发生变化的物种。","ecology diversity species 生态学 多样性"],
-  ["study","article-heading-map","Article Heading Map","Navigate long MDN, Wikipedia and Python articles by heading.","通过标题大纲在 MDN、维基百科和 Python 长文中跳转。","userscript outline reading 导航 阅读 脚本","demo"],
+  ["study","article-heading-map","Article Heading Map","Save a reading list on MDN, Wikipedia or the Python docs. Check moved links by parent heading.","在 MDN、维基百科和 Python 文档里按上级标题跳转，导出阅读清单，改版后复核失效链接。","userscript outline reading list recheck headings wiki toc browser tampermonkey mdn markdown anchors 导航 阅读 清单 链接 锚点 脚本","demo"],
   ["ai","streamloom","StreamLoom","Reassemble tool calls and jump from any argument fragment to the event that supplied it.","从工具调用的参数片段跳回原始事件行，排查截断或冲突。","llm sse streaming event tool calls 模型 流式响应","demo"],
   ["data","close-price-lab","Close Price Lab","Inspect historical drawdowns, moving averages and returns from CSV.","用 CSV 检查历史回撤、移动平均值和持有期收益。","csv prices close price data 时间序列 历史价格","demo"],
   ["data","session-lens","Session Lens","See which forecast windows are affected by missing sessions. Export a date plan.","找出因缺少交易日而受影响的预测窗口，导出日期计划。","trading sessions price data 交易日 缺口"],
@@ -396,7 +396,7 @@ function prepare(row,position){
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
   // The release notes stay available, but the download is the current page.
   const file=slug==="phase-loom"?"https://damienharry.github.io/DamienHarry/demos/phase-loom/index.html":
-    live&&!["article-heading-map","antigravity-family-pulse"].includes(slug)?live+"index.html":"";
+    live&&slug!=="antigravity-family-pulse"?live+"index.html":"";
   const index=normalize([slug,name,en,cn,terms,...categories[section]].join(" "));
   return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,index,version,keyword:normalize(terms).split(" ")[0]};
 }

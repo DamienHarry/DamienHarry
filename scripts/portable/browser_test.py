@@ -149,6 +149,15 @@ def main():
                 tool.locator("#sheetInfo").wait_for()
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
+            if name=="article-heading-map":
+                tool.locator("#oldLink").click()
+                tool.locator(".load").click()
+                assert tool.locator(".missing").count()==1
+                assert tool.locator(".download").is_disabled()
+                tool.locator(".repair").click()
+                assert tool.locator(".download").is_enabled()
+                rows=tool.locator(".output").input_value().splitlines()
+                assert len(rows)==3 and "#studio-gain)" in rows[1] and "blob:" not in "".join(rows)
             if name=="heading-bridge":
                 assert tool.locator("#current").inner_text()=="#gain-1"
                 tool.locator("#prefer").click()

@@ -33,7 +33,7 @@ def catalog():
             continue
         section, id_, name, en, zh, tags, _ = row
         slug = id_.removeprefix("@")
-        if slug in ("article-heading-map", "antigravity-family-pulse"):
+        if slug == "antigravity-family-pulse":
             continue
         if slug in items or not re.fullmatch("[a-z0-9][a-z0-9-]+", slug):
             raise ValueError(f"Invalid tool name: {slug}")

@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 23 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 24 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下十五款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十六款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -109,6 +109,12 @@
 [打开 Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/) · [原稿](https://github.com/DamienHarry/heading-bridge/blob/main/examples/guide.md) · [中文用法和 GitHub Action](https://github.com/DamienHarry/heading-bridge/blob/main/README.zh-CN.md)
 
 `#gain-1` 在两种渲染器中跳到第 16 行的户外增益说明，在另一种渲染器中却打开第 20 行的近距离人声预设。选择「GitHub 风格」，点「试用示例网页」看实际结果。再点「预览修改 → 核对修改后副本 → 试用示例网页」，检查五条链接能否全部跳对。最后点[「试用地址互换」](https://damienharry.github.io/DamienHarry/demos/heading-bridge/#swap)，看看五个锚点全部存在时能不能认出被调换的两条链接。
+
+### 16. 上次分享的章节链接，改版后还能用吗？
+
+[试读三站清单](https://damienharry.github.io/article-heading-map/#trail-zh) · [核对一份旧清单](https://damienharry.github.io/article-heading-map/#moved-zh) · [Article Heading Map 用法](https://github.com/DamienHarry/article-heading-map/blob/main/README.zh-CN.md)
+
+点「核对清单」。录音手册中「户外」和「录音室」各有一节叫「增益」，第二站原来的网址已失效。确认它位于「录音室」，点「改用新锚点 #studio-gain」，就可以从头按顺序阅读，再复制或下载 Markdown。这个示例不用安装脚本，在 MDN、维基百科和 Python 文档阅读其他文章时可安装用户脚本。
 
 ## 可以组合使用的项目
 
