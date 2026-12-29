@@ -149,6 +149,18 @@ def main():
                 tool.locator("#sheetInfo").wait_for()
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
+            if name=="csv-markdown-workbench":
+                tool.locator('#verdict[data-state="stale"]').wait_for(timeout=9000)
+                assert tool.locator("#preview .hot").inner_text()=="5"
+                assert "12 → 5" in tool.locator("#which").inner_text()
+                tool.locator("#samplePrivate").click()
+                tool.locator('#verdict[data-state="current"]').wait_for()
+                assert tool.locator("#saveDoc").is_disabled()
+                tool.locator("#sampleManual").click()
+                tool.locator('#verdict[data-state="conflict"]').wait_for()
+                assert tool.locator("#saveBlock").is_disabled()
+                tool.locator("#sampleMissing").click()
+                assert tool.locator("#save").is_disabled()
             if name=="subtitle-offset-studio":
                 tool.locator("#openCuts").click()
                 tool.locator("#cueRows .cue").first.wait_for(timeout=9000)

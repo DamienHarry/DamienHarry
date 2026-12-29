@@ -8,7 +8,7 @@
 
 ## 先用示例试一遍
 
-以下十二款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十三款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -91,6 +91,12 @@
 [打开多科排期](https://damienharry.github.io/review-calendar-ics/#balance) · [源码与算法](https://github.com/DamienHarry/review-calendar-ics)
 
 三科都在 2 月 27 日学完，首次复习只剩 28 日和 29 日可选。29 日休息，28 日只能安排两次。给 28 日加一个位置，再撤销并试试允许前后挪动 2 天。两种方案都能排满，分别改动 2 次和 4 次复习。
+
+### 13. 工作坊的名额变了，内部备注会不会跟着公开？
+
+[打开表格核对示例](https://damienharry.github.io/csv-markdown-workbench/) · [中文说明和命令行](https://github.com/DamienHarry/csv-markdown-workbench/blob/main/README.zh-CN.md)
+
+原表的 5 行 6 列中，只发布 3 行 3 列。先看第二行的名额从 12 减到 5，再点「只改备注」。公开表格没有变化。切到「手动改表」，程序会停止更新，保留 README 中的人工修改。
 
 ## 可以组合使用的项目
 

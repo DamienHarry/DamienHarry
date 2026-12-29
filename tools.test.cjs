@@ -118,6 +118,12 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   const recommend=(keys,q="",group="all",where="any")=>Array.from(rankFormats(search(q,group,where),keys),p=>p.id);
   assert.equal(recommend(["srt","vtt"])[0],"bilingual-subtitle-weaver");
   assert.equal(recommend(["csv","tsv"])[0],"@rowtrail");
+  for(const ext of ["csv","tsv"]) {
+    assert.equal(recommend([ext,classify("README.md")])[0],"csv-markdown-workbench");
+    assert.equal(recommend([ext,"md"],"","all","offline")[0],"csv-markdown-workbench");
+  }
+  assert.equal(ids("发布规则")[0],"csv-markdown-workbench");
+  assert.equal(ids("README CSV")[0],"csv-markdown-workbench");
   assert.deepEqual(recommend([classify("库存.XLSX")]),["@rowtrail"]);
   assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail"]);
   assert.equal(classify("report.xlsm"),null);

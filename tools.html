@@ -324,7 +324,7 @@ const collection=[
   ["ai","duet-evidence","Duet Evidence","Find quoted text in a source and distinguish unknown references from missing excerpts.","定位直接引文，区分未知编号和没有摘录的文献。","deepseek kimi llm evidence quotes citations python 引用 引文 证据核查"],
   ["code","json-pointer-diff","JSON Pointer Diff","Follow JSON records by ID, separate moves from edits and export a patch or its inverse.","按编号追踪 JSON 记录，区分调序和字段修改，生成正向和撤销补丁。","compare diff path json-patch rfc6902 reorder array unique id 比较 数据差异 唯一编号 数组 路径 位置","demo"],
   ["media","subtitle-offset-studio","Subtitle Offset Studio","Locate cuts from two subtitle versions, retime a translation or correct clock drift.","比较长短两版字幕，找出剪切范围，校准译文或修正时间漂移。","srt webvtt vtt csv losslesscut timing delay sync subtitle subtitles drift 剪辑后校时 保留清单 偏移 延迟 字幕校准","demo"],
-  ["code","csv-markdown-workbench","CSV Markdown Workbench","Convert comma- or tab-separated data into a GitHub Markdown table.","把 CSV 或 TSV 数据整理成 GitHub Markdown 表格。","csv tsv md table 转换 表格","demo"],
+  ["code","csv-markdown-workbench","CSV Markdown Workbench","Filter public rows and columns, then check a README table for changes and manual edits.","筛选 CSV 或 TSV 的公开行列，检查 README 表格变化和手动改动。","csv tsv md markdown table readme sync ci published columns filter rules 转换 表格 同步 核对 发布规则 公开列 筛选","demo"],
   ["ai","llm-stream-inspector","LLM Stream Inspector","Spot a missing final event in SSE or HAR. Replay a split emoji using synthetic chunks.","检查 SSE 或 HAR 中未派发的结束标记，用合成数据复现分块乱码。","sse server-sent events streaming chat HAR UTF-8 EventSource 流式响应 大模型 乱码","demo"],
   ["study","review-calendar-ics","Review Calendar","Fit spaced reviews around daily limits and days off. See why a schedule cannot fit.","多科复习排期，找出挤在哪几天。导入休息日，导出全天日历。","ics iCal calendar json study dates schedule planner spaced repetition 复习计划 日程 每日上限 学习日","demo"],
   ["research","fieldatlas","FieldAtlas","Find missing prerequisites, trace cycles and see which topics depend on a physics note.","从物理笔记追溯缺少的先修概念，定位循环和受影响的主题。","physics concepts graph atlas notebook 知识图谱 先修","demo"],
@@ -416,7 +416,7 @@ const formats={
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
   sse:["llm-stream-inspector","streamloom"],
-  md:["fieldatlas","@physics-notebook-atlas"]
+  md:["fieldatlas","@physics-notebook-atlas","csv-markdown-workbench"]
 };
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();

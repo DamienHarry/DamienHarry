@@ -62,7 +62,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Inspect SSE framing and UTF-8 splits. [Try three HAR responses](https://damienharry.github.io/llm-stream-inspector/#har) |
 | [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Follow records by ID and export a JSON Patch or its inverse. [See why 12 differences need only 5 steps](https://damienharry.github.io/json-pointer-diff/#stops). |
 | [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | [Clean the staged Git version](https://github.com/DamienHarry/notebook-output-cleaner#clean-only-the-staged-version). Keep local outputs and later edits on disk. |
-| [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Choose CSV or TSV columns to share in a GitHub Markdown table. [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |
+| [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Publish selected CSV rows and columns. [Check a README for manual edits](https://damienharry.github.io/csv-markdown-workbench/) |
 
 ### Study, reading and media
 

@@ -30,8 +30,8 @@
     "project": "https://github.com/DamienHarry/close-price-lab"
   },
   "csv-markdown-workbench": {
-    "bytes": 12304,
-    "html_sha256": "33c8b304898e8e5042e3e3f334133689358e5098220926197d658050ec605bbb",
+    "bytes": 78820,
+    "html_sha256": "3a4c57762a28c5de38d41b7627d49ecc318bbea34796b87656d6218245615540",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/csv-markdown-workbench"
   },
