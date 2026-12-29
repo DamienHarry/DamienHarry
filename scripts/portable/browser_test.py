@@ -93,6 +93,12 @@ def main():
                 tool.locator("#selectionNote").wait_for()
                 assert "Lantern Bay" in tool.locator("#messageList").inner_text()
                 assert tool.locator("#path").input_value()=="1"
+                tool.locator("#excerpt").click()
+                tool.locator("#clipTerms").fill("Lantern Bay\nSea Cliffs")
+                tool.frame_locator("#clipPreview").locator("article").filter(has_text="⟦…⟧").wait_for(timeout=9000)
+                clip = tool.locator("#clipPreview").get_attribute("srcdoc")
+                assert clip.count("⟦…⟧")==2 and "Lantern Bay" not in clip and "mountains" not in clip
+                tool.locator("#clipClose").click()
             if name=="har-silhouette":
                 tool.locator("#guide").click()
                 tool.locator("#exampleTracks").click()

@@ -46,7 +46,7 @@
 
 [打开对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明)
 
-选「试用 ZIP 示例」，搜 `Lantern Bay`。三条对话中有一条命中。并排比较两种行程，只导出海岸路线。
+选「试用 ZIP 示例」，搜 `Lantern Bay`。三条对话中有一条命中。并排比较两种行程后，选「摘录」保留第 3、4 条，分两行填入 `Lantern Bay` 和 `Sea Cliffs`，核对两个地名都已隐藏再保存。
 
 ### 7. 中英文字幕分句不同，怎样合并？
 
