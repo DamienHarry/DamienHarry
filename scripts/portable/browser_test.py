@@ -99,6 +99,12 @@ def main():
                 clip = tool.locator("#clipPreview").get_attribute("srcdoc")
                 assert clip.count("⟦…⟧")==2 and "Lantern Bay" not in clip and "mountains" not in clip
                 tool.locator("#clipClose").click()
+            if name=="maskpair":
+                tool.locator("#shift").click()
+                tool.locator("#tryShift").click()
+                tool.locator("#shiftResult").wait_for()
+                assert tool.locator("#shiftVector").inner_text()=="x +6 · y +4 px"
+                assert tool.locator("#alignedGrid .on").count()==6
             if name=="ipynb-diff-desk":
                 tool.locator("#savedHeading").click()
                 tool.locator('[data-mode="newError"]').click()

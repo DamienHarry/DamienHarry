@@ -11,7 +11,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Source](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [Source](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
 | [**MaskPair** · Screenshot diff](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [**SuiteDelta** · Test changes](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
 | [![Both addresses are covered. The order total changed from $48 to $54.](./assets/maskpair.svg)](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [![Clean passes increased from 18 to 21. Four checks changed or disappeared, 14 stayed clean and 7 became clean.](./assets/suite-delta.svg)](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
-| Mask both screenshots in one drag. Share a map of what changed. | More tests passed. Which checks disappeared? Compare Playwright JSON or JUnit XML. |
+| Mask both images. [Find what changed after the page moved.](https://damienharry.github.io/DamienHarry/demos/maskpair/#shift) | More tests passed. Which checks disappeared? Compare Playwright JSON or JUnit XML. |
 | [Source](https://github.com/DamienHarry/maskpair) · [中文](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) | [Source](https://github.com/DamienHarry/suite-delta) · [中文](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
 
 [![BuildSlip combines the four reports with Lighthouse and Istanbul. Four checks passed, test losses and load time exceeded their limits.](./assets/buildslip.svg)](https://damienharry.github.io/DamienHarry/demos/buildslip/)

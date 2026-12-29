@@ -28,6 +28,8 @@
 
 在虚构订单里，两张截图中的收件人都已遮住。按 **J** 或 **K** 核对运费和总价，再打开「变化位置图」，用 `O7` 回到截图里对应的区域。分享前先检查两张图是否都遮好了。
 
+也可以试试[位移检查](https://damienharry.github.io/DamienHarry/demos/maskpair/#shift)。第二张图向右移 6 像素、向下移 4 像素。对齐后，变化范围从 92 个格子缩到 6 个，运费和总价的差异仍在。
+
 ### 4. 通过的测试多了，哪些原有测试却不再稳定？
 
 [打开 SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/) · [源码](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md)
