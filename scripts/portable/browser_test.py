@@ -180,6 +180,14 @@ def main():
                 assert tool.locator("#lost").inner_text()=="3"
                 tool.locator('[data-filter="moves"]').click()
                 assert tool.locator("#found").inner_text()=="1"
+                tool.locator("#sharding").click()
+                tool.locator("#estimateChart strong").wait_for(timeout=9000)
+                assert "50" in tool.locator("#estimateChart strong").inner_text()
+                tool.locator("#timingShift").click()
+                assert "28" in tool.locator("#actualChart .worse").inner_text()
+                tool.locator("#inventoryDemo").click()
+                tool.locator("#pickJob").select_option("1")
+                assert tool.locator("#saveList").is_enabled()
             if name in ("study-session-ledger", "physics-notebook-atlas"):
                 assert tool.locator("#temporary").is_visible()
             if name=="review-calendar-ics":

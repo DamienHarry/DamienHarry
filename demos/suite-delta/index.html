@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dMXoVxr7cP5ykelMduW5o7jAOxNWqeubymnIWArpWCs='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="Compare Playwright JSON or JUnit XML reports. Find checks that disappeared, were skipped or became flaky while the pass count grew. Local analysis and aggregate exports.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DJJGqeDlgpL0KPrWRrXf4wXjvUiA8W9BlwDk6gka+ZU='; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Compare Playwright JSON or JUnit XML reports. Find checks that disappeared, were skipped or became flaky while the pass count grew. Forecast CI shards and replay the next run. Local analysis and aggregate exports.">
 <title>SuiteDelta · Playwright and JUnit report comparison</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%234a34cc'/%3E%3Cpath d='M9 28 20 9l11 19H9Zm7-5h8' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>:root{--bg:#f5f6fa;--paper:#fff;--fg:#191932;--sub:#60647a;--rule:#e0e2ec;--purple:#5036c8;--wash:#f0edff;--rust:#ac3814;--peach:#fff0e8;--teal:#106650;--mint:#e1f7ee;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
@@ -224,7 +224,134 @@ dialog::backdrop{background:#130f2b60}
   .controls .source svg{grid-row:1 / 3;grid-column:2}
   .controls .source span{font-size:11px}
   .source b{font-size:14px}
-}</style>
+}
+/* Shared view switch and per-job report */
+.modes{gap:3px;padding:4px;background:var(--bg);border-radius:11px}
+.modes button{min-height:31px;background:transparent;border:1px solid transparent;color:#555b73;font-size:13px;padding:5px 12px;border-radius:8px}
+.modes button[aria-pressed=true]{border-color:#dddced;background:white;color:var(--purple);font-weight:680;box-shadow:0 1px 3px #28204b0e}
+.modes button:hover:not(:disabled){background:#fff;border-color:#dddced}
+#jobInputs{padding:11px 19px 12px}
+#jobInputs>div:first-child{gap:10px 18px}
+#jobInputs label,#groupFilters label{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:550;color:var(--sub);min-width:0}
+#groupFilters button,#jobInputs input,#jobInputs select,#groupFilters select{color:var(--fg);background:white;font:inherit;font-size:13px;font-weight:600;min-height:35px;padding:5px 10px;border:1px solid #d3d5df;border-radius:8px}
+#groupFilters .primary{background:var(--purple);color:white}
+#groupFilters .primary:hover:not(:disabled){background:#4028ab}
+#jobInputs button{padding-inline:10px}
+#setupMs{width:108px}
+#timingSummary{padding:18px 3px 10px}
+#timingSummary p{font-size:14px;font-weight:550}
+#planKey{gap:17px}
+#planKey span{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:550}
+#planKey span:before{content:"";background:#8b92ab;border-radius:3px;width:17px;height:9px}
+#planKey span+span:before{background:#6549d8}
+#planReason{background:var(--wash);padding:15px 20px;color:var(--purple);margin-top:15px;border-radius:12px}
+.chartGrid,.planGrid{display:grid;gap:17px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.chartGrid .card{padding:19px 24px 21px}
+.chartTop{min-height:27px}
+.chartTop h2{font-size:17px}
+.chartTop .gain,.jobTag{font-weight:650;font-size:13px;border-radius:6px;padding:3px 9px;color:#444864;background:var(--bg)}
+.gain.better{color:#095b45;background:var(--mint)}
+.gain.worse{color:var(--rust);background:var(--peach)}
+.score{gap:.32em;font-size:clamp(26px,3.5vw,41px);letter-spacing:-.04em;line-height:1.2;font-weight:540;margin:9px 0 6px;color:#555b75;overflow-wrap:anywhere}
+.score strong{color:var(--purple);font-weight:700}
+.scoreArrow{color:#8487a3;font-weight:400}
+.chartHelp,.curvePanel p,.assignments p,#assumptions p{font-size:13px}
+.visuallyHidden{position:absolute;width:1px;height:1px;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0}
+.lanes{display:grid;gap:15px;max-height:313px;overflow:auto;padding:1px 5px 1px 0;margin-top:19px}
+.lane{display:grid;grid-template-columns:52px minmax(10px,1fr) minmax(70px,max-content);align-items:center;gap:4px 10px}
+.lane>b{grid-row:1/3;font-weight:610;color:#424764;font-size:13px}
+.laneValue{text-align:right;line-height:1.14;font-size:13px;color:#555b73;font-weight:540}
+.laneValue:last-child{color:var(--purple);font-weight:650}
+.duration{background:var(--bg);border-radius:4px;overflow:hidden;height:12px}
+.duration>div{background:#8b92ab;height:100%;border-radius:4px}
+.duration.byTime>div{background:#6549d8}
+.waitingPlan{display:grid;justify-items:start;align-content:center;min-height:200px;gap:14px}
+.waitingPlan h3{font-size:22px;letter-spacing:-.02em}
+.waitingPlan p{max-width:52ch}
+.planGrid{margin-top:17px;grid-template-columns:minmax(340px,.85fr) minmax(0,1.15fr);align-items:start}
+.curvePanel p{margin:6px 0 14px}
+.curvePoint,.curveLabels{display:grid;grid-template-columns:50px minmax(0,1fr) max-content;align-items:center;gap:10px;text-align:right}
+.curveLabels{padding:4px 10px 8px}
+.curveLabels b{font-size:12px;color:var(--sub);font-weight:600}
+.curveLabels b:nth-child(2){text-align:left}
+.curvePoint{width:100%;margin-top:3px;justify-content:stretch;color:#4d5372;padding:6px 9px;min-height:35px;border:1px solid transparent;font-weight:570;font-size:13px}
+.curvePoint>span:last-child{min-width:65px}
+.curvePoint b,.curveLabels b:first-child{text-align:left}
+.curvePoint[aria-pressed=true]{background:var(--wash);color:var(--purple);border-color:#b2a3ee}
+.pointTime{position:relative;text-align:left;isolation:isolate;padding:1px 5px}
+.pointTime i{background:#eceef4;position:absolute;inset:0 auto 0 0;z-index:-1;border-radius:4px}
+.curvePoint[aria-pressed=true] .pointTime i{background:#dcd6ff}
+#groupFilters{margin:11px 0 9px}
+#groupRows{margin-top:12px}
+.groupLine{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,max-content);gap:14px;align-items:center;border-top:1px solid var(--rule);padding:12px 0}
+.groupLine bdi{font-family:var(--mono);font-size:14px;display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.groupLine small{font-weight:450;font-size:12px;display:block;color:var(--sub);margin-top:2px}
+.groupLine .jobTag{font-size:12px;color:var(--purple);background:var(--wash)}
+.groupTime{text-align:right;font-size:14px;font-weight:620;overflow-wrap:anywhere}
+#groupPages{justify-content:center;font-size:13px}
+#assumptions{margin-top:17px}
+#assumptions summary{cursor:pointer;font-weight:600}
+#assumptions p{margin-top:9px;max-width:100ch;line-height:1.65}
+@media(max-width:1080px){.local{display:none}}
+@media(max-width:925px){
+  #jobInputs{gap:12px}
+  .chartGrid{gap:12px}
+  .chartGrid .card{padding:16px}
+  .planGrid{grid-template-columns:minmax(260px,.9fr) minmax(0,1.15fr);gap:12px}
+  .lane{gap:3px 7px;grid-template-columns:41px minmax(15px,1fr) minmax(54px,max-content)}
+  .laneValue,.lane>b{font-size:12px}
+  .groupLine{gap:8px}
+  .curvePanel{padding:15px 13px}
+}
+@media(max-width:755px){
+  nav.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 3px;padding:11px 0 9px}
+  nav .brand span{display:none}
+  nav .modes{grid-column:1/-1;grid-row:2;justify-self:stretch}
+  nav .modes button{flex:1}
+  .planGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+  .chartGrid{grid-template-columns:minmax(0,1fr)}
+  .chartGrid .card{padding:14px 16px 17px}
+  .chartTop h2{font-size:16px}
+  .chartTop .gain{font-size:12px}
+  #timingSummary{padding-top:14px;gap:7px}
+  #timingSummary p{font-size:13px}
+  #jobInputs{padding:10px 13px}
+  #jobInputs>div:first-child{gap:9px}
+  #jobInputs label{flex-direction:column;align-items:flex-start;gap:4px}
+  #jobInputs button{font-size:12px;padding-inline:7px}
+  #jobInputs .modes{flex:1 1 auto}
+  #jobInputs .modes button{flex:auto}
+  .score{font-size:29px}
+  .lanes{gap:12px;margin-top:15px;max-height:257px}
+  .duration{height:10px}
+  .planGrid{margin-top:12px}
+  .waitingPlan{min-height:0;padding-top:10px;gap:9px}
+  .waitingPlan h3{font-size:19px}
+  .waitingPlan p{font-size:14px}
+  .groupLine bdi{font-size:13px}
+  .assignments .groupTime,.groupLine small{font-size:12px}
+}
+@media(max-width:380px){
+  #jobInputs button{padding-inline:5px;font-size:11px}
+  .navLinks{gap:4px}
+  .navLinks button,.navLinks .icon{padding:5px 6px}
+  #setupMs{width:90px}
+  #jobInputs select{padding-inline:6px}
+  .curveLabels,.curvePoint{gap:5px}
+  .groupLine .jobTag{padding:3px 5px}
+}
+@media(forced-colors:active){
+  .duration,.pointTime i{border:1px solid CanvasText}
+  .duration>div{forced-color-adjust:none;background:CanvasText}
+  .duration.byTime>div{background:Highlight}
+  .modes button[aria-pressed=true],.curvePoint[aria-pressed=true]{border-color:Highlight}
+}
+#bottleneck{margin-top:12px;background:var(--bg);border-radius:9px;padding:10px 12px}
+#bottleneck p{margin:0}
+#bottleneck button.plain{padding:4px 0 0;color:var(--purple);min-height:28px}
+.longestGroup:focus{outline:3px solid var(--purple);outline-offset:2px;border-radius:5px}</style>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -238,6 +365,10 @@ dialog::backdrop{background:#130f2b60}
 <header>
 <nav class="wrap spread">
   <div class="brand flex"><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#4a34cc"/><path d="M9 28 20 9l11 19H9Zm7-5h8" stroke="#fff" stroke-width="3.5"/></svg><b>SuiteDelta</b><span id="format">Playwright</span></div>
+  <div class="modes flex">
+    <button id="outcomes" data-t="outcomes" aria-pressed="true"></button>
+    <button id="sharding" data-t="sharding" aria-pressed="false"></button>
+  </div>
   <div class="flex navLinks">
     <span class="flex local"><svg><use href="#i-shield"/></svg><span data-t="local"></span></span>
     <button id="guide" class="plain" data-t="guide"></button>
@@ -270,6 +401,20 @@ dialog::backdrop{background:#130f2b60}
       </div>
       <div class="flex"><button id="demo" class="plain" data-t="demo"></button><button class="plain" id="clear" data-t="clear"></button></div>
     </div>
+    <div id="jobInputs" class="spread" hidden>
+      <div class="flex">
+        <label><span data-p="jobs"></span> <select id="jobCount"></select></label>
+        <label><span data-p="setup"></span> <input id="setupMs" type="number" min="0" max="3600000" step="1" value="0" inputmode="numeric"></label>
+        <label id="unitInput"><span data-p="group"></span> <select id="unitPick">
+          <option value="auto" data-p="auto"></option><option value="file" data-p="file"></option><option value="class" data-p="class"></option>
+        </select></label>
+      </div>
+      <div class="modes flex" id="scenarios" hidden>
+        <button id="sameTrend" data-p="same"></button>
+        <button id="timingShift" data-p="drift"></button>
+        <button id="inventoryDemo" data-p="list"></button>
+      </div>
+    </div>
     <div id="waiting" hidden><h2 data-t="wait"></h2><p data-t="waitText"></p></div>
     <div id="overview" hidden>
       <div class="signal">
@@ -283,6 +428,55 @@ dialog::backdrop{background:#130f2b60}
     </div>
     <div id="notes" hidden></div>
   </section>
+  <div id="plan" hidden>
+  <p id="planReason" role="status" hidden></p>
+  <div id="planResults" hidden>
+    <div class="spread" id="timingSummary">
+      <p id="timingCount" role="status"></p>
+      <div id="planKey" class="flex"><span data-p="byName"></span><span data-p="byTime"></span></div>
+    </div>
+    <div class="chartGrid">
+      <section class="card" id="estimateChart"></section>
+      <section class="card" id="actualChart"></section>
+    </div>
+    <div class="planGrid">
+      <section class="card curvePanel">
+        <h2 data-p="curve"></h2>
+        <p data-p="curveHelp"></p>
+        <div class="curveLabels"><b data-p="jobs"></b><b data-p="elapsed"></b><b data-p="cost"></b></div>
+        <div id="curveRows"></div>
+        <div id="bottleneck">
+          <p id="slowLimit"></p>
+          <button id="inspectSlow" class="plain" data-p="inspect"></button>
+        </div>
+      </section>
+      <section class="card assignments">
+        <div class="spread">
+          <h2 data-p="assign"></h2>
+          <button id="groupNames" class="plain"></button>
+        </div>
+        <div id="groupFilters" class="flex">
+          <label><span data-p="job"></span> <select id="pickJob"></select></label>
+          <button id="saveAssign" data-p="named" hidden></button>
+          <button id="saveList" class="primary" data-p="saveList" hidden></button>
+        </div>
+        <p id="planPrivacy"></p>
+        <div id="groupRows"></div>
+        <div class="flex" id="groupPages">
+          <button id="prevGroup" data-p="prev"></button><span id="groupCount"></span>
+          <button id="nextGroup" data-p="next"></button>
+        </div>
+      </section>
+    </div>
+    <details class="card" id="assumptions">
+      <summary data-p="assumptions"></summary>
+      <p id="priors"></p>
+      <p data-p="pricing"></p>
+      <p data-p="method"></p>
+      <p data-p="selection"></p>
+    </details>
+  </div>
+</div>
   <div id="work" hidden>
     <section class="card changes">
       <div class="spread"><h2 data-t="matrix"></h2><button aria-controls="matrix" id="reset" class="plain" data-t="reset"></button></div>
@@ -2809,6 +3003,47 @@ exports.SaxesParser = SaxesParser;
 return parts["saxes/saxes"].SaxesParser;
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=JUnitXML;
+/* SuiteDelta · MIT · Normalize only scalar durations. Never retain logs. */
+"use strict";
+const SuiteTiming=(()=>{
+  // With at most 50,000 tests a sum of 24 h per record fits exactly in
+  // Number.MAX_SAFE_INTEGER, including 16 one-hour runner setup charges.
+  const maxUs=86_400_000_000;
+
+  // Decimal seconds, rounded half up at the microsecond. Reject malformed,
+  // negative and implausibly large values without invalidating outcome data.
+  function seconds(raw){
+    if(typeof raw!=="string"||raw.length>48)return null;
+    const parts=/^\+?(?:(\d{1,18})(?:\.(\d{0,18}))?|\.(\d{1,18}))(?:[eE]([+-]?\d{1,2}))?$/.exec(raw.trim());
+    if(!parts)return null;
+    const fraction=parts[2]||parts[3]||"";
+    const value=BigInt((parts[1]||"0")+fraction);
+    const shift=6-fraction.length+Number(parts[4]||0);
+    const divisor=10n**BigInt(Math.max(0,-shift));
+    const us=value*10n**BigInt(Math.max(0,shift));
+    if(us>BigInt(maxUs)*divisor)return null;
+    return Number((us+divisor/2n)/divisor);
+  }
+
+  function attempts(results){
+    if(!results.length)return null;
+    let total=0;
+    for(const item of results){
+      const ms=item.duration;
+      if(!Number.isFinite(ms)||ms<0||ms>maxUs/1000||
+        !item.status||item.status==="interrupted")return null;
+      total+=Math.round(ms*1000);
+    }
+    return total<=maxUs?total:null;
+  }
+  // Side data belongs to a parsed row. Outcome rows keep their original
+  // public shape, including when they are serialized independently.
+  const clocks=new WeakMap();
+  const attach=(row,data)=>clocks.set(row,Object.freeze(data));
+  const lookup=row=>clocks.get(row);
+  return Object.freeze({seconds,attempts,maxUs,attach,lookup});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=SuiteTiming;
 /* SuiteDelta · MIT · see THIRD_PARTY.md for the bundled streaming parser. */
 "use strict";
 const JUnitReports=(function(Parser){
@@ -2841,7 +3076,7 @@ const JUnitReports=(function(Parser){
     return {status,attempts,inactive};
   }
 
-  function parse(text,{limits,ReportError,counts}){
+  function parse(text,{limits,ReportError,counts,timing}){
     const error=(code="xml")=>{throw new ReportError(code);};
     const check=(value,code="xml")=>{if(!value)error(code);};
     const field=value=>{check(value.length<=limits.field,"limit");return value;};
@@ -2892,6 +3127,7 @@ const JUnitReports=(function(Parser){
         check(id.length<=limits.identity&&keys<=limits.keyUnits,"limit");
         const status=["status","result"].map(attr).filter(v=>v!==undefined).map(x=>field(x).toLowerCase());
         frame.record={title,file:classname||file,path,id,status,
+          clock:{file,classname,us:timing.seconds(attr("time"))},
           failAttr:["failure","error","skipped","disabled","flaky","retries"].some(k=>attr(k)!==undefined),
           ...Object.fromEntries(outcomes.map(k=>[k,0]))};
       }else if(parent.record&&outcomes.includes(kind)){
@@ -2936,6 +3172,7 @@ const JUnitReports=(function(Parser){
         observed[status]++;
         projects.add("JUnit");
         const row={project:"JUnit",file:r.file,path:r.path,title:r.title,attempts:history,status,line:null};
+        timing.attach(row,r.clock);
         if(!groups.has(r.id))groups.set(r.id,[]);
         groups.get(r.id).push(row);
       }else if(frame.totals){
@@ -2958,6 +3195,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=JUnitReports;
 /* SuiteDelta · MIT · shared by the browser, CLI and GitHub Action. */
 "use strict";
 const SuiteDelta=(()=>{
+  const timing=typeof module!=="undefined"&&module.exports?require("./timing.js"):SuiteTiming;
   const limits=Object.freeze({bytes:32*1024*1024,tests:50000,suites:50000,
     files:512,elements:600000,depth:48,field:4096,identity:16384,keyUnits:16*1024*1024,attempts:250000});
   const states=Object.freeze(["pass","flaky","unexpected","known","skip","unclear","absent"]);
@@ -3046,6 +3284,9 @@ const SuiteDelta=(()=>{
           observed[test.status]++;outcomes[status]++;
           const row={project:projectName,file,path:names,title,attempts,status,
             line:count(spec.line)&&spec.line>0?spec.line:null};
+          timing.attach(row,{file,classname:"",us:timing.attempts(test.results),
+              inventory:test.status==="skipped"&&!test.results.length,
+              canonical:!spec.file.includes("\\")&&!spec.file.startsWith("./")});
           if(!groups.has(id))groups.set(id,[]);
           groups.get(id).push(row);
         }
@@ -3063,7 +3304,7 @@ const SuiteDelta=(()=>{
     requireValue(typeof text==="string"&&text.length<=limits.bytes,"size");
     if(/^\s*</.test(text)){
       const junit=typeof module!=="undefined"&&module.exports?require("./junit.js"):JUnitReports;
-      return junit.parse(text,{limits,ReportError,counts});
+      return junit.parse(text,{limits,ReportError,counts,timing});
     }
     let data;
     try{data=JSON.parse(text.replace(/^\uFEFF/,""));}
@@ -3264,6 +3505,614 @@ const SuiteReport=(function(core){
   return Object.freeze({label,notes,markdown});
 })(typeof module!=="undefined"&&module.exports?require("./core.js"):SuiteDelta);
 if(typeof module!=="undefined"&&module.exports)module.exports=SuiteReport;
+/* SuiteDelta · MIT · Forecast per group, then replay the frozen assignments. */
+"use strict";
+const SuiteShards=(()=>{
+  const {lookup}=typeof module!=="undefined"&&module.exports?require("./timing.js"):SuiteTiming;
+  const MAX_JOBS=16;
+  const errors={
+    mixed:["Use the same reporter for both runs.","两次运行需要使用相同的报告格式。"],
+    partial:["Use complete runs. Check runner errors, shard markers and inconsistent totals.","需要完整报告。请检查运行器错误、分片标记和汇总数字。"],
+    empty:["Choose a nonempty run.","请选择至少包含一项测试的报告。"],
+    group:["Every test needs a file or every test needs a class. With pytest, use -o junit_family=xunit1 to include paths.","每项测试都需要文件名，或每项都有类名。pytest 可加 -o junit_family=xunit1 导出路径。"],
+    history:["No positive measurements in the baseline. Choose an executed run with durations.","基准报告缺少有效的正耗时。请选择实际执行过且包含耗时的报告。"],
+    options:["Choose 1–16 jobs, at most one per group, and 0–3,600,000 ms of setup.","可用 1 至 16 个任务，不能超过分组数。启动耗时为 0 至 3,600,000 毫秒。"],
+    collection:["Use Playwright JSON from a fresh --list run with unambiguous relative paths.","请使用 Playwright 最新的 --list JSON 清单，文件路径必须为无歧义的相对路径。"],
+    verification:["Collect each planned shard with the Playwright JSON reporter before verifying.","请用 Playwright 的 JSON 报告器分别收集各个分片的测试清单，然后验证。"]
+  };
+  class PlanError extends Error{
+    constructor(code){super(errors[code][0]);this.code=code;}
+    local(zh){return errors[this.code][Number(zh)];}
+  }
+  const check=(ok,code)=>{if(!ok)throw new PlanError(code);};
+  function complete(run){
+    check(run&&!run.summary.errors&&!run.summary.mismatch&&!run.summary.sharded,"partial");
+    check(run.summary.total,"empty");
+  }
+  function* records(run){
+    for(const [id,rows] of run.groups)for(const row of rows)yield [id,row];
+  }
+  const byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
+  const median=values=>{
+    values.sort((a,b)=>a-b);
+    const mid=Math.floor(values.length/2);
+    return values.length%2?values[mid]:Math.round((values[mid-1]+values[mid])/2);
+  };
+
+  // Playwright interprets # comments, [project], location suffixes and
+  // title separators. Never interpolate a title or accept ambiguous paths.
+  function literal(file){
+    return !!file&&!/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029\\:#\[\]>›]/u.test(file)&&
+      file.split("/").every(p=>p&&p===p.trim()&&p!=="."&&p!=="..");
+  }
+
+  // Use the target's membership but none of its timings or outcomes to
+  // allocate work. A new test uses the median positive baseline duration.
+  function model(previous,target=null,group="auto"){
+    complete(previous);
+    const source=previous.kind==="junit"?"junit":"playwright";
+    const roster=target||previous;
+    if(target){
+      check(previous.kind===target.kind,"mixed");
+      complete(target);
+    }
+    let hasFile=true,hasClass=true,safe=true;
+    let collection=!!target&&source==="playwright";
+    for(const [,row] of records(roster)){
+      hasFile&&=!!lookup(row).file.trim();
+      hasClass&&=!!lookup(row).classname.trim();
+      collection&&=lookup(row).inventory===true;
+      safe&&=!!lookup(row).canonical&&literal(lookup(row).file);
+    }
+    const unit=group==="auto"?(hasFile?"file":"class"):group;
+    check(unit==="file"&&hasFile||unit==="class"&&hasClass,"group");
+    const label=row=>unit==="class"?lookup(row).classname:lookup(row).file;
+    const identity=(id,key)=>source==="playwright"?id:JSON.stringify([key,id]);
+    const prior={tests:previous.summary.total,measured:0,zero:0,skipped:0,missing:0};
+    const measurements=new Map(),positive=[];
+    for(const [id,row] of records(previous)){
+      if(row.status==="skip"){prior.skipped++;continue;}
+      const us=lookup(row).us;
+      if(us===null){prior.missing++;continue;}
+      prior.measured++;
+      if(us>0)positive.push(us);
+      else prior.zero++;
+      const key=identity(id,label(row));
+      if(!measurements.has(key))measurements.set(key,[]);
+      measurements.get(key).push(us);
+    }
+    check(positive.length,"history");
+    const fallbackUs=median(positive),estimates=new Map();
+    for(const [key,times] of measurements)estimates.set(key,median(times));
+
+    const units=new Map();
+    let estimated=0,missing=0,observed=0;
+    for(const [id,row] of records(roster)){
+      const name=label(row);
+      const key=identity(id,name);
+      if(!units.has(name))units.set(name,{name,tests:0,estimated:0,workUs:0,replayUs:0});
+      const item=units.get(name),measured=estimates.get(key);
+      item.tests++;
+      if(measured===undefined){estimated++;item.estimated++;}
+      item.workUs+=measured??fallbackUs;
+      if(!target||collection)continue;
+      // A missing measurement invalidates the whole replay. A literal
+      // recorded zero still counts as an observation.
+      if(lookup(row).us===null){missing++;item.replayUs=null;}
+      else{
+        observed++;
+        if(item.replayUs!==null)item.replayUs+=lookup(row).us;
+      }
+    }
+    const replay=!target?"absent":collection?"collection":missing?"incomplete":"ready";
+    const groups=[...units.values()].sort(byName);
+    if(replay!=="ready")for(const item of groups)item.replayUs=null;
+    return {groups,info:{source,unit,prior,tests:roster.summary.total,groups:groups.length,
+      estimated,fallbackUs,observed,missing,replay,lists:collection&&safe}};
+  }
+
+  // Every item goes to one job. Ties follow raw UTF-16 label order,
+  // independent of locale, report order or how XML files were batched.
+  function ranked(groups){
+    const order=groups.map((_,i)=>i).sort((i,j)=>groups[j].workUs-groups[i].workUs||i-j);
+    const weights=order.map(i=>groups[i].workUs);
+    const prefix=[0];
+    let step=0;
+    for(const w of weights){
+      prefix.push(prefix.at(-1)+w);
+      let rem=w;
+      while(rem){const r=step%rem;step=rem;rem=r;}
+    }
+    return {order,weights,prefix,step:step||1};
+  }
+  function allocate(groups,jobs,sorted){
+    const n=groups.length;
+    const {order,weights,prefix,step}=sorted,totalUs=prefix[n];
+    let boundUs=Math.ceil((totalUs/step)/jobs)*step;
+    // Among the largest (q-1)*jobs+1 items, q must share a lane.
+    // The smallest q of that prefix are a lower bound on its load.
+    for(let end=1,q=1;end<=n;end+=jobs,q++)
+      boundUs=Math.max(boundUs,prefix[end]-prefix[end-q]);
+    const lanes=Array.from({length:jobs},(_,i)=>i);
+    const round=Uint8Array.from({length:n},(_,i)=>i%jobs);
+    const loads=lanes.map(()=>0),sizes=loads.slice();
+    round.forEach((lane,i)=>loads[lane]+=groups[i].workUs);
+    let best=Math.max(...loads),chosen=round,method="round-robin";
+    loads.fill(0);
+    const longest=new Uint8Array(n);
+    for(const index of order){
+      let lane=0;
+      for(let i=1;i<jobs;i++)
+        if(loads[i]<loads[lane]||loads[i]===loads[lane]&&sizes[i]<sizes[lane])lane=i;
+      longest[index]=lane;
+      loads[lane]+=groups[index].workUs;
+      sizes[lane]++;
+    }
+    const peak=Math.max(...loads);
+    if(peak<best){best=peak;chosen=longest;method="longest-first";}
+    let optimal=best===boundUs;
+
+    // Bound the search by work, not by wall time. A cutoff never proves
+    // optimality. At equal partial loads the two subtrees are symmetric.
+    if(!optimal&&n<=40&&jobs<=10){
+      const choice=[],visited=weights.map(()=>new Set());
+      let nodes=0,cutoff=false;
+      loads.fill(0);
+      function search(depth){
+        if(++nodes>20000){cutoff=true;return;}
+        // All possible makespans differ by a multiple of step. A hole
+        // smaller than the smallest pending item cannot be filled.
+        const ceiling=best-step;
+        let waste=0;
+        for(const load of loads){
+          if(load>ceiling)return;
+          if(ceiling-load<weights[n-1])waste+=ceiling-load;
+        }
+        if(ceiling*jobs-waste<totalUs)return;
+        if(depth===n){
+          best=Math.max(...loads);
+          chosen=choice.slice();
+          method="search";
+          return;
+        }
+        const rankedLanes=lanes.slice().sort((a,b)=>loads[b]-loads[a]||a-b);
+        const key=rankedLanes.map(j=>loads[j]).join(",");
+        if(visited[depth].has(key))return;
+        visited[depth].add(key);
+        const seen=new Set(),w=weights[depth];
+        for(const j of rankedLanes){
+          if(cutoff||best===boundUs)return;
+          if(loads[j]+w>=best||seen.has(loads[j]))continue;
+          seen.add(loads[j]);
+          choice[order[depth]]=j;
+          loads[j]+=w;
+          search(depth+1);
+          loads[j]-=w;
+        }
+      }
+      search(0);
+      optimal=best===boundUs||!cutoff;
+    }
+    return {round,chosen,method,boundUs,optimal,totalUs};
+  }
+
+  function score(groups,jobs,setupMs,assignment,metric){
+    const lanes=Array.from({length:jobs},()=>({groups:0,tests:0,workUs:0}));
+    groups.forEach((item,i)=>{
+      const lane=lanes[assignment[i]];
+      lane.groups++;
+      lane.tests+=item.tests;
+      lane.workUs+=item[metric];
+    });
+    return price(lanes,setupMs);
+  }
+  function price(lanes,setupMs){
+    const durations=lanes.map(lane=>lane.workUs+1000*setupMs);
+    return {lanes,durationUs:Math.max(...durations),
+      runnerMinutes:durations.reduce((sum,t)=>sum+Math.ceil(t/60_000_000),0)};
+  }
+  function compare(groups,jobs,setupMs,allocation,metric){
+    const base=score(groups,jobs,setupMs,allocation.round,metric);
+    const plan=score(groups,jobs,setupMs,allocation.chosen,metric);
+    return {base,plan,savedUs:base.durationUs-plan.durationUs};
+  }
+
+  // Cache only this view's allocations. Job count and uniform startup
+  // costs cannot change the assignment for a given number of jobs.
+  function prepare(input){
+    const {groups}=input,max=Math.min(MAX_JOBS,groups.length);
+    let choices=null;
+    return (jobs=Math.min(3,max),setupMs=0)=>{
+      check(Number.isInteger(jobs)&&jobs>=1&&jobs<=max&&
+        Number.isInteger(setupMs)&&setupMs>=0&&setupMs<=3_600_000,"options");
+      if(!choices){
+        const sorted=ranked(groups);
+        choices=Array.from({length:max},(_,i)=>{
+          const assignment=allocate(groups,i+1,sorted);
+          const {lanes}=score(groups,i+1,0,assignment.chosen,"workUs");
+          return {assignment,lanes,longest:sorted.weights[0]};
+        });
+      }
+      return compute(input,jobs,setupMs,choices);
+    };
+  }
+  function plan(input,jobs,setupMs){
+    return prepare(input)(jobs,setupMs);
+  }
+  function compute(input,jobs,setupMs,choices){
+    const {groups,info}=input;
+    const allocation=choices[jobs-1].assignment;
+    const {method,totalUs,boundUs,optimal}=allocation;
+    const forecast=compare(groups,jobs,setupMs,allocation,"workUs");
+    const replay=info.replay==="ready"?compare(groups,jobs,setupMs,allocation,"replayUs"):null;
+    const curve=choices.map(({assignment,lanes},i)=>{
+      const {durationUs,runnerMinutes}=price(lanes,setupMs);
+      return {jobs:i+1,durationUs,runnerMinutes,optimal:assignment.optimal};
+    });
+    const floorUs=choices[0].longest+1000*setupMs;
+    const fastest=curve.reduce((best,row)=>row.durationUs<best.durationUs?row:best);
+    const firstAtFloor=fastest.durationUs===floorUs?fastest.jobs:null;
+    const summary={format:"suite-delta-shards/1",...info,jobs,setupMs,method,totalUs,
+      boundUs,optimal,forecast,holdout:replay,curve,floorUs,firstAtFloor};
+    // Local fields are opt-in. Summary values contain no names or IDs.
+    const assignments=groups.map((item,i)=>({...item,job:allocation.chosen[i]+1,
+      baselineJob:allocation.round[i]+1}));
+    return {summary,assignments};
+  }
+
+  function list(result,job){
+    check(result.summary.lists,"collection");
+    check(Number.isInteger(job)&&job>=1&&job<=result.summary.jobs,"options");
+    const paths=result.assignments.filter(item=>item.job===job).map(item=>item.name);
+    check(paths.length&&paths.every(literal),"collection");
+    return paths.join("\n")+"\n";
+  }
+
+  // Compare a multiset in each job, not just test/file counts overall.
+  // Check a fresh dry-run collection before trusting a set of selectors.
+  function verifier(result,roster){
+    check(result.summary.lists&&roster&&!roster.kind,"collection");
+    const byFile=new Map(result.assignments.map(item=>[item.name,item.job]));
+    const matches=Array.from({length:result.summary.jobs},()=>new Map());
+    let total=0,index=0,missing=0,extra=0;
+    const jobs=[];
+    for(const [id,rows] of roster.groups){
+      const job=byFile.get(rows[0].file);
+      check(job&&rows.every(r=>lookup(r).inventory),"collection");
+      matches[job-1].set(id,rows.length);
+      total+=rows.length;
+    }
+    check(total===result.summary.tests,"collection");
+    return {
+      add(part){
+        check(index<matches.length&&part&&!part.kind&&!part.summary.errors&&
+          !part.summary.mismatch&&!part.summary.sharded,"verification");
+        const expected=matches[index++];
+        let excess=0;
+        for(const [id,rows] of part.groups){
+          check(rows.every(r=>lookup(r).inventory),"verification");
+          const n=expected.get(id)||0;
+          excess+=Math.max(0,rows.length-n);
+          expected.set(id,Math.max(0,n-rows.length));
+        }
+        const absent=[...expected.values()].reduce((a,b)=>a+b,0);
+        jobs.push({job:index,tests:part.summary.total,missing:absent,extra:excess});
+        missing+=absent;
+        extra+=excess;
+      },
+      finish(){
+        check(index===matches.length,"verification");
+        return {format:"suite-delta-partition/1",tests:total,matched:total-missing,
+          missing,extra,verified:missing===0&&extra===0,jobs};
+      }
+    };
+  }
+  return Object.freeze({PlanError,MAX_JOBS,model,plan,prepare,list,verifier});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=SuiteShards;
+const timingExamples=[{"config":{"shard":null},"suites":[{"title":"account.spec.ts","file":"account.spec.ts","specs":[{"title":"opens account","file":"account.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":44000,"retry":0}]}]}]},{"title":"auth.spec.ts","file":"auth.spec.ts","specs":[{"title":"opens auth","file":"auth.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":6000,"retry":0}]}]}]},{"title":"basket.spec.ts","file":"basket.spec.ts","specs":[{"title":"opens basket","file":"basket.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":10000,"retry":0}]}]}]},{"title":"checkout.spec.ts","file":"checkout.spec.ts","specs":[{"title":"opens checkout","file":"checkout.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"flaky","results":[{"status":"failed","duration":21000,"retry":0},{"status":"passed","duration":11000,"retry":1}]}]}]},{"title":"mail.spec.ts","file":"mail.spec.ts","specs":[{"title":"opens mail","file":"mail.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":10000,"retry":0}]}]}]},{"title":"orders.spec.ts","file":"orders.spec.ts","specs":[{"title":"opens orders","file":"orders.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":8000,"retry":0}]}]}]},{"title":"receipts.spec.ts","file":"receipts.spec.ts","specs":[{"title":"opens receipts","file":"receipts.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":24000,"retry":0}]}]}]},{"title":"search.spec.ts","file":"search.spec.ts","specs":[{"title":"opens search","file":"search.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":6000,"retry":0}]}]}]}],"stats":{"expected":7,"skipped":0,"flaky":1,"unexpected":0},"errors":[]},{"config":{"shard":null},"suites":[{"title":"account.spec.ts","file":"account.spec.ts","specs":[{"title":"opens account","file":"account.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":47000,"retry":0}]}]}]},{"title":"auth.spec.ts","file":"auth.spec.ts","specs":[{"title":"opens auth","file":"auth.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":7000,"retry":0}]}]}]},{"title":"basket.spec.ts","file":"basket.spec.ts","specs":[{"title":"opens basket","file":"basket.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":12000,"retry":0}]}]}]},{"title":"checkout.spec.ts","file":"checkout.spec.ts","specs":[{"title":"opens checkout","file":"checkout.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":33000,"retry":0}]}]}]},{"title":"mail.spec.ts","file":"mail.spec.ts","specs":[{"title":"opens mail","file":"mail.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":9000,"retry":0}]}]}]},{"title":"orders.spec.ts","file":"orders.spec.ts","specs":[{"title":"opens orders","file":"orders.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":7000,"retry":0}]}]}]},{"title":"receipts.spec.ts","file":"receipts.spec.ts","specs":[{"title":"opens receipts","file":"receipts.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":21000,"retry":0}]}]}]},{"title":"search.spec.ts","file":"search.spec.ts","specs":[{"title":"opens search","file":"search.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":6000,"retry":0}]}]}]},{"title":"tax.spec.ts","file":"tax.spec.ts","specs":[{"title":"opens tax","file":"tax.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":14000,"retry":0}]}]}]}],"stats":{"expected":9,"skipped":0,"flaky":0,"unexpected":0},"errors":[]},{"config":{"shard":null},"suites":[{"title":"account.spec.ts","file":"account.spec.ts","specs":[{"title":"opens account","file":"account.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":40000,"retry":0}]}]}]},{"title":"auth.spec.ts","file":"auth.spec.ts","specs":[{"title":"opens auth","file":"auth.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":41000,"retry":0}]}]}]},{"title":"basket.spec.ts","file":"basket.spec.ts","specs":[{"title":"opens basket","file":"basket.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":12000,"retry":0}]}]}]},{"title":"checkout.spec.ts","file":"checkout.spec.ts","specs":[{"title":"opens checkout","file":"checkout.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":3000,"retry":0}]}]}]},{"title":"mail.spec.ts","file":"mail.spec.ts","specs":[{"title":"opens mail","file":"mail.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":7000,"retry":0}]}]}]},{"title":"orders.spec.ts","file":"orders.spec.ts","specs":[{"title":"opens orders","file":"orders.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":14000,"retry":0}]}]}]},{"title":"receipts.spec.ts","file":"receipts.spec.ts","specs":[{"title":"opens receipts","file":"receipts.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":2000,"retry":0}]}]}]},{"title":"search.spec.ts","file":"search.spec.ts","specs":[{"title":"opens search","file":"search.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":5000,"retry":0}]}]}]},{"title":"tax.spec.ts","file":"tax.spec.ts","specs":[{"title":"opens tax","file":"tax.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"expected","results":[{"status":"passed","duration":13000,"retry":0}]}]}]}],"stats":{"expected":9,"skipped":0,"flaky":0,"unexpected":0},"errors":[]},{"config":{"shard":null},"suites":[{"title":"account.spec.ts","file":"account.spec.ts","specs":[{"title":"opens account","file":"account.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"auth.spec.ts","file":"auth.spec.ts","specs":[{"title":"opens auth","file":"auth.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"basket.spec.ts","file":"basket.spec.ts","specs":[{"title":"opens basket","file":"basket.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"checkout.spec.ts","file":"checkout.spec.ts","specs":[{"title":"opens checkout","file":"checkout.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"mail.spec.ts","file":"mail.spec.ts","specs":[{"title":"opens mail","file":"mail.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"orders.spec.ts","file":"orders.spec.ts","specs":[{"title":"opens orders","file":"orders.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"receipts.spec.ts","file":"receipts.spec.ts","specs":[{"title":"opens receipts","file":"receipts.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"search.spec.ts","file":"search.spec.ts","specs":[{"title":"opens search","file":"search.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]},{"title":"tax.spec.ts","file":"tax.spec.ts","specs":[{"title":"opens tax","file":"tax.spec.ts","line":4,"tests":[{"projectId":"shop","projectName":"shop","expectedStatus":"passed","status":"skipped","results":[]}]}]}],"stats":{"expected":0,"skipped":9,"flaky":0,"unexpected":0},"errors":[]}];
+/* SuiteDelta · MIT · uses the same parsed reports and offline export as Outcomes. */
+function makePlanner(){
+  const copy={
+    title:["Will more jobs help?","再开一台会更快吗？"],
+    hint:["Start with a timed run. Add a later run to test the plan.","用历史耗时分组，再用下一轮检验。"],
+    export:["Save counts","保存统计"],history:["History","历史"],target:["Next run","下一次"],
+    privacy:["Counts omit names. Keep named plans and test lists private.","保存统计不含名称。请妥善保管含名称的方案和清单。"],
+    inspect:["Find the longest group","定位最慢的一组"],
+    jobs:["Jobs","任务数"],job:["Job","任务"],setup:["Setup per job (ms)","每项启动耗时（毫秒）"],
+    group:["Group by","分组依据"],auto:["Auto","自动"],file:["File","文件"],class:["Class","类名"],
+    list:["Fresh list","新清单"],same:["Steady","正常变化"],drift:["Timing drift","耗时突变"],
+    byName:["By name","按名称轮流"],byTime:["By time","按历史耗时"],
+    forecast:["Forecast","预计用时"],holdout:["Replay","下一次回放"],
+    steady:["Equal time","用时相同"],faster:[" less"," 更快"],slower:[" longer"," 更慢"],
+    locked:["Same assignments, timed with the next run.","保持分组不变，用下一次的耗时重新计算。"],
+    curve:["How many jobs?","开几个任务合适？"],curveHelp:["Select a row to try its plan. Minutes round up per job.","选择一行切换任务数。每个任务分别向上取整到分钟。"],
+    elapsed:["Forecast","预计用时"],cost:["Total min","总分钟数"],
+    assign:["File assignments","文件分配"],classes:["Class assignments","类分配"],
+    show:["Show names locally","在本机显示名称"],hide:["Hide names","隐藏名称"],
+    named:["Save named plan","含名称的方案"],saveList:["Save test list","保存测试清单"],
+    all:["All","全部"],prev:["Previous","上一页"],next:["Next","下一页"],
+    estimated:["Estimated","估算"],measured:["History","历史"],
+    anonymous:["Names are hidden. The counts export never includes them.","名称已隐藏。保存统计时始终不含名称。"],
+    private:["Named downloads are private. Review paths before sharing.","含名称的文件可能敏感。分享前请先核查路径。"],
+    listHelp:["Select one job to download its list.","选择一个任务可下载对应清单。"],
+    assumptions:["How to read these estimates","如何解读这些估算"],
+    pricing:["One serial worker per job. All jobs start together. We add the same setup time to each and round up each job for the minute total. Queues, dependencies, caching, shared fixtures and provider billing rules are outside this model.",
+      "每个任务只有一个串行执行器，所有任务同时开始，每项加上相同的启动时间。每项用时向上取整到分钟再求和。未计排队、依赖、缓存、共用环境和服务商计费规则。"],
+    method:["The reference distributes groups in path or class order, round-robin. The alternative starts with the longest groups and may search for a tighter fit. A group stays together across projects. These estimates do not reproduce any runner’s native sharding policy.",
+      "参照方案按路径或类名排序后轮流分配。另一方案先安排耗时最长的组，再尝试缩短总用时。跨项目的同名文件放在一起。运行器自带的分片策略可能不同。"],
+    selection:["Next-run membership can include new tests. Their time comes from the median positive history. No next-run durations influence assignments. A replay models the longest job, not actual elapsed CI time.",
+      "新清单可以包含新增测试。缺少历史依据时，使用历史正耗时的中位数。分配任务时不读取下一次的耗时。回放反映模型中最慢的任务，实际流水线用时可能不同。"],
+    start:["Choose an executed Playwright JSON or JUnit XML report under History.","在「历史」中选择实际运行过的 Playwright JSON 或 JUnit XML 报告。"],
+    missing:["Add a second run","再添加一次运行"],
+    without:["Use Next run to open a later report for replay or a fresh Playwright --list JSON inventory for file selectors.","用「下一次」打开后续报告进行回放，或者导入 Playwright 的 --list JSON 新清单来生成文件选择器。"],
+    incomplete:["Incomplete timings","耗时不完整"],
+    collection:["Ready for a dry run","可先试运行清单"],
+    unsafe:["List export unavailable","暂不能导出清单"],
+    ready:["This collection has no timings. Reveal names, select a job and save its test list. Verify every list with the CLI before running.","清单不含耗时。显示名称并选定一个任务，即可保存清单。正式运行前，请用命令行逐份核对。"],
+    unsupported:["One or more paths could be read as test-list syntax. Only the plan can be saved.","有些路径可能被解释为选择语法。此时只允许保存分组方案。"],
+    criteria:["The target roster sets membership. A reported time of zero is valid. A missing duration blocks the whole replay.","按下一次报告中的成员分组。明确记录的零秒有效。缺少任一耗时时，暂停整轮回放。"],
+    first:["Choose a complete run with timings under History. Use Next run for a later report or a fresh Playwright collection. With XML, select one or more files per run.","在「历史」中选择包含耗时的完整报告。在「下一次」打开后续报告或刚收集的 Playwright 测试清单。XML 每次可选一份或多份。"],
+    cli:["For Playwright, collect the full target with --list --reporter=json. Save one --test-list file per job. Collect again with each list, then use shards.cjs --verify to check the partition.","Playwright 先用 --list --reporter=json 收集完整目标清单。每个任务保存一份 --test-list，再分别用各清单收集一次，用 shards.cjs --verify 核对分配。"],
+    example:["Use timing example","使用计时示例"]
+  };
+  const w=k=>copy[k][+zh];
+  const words=(en,cn)=>zh?cn:en;
+  const amountUs=us=>{
+    if(us===0)return zh?"0 秒":"0 s";
+    const seconds=us>=1e6,ms=us>=1000;
+    const unit=seconds?(zh?" 秒":" s"):ms?" ms":" μs";
+    const scale=seconds?1e6:ms?1000:1;
+    const digits=us>=100*scale?1:us>=10*scale?2:3;
+    return (us/scale).toLocaleString(zh?"zh-CN":"en-US",{maximumFractionDigits:digits})+unit;
+  };
+  const set=(id,value)=>{$(id).textContent=value;};
+  let input=null,refresh=null,result=null,reveal=false,start=0,jobs=3,scenario=1;
+  const page=12;
+  function reset(){
+    input=refresh=result=null;reveal=sample;start=0;
+    $("pickJob").replaceChildren();
+    for(const id of ["timingCount","estimateChart","actualChart","curveRows","groupRows","priors","groupCount","slowLimit"])
+      $(id).replaceChildren();
+    $("planResults").hidden=true;
+    $("assumptions").open=false;
+  }
+  function demo(index){
+    scenario=index;generation++;jobs=3;
+    $("setupMs").value="0";
+    $("unitPick").value="auto";
+    setReports([timingExamples[0],timingExamples[index]].map(e=>core.project(e)),true);
+  }
+  function opts(node,max,selected,all=false){
+    node.replaceChildren();
+    for(let i=all?0:1;i<=max;i++){
+      const entry=el("option",null,i===0?w("all"):fmt(i));
+      entry.value=String(i);node.append(entry);
+    }
+    node.value=String(selected);
+  }
+  function draw(){
+    for(const item of qAll("[data-p]"))item.textContent=w(item.dataset.p);
+    for(const key of ["title","hint","export","base","now","privacy"]){
+      const dest={base:"history",now:"target"};
+      document.querySelector('[data-t="'+key+'"]').textContent=w(dest[key]||key);
+    }
+    $("scenarios").hidden=!sample;
+    ["sameTrend","timingShift","inventoryDemo"].forEach((id,i)=>{
+      $(id).setAttribute("aria-pressed",String(scenario===i+1));
+      $(id).disabled=loading;
+    });
+    const xml=sides[0]?.kind==="junit";
+    $("unitInput").hidden=!xml;
+    $("jobCount").disabled=loading||!sides[0];
+    $("unitPick").disabled=$("setupMs").disabled=loading;
+    $("export").disabled=true;
+    $("planReason").hidden=true;
+    $("planResults").hidden=true;
+    result=null;
+    try{
+      if(!sides[0]){reason(w("start"));return;}
+      input??=SuiteShards.model(...sides,xml?$("unitPick").value:"auto");
+      const max=Math.min(SuiteShards.MAX_JOBS,input.groups.length);
+      const count=Math.min(max,jobs);
+      opts($("jobCount"),max,count);
+      const setup=$("setupMs").valueAsNumber;
+      refresh??=SuiteShards.prepare(input);
+      result=refresh(count,setup);
+      const s=result.summary;
+      $("planResults").hidden=false;
+      $("export").disabled=loading;
+      const unit=s.unit==="file"?words(s.groups===1?"file":"files","个文件"):words(s.groups===1?"class":"classes","个类");
+      const tests=fmt(s.tests)+(zh?" 项测试":s.tests===1?" test":" tests");
+      const guess=fmt(s.estimated);
+      set("timingCount",tests+" · "+fmt(s.groups)+" "+unit+" · "+words(
+        guess+" estimated",guess+" 项估算")+(s.estimated?" · "+words("fallback ","估算值 ")+amountUs(s.fallbackUs):""));
+      const prior=s.prior;
+      set("priors",words(
+        "History contains "+fmt(prior.tests)+" tests. "+fmt(prior.measured)+" timed, including "+fmt(prior.zero)+" zeros. "+fmt(prior.skipped)+" skipped and "+fmt(prior.missing)+" untimed. Repeats use their median. Playwright retries count as work.",
+        "历史报告共 "+fmt(prior.tests)+" 项测试。计时 "+fmt(prior.measured)+" 项，其中 "+fmt(prior.zero)+" 项为零。另有 "+fmt(prior.skipped)+" 项跳过、"+fmt(prior.missing)+" 项缺少耗时。重复身份取中位数，Playwright 重试耗时计入总量。"));
+      const maximum=Math.max(1,s.forecast.base.durationUs,s.holdout?.base.durationUs||0,s.holdout?.plan.durationUs||0);
+      chart("estimateChart",s.forecast,maximum,s);
+      chart("actualChart",s.holdout,maximum,s);
+      curve(s);
+      const selected=Number($("pickJob").value);
+      opts($("pickJob"),count,selected<=count?selected:0,true);
+      rows();
+    }catch(e){
+      if(!(e instanceof SuiteShards.PlanError))throw e;
+      reason(e.local(zh));
+    }
+  }
+  function reason(text){
+    set("planReason",text);$("planReason").hidden=false;
+    if(!input){$("jobCount").replaceChildren();$("jobCount").disabled=true;}
+    $("planResults").hidden=true;
+  }
+
+  function chart(id,metric,scale,s){
+    const area=$(id),forecast=id==="estimateChart";
+    area.replaceChildren();
+    const header=el("div","spread chartTop");
+    header.append(el("h2",null,w(forecast?"forecast":"holdout")));
+    area.append(header);
+    if(!metric){
+      const missing=s.replay==="incomplete",collect=s.replay==="collection";
+      const text=missing?words(
+        fmt(s.missing)+" of "+fmt(s.tests)+" tests have no usable duration. Add a complete run to compare timings.",
+        fmt(s.tests)+" 项中有 "+fmt(s.missing)+" 项缺少有效耗时。请选择计时完整的报告。"):
+        w(collect?s.lists?"ready":"unsupported":"without");
+      const box=el("div","waitingPlan");
+      box.append(el("h3",null,w(missing?"incomplete":collect?s.lists?"collection":"unsafe":"missing")),el("p",null,text));
+      if(!collect)box.append(button(w("target"),"",()=>$("file1").click()));
+      else if(s.lists)box.append(button(w("assign"),"",()=>$("pickJob").focus()));
+      area.append(box);
+      return;
+    }
+    const {base,plan,savedUs}=metric;
+    const diff=savedUs===0?w("steady"):zh?(savedUs>0?"节省 ":"多用 ")+amountUs(Math.abs(savedUs)):
+      amountUs(Math.abs(savedUs))+w(savedUs>0?"faster":"slower");
+    const tag=el("span","gain "+(savedUs>0?"better":savedUs<0?"worse":""),diff);
+    header.append(tag);
+    const score=el("div","score flex");
+    const a=el("span",null,amountUs(base.durationUs)),b=el("strong",null,amountUs(plan.durationUs));
+    a.prepend(el("span","visuallyHidden",w("byName")+" "));
+    b.prepend(el("span","visuallyHidden",w("byTime")+" "));
+    score.append(a,el("span","scoreArrow","→"),b);
+    area.append(score);
+    const proof=s.optimal?words("Optimal for these estimates.","在这些估算下已达最短。"):
+      words("Lower bound ","理论下限 ")+amountUs(s.boundUs+1000*s.setupMs)+words(". Optimality unknown.","。尚未证明最优。");
+    area.append(el("p","chartHelp",forecast?proof:w("locked")));
+    const box=el("div","lanes");
+    if(s.jobs>6){
+      box.tabIndex=0;box.setAttribute("role","region");aria(box,w(forecast?"forecast":"holdout"));
+    }
+    for(let i=0;i<s.jobs;i++){
+      const container=el("div","lane");
+      container.append(el("b",null,w("job")+" "+(i+1)));
+      for(const [what,key] of [[base,"byName"],[plan,"byTime"]]){
+        const us=what.lanes[i].workUs+1000*s.setupMs;
+        const track=el("div","duration "+key),bar=el("div");
+        bar.style.width=(100*us/scale)+"%";
+        track.append(bar);
+        const stat=el("span","laneValue",amountUs(us));
+        stat.prepend(el("span","visuallyHidden",w(key)+" "));
+        container.append(track,stat);
+      }
+      box.append(container);
+    }
+    area.append(box);
+  }
+
+  function curve(s){
+    const root=$("curveRows"),peak=Math.max(s.curve[0].durationUs,1);
+    const n=s.firstAtFloor,time=amountUs(s.floorUs);
+    const label=n===1?"1 job reaches ":n+" jobs reach ";
+    const limit=n===null?words(
+      "The longest group sets a floor of "+time+" including setup. None of these plans reaches it.",
+      "最慢的一组加启动时间，用时下限为 "+time+"。目前列出的方案都还没达到这个下限。"):words(
+      label+time+". Extra jobs cannot shorten the longest group. Split that group to go faster.",
+      n+" 个任务可达到 "+time+" 的下限。再加任务也无法缩短最慢的一组，可考虑把这一组拆小。");
+    set("slowLimit",limit);
+    $("inspectSlow").disabled=loading;
+    root.replaceChildren();
+    for(const point of s.curve){
+      const pick=button("","curvePoint",()=>{
+        if(loading)return;
+        jobs=point.jobs;start=0;
+        draw();
+        $("curveRows").children[point.jobs-1]?.focus({preventScroll:true});
+      });
+      const time=el("span","pointTime",amountUs(point.durationUs));
+      const fill=el("i");
+      fill.style.width=(100*point.durationUs/peak)+"%";
+      time.prepend(fill);
+      const count=el("b",null,fmt(point.jobs)),cost=el("span",null,fmt(point.runnerMinutes));
+      for(const [node,key] of [[count,"jobs"],[time,"elapsed"],[cost,"cost"]])
+        node.prepend(el("span","visuallyHidden",w(key)+" "));
+      pick.append(count,time,cost);
+      pick.setAttribute("aria-pressed",String(point.jobs===s.jobs));
+      pick.disabled=loading;
+      root.append(pick);
+    }
+  }
+
+  function rows(){
+    if(!result)return;
+    const {assignments,summary:s}=result,job=Number($("pickJob").value);
+    const visible=job?assignments.filter(item=>item.job===job):assignments;
+    if(start>=visible.length)start=0;
+    const end=Math.min(start+page,visible.length),root=$("groupRows");
+    set("groupNames",w(reveal?"hide":"show"));
+    $("groupNames").setAttribute("aria-pressed",String(reveal));
+    $("groupNames").disabled=$("pickJob").disabled=loading;
+    $("saveAssign").hidden=!reveal;
+    $("saveAssign").disabled=loading;
+    $("saveList").hidden=!s.lists||!reveal;
+    $("saveList").disabled=!job||loading;
+    set("planPrivacy",w(reveal?"private":"anonymous")+(s.lists?" "+w("listHelp"):""));
+    document.querySelector('[data-p="assign"]').textContent=w(s.unit==="class"?"classes":"assign");
+    root.replaceChildren();
+    for(let i=start;i<end;i++){
+      const row=visible[i],line=el("div","groupLine");
+      const meta=el("div");
+      if(row.workUs+1000*s.setupMs===s.floorUs){
+        line.classList.add("longestGroup");line.tabIndex=-1;
+      }
+      const ident=reveal?row.name:w(s.unit)+" #"+(assignments.indexOf(row)+1);
+      const name=el("bdi",null,ident);
+      const help=fmt(row.tests)+words(row.tests===1?" test":" tests"," 项")+
+        (row.estimated?" · "+fmt(row.estimated)+" "+w("estimated"):"");
+      meta.append(name,el("small",null,help));
+      const duration=el("div","groupTime",amountUs(row.workUs));
+      duration.prepend(el("span","visuallyHidden",w("forecast")+" "));
+      if(row.replayUs!==null)
+        duration.append(el("small",null,w("holdout")+" "+amountUs(row.replayUs)));
+      line.append(el("b","jobTag",w("job")+" "+row.job),meta,duration);
+      root.append(line);
+    }
+    $("groupPages").hidden=visible.length<=page;
+    set("groupCount",fmt(start+1)+"–"+fmt(end)+" / "+fmt(visible.length));
+    $("prevGroup").disabled=!start;
+    $("nextGroup").disabled=end===visible.length;
+  }
+  const asJson=value=>JSON.stringify(value,null,2)+"\n";
+  function download(){
+    if(result&&!loading)save("suite-delta-timing.json",asJson(result.summary),"application/json");
+  }
+  function guide(){
+    const root=modal("helpTitle");
+    set("modalTitle",w("title"));
+    for(const key of ["first","method","criteria","selection","pricing","cli"])
+      root.append(el("p",null,w(key)));
+    root.append(button(w("example"),"primary",()=>{$("modal").close();demo(1);}));
+  }
+  $("inspectSlow").onclick=()=>{
+    if(!result||loading)return;
+    const {summary:s,assignments}=result;
+    const i=assignments.findIndex(group=>group.workUs+1000*s.setupMs===s.floorUs);
+    $("pickJob").value="0";start=Math.floor(i/page)*page;rows();
+    $("groupRows").querySelector(".longestGroup")?.focus();
+  };
+  $("jobCount").onchange=()=>{jobs=Number($("jobCount").value);start=0;draw();};
+  $("setupMs").oninput=()=>{if(sharding)draw();};
+  $("unitPick").onchange=()=>{input=refresh=null;start=0;$("pickJob").replaceChildren();draw();};
+  $("groupNames").onclick=()=>{reveal=!reveal;rows();};
+  $("pickJob").onchange=()=>{start=0;rows();};
+  $("nextGroup").onclick=()=>{start+=page;rows();};
+  $("prevGroup").onclick=()=>{start=Math.max(0,start-page);rows();};
+  $("sameTrend").onclick=()=>demo(1);
+  $("timingShift").onclick=()=>demo(2);
+  $("inventoryDemo").onclick=()=>demo(3);
+  $("saveAssign").onclick=()=>{
+    if(result&&reveal&&!loading)save("suite-delta-private-plan.json",asJson(result),"application/json");
+  };
+  $("saveList").onclick=()=>{
+    const job=Number($("pickJob").value);
+    if(result?.summary.lists&&reveal&&job&&!loading)
+      save("job-"+job+".txt",SuiteShards.list(result,job),"text/plain");
+  };
+  return {draw,forget:reset,demo,guide,download};
+}
 const xmlExamples=["\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003ctestsuites name=\"Shop nightly\" tests=\"8\" failures=\"0\" errors=\"1\" skipped=\"1\">\n  \u003ctestsuite name=\"Cart\" tests=\"4\" failures=\"0\" errors=\"0\" skipped=\"0\">\n    \u003ctestcase classname=\"Basket\" name=\"item price includes tax\"/>\n    \u003ctestcase classname=\"Basket\" name=\"empty basket updates immediately\"/>\n    \u003ctestcase classname=\"Basket\" name=\"discounts stack\"/>\n    \u003ctestcase classname=\"Basket\" name=\"expired coupon is rejected\"/>\n  \u003c/testsuite>\n  \u003ctestsuite name=\"Shipping\" tests=\"4\" failures=\"0\" errors=\"1\" skipped=\"1\">\n    \u003ctestcase classname=\"Dispatch\" name=\"estimates arrival\"/>\n    \u003ctestcase classname=\"Dispatch\" name=\"allows local pickup\"/>\n    \u003ctestcase classname=\"Dispatch\" name=\"lists delivery zones\">\n      \u003cerror type=\"LookupError\">No zone for this example\u003c/error>\n    \u003c/testcase>\n    \u003ctestcase classname=\"Dispatch\" name=\"offers express\">\u003cskipped/>\u003c/testcase>\n  \u003c/testsuite>\n\u003c/testsuites>","\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003ctestsuites name=\"Shop nightly\" tests=\"9\" failures=\"0\" errors=\"0\" skipped=\"1\">\n  \u003ctestsuite name=\"Shipping\" tests=\"5\" failures=\"0\" errors=\"0\" skipped=\"0\">\n    \u003ctestcase classname=\"Dispatch\" name=\"lists delivery zones\"/>\n    \u003ctestcase classname=\"Dispatch\" name=\"estimates arrival\"/>\n    \u003ctestcase classname=\"Dispatch\" name=\"accepts a pickup code\"/>\n    \u003ctestcase classname=\"Dispatch\" name=\"allows local pickup\"/>\n    \u003ctestcase classname=\"Dispatch\" name=\"offers express\"/>\n  \u003c/testsuite>\n  \u003ctestsuite name=\"Cart\" tests=\"4\" failures=\"0\" errors=\"0\" skipped=\"1\">\n    \u003ctestcase classname=\"Coupon\" name=\"expired coupon is rejected\"/>\n    \u003ctestcase classname=\"Basket\" name=\"discounts stack\">\u003cskipped/>\u003c/testcase>\n    \u003ctestcase classname=\"Basket\" name=\"item price includes tax\"/>\n    \u003ctestcase classname=\"Basket\" name=\"empty basket updates immediately\">\n      \u003cflakyFailure type=\"AssertionError\">\u003cstackTrace>Expected an empty basket\u003c/stackTrace>\u003c/flakyFailure>\n    \u003c/testcase>\n  \u003c/testsuite>\n\u003c/testsuites>"];
 const examples=[{"config":{"projects":[{"id":"desktop","name":"desktop"}],"shard":null},"suites":[{"title":"store.spec.ts","file":"store.spec.ts","line":0,"column":0,"specs":[],"suites":[{"title":"Checkout","file":"store.spec.ts","line":4,"column":1,"specs":[{"title":"keeps a gift card after refresh","file":"store.spec.ts","line":4,"column":3,"id":"example-0","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":110,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"recalculates cross-border tax","file":"store.spec.ts","line":9,"column":3,"id":"example-1","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":119,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"blocks duplicate payment","file":"store.spec.ts","line":14,"column":3,"id":"example-2","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":128,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Account","file":"store.spec.ts","line":19,"column":1,"specs":[{"title":"rejects a revoked session","file":"store.spec.ts","line":19,"column":3,"id":"example-3","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":137,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows the last order","file":"store.spec.ts","line":24,"column":3,"id":"example-4","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"flaky","results":[{"status":"failed","retry":0,"duration":146,"errors":[],"stdout":[],"stderr":[],"attachments":[]},{"status":"passed","retry":1,"duration":171,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"restores a saved address","file":"store.spec.ts","line":29,"column":3,"id":"example-5","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"emails a link on demand","file":"store.spec.ts","line":34,"column":3,"id":"example-6","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Orders","file":"store.spec.ts","line":39,"column":1,"specs":[{"title":"prints a gift invoice","file":"store.spec.ts","line":39,"column":3,"id":"example-7","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"failed","status":"expected","results":[{"status":"failed","retry":0,"duration":173,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Shop","file":"store.spec.ts","line":44,"column":1,"specs":[{"title":"edits quantity","file":"store.spec.ts","line":44,"column":3,"id":"example-8","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":182,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"searches products","file":"store.spec.ts","line":49,"column":3,"id":"example-9","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":191,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"selects currency","file":"store.spec.ts","line":54,"column":3,"id":"example-10","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":200,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"adds a gift note","file":"store.spec.ts","line":59,"column":3,"id":"example-11","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":209,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"opens product details","file":"store.spec.ts","line":64,"column":3,"id":"example-12","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":218,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"keeps focus after sorting","file":"store.spec.ts","line":69,"column":3,"id":"example-13","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":227,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"labels unavailable sizes","file":"store.spec.ts","line":74,"column":3,"id":"example-14","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":236,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"clears the cart","file":"store.spec.ts","line":79,"column":3,"id":"example-15","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":245,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"removes a coupon","file":"store.spec.ts","line":84,"column":3,"id":"example-16","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":254,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows pickup hours","file":"store.spec.ts","line":89,"column":3,"id":"example-17","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":263,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"chooses store pickup","file":"store.spec.ts","line":94,"column":3,"id":"example-18","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":272,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"saves a wish list","file":"store.spec.ts","line":99,"column":3,"id":"example-19","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":281,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"remembers language","file":"store.spec.ts","line":104,"column":3,"id":"example-20","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":290,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"updates shipping","file":"store.spec.ts","line":109,"column":3,"id":"example-21","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":299,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]}]}],"errors":[],"stats":{"expected":19,"skipped":2,"unexpected":0,"flaky":1}},{"config":{"projects":[{"id":"desktop","name":"desktop"}],"shard":null},"suites":[{"title":"store.spec.ts","file":"store.spec.ts","line":0,"column":0,"specs":[],"suites":[{"title":"Checkout","file":"store.spec.ts","line":7,"column":1,"specs":[{"title":"keeps a gift card after refresh","file":"store.spec.ts","line":7,"column":3,"id":"example-0","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"blocks duplicate payment","file":"store.spec.ts","line":17,"column":3,"id":"example-2","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"flaky","results":[{"status":"failed","retry":0,"duration":135,"errors":[],"stdout":[],"stderr":[],"attachments":[]},{"status":"passed","retry":1,"duration":160,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Account","file":"store.spec.ts","line":22,"column":1,"specs":[{"title":"rejects a revoked session","file":"store.spec.ts","line":22,"column":3,"id":"example-3","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"failed","status":"expected","results":[{"status":"failed","retry":0,"duration":144,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows the last order","file":"store.spec.ts","line":27,"column":3,"id":"example-4","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":153,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"restores a saved address","file":"store.spec.ts","line":32,"column":3,"id":"example-5","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":162,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"emails a link on demand","file":"store.spec.ts","line":37,"column":3,"id":"example-6","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"skipped","status":"skipped","results":[{"status":"skipped","retry":0,"duration":0,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Orders","file":"store.spec.ts","line":42,"column":1,"specs":[{"title":"prints a gift invoice","file":"store.spec.ts","line":42,"column":3,"id":"example-7","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"failed","status":"expected","results":[{"status":"failed","retry":0,"duration":180,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Shop","file":"store.spec.ts","line":47,"column":1,"specs":[{"title":"edits quantity","file":"store.spec.ts","line":47,"column":3,"id":"example-8","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":189,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"searches products","file":"store.spec.ts","line":52,"column":3,"id":"example-9","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":198,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"selects currency","file":"store.spec.ts","line":57,"column":3,"id":"example-10","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":207,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"adds a gift note","file":"store.spec.ts","line":62,"column":3,"id":"example-11","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":216,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"opens product details","file":"store.spec.ts","line":67,"column":3,"id":"example-12","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":225,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"keeps focus after sorting","file":"store.spec.ts","line":72,"column":3,"id":"example-13","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":234,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"labels unavailable sizes","file":"store.spec.ts","line":77,"column":3,"id":"example-14","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":243,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"clears the cart","file":"store.spec.ts","line":82,"column":3,"id":"example-15","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":252,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"removes a coupon","file":"store.spec.ts","line":87,"column":3,"id":"example-16","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":261,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"shows pickup hours","file":"store.spec.ts","line":92,"column":3,"id":"example-17","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":270,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"chooses store pickup","file":"store.spec.ts","line":97,"column":3,"id":"example-18","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":279,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"saves a wish list","file":"store.spec.ts","line":102,"column":3,"id":"example-19","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":288,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"remembers language","file":"store.spec.ts","line":107,"column":3,"id":"example-20","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":297,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"updates shipping","file":"store.spec.ts","line":112,"column":3,"id":"example-21","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":306,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]},{"title":"Search","file":"store.spec.ts","line":117,"column":1,"specs":[{"title":"sorts by rating","file":"store.spec.ts","line":117,"column":3,"id":"example-22","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":315,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"filters by region","file":"store.spec.ts","line":122,"column":3,"id":"example-23","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":324,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"filters by size","file":"store.spec.ts","line":127,"column":3,"id":"example-24","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":333,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"filters by date","file":"store.spec.ts","line":132,"column":3,"id":"example-25","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":342,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]},{"title":"resets filters","file":"store.spec.ts","line":137,"column":3,"id":"example-26","ok":true,"tags":[],"tests":[{"projectId":"desktop","projectName":"desktop","annotations":[],"timeout":30000,"expectedStatus":"passed","status":"expected","results":[{"status":"passed","retry":0,"duration":351,"errors":[],"stdout":[],"stderr":[],"attachments":[]}]}]}]}]}],"errors":[],"stats":{"expected":23,"skipped":2,"unexpected":0,"flaky":1}}];
 const $=id=>document.getElementById(id),qAll=s=>Array.from(document.querySelectorAll(s));
@@ -3271,6 +4120,7 @@ const core=SuiteDelta,report=SuiteReport;
 const pristine="<!doctype html>\n"+document.documentElement.outerHTML+"\n";
 let zh=/^zh/i.test(navigator.language);
 const words={
+  outcomes:["Outcomes","结果对比"],sharding:["CI shards","分片规划"],
   local:["Files stay local","文件留在本机"],guide:["Guide","指南"],saveApp:["Download offline app","下载离线版"],
   title:["What stopped passing?","哪些测试不再通过？"],sample:["Example","示例"],
   hint:["Drop two Playwright JSON or JUnit XML reports, baseline first.","拖入两份 Playwright JSON 或 JUnit XML 报告，基准在前。"],
@@ -3326,6 +4176,8 @@ function aria(node,text){
 let sides=[null,null],sample=false,comparison=null,names=false,loading=false,generation=0;
 let filter="lost",transition=null,offset=0;
 const pageSize=20;
+let sharding=location.hash==="#shards";
+const planner=makePlanner();
 function translate(){
   document.documentElement.lang=zh?"zh-CN":"en";
   $("lang").textContent=zh?"English":"中文";
@@ -3518,24 +4370,30 @@ function render(){
   $("clear").disabled=!loading&&!sides.some(Boolean);
   $("swap").disabled=loading||!sides.every(Boolean);
   $("export").disabled=loading||!comparison;
-  $("waiting").hidden=!!comparison;
-  $("overview").hidden=$("work").hidden=!comparison;
-  if(comparison){
+  $("outcomes").setAttribute("aria-pressed",String(!sharding));
+  $("sharding").setAttribute("aria-pressed",String(sharding));
+  $("plan").hidden=$("jobInputs").hidden=!sharding;
+  $("waiting").hidden=sharding||!!comparison;
+  $("overview").hidden=$("work").hidden=sharding||!comparison;
+  if(comparison&&!sharding){
     chart(comparison.summary);matrix(comparison.summary);filters();showList();
   }else{
     for(const id of ["list","filters","matrix","notes","story","bars","key","lost","signalTitle","position","found","extra","active"])
       $(id).replaceChildren();
     $("overview").removeAttribute("data-guard");$("notes").hidden=true;
   }
+  if(sharding)planner.draw();
 }
 function setReports(next,isSample=false){
   const value=next.every(Boolean)?core.compare(...next):null;
   sides=next;comparison=value;sample=isSample;names=isSample;loading=false;
+  planner.forget();
   filter=value?.summary.lost?"lost":value?.summary.ambiguous.groups?"duplicate":"all";
   transition=null;offset=0;$("query").value="";
   notice();render();
 }
 function loadDemo(){
+  if(sharding){planner.demo(1);return;}
   generation++;setReports(examples.map(e=>core.project(e)),true);
 }
 async function load(files,slot=-1){
@@ -3584,6 +4442,7 @@ function modal(key){
   return $("body");
 }
 $("export").onclick=()=>{
+  if(sharding){planner.download();return;}
   const root=modal("export"),s=comparison.summary;
   root.append(el("p",null,t("scope")));
   for(const key of ["md","json"]){
@@ -3596,6 +4455,7 @@ $("export").onclick=()=>{
   }
 };
 $("guide").onclick=()=>{
+  if(sharding){planner.guide();return;}
   const root=modal("helpTitle");
   for(const id of ["help1","help2","help3","helpXML","help4"])root.append(el("p",null,t(id)));
   const xmlButton=button(t("xmlExample"),"",()=>{
@@ -3631,7 +4491,7 @@ function page(step){
 $("back").onclick=()=>page(-1);
 $("next").onclick=()=>page(1);
 document.addEventListener("keydown",event=>{
-  if($("modal").open||event.altKey||event.metaKey||event.ctrlKey||event.isComposing||!comparison)return;
+  if(sharding||$("modal").open||event.altKey||event.metaKey||event.ctrlKey||event.isComposing||!comparison)return;
   if(event.target===$("query")){
     if(event.key==="Escape"){$("query").value="";offset=0;showList();}
     return;
@@ -3662,6 +4522,21 @@ document.addEventListener("drop",e=>{
   const slot=target?(target.id==="base"?0:1):-1;
   load(files,slot);
 });
+function changeMode(){
+  const next=location.hash==="#shards";
+  if(next===sharding)return;
+  sharding=next;
+  if($("modal").open)$("modal").close();
+  planner.forget();
+  if(sample&&!loading)loadDemo();
+  else{
+    names=false;$("query").value="";
+    render();
+  }
+}
+$("sharding").onclick=()=>{location.hash="shards";changeMode();};
+$("outcomes").onclick=()=>{location.hash="outcomes";changeMode();};
+window.addEventListener("hashchange",changeMode);
 loadDemo();
 })();
 </script>
