@@ -50,3 +50,18 @@ test("the distributed page is rebuilt from source with identical sample output",
   assert.equal(rt.markdown(r),core.markdown(r));
   new vm.Script(html.split("<script>")[1].split("</script>")[0]);
 });
+test("share a numeric-only case, replay it without original files, and keep normal exit semantics",()=>{
+  const p="examples/inventory.case.json";
+  const saved=run(...files,"--key","sku","--format","case");
+  assert.equal(saved.status,0);
+  assert.equal(saved.stdout.trim(),readFileSync(join(__dirname,p),"utf8").trim());
+  const replay=run("--replay",p,"--check");
+  assert.equal(replay.status,1);
+  assert.deepEqual(JSON.parse(replay.stdout),JSON.parse(run(...files,"--key","sku").stdout));
+  assert.equal(run("--replay",p,"--format","case").stdout,saved.stdout);
+  assert.doesNotMatch(run("--replay",p,"--format","details").stdout,/RB-|sku|warehouse|price/);
+  for(const args of [["--key","sku"],["--suggest"],["--delimiter","comma"],["--rules",p],files,["--trim"]]){
+    assert.equal(run("--replay",p,...args).status,2);
+  }
+  assert.equal(run("--replay","examples/stock-rules.json").status,2);
+});

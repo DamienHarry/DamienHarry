@@ -1,6 +1,6 @@
 # RowTrail
 
-**Diff two CSV files by key, even when someone sorted the spreadsheet.** Find the cells that changed, set aside ambiguous IDs, and run the same rules in CI.
+**Diff two CSV files by key, even when someone sorted the spreadsheet.** Find the cells that changed, set aside ambiguous IDs, and replay a problem with substitute data.
 
 [Open the demo](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Single HTML file](./index.html) · [中文说明](./README.zh-CN.md) · [CLI](#use-it-in-ci) · [Sample data](./examples/)
 
@@ -39,6 +39,24 @@ node rowtrail.cjs old.csv new.csv --key order_id --key line --ignore updated_at 
 
 With `--check`, exit **0** means no differences, **1** means differences or unresolved records, and **2** indicates an input or configuration error. Without it, valid comparisons exit 0. Use `--help` for all flags and `--suggest` to inspect candidates before writing rules.
 
+## Reproduce a mismatch without sending the sheet
+
+A teammate needs to see which records collide under a composite key. Select **Export → Structural case**. Review the preview and save the JSON. Your teammate can drop this **one file** on RowTrail or use **Examples → Open a saved case**. It replaces both tables and locks the matching settings for the replay. Open a new table to leave replay mode.
+
+[Try the 380-byte inventory case](./examples/inventory.case.json) · [See the export preview](./docs/case-en.png)
+
+```sh
+node rowtrail.cjs examples/before.csv examples/after.csv --key sku --format case > stock.case.json
+node rowtrail.cjs --replay stock.case.json --format markdown
+node rowtrail.cjs --replay examples/inventory.case.json --check
+```
+
+The last command exits **1** for the four changed records, two additions and one removal. The replay supports `--format` and `--check`. Supply matching options when you create the case.
+
+- RowTrail assigns local column and key numbers, marks edited fields, builds substitute tables and verifies them with the comparison engine. The case omits source filenames, headers and cell contents. For example, the first changed key becomes `k1` with edits in `c4`, `c5` and `c6`.
+- **Review the structure for sensitivity.** Sizes, column order, key and ignored column positions, the trim setting, equality of each key component, blank keys, row positions and edits remain visible. These patterns can identify a dataset. Share only counts if needed.
+- A case reproduces matching and edit positions after parsing. To report a quoting, encoding or exact-value problem, use a small invented CSV. The two tables together may contain up to 250,000 cells including headers for this export.
+
 ## What the comparison means
 
 - Headers match by exact name. Row order and column order are immaterial. Record 1 is the header. Quoted newlines do not increment the record number.
@@ -54,6 +72,7 @@ With `--check`, exit **0** means no differences, **1** means differences or unre
 | --- | --- |
 | Counts JSON or Markdown | Aggregate totals, including unresolved groups. No filenames, headers, keys or values. |
 | Detailed JSON | Rules, headers, edits and positions of changed, added, removed or unresolved groups. A zero-based `field` indexes `columns.fields`. Added and removed records include keys and positions. Full rows stay in the viewer. |
+| Structural case | Replace headers and values with local placeholders. Keep key patterns and the positions of edits for replay. |
 | Reusable rules | Key and ignored column names plus the trim option. Reopen in **Match rules** or use `--rules`. |
 
 All exports cover the entire comparison. Search and filters affect the view only. The page makes no application data requests and stores no session. Loading the hosted demo contacts GitHub Pages. Use a trusted offline copy for sensitive tables. Review even aggregate counts before sharing.
@@ -65,10 +84,10 @@ Edit files in [src](./src/), then run the following. The checked-in page is gene
 ```sh
 node build.cjs
 node build.cjs --check
-node --test core.test.cjs cli.test.cjs
+node --test core.test.cjs cli.test.cjs case.test.cjs
 ```
 
-Tests include 600 independently matched table pairs, 200 CSV round trips, and parity between the shipped HTML and CLI. The optional [browser check](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed. Set `CHROMIUM_PATH` for a system browser. All content is served from memory and external requests fail the test.
+Tests include 600 independently matched table pairs, 200 CSV round trips, 700 randomized case replays, and parity between the shipped HTML and CLI. The optional [browser check](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed. Set `CHROMIUM_PATH` for a system browser. All content is served from memory and external requests fail the test.
 
 Chromium is the default. Install the other Playwright engines with `python -m playwright install firefox webkit`. Set `TEST_ENGINE` to `firefox` or `webkit` to run the same offline suite in each engine. These are development checks only.
 

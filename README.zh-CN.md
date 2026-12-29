@@ -10,7 +10,7 @@
 
 | 要做的事 | 在示例里试什么 | 源码与用法 |
 | --- | --- | --- |
-| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。再切到订单示例，用订单号和行号组成联合主键。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
+| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
 | 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，检查 280 毫秒的空档。报告省略网址、请求头和正文。 | [项目](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
 | 分享两张界面截图 | 在 [MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) 的虚构订单里，收件人已同步遮住。按 J 或 K 检查运费和总价两处变化，再导出并排图。 | [项目](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
 | 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |

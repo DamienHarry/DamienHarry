@@ -3,3 +3,13 @@ __pycache__/
 .venv/
 .DS_Store
 node_modules/
+
+# Local inputs and exports can contain confidential data or row patterns.
+*.csv
+*.tsv
+*.case.json
+rowtrail-*.json
+rowtrail.md
+!examples/before.csv
+!examples/after.csv
+!examples/inventory.case.json

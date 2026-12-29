@@ -36,6 +36,8 @@ nav button:hover:not(:disabled){background:#26464a}
 .intro p{margin-top:6px;font-size:15px}
 .intro .actions button{min-height:40px}
 .badge{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:620;line-height:1.4;padding:4px 9px;background:var(--tint,#fbefd8);color:var(--tone,#845409);border-radius:6px}
+#caseInfo{margin:8px 0 15px;background:#ddf4ee;border:1px solid #9bd4c7;border-radius:9px;color:#154e46;font-size:14px;padding:13px 16px}
+#content .synthetic{font:13px/1.65 var(--mono);color:#16534a;background:#edf7f4;border:1px solid #d3e8e2;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:165px;overflow:auto;border-radius:9px}
 #sampleTag{margin:2px 0 0 3px}
 #notice,#warning{background:#fff1d9;color:#6b4219;border:1px solid #ebca93;padding:10px 16px;border-radius:9px;font-size:14px;margin:12px 0}
 .inputs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}

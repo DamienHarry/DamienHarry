@@ -17,6 +17,8 @@ const RowTrail = (() => {
     key:["Select at least one shared column as the key.","请从共有列中至少选择一列作为主键。"],
     recipe:["Invalid recipe. Check the version, key and ignored fields.","规则文件无效，请核对版本、主键和忽略列。"],
     missing:["Each key and ignored column must occur in both tables.","两张表中都必须存在指定的主键和忽略列。"],
+    invalidCase:["Invalid structural case. Choose a RowTrail case JSON file.","复现样例无效，请选择 RowTrail 导出的复现 JSON 文件。"],
+    caseSize:["Use a smaller sample. Cases allow 250,000 cells across both tables, including headers.","请使用较小的样本。复现样例两张表合计最多 25 万个单元格，包含表头。"],
     tooMany:["Report is too large. Use the counts export or compare a smaller slice.","报告过大，请导出计数或缩小输入范围。"]
   };
   class DataError extends Error {
@@ -205,6 +207,124 @@ const RowTrail = (() => {
     }
     return {rules,columns:{fields,added,removed,byColumn},counts,rows};
   }
+  // A structural case retains row assignments, component equality and edit
+  // positions. It never copies an input string. Ignored or unchanged cell
+  // contents do not influence the case, even at the level of value frequency.
+  const caseCells=250000;
+  function shape(before,after,result) {
+    const {rules,columns,rows}=result;
+    const names=new Map();
+    const ids=cols=>cols.map(k=>{
+      if(!names.has(k)) names.set(k,names.size+1);
+      return names.get(k);
+    });
+    const beforeIDs=ids(before.header),afterIDs=ids(after.header);
+    const fieldIDs=ids(columns.fields);
+    const dicts=rules.keys.map(()=>new Map());
+    const groups=rows.map(r=>{
+      const keys=r.key.map((value,i)=>{
+        const dict=dicts[i];
+        if(!dict.has(value)) dict.set(value,(dict.size+1)*(value.trim()?1:-1));
+        return dict.get(value);
+      });
+      return [keys,r.before,r.after,r.edits.map(edit=>fieldIDs[edit.field])];
+    });
+    return {format:"rowtrail-case/1",before:beforeIDs,after:afterIDs,keys:ids(rules.keys),
+      ignore:ids(rules.ignore),trim:rules.trim,groups};
+  }
+  function caseName(n){return "c"+n;}
+  function caseValue(n) {
+    if(n>0)return "k"+n;
+    // Distinct whitespace-only key parts must remain distinct and blank.
+    // Encode their local ordinals as spaces and tabs, without using the input.
+    return (-n).toString(2).slice(1).replaceAll("0"," ").replaceAll("1","\t");
+  }
+  function checkCase(ok){if(!ok)throw new DataError("invalidCase");}
+  function integer(n,max){return Number.isSafeInteger(n)&&n>0&&n<=max;}
+  function distinct(cols) {
+    return Array.isArray(cols) && cols.length<=limits.columns &&
+      cols.every(k=>integer(k,2*limits.columns)) && cols.length===new Set(cols).size;
+  }
+  function checkSize(before,after,left,right){
+    if(before.length*(left+1)+after.length*(right+1)>caseCells)throw new DataError("caseSize");
+  }
+  function readCase(text) {
+    checkCase(typeof text==="string");
+    if(text.length>limits.bytes)throw new DataError("caseSize");
+    let raw,compact;
+    try{
+      text=text.replace(/^\uFEFF/,"");
+      raw=JSON.parse(text);
+      compact=JSON.stringify(raw);
+    }catch{throw new DataError("invalidCase");}
+    // All valid tokens are ASCII and contain no spaces. This also rejects
+    // duplicate object keys, escaped names and ambiguous number spellings.
+    checkCase(compact===text.replace(/[ \t\n\r]/g,""));
+    const fields=["format","before","after","keys","ignore","trim","groups"];
+    checkCase(raw && raw.format==="rowtrail-case/1" && Object.keys(raw).length===fields.length &&
+      fields.every(k=>Object.hasOwn(raw,k)));
+    const {before,after,keys,ignore,trim,groups}=raw;
+    checkCase(distinct(before) && distinct(after) && distinct(keys) && keys.length && distinct(ignore) &&
+      distinct(keys.concat(ignore)) && typeof trim==="boolean" &&
+      Array.isArray(groups) && groups.length<=2*limits.rows);
+    const both=before.filter(c=>after.includes(c));
+    checkCase(keys.concat(ignore).every(c=>both.includes(c)));
+    const changes=new Set(both.filter(c=>!keys.includes(c)&&!ignore.includes(c)));
+    const counts=[0,0];
+    for(const group of groups){
+      checkCase(Array.isArray(group)&&group.length===4);
+      const [key,left,right,edits]=group;
+      checkCase(Array.isArray(key)&&key.length===keys.length&&key.every(n=>typeof n==="number"&&integer(Math.abs(n),2*limits.rows)));
+      for(const [i,positions] of [left,right].entries()){
+        checkCase(Array.isArray(positions)&&positions.every(n=>integer(n,limits.rows+1)&&n>=2));
+        counts[i]+=positions.length;
+        checkCase(counts[i]<=limits.rows);
+      }
+      checkCase(left.length+right.length>0 && distinct(edits) && edits.every(n=>changes.has(n)));
+      if(edits.length)checkCase(left.length===1 && right.length===1 && key.every(n=>n>0));
+    }
+    checkSize(before,after,...counts);
+    function synthetic(header,side) {
+      const slots=new Array(counts[side]);
+      const target=keys.map(c=>header.indexOf(c));
+      const colIndex=new Map(header.map((id,i)=>[id,i]));
+      for(const group of groups){
+        const values=group[0].map(caseValue);
+        for(const record of group[side+1]){
+          const i=record-2;
+          checkCase(i<slots.length && slots[i]===undefined);
+          const row=new Array(header.length).fill("v");
+          target.forEach((col,j)=>row[col]=values[j]);
+          if(side)for(const changed of group[3])row[colIndex.get(changed)]="w";
+          slots[i]=row.join(",");
+        }
+      }
+      return [header.map(caseName).join(","),...slots].join("\n")+"\n";
+    }
+    const csv=[synthetic(before,0),synthetic(after,1)];
+    const tables=csv.map(body=>parse(body,"comma"));
+    const rules=recipe(keys.map(caseName),ignore.map(caseName),trim);
+    const result=compare(...tables,rules);
+    // Reject inconsistent ordering, malformed groups, invalid aliases and
+    // any document that fails to reproduce itself through the real engine.
+    const rebuilt=shape(...tables,result);
+    for(const field of fields)checkCase(JSON.stringify(rebuilt[field])===JSON.stringify(raw[field]));
+    return {csv,tables,rules,result};
+  }
+  function prepareCase(before,after,result) {
+    checkSize(before.header,after.header,before.rows.length,after.rows.length);
+    const text=JSON.stringify(shape(before,after,result));
+    const replay=readCase(text), copy=replay.result;
+    checkCase(JSON.stringify(copy.counts)===JSON.stringify(result.counts) &&
+      JSON.stringify(copy.columns.byColumn)===JSON.stringify(result.columns.byColumn) &&
+      copy.rows.length===result.rows.length &&
+      copy.rows.every((row,i)=>row.status===result.rows[i].status && row.reason===result.rows[i].reason));
+    return {text,replay};
+  }
+  function writeCase(before,after,result) {
+    return prepareCase(before,after,result).text;
+  }
+
   function summary(result) {
     // No filenames, column names, keys, or cell contents.
     const c=result.counts;
@@ -232,6 +352,6 @@ const RowTrail = (() => {
       "Matching excludes unresolved records. Structural changes are counted separately.",""].join("\n");
   }
   return Object.freeze({limits,separators,DataError,parse,decode,shared,suggest,recipe,readRecipe,
-    compare,summary,detail,different,markdown});
+    compare,summary,detail,different,markdown,prepareCase,writeCase,readCase});
 })();
 if (typeof module!=="undefined" && module.exports) module.exports=RowTrail;

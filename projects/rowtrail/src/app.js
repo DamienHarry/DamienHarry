@@ -40,6 +40,14 @@ const words={
   markdown:["Markdown summary","Markdown 摘要"],mdHelp:["A counts-only table for a pull request.","用于提交审查的统计表，不含表格原文。"],
   details:["Detailed JSON","明细 JSON"],detailHelp:["Includes keys, record numbers, header names and changed values. Review before sharing.","含主键、记录号、表头和变更值，分享前请检查。"],
   saveRules:["Reusable rules","复用匹配规则"],saveHelp:["Column names and options for this page or the CLI. No cell values.","保存列名与选项，不含单元格内容。可在网页或命令行复用。"],
+  caseTitle:["Structural case","结构复现样例"],caseBadge:["Replayed case","复现模式"],
+  caseHelp:["Reproduce changed positions and duplicate groups without copying filenames, headers or cell contents.","去掉文件名、列名和单元格内容，复现改动位置及重复分组。"],
+  caseInfo:["Replayed case. All headers and values are synthetic. The original match settings are locked. Open a table to start a new comparison.","复现模式。所有列名和内容均为替代值，匹配规则已锁定。打开新表即可退出复现模式。"],
+  caseWarn:["Still visible: table sizes, column order, matching patterns, blank key parts, row positions and changed fields. Review these before sharing.","仍会展示表格大小、列顺序、匹配关系、空白主键、行位置和改动字段。请在分享前核对。"],
+  caseVerify:["Replay verified","已重放核对"],caseSave:["Save case JSON","保存复现 JSON"],
+  caseOpen:["Open a saved case","打开复现样例"],
+  caseRead:["Drop one case JSON here or choose Open on either side. This replaces both tables.","拖入一份复现 JSON，或点击任一侧的「打开」。样例会替换两张表。"],
+  casePreview:["First records with substitute values","替代后的前几条记录"],
   allReports:["Exports cover the full comparison, independent of search or selection.","导出包括全部比较结果，搜索和筛选不会缩小范围。"],
   retained:["Previous data retained.","已保留先前数据。"],
   io:["Unable to read the file. Use UTF-8 text.","无法读取，请使用 UTF-8 文本。"],
@@ -136,7 +144,11 @@ function run() {
 }
 function paint() {
   label();
+  const replay=demo==="case";
   $("sampleTag").hidden=!demo;
+  $("sampleTag").textContent=t(replay?"caseBadge":"sample");
+  $("caseInfo").hidden=!replay;
+  $("dialect").disabled=replay;
   for(const [i,tab] of tables.entries()) {
     const file=sources[i];
     const name=file?(file.pasted?t("pasted"):file.name):t(i?"after":"before");
@@ -146,7 +158,7 @@ function paint() {
   }
   const both=tables.every(Boolean),hasCommon=both && rt.shared(...tables).length;
   $("swap").disabled=!tables.some(Boolean);
-  $("rules").disabled=!hasCommon;$("export").disabled=!result;
+  $("rules").disabled=!hasCommon||replay;$("export").disabled=!result;
   const info=$("ruleInfo");info.replaceChildren(icon("key"));
   if(rules) {
     info.append(t(inferred?"suggested":"key"));
@@ -174,7 +186,7 @@ function paint() {
   $("schemaBody").textContent=[added.length?"+ "+added.join(", "):"",removed.length?"− "+removed.join(", "):"",
     counts.unresolved?t("matchHint"):""].filter(Boolean).join("\n");
   $("totals").textContent=zh?"共有列中修改了 "+fmt(counts.cells)+" 个单元格 · 记录号包含表头":
-    fmt(counts.cells)+" changed cells in shared columns · Record numbers include the header";
+    fmt(counts.cells)+(counts.cells===1?" changed cell":" changed cells")+" in shared columns · Record numbers include the header";
   applySearch();
 }
 
@@ -433,6 +445,33 @@ function sample(kind="main"){
     {name:d?"inventory-june.csv":"orders-v2.csv",text:d?fixtures.after:"order_id,line,item,qty\n201,2,Ink,3\n202,1,Pen,4\n201,1,Brush,2"}
   ],true,[d?"sku":"order_id"]);
 }
+function showCase(){
+  try {
+    const {text:raw,replay}=rt.prepareCase(...tables,result);
+    const {csv,result:copy}=replay;
+    const container=dialog(t("caseTitle"));
+    container.append(el("p",null,t("caseHelp")),el("p",null,t("caseWarn")));
+    const c=copy.counts;
+    container.append(el("p","badge",t("caseVerify")+" · "+fmt(c.before)+" → "+fmt(c.after)+
+      " · "+t("changed")+" "+fmt(c.changed)+" · "+t("unresolved")+" "+fmt(c.unresolved)));
+    container.append(el("h3",null,t("casePreview")));
+    const lines=csv.map((body,i)=>t(i?"after":"before")+"\n"+
+      body.trimEnd().split("\n").slice(0,4).map(line=>line.length>98?line.slice(0,96)+"…":line).join("\n"));
+    const sample=el("pre","synthetic",lines.join("\n\n"));
+    sample.tabIndex=0;container.append(sample,el("p",null,t("caseRead")));
+    endButton(container,t("caseSave"),()=>{
+      save("rowtrail-case.json",raw+"\n");$("modal").close();
+    });
+    $("modal").scrollTop=0;$("close").focus({preventScroll:true});
+  }catch(e){warn(errorText(e));}
+}
+function replayCase(text){
+  const data=rt.readCase(text);
+  invalidateReads();
+  $("dialect").value=$("dialect").dataset.last="auto";
+  sources=data.csv.map((body,i)=>({text:body,name:i?"case-b.csv":"case-a.csv"}));
+  tables=data.tables;rules=data.rules;demo="case";inferred=false;run();
+}
 function openExport(){
   invalidateReads();
   const container=dialog(t("export"));
@@ -448,16 +487,19 @@ function openExport(){
     choice(t("markdown"),t("mdHelp"),()=>{save("rowtrail.md",rt.markdown(result),"text/markdown");$("modal").close();}),
     choice(t("counts"),t("countsHelp"),write("counts",()=>JSON.stringify(rt.summary(result),null,2))),
     choice(t("details"),t("detailHelp"),write("details",()=>JSON.stringify(rt.detail(result)))),
-    choice(t("saveRules"),t("saveHelp"),write("rules",()=>JSON.stringify(rules,null,2)))
+    choice(t("saveRules"),t("saveHelp"),write("rules",()=>JSON.stringify(rules,null,2))),
+    choice(t("caseTitle"),t("caseHelp"),showCase)
   );
 }
 async function readFiles(files,slot) {
   if(!files.length || $("modal").open)return;
   if(files.length>2){status(t("tooMany"));return;}
   const both=files.length===2;
-  if(both)invalidateReads();
+  const isCase=files.some(f=>/\.json$/i.test(f.name));
+  if (both && isCase) {invalidateReads();status(t("caseRead"));return;}
+  if(both||isCase)invalidateReads();
   const generationAtStart=generation;
-  const ids=both?[0,1]:[slot];
+  const ids=(both||isCase)?[0,1]:[slot];
   const values=ids.map(i=>++tickets[i]);
   const fresh=()=>generationAtStart===generation && ids.every((i,j)=>tickets[i]===values[j]);
   status(t("reading"));
@@ -468,6 +510,7 @@ async function readFiles(files,slot) {
     }));
     if(!fresh())return;
     const next=demo?[null,null]:sources.slice();
+    if(isCase){replayCase(batch[0].text);return;}
     ids.forEach((i,j)=>{next[i]=batch[j];});
     setPair(next);
   }catch(e){if(fresh())status(errorText(e)+(tables.some(Boolean)?" "+t("retained"):""));}
@@ -516,6 +559,9 @@ $("example").onclick=()=>{
   const container=dialog(t("examples"));
   for(const kind of ["main","second"])container.append(choice(t(kind+"Sample"),t(kind+"Tip"),()=>{
     $("modal").close();sample(kind);
+  }));
+  container.append(choice(t("caseOpen"),t("caseRead"),()=>{
+    $("modal").close();$("input0").click();
   }));
 };
 $("clear").onclick=()=>{invalidateReads();$("dialect").value=$("dialect").dataset.last="auto";setPair([null,null]);};
