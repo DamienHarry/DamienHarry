@@ -1,0 +1,8 @@
+{
+  "question": "What changed after calibration?",
+  "sources": {
+    "S1": "Run 3 · updated measurements\nThe recorder reached 18 ms after calibration.\nThe run included retries.",
+    "S2": "Baseline · reference sensor\nThe control stayed at 15 ms.\nRetries were excluded.",
+    "S3": "Cycle 1 · The lamp flashed twice.\nCycle 2 · The lamp flashed twice."
+  }
+}

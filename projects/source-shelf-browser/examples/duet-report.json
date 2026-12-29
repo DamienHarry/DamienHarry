@@ -1,0 +1,118 @@
+{
+  "packet_sha256": "eddc35d6798d146c603b1d6def33f1181ff7bc01c27c88497692c502981f26cf",
+  "responses": {
+    "deepseek": {
+      "cited": [
+        "S1",
+        "S3"
+      ],
+      "unknown": [],
+      "metadata_only": [],
+      "unused": [
+        "S2"
+      ],
+      "quote_checks": [
+        {
+          "quote": "The control stayed at 15 ms.",
+          "source": "S1",
+          "exact_text_found": false,
+          "second_match": null,
+          "answer_at": {
+            "line": 1,
+            "column": 1
+          },
+          "first_match": null
+        },
+        {
+          "quote": "The recorder reached 18 ms",
+          "source": "S1",
+          "exact_text_found": true,
+          "second_match": null,
+          "answer_at": {
+            "line": 1,
+            "column": 54
+          },
+          "first_match": {
+            "line": 2,
+            "column": 1,
+            "start": 29,
+            "end": 55
+          }
+        },
+        {
+          "quote": "The lamp flashed twice.",
+          "source": "S3",
+          "exact_text_found": true,
+          "second_match": {
+            "line": 2,
+            "column": 11,
+            "start": 44,
+            "end": 67
+          },
+          "answer_at": {
+            "line": 2,
+            "column": 1
+          },
+          "first_match": {
+            "line": 1,
+            "column": 11,
+            "start": 10,
+            "end": 33
+          }
+        }
+      ],
+      "answer": "“The control stayed at 15 ms.” [S1] The new run says “The recorder reached 18 ms” [S1].\n“The lamp flashed twice.” [S3]"
+    },
+    "kimi": {
+      "cited": [
+        "S1",
+        "S2"
+      ],
+      "unknown": [
+        "S8"
+      ],
+      "metadata_only": [],
+      "unused": [
+        "S3"
+      ],
+      "quote_checks": [
+        {
+          "quote": "The control stayed at 15 ms.",
+          "source": "S2",
+          "exact_text_found": true,
+          "second_match": null,
+          "answer_at": {
+            "line": 1,
+            "column": 1
+          },
+          "first_match": {
+            "line": 2,
+            "column": 1,
+            "start": 28,
+            "end": 56
+          }
+        },
+        {
+          "quote": "Peak latency fell to 11 ms.",
+          "source": "S1",
+          "exact_text_found": false,
+          "second_match": null,
+          "answer_at": {
+            "line": 2,
+            "column": 1
+          },
+          "first_match": null
+        }
+      ],
+      "answer": "“The control stayed at 15 ms.” [S2]\n“Peak latency fell to 11 ms.” [S1] See the timing appendix [S8]."
+    }
+  },
+  "cited_by_both": [
+    "S1"
+  ],
+  "cited_by_one": [
+    "S2",
+    "S3"
+  ],
+  "mode": "replay"
+}

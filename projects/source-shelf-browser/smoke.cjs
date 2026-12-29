@@ -50,7 +50,20 @@ app.once("browser-window-created", async (_event, win) => {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].body, "My passage");
     assert.equal(rows[0].url, captured.url);
-    console.log("PASS",process.versions.electron,"isolated reader, capture, save, renderer");
+    await run('document.querySelector("#notes input").click();document.querySelector("#question").value="What is known?";document.querySelector("#preview").click()');
+    await waitFor('!document.querySelector("#downloadMap").disabled');
+    const packet = JSON.parse(await run('document.querySelector("#json").textContent'));
+    assert.equal(packet.sources[0].text, "My passage");
+    assert.doesNotMatch(JSON.stringify(packet), /synthetic.invalid|Synthetic handout/);
+    await run('document.querySelector("#example").click()');
+    await waitFor('document.querySelectorAll(".quoteItem").length===5');
+    assert.equal(await run('document.querySelector(".alternate mark").textContent'), "The control stayed at 15 ms.");
+    await run('document.querySelector("#exitExample").click()');
+    assert.equal(await run('document.querySelector("#reader").hidden'), false);
+    assert.equal(await run('document.querySelector("#downloadMap").disabled'), false);
+    assert.deepEqual(await run('JSON.parse(localStorage.getItem("source-shelf-notes-v1"))'), rows);
+    assert.equal((await run("window.shelf.capture()")).url, captured.url);
+    console.log("PASS",process.versions.electron,"isolated reader, capture, save, private packet, map and sample");
     clearTimeout(timeout);
     app.exit(0);
   } catch (e) {

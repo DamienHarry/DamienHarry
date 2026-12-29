@@ -1,0 +1,10 @@
+{
+  "schema": "source-shelf.return-map.v1",
+  "packet_sha256": "eddc35d6798d146c603b1d6def33f1181ff7bc01c27c88497692c502981f26cf",
+  "records": [
+    "174089cf23d3c60b72a9ad0d37fe5d2db3223cf2887f0ed05530ab45337e5bae",
+    "35d27516663899fe6468646a09d91cc9edd503d3f836b0172df12edec851cb6f",
+    "22f19652ba4bc9cfbecebcda10d868581e5f4d61a9c3ae8debec46938b1cb138"
+  ],
+  "map_sha256": "71ee2c2756cc4132eeb39420d0f7870c5d22e185f51d88d94c02302ea71c5df7"
+}

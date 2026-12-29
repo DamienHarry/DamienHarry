@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <meta name="description" content="Save source-linked notes locally. Share only selected passages. Check each returned quote against the original, even when excerpts are identical.">
+  <title>Source Shelf · Reading notebook</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a3836'/%3E%3Cpath stroke='%23fbe9b4' stroke-width='3' d='M8 7v18m6-15v15m4-17 6 16'/%3E%3C/svg%3E">
+  <style>@@CSS@@</style>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap barrow">
+      <strong class="brand">
+        <svg aria-hidden="true" viewBox="0 0 37 37" width="36" height="36">
+          <rect width="37" height="37" rx="10" fill="#173e3b"/>
+          <path d="M9 9v18m6-15v15m5-17 7 17" stroke="#ffe3a4" stroke-width="3.7" stroke-linecap="round"/>
+          <path d="m21 15 3-1" stroke="#173e3b" stroke-width="1.5"/>
+        </svg> Source Shelf
+      </strong>
+      <nav aria-label="Workspace" data-label="工作区">
+        <button id="noteTab" type="button" aria-pressed="true" data-zh="笔记本">Notebook</button>
+        <button id="reviewTab" type="button" aria-pressed="false" data-zh="核对引语">Check quotes</button>
+      </nav>
+      <div class="inline" id="prefs">
+        <span id="mode">Local notebook</span>
+        <button id="lang" class="quiet" lang="zh-CN">中文</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lead">
+      <div>
+        <p id="kicker" class="eyebrow"></p>
+        <h1 id="headline" tabindex="-1"></h1>
+        <p class="intro" id="intro"></p>
+      </div>
+      <div class="row">
+        <button class="quiet" id="example" data-zh="试用五条引语">Try five quotes</button>
+        <button class="quiet" id="exitExample" hidden data-zh="退出示例">Exit example</button>
+        <button class="primary" id="countsOnly" hidden data-zh="仅保存统计">Save counts only</button>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="notebook">
+      <div id="panes">
+        <section class="panel" aria-labelledby="write">
+          <div class="head">
+            <h2 id="write" data-zh="新笔记">New note</h2>
+            <button class="quiet" type="button" id="capture" hidden data-zh="使用当前网页">Use the open page</button>
+          </div>
+          <form id="open">
+            <label for="url" data-zh="来源网址">Source URL</label>
+            <div class="row">
+              <input type="url" id="url" placeholder="https://…" autocomplete="off" required>
+              <button id="reader" class="quiet" hidden data-zh="打开阅读器">Open reader</button>
+            </div>
+            <div id="manual">
+              <label for="title" data-zh="来源标题">Source title</label>
+              <input id="title" maxlength="500" placeholder="Optional · article or chapter" data-hint="可选 · 文章或章节名称" autocomplete="off">
+            </div>
+          </form>
+          <p id="source" class="hint"></p>
+          <label for="body" data-zh="摘录或观察">Passage or observation</label>
+          <textarea id="body" rows="4" maxlength="20000" placeholder="Which passage will you want to check later?" data-hint="之后想核对哪段话？" autocomplete="off"></textarea>
+          <div class="row writeActions">
+            <button id="save" class="primary" data-zh="保存笔记">Save note</button>
+            <small id="storage"></small>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="library">
+          <div class="head">
+            <h2 id="library" data-zh="选取摘录">Select excerpts</h2><span id="count"></span>
+          </div>
+          <label for="search" class="sr" data-zh="搜索笔记">Search notes</label>
+          <input type="search" id="search" autocomplete="off" placeholder="Search titles, addresses or passages" data-hint="搜索标题、网址或正文">
+          <ul id="notes"></ul>
+          <button class="quiet" id="more" hidden data-zh="再显示 50 条">Show 50 more</button>
+          <details id="transfer">
+            <summary data-zh="导出与恢复">Export and restore</summary>
+            <p class="hint" data-zh="Markdown 和备份都包含整本笔记，包括筛选掉的内容。备份会保留完整网址、标题和时间，请私下保存。">Markdown and backups cover all notes, including filtered ones. Backups contain complete addresses, titles and dates. Keep them private.</p>
+            <label class="inline"><input type="checkbox" id="omit"><span data-zh="Markdown 里去掉网址查询参数和锚点">Omit queries and fragments in Markdown</span></label>
+            <div class="row">
+              <button id="export" class="quiet" data-zh="导出 Markdown">Export Markdown</button>
+              <button id="backup" class="quiet" data-zh="保存 JSON 备份">Save JSON backup</button>
+            </div>
+            <label for="restore" data-zh="合并前先预览备份">Preview a backup to merge</label>
+            <input id="restore" type="file" accept=".json,application/json">
+            <div id="merge" hidden>
+              <p id="summary"></p>
+              <div class="row">
+                <button id="confirm" class="primary" data-zh="合并笔记">Merge notes</button>
+                <button id="cancel" class="quiet" data-zh="取消">Cancel</button>
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
+      <section class="panel" id="compose" aria-labelledby="pack">
+        <div class="head">
+          <h2 id="pack" data-zh="准备资料包">Prepare a packet</h2><span id="selected" role="status">0 of 12 selected</span>
+        </div>
+        <p class="hint" data-zh="勾选顺序决定 S1、S2 等编号，可在下方调整。调整后请重新导出资料包和对照文件。资料包只带问题、选中的正文和格式必需的字段。分享前检查正文是否包含个人信息或链接。这里不会调用模型。">Selection order sets the IDs. If you reorder entries, save a new packet and map together. The packet contains only your question, selected passages and format fields. Check the text for private details or links before sharing. No model requests are made here.</p>
+        <ol id="selection"></ol>
+        <div class="formGrid">
+          <div>
+            <label for="question" data-zh="研究问题">Research question</label>
+            <textarea id="question" rows="2" maxlength="2000" autocomplete="off" placeholder="What can the selected excerpts establish?" data-hint="选中的摘录能说明什么？"></textarea>
+          </div>
+          <div>
+            <label for="format" data-zh="资料包格式">Packet for</label>
+            <select id="format"><option value="research">Deep Brain Research</option><option value="duet">Duet Evidence</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <button id="preview" class="primary" data-zh="预览 JSON">Preview JSON</button>
+          <button id="deselect" class="quiet" data-zh="取消选择">Clear selection</button>
+        </div>
+        <div id="packet" hidden>
+          <pre id="json" tabindex="0"></pre>
+          <div class="deliverables">
+            <div>
+              <h3 data-zh="01　交给复核工具">01　For the review tool</h3>
+              <p class="hint" data-zh="下载上方预览的 JSON 文件，供所选工具使用。">Save the JSON preview above for the selected tool.</p>
+              <button id="download" class="primary" data-zh="下载资料包">Download packet</button>
+            </div>
+            <div>
+              <h3 data-zh="02　只留在自己手里">02　Keep privately</h3>
+              <p class="hint" data-zh="单独保存来源对照文件和原始笔记备份。对照文件只含校验值和顺序，仍可关联到你的笔记。">Keep the return map and a notebook backup. The map contains ordered checksums that can link back to your notes.</p>
+              <button id="downloadMap" class="quiet" data-zh="保存私用对照文件">Save private map</button>
+              <button id="usePreview" class="quiet" data-zh="现在核对">Check now</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div id="reviewDesk" hidden>
+      <div id="demoBar" hidden>
+        <div class="inline">
+          <span class="exampleTag" data-zh="虚构示例">Sample data</span>
+          <span id="exampleLabel" data-zh="录音设备 · 校准试验">Recorder · Calibration study</span>
+        </div>
+        <div class="inline compact">
+          <button id="showDuet" aria-pressed="true" data-zh="两份回答">Two answers</button>
+          <button id="showResearch" aria-pressed="false" data-zh="加上互评">Include critiques</button>
+        </div>
+      </div>
+      <section id="imports" class="panel" aria-labelledby="importHeading">
+        <div class="head">
+          <h2 id="importHeading" data-zh="用本机笔记核对报告">Check a report against your notes</h2>
+          <button id="resetReview" class="quiet" data-zh="清空文件">Clear files</button>
+        </div>
+        <p class="hint" id="needNotes"></p>
+        <div class="formGrid two">
+          <div>
+            <label for="mapFile" data-zh="1　私用对照文件">1　Private return map</label>
+            <input id="mapFile" type="file" accept=".json,application/json">
+            <p id="mapStatus" class="hint"></p>
+          </div>
+          <div>
+            <label for="reportFile" data-zh="2　完整报告">2　Full report</label>
+            <input id="reportFile" type="file" accept=".json,application/json">
+            <p class="hint" data-zh="Duet Evidence 完整结果或 Deep Brain Research 保存的复核 JSON，最多 4 MiB。">Duet Evidence full output or Deep Brain Research review JSON, up to 4 MiB.</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="runCheck" class="primary" data-zh="核对来源">Check sources</button>
+          <button id="toNotes" class="quiet" data-zh="回到笔记本">Back to notebook</button>
+        </div>
+        <p id="reviewStatus" role="status"></p>
+      </section>
+      <div id="results" hidden>
+        <section id="overview" aria-labelledby="overviewHeading">
+          <div class="head">
+            <h2 id="overviewHeading" tabindex="-1"></h2>
+            <span id="linked"></span>
+          </div>
+          <div id="breakdown" role="group" aria-label="Filter quotes" data-label="筛选引语"></div>
+          <div id="coverageHint"></div>
+        </section>
+        <div class="inspection">
+          <section id="quotesPanel" class="panel" aria-labelledby="listTitle">
+            <div class="head">
+              <h2 id="listTitle" data-zh="回答里的引语">Quoted passages</h2>
+              <span id="visibleCount" role="status"></span>
+            </div>
+            <ol id="quoteList"></ol>
+            <p id="noQuotes" class="hint" hidden data-zh="未识别到直接引语。请查看下方的来源编号检查。">No direct quotes found. See the source ID checks below.</p>
+          </section>
+          <section id="inspect" class="panel" aria-labelledby="detailTitle">
+            <div class="head">
+              <h2 id="detailTitle" tabindex="-1" data-zh="对照原始笔记">Original notes</h2>
+              <div class="inline">
+                <button id="prev" class="step quiet" aria-label="Previous quote" data-label="上一条引语">←</button>
+                <button id="next" class="step quiet" aria-label="Next quote" data-label="下一条引语">→</button>
+              </div>
+            </div>
+            <div id="detail"></div>
+            <button id="backList" class="quiet" data-zh="回到引语列表">Back to quote list</button>
+          </section>
+        </div>
+        <details id="coverage" class="panel">
+          <summary data-zh="查看每份回答使用的来源编号">Which sources did each response cite?</summary>
+          <div id="citations"></div>
+        </details>
+        <details id="bibliography" class="panel">
+          <summary data-zh="为 Pandoc 或 Zotero 准备参考文献">Prepare references for Pandoc or Zotero</summary>
+          <p class="hint" data-zh="选择要导出的网页来源，检查标题和地址。默认去掉查询参数和锚点，可能改变落点。请填入可公开的网址。摘录、问题、笔记时间和回答不会写入此文件。">Choose web sources and check each title and address. Query strings and anchors start removed, which may change the destination. Enter a shareable URL. Excerpts, questions, note dates and answers are excluded.</p>
+          <label for="prefix" data-zh="可选编号前缀，便于区分不同资料包">Optional key prefix to separate packets</label>
+          <input id="prefix" placeholder="trial" maxlength="32" autocomplete="off">
+          <div id="refRows"></div>
+          <button id="makeRefs" class="quiet" data-zh="预览 CSL-JSON">Preview CSL-JSON</button>
+          <p id="refStatus" role="status"></p>
+          <div id="refPreview" hidden>
+            <label for="citeKeys" data-zh="可粘贴到 Pandoc 的引用标记">Citations to paste into Pandoc</label>
+            <input id="citeKeys" class="mono" readonly>
+            <pre id="refText" tabindex="0"></pre>
+            <button id="saveRefs" class="primary" data-zh="保存 references.json">Save references.json</button>
+          </div>
+        </details>
+        <p class="hint limit" data-zh="只查找紧接 [S1] 这类编号的双引号原句。连续空白合并为一格，保留大小写和标点。引文匹配不能证明结论，也不能确认报告作者。">Checks double-quoted text followed by IDs such as [S1]. Whitespace is collapsed. Case and punctuation matter. Matches do not prove a claim or establish who wrote a report.</p>
+      </div>
+    </div>
+    <details id="help" class="panel">
+      <summary data-zh="怎样从笔记追到回答，再核对原文？">How do I go from notes to answers and back?</summary>
+      <ol class="how">
+        <li data-zh="先在笔记本中保存来源和摘录，按所需顺序选 1 至 12 条，写问题，预览资料包。">Save your sources and passages in Notebook. Select 1–12 notes in order, enter a question and preview the packet.</li>
+        <li data-zh="只有资料包交给复核工具。私用对照文件和 JSON 备份留在本机。备份保留所有笔记的内容和网址。">Share only the packet with the review tool. Keep the private return map and JSON backup. The backup includes all your notes and addresses.</li>
+        <li data-zh="在 Duet Evidence 中用 --replay 输出完整 JSON，或在 Deep Brain Research 中保存复核文件。汇总数据里没有原文，不能用于此处核对。">Save the full JSON from Duet Evidence with --replay or use a saved Deep Brain Research review. A counts-only file lacks the answer text required here.</li>
+        <li data-zh="重新打开原笔记本，必要时先恢复备份。选择「核对引语」，载入私用对照文件与报告。核对时不会访问原始网址，也不会更改笔记或回答。">Return to the original notebook, restoring its backup if needed. Choose Check quotes and load the map and report. This check never visits source addresses or edits notes or answers.</li>
+      </ol>
+      <p class="hint" data-zh="对照文件只能检测副本是否相符，不能加密笔记。完整网址可能含私密参数。请在本机妥善保管报告、备份和对照文件。">Checksums help detect mix-ups. They do not encrypt your notes. Addresses may include private query strings. Keep reports, backups and return maps private.</p>
+    </details>
+  </main>
+  <footer class="wrap">
+    <span>Source Shelf · MIT</span>
+    <span data-zh="在本机核对，无需模型或账号">Local checks · No model or account required</span>
+  </footer>
+  <script id="fixtures" type="application/json">@@EXAMPLES@@</script>
+  <script>@@SHELF@@</script>
+  <script>@@REVIEW@@</script>
+  <script>@@RENDERER@@</script>
+</body>
+</html>

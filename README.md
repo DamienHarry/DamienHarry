@@ -2,7 +2,7 @@
 
 I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [25 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [26 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
 | [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
@@ -18,7 +18,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 24 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 25 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Five quick experiments
 
@@ -46,7 +46,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 ### More research and editor tools
 
-- [Source Shelf Browser](https://github.com/DamienHarry/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
+- [Source Shelf Browser](https://github.com/DamienHarry/source-shelf-browser) traces quotes to your reading notes. [Find the misplaced 15 ms reading](https://damienharry.github.io/DamienHarry/projects/source-shelf-browser/#review) and export the reviewed sources for Pandoc or Zotero.
 - [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked notes into a [study checklist](https://damienharry.github.io/DamienHarry/projects/physics-notebook-atlas/).
 - [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
 - [Video Margins for VS Code](./projects/vscode-video-margins) searches timestamped notes and merges backups when a clip moves.

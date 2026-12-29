@@ -4,8 +4,48 @@
   const MAX_NOTES = 5000;
   const MAX_BYTES = 8 * 1024 * 1024;
 
+  function validUnicode(text) {
+    return typeof text === "string" && !/[\ud800-\udfff]/u.test(text);
+  }
+
+  // Match blank-string rules of both Python replay tools, including NEL.
+  function hasText(text) {
+    return validUnicode(text) && /[^\s\u001c-\u001f\u0085]/u.test(text);
+  }
+
+  // Validate with the native parser, then check decoded names at each level.
+  // A pasted "S1" and "\u00531" must never overwrite one another.
+  function parseFile(raw, maximum = MAX_BYTES) {
+    if (typeof raw !== "string" || raw.length > maximum || byteSize(raw) > maximum) {
+      throw Error("File too large.");
+    }
+    const text = raw.replace(/^\uFEFF/, "");
+    let value;
+    try { value = JSON.parse(text); }
+    catch { throw Error("Invalid JSON."); }
+    const stack = [];
+    for (const token of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]/g)) {
+      const chunk = token[0];
+      if (chunk === "{" || chunk === "[") {
+        if (stack.length >= 64) throw Error("JSON exceeds 64 levels.");
+        stack.push(chunk === "{" ? new Set() : null);
+      } else if (chunk === "}" || chunk === "]") stack.pop();
+      else {
+        const decoded = JSON.parse(chunk);
+        if (!validUnicode(decoded)) throw Error("Invalid Unicode.");
+        let i = token.index + chunk.length;
+        while (i < text.length && /\s/.test(text[i])) i++;
+        if (text[i] !== ":") continue;
+        const names = stack.at(-1);
+        if (!names || names.has(decoded)) throw Error("Duplicate JSON key.");
+        names.add(decoded);
+      }
+    }
+    return value;
+  }
+
   function sourceURL(raw) {
-    if (typeof raw !== "string" || raw.length > 8192 || /[\u0000-\u001f\u007f]/.test(raw)) {
+    if (!validUnicode(raw) || raw.length > 8192 || /[\u0000-\u001f\u007f]/.test(raw)) {
       throw Error("Enter an HTTPS source URL.");
     }
     let url;
@@ -17,11 +57,11 @@
   }
 
   function makeNote(source, body, now = new Date()) {
-    if (!source || typeof source.title !== "string" || source.title.includes("\0")) throw Error("Attach a source first.");
-    if (typeof body !== "string" || !body.trim() || body.length > 20000 || body.includes("\0")) {
+    if (!source || !validUnicode(source.title) || source.title.includes("\0")) throw Error("Attach a source first.");
+    if (!hasText(body) || body.length > 20000 || body.includes("\0")) {
       throw Error("Write a note of 1–20,000 characters.");
     }
-    return {url: sourceURL(source.url), title: source.title.trim().slice(0, 500),
+    return {url: sourceURL(source.url), title: source.title.trim().slice(0, 500).replace(/[\ud800-\udbff]$/, ""),
             body: body.trim(), saved: now.toISOString()};
   }
 
@@ -70,7 +110,7 @@
   function mergePreview(existing, raw) {
     if (typeof raw !== "string" || byteSize(raw) > MAX_BYTES) throw Error("Use a backup up to 8 MiB.");
     let packet;
-    try { packet = JSON.parse(raw.replace(/^\uFEFF/, "")); }
+    try { packet = parseFile(raw); }
     catch { throw Error("Choose a valid Source Shelf JSON backup."); }
     if (!packet || packet.schema !== "source-shelf.backup.v1") throw Error("Unrecognized backup format.");
     const incoming = notebook(packet.notes);
@@ -90,7 +130,7 @@
   }
 
   function evidence(notes, question, format = "research") {
-    if (typeof question !== "string" || !question.trim() || question.length > 2000) {
+    if (!hasText(question) || question.length > 2000) {
       throw Error("Add a research question (1–2,000 characters).");
     }
     if (!Array.isArray(notes) || !notes.length || notes.length > 12) throw Error("Select 1–12 excerpts.");
@@ -110,7 +150,7 @@
     return JSON.stringify(packet, null, 2) + "\n";
   }
 
-  const api = Object.freeze({sourceURL, makeNote, notebook, markdown, backup, mergePreview, evidence, MAX_BYTES});
+  const api = Object.freeze({sourceURL, makeNote, notebook, markdown, backup, mergePreview, evidence, parseFile, MAX_BYTES});
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ShelfKit = api;
 })(globalThis);

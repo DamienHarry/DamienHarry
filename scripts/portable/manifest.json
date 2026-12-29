@@ -119,6 +119,12 @@
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/rowtrail"
   },
+  "source-shelf-browser": {
+    "bytes": 96087,
+    "html_sha256": "4a7421405f59dc08fd56af420d930a2b95a60a12fff47fc7e1c17546aa2fdede",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/source-shelf-browser"
+  },
   "streamloom": {
     "bytes": 24966,
     "html_sha256": "e15eb3fc4e0e64a634453d3f70ad802e2178920270eeea193ede458ab2467ea9",

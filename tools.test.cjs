@@ -38,7 +38,7 @@ test("only project or repository links are generated",()=>{
       continue;
     }
     const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge"].includes(p.id);
-    if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":"")+p.id+"/");
+    if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
       const raw=readFileSync(join(__dirname,"demos",p.id,"index.html"),"utf8");
@@ -235,12 +235,22 @@ test("a saved site and its Markdown share a local link checker",()=>{
   }
   for(const q of ["锚点","页内链接","Markdown HTML","pandoc"])assert.equal(ids(q)[0],"heading-bridge");
 });
+test("a backup, private map and full review lead to the standalone notebook",()=>{
+  const files=["source-shelf.backup.json","KEEP-PRIVATE.return-map (2).JSON","duet-report.json","research-review.json"];
+  const result=inspectNames(files.map(name=>({name})));
+  assert.deepEqual(Array.from(result.types),["shelf"]);
+  assert.equal(rankFormats(search("","study","offline"),result.types)[0].id,"source-shelf-browser");
+  assert.equal(classify("notes.shelf"),null);
+  assert.equal(classify("my-research-review.json"),"json");
+  assert.ok(!JSON.stringify(result).includes("PRIVATE"));
+  for(const word of ["Zotero","对照文件","参考文献","CSL JSON"])assert.equal(ids(word)[0],"source-shelf-browser");
+});
 test("all file matches stay local and user strings stay out of navigation",()=>{
   assert.match(html,/connect-src 'none'/);
   assert.doesNotMatch(html,/new FileReader|\.arrayBuffer\s*\(|\.stream\s*\(|\.text\s*\(|localStorage|sessionStorage|indexedDB|innerHTML\s*=/);
   for(const line of html.split("\n").filter(line=>/location\.(?:hash|href)\s*=[^=]/.test(line)))assert.ok(!/routing|q"\)|name|classify|file/.test(line));
   assert.ok(catalog.find(p=>p.id==="antigravity-family-pulse").en.includes("fork"));
-  const liveFolders=catalog.filter(p=>p.embedded && p.live);
+  const liveFolders=catalog.filter(p=>(p.embedded || p.slug==="source-shelf-browser") && p.live);
   for(const tool of liveFolders){
     const path=join(__dirname,"projects",tool.slug);
     for(const filename of ["LICENSE","README.zh-CN.md","index.html","README.md"]){

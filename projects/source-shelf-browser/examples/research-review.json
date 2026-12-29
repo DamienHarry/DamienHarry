@@ -1,0 +1,93 @@
+{
+  "question": "What changed after calibration?",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Notebook excerpt 1",
+      "doi": "",
+      "scope": "user excerpt",
+      "text": "Run 3 · updated measurements\nThe recorder reached 18 ms after calibration.\nThe run included retries."
+    },
+    {
+      "id": "S2",
+      "title": "Notebook excerpt 2",
+      "doi": "",
+      "scope": "user excerpt",
+      "text": "Baseline · reference sensor\nThe control stayed at 15 ms.\nRetries were excluded."
+    },
+    {
+      "id": "S3",
+      "title": "Notebook excerpt 3",
+      "doi": "",
+      "scope": "user excerpt",
+      "text": "Cycle 1 · The lamp flashed twice.\nCycle 2 · The lamp flashed twice."
+    }
+  ],
+  "mode": "replay",
+  "responses": {
+    "deepseek": {
+      "draft": "“The control stayed at 15 ms.” [S1] The new run says “The recorder reached 18 ms” [S1].\n“The lamp flashed twice.” [S3]",
+      "draft_ids": {
+        "cited_ids": [
+          "S1",
+          "S3"
+        ],
+        "unknown_ids": [],
+        "with_excerpt": [
+          "S1",
+          "S3"
+        ],
+        "metadata_only": [],
+        "no_citations": false
+      },
+      "peer_review": "The control is supported by [S2]. The 11 ms reading has no matching line in the trial [S1].",
+      "review_ids": {
+        "cited_ids": [
+          "S1",
+          "S2"
+        ],
+        "unknown_ids": [],
+        "with_excerpt": [
+          "S1",
+          "S2"
+        ],
+        "metadata_only": [],
+        "no_citations": false
+      }
+    },
+    "kimi": {
+      "draft": "“The control stayed at 15 ms.” [S2]\n“Peak latency fell to 11 ms.” [S1] See the timing appendix [S8].",
+      "draft_ids": {
+        "cited_ids": [
+          "S1",
+          "S2",
+          "S8"
+        ],
+        "unknown_ids": [
+          "S8"
+        ],
+        "with_excerpt": [
+          "S1",
+          "S2"
+        ],
+        "metadata_only": [],
+        "no_citations": false
+      },
+      "peer_review": "The baseline is “The control stayed at 15 ms.” [S2] The lamp sentence occurs more than once [S3].",
+      "review_ids": {
+        "cited_ids": [
+          "S2",
+          "S3"
+        ],
+        "unknown_ids": [],
+        "with_excerpt": [
+          "S2",
+          "S3"
+        ],
+        "metadata_only": [],
+        "no_citations": false
+      }
+    }
+  },
+  "needs_attention": true
+}

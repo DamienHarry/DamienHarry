@@ -1,11 +1,13 @@
 {
   "name": "source-shelf-browser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "A Chromium research browser for source-linked reading notes",
+  "description": "Local reading notebook, quote verification and reviewed CSL-JSON exports",
   "main": "main.cjs",
   "license": "MIT",
   "scripts": {
+    "build": "node build.cjs",
+    "check": "node build.cjs --check && node --test shelf.test.cjs",
     "start": "electron .",
     "test": "node --test shelf.test.cjs",
     "smoke": "electron smoke.cjs"

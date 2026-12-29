@@ -1,0 +1,10 @@
+{
+  "deepseek": {
+    "draft": "“The control stayed at 15 ms.” [S1] The new run says “The recorder reached 18 ms” [S1].\n“The lamp flashed twice.” [S3]",
+    "peer_review": "The control is supported by [S2]. The 11 ms reading has no matching line in the trial [S1]."
+  },
+  "kimi": {
+    "draft": "“The control stayed at 15 ms.” [S2]\n“Peak latency fell to 11 ms.” [S1] See the timing appendix [S8].",
+    "peer_review": "The baseline is “The control stayed at 15 ms.” [S2] The lamp sentence occurs more than once [S3]."
+  }
+}

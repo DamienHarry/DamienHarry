@@ -309,6 +309,23 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-source-shelf-browser">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#123e3c"/>
+  <g font-family="ui-monospace,monospace" font-size="14">
+    <text x="20" y="28" font-size="16" fill="#fff4cc">“15 ms” [S1]</text>
+    <rect x="19" y="44" width="128" height="54" rx="6" fill="#f5efe2"/>
+    <rect x="162" y="44" width="131" height="54" rx="6" fill="#d3fae6"/>
+    <path d="M148 22H212Q228 22 228 35V40m-5-6 5 6 5-6" fill="none" stroke-width="2" stroke="#9bdfb9"/>
+    <path d="M108 34l8 6m0-6-8 6" stroke="#ffbaa8" fill="none" stroke-width="2"/>
+    <g fill="#245753">
+      <text x="32" y="64">S1 · Trial</text><text x="174" y="64">S2 · Control</text>
+      <rect x="173" y="70" width="63" height="20" fill="#ffda84" rx="3"/>
+      <g font-size="16" font-weight="bold"><text x="32" y="86">18 ms</text><text x="179" y="86">15 ms</text></g>
+    </g>
+  </g>
+</svg>
+</template>
 <template id="art-heading-bridge">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#182949"/>
@@ -358,7 +375,7 @@ const collection=[
   ["data","close-price-lab","Close Price Lab","Inspect historical drawdowns, moving averages and returns from CSV.","用 CSV 检查历史回撤、移动平均值和持有期收益。","csv prices close price data 时间序列 历史价格","demo"],
   ["data","session-lens","Session Lens","See which forecast windows are affected by missing sessions. Export a date plan.","找出因缺少交易日而受影响的预测窗口，导出日期计划。","trading sessions price data 交易日 缺口"],
   ["data","closecast","CloseCast","Compare three price baselines on the same eligible trading dates.","在同一组数据完整的交易日上比较三种价格基线。","time series forecasts error price 时间序列 预测误差"],
-  ["study","source-shelf-browser","Source Shelf Browser","Save notes with sources and select excerpts for an offline research packet.","为笔记保留来源，选择摘录组成可离线复核的资料包。","research read browser bookmarks 书签 阅读 摘录"],
+  ["study","source-shelf-browser","Source Shelf Browser","Find a real quote attached to the wrong experiment. Compare original notes and export reviewed references.","原话引对了，实验组却写错了。对照本机笔记追溯出处，导出选中的参考文献。","research read browser bookmarks citations quotes Zotero CSL JSON Pandoc 书签 阅读 摘录 引语 参考文献 对照文件","demo"],
   ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
   ["research","strain-ledger","Strain Ledger","Flag out-of-order readings and warn when distinct strains become equal at floating-point precision.","标出错序读数，提前发现浮点精度会合并的应变点。","strain stress material tensile 应力 应变"],
   ["research","quadrat-lens","Quadrat Lens","Compare exact richness means and variances under two sampling designs.","精确比较两种抽样方案下物种丰富度的均值和方差。","species sampling ecology biodiversity 生态 采样 多样性"],
@@ -391,7 +408,7 @@ function prepare(row,position){
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
   const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge"].includes(slug);
-  const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
+  const path=embedded||slug==="source-shelf-browser"?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
   // The release notes stay available, but the download is the current page.
@@ -421,6 +438,7 @@ const formats={
   ics:["review-calendar-ics","rehearsal-delta"],
   studyplan:["review-calendar-ics","json-pointer-diff"],
   journal:["study-session-ledger","json-pointer-diff"],
+  shelf:["source-shelf-browser","json-pointer-diff"],
   chat:["chat-export-branch-reader","json-pointer-diff"],
   chatzip:["chat-export-branch-reader"],
   playwright:["suite-delta","json-pointer-diff"],
@@ -429,7 +447,7 @@ const formats={
   patch:["buildslip"],
   lcov:["buildslip"],
   diff:["buildslip"],
-  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins","review-calendar-ics","study-session-ledger"],
+  json:["json-pointer-diff","chat-export-branch-reader","suite-delta","buildslip","duet-evidence","papertrail-bridge","source-shelf-browser","ipynb-diff-desk","matrix-witness-check","@cc-switch-inventory","@matrix-witness","quadrat-lens","@vscode-video-margins","review-calendar-ics","study-session-ledger"],
   webm:["@vscode-video-margins"],
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
@@ -453,6 +471,7 @@ function classify(name){
   if(/^(?:.*[._-])?coverage-final\.json$/.test(base))return "build";
   if(/^(?:.*[._-])?(?:coverage-summary|lighthouse(?:[._-][a-z0-9._-]+)?)\.json$/.test(base))return "build";
   if(/^(?:study-dates|review-plan)(?: \(\d+\))?\.json$/.test(base))return "studyplan";
+  if(/^(?:source-shelf\.backup|(?:keep-private\.)?return-map|duet-report|research-review)(?: \(\d+\))?\.json$/.test(base))return "shelf";
   if(/^study-sessions(?: \(\d+\))?\.json$/.test(base))return "journal";
   if(/^conversations?(?:[-_][\d]+)?\.json$/.test(base))return "chat";
   const dot=base.lastIndexOf(".");
@@ -461,7 +480,7 @@ function classify(name){
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
   if(key==="htm")return "html";
-  if(key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="shelf"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -568,7 +587,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

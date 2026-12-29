@@ -1,0 +1,16 @@
+[
+  {
+    "id": "trial-S1",
+    "citation-key": "trial-S1",
+    "type": "webpage",
+    "title": "Trial run · calibrated recorder",
+    "URL": "https://recorder.example/trial"
+  },
+  {
+    "id": "trial-S2",
+    "citation-key": "trial-S2",
+    "type": "webpage",
+    "title": "Control run · baseline",
+    "URL": "https://recorder.example/control"
+  }
+]

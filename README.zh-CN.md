@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 24 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 25 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习和文档核对五组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下十六款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十七款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -115,6 +115,12 @@
 [试读三站清单](https://damienharry.github.io/article-heading-map/#trail-zh) · [核对一份旧清单](https://damienharry.github.io/article-heading-map/#moved-zh) · [Article Heading Map 用法](https://github.com/DamienHarry/article-heading-map/blob/main/README.zh-CN.md)
 
 点「核对清单」。录音手册中「户外」和「录音室」各有一节叫「增益」，第二站原来的网址已失效。确认它位于「录音室」，点「改用新锚点 #studio-gain」，就可以从头按顺序阅读，再复制或下载 Markdown。这个示例不用安装脚本，在 MDN、维基百科和 Python 文档阅读其他文章时可安装用户脚本。
+
+### 17. 回答里的原话，真的出自标注的那组实验吗？
+
+[打开 Source Shelf](https://damienharry.github.io/DamienHarry/projects/source-shelf-browser/#review-zh) · [下载示例报告](projects/source-shelf-browser/examples/duet-report.json) · [中文用法](https://github.com/DamienHarry/source-shelf-browser/blob/main/README.zh-CN.md)
+
+第一条引语把 15 毫秒标成了 S1。对照两份笔记，S1 记录的是 18 毫秒，S2 第二行才有这句原话。点「多处重复」查看两条指示灯记录。展开「为 Pandoc 或 Zotero 准备参考文献」，预览去掉查询参数和锚点的网址再保存。试用示例不会打开本机笔记。
 
 ## 可以组合使用的项目
 

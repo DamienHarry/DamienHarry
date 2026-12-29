@@ -3,3 +3,7 @@ source-shelf.backup.json
 source-shelf.md
 duet-packet.json
 research-packet.json
+*.return-map.json
+__pycache__/
+!examples/duet-packet.json
+!examples/research-packet.json

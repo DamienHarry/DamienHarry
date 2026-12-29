@@ -158,6 +158,14 @@ def main():
                 assert tool.locator(".download").is_enabled()
                 rows=tool.locator(".output").input_value().splitlines()
                 assert len(rows)==3 and "#studio-gain)" in rows[1] and "blob:" not in "".join(rows)
+            if name=="source-shelf-browser":
+                tool.locator("#detail mark").first.wait_for()
+                assert tool.locator(".alternate .key").inner_text()=="S2"
+                tool.locator("#bibliography > summary").click()
+                tool.locator("#makeRefs").click()
+                assert tool.locator("#citeKeys").input_value()=="[@trial-S1] [@trial-S2]"
+                tool.locator("#exitExample").click()
+                assert tool.locator("#mode").inner_text() in ("Temporary notebook", "临时笔记本")
             if name=="heading-bridge":
                 assert tool.locator("#current").inner_text()=="#gain-1"
                 tool.locator("#prefer").click()
