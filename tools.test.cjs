@@ -146,6 +146,12 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
   assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","close-price-lab"]);
   assert.deepEqual(recommend(["chat"],"","ai"),["chat-export-branch-reader"]);
+  for(const name of ["ChatGPT-Export-2026.ZIP","openai_export.zip","branch-reader-example.zip","Conversations.zip"]){
+    assert.equal(classify(name),"chatzip");
+    assert.deepEqual(recommend([classify(name)]),["chat-export-branch-reader"]);
+  }
+  for(const name of ["notes.chatzip","report.zip","notchatgpt.zip","openai.zip.md.zip"])assert.equal(classify(name),null);
+  assert.equal(ids("ChatGPT ZIP")[0],"chat-export-branch-reader");
   assert.deepEqual(recommend(["har"],"","media"),[]);
   assert.deepEqual(recommend(["unknown","constructor"]),ids(""));
   assert.deepEqual(ids(".har"),["@har-silhouette"]);

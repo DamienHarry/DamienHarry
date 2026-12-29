@@ -22,7 +22,7 @@ Click any image for a working example with synthetic data. Each tool fits in a s
 
 | Task | Try the sample | Source |
 | --- | --- | --- |
-| Find a regenerated answer | [Search for `Lantern Bay`](https://damienharry.github.io/chat-export-branch-reader/), compare both answers to the same prompt and save the coastal route. | [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader) |
+| Find a regenerated answer | [Try a sample ZIP](https://damienharry.github.io/chat-export-branch-reader/), search for `Lantern Bay`, compare two answers and save the coastal route. | [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader) |
 | Align two subtitle files | [Reset timing and estimate the shift](https://damienharry.github.io/bilingual-subtitle-weaver/). Confirm −450 ms, then snap by 80 ms to remove brief flashes. | [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) |
 | Review a Jupyter change | [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/), press **R** and export a pull request checklist without the source. | [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) |
 

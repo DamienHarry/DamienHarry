@@ -15,7 +15,7 @@
 | 分享两张界面截图 | 在 [MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) 的虚构订单里，收件人已同步遮住。按 J 或 K 核对运费和总价，再打开「变化位置图」，在两张图上定位 O7。 | [项目](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
 | 找出不再稳定通过的测试 | 打开 [SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/)。稳定通过从 18 项增加到 21 项，为什么还有 4 项丢失？点「稳定 → 重试」的数字，展开后核对两次执行记录。 | [项目](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
 | 一次审阅六项检查 | [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/) 汇总上述四款工具、Lighthouse 和 Istanbul 的报告。把总跨度增加上限从 250 改到 430 毫秒，看看还有哪一项没有达标。 | [项目](https://github.com/DamienHarry/buildslip) · [中文指南与 GitHub Action](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md) |
-| 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |
+| 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中选「试用 ZIP 示例」，搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |
 | 合并中英文字幕 | [双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/)里重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。 | [对齐与校准](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明) |
 | 审阅 Jupyter 笔记本 | 在[笔记本对比](https://damienharry.github.io/ipynb-diff-desk/)中搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。 | [审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明) |
 

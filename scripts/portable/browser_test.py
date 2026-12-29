@@ -83,6 +83,13 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="chat-export-branch-reader":
+                tool.locator("#tryZip").click()
+                tool.locator("#tryPhrase").click()
+                tool.locator("#importChecked").click()
+                tool.locator("#selectionNote").wait_for()
+                assert "Lantern Bay" in tool.locator("#messageList").inner_text()
+                assert tool.locator("#path").input_value()=="1"
             if name=="rowtrail":
                 tool.locator("#example").click()
                 tool.locator("#content .choice").nth(2).click()
