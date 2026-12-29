@@ -7,6 +7,8 @@
 # Default downloads can still expose a timing pattern.
 /silhouette.json
 /silhouette-counts.json
+/silhouette-comparison.json
+/silhouette-comparison.md
 /silhouette.md
 /silhouette.html
 /har-silhouette.html

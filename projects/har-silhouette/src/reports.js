@@ -73,6 +73,54 @@ const Report = (function(core) {
         "不包含网址、请求头、内容或绝对时间戳。请求模式仍可能暴露服务特征。")+"</p></main></body></html>"
     ].join("\n")+"\n";
   }
-  return Object.freeze({html,markdown,kind,status,site});
+  function changes(baseline,current,zh=false) {
+    const comparison=core.compare(baseline,current);
+    const {baseline:b,current:c}=comparison;
+    const pick=(a,b)=>zh?b:a;
+    const cell=(v,delta=false)=>v===null?"—":(delta&&v>0?"+":"")+v;
+    const row=values=>"| "+values.join(" | ")+" |";
+    const metric=(title,k,obj=comparison)=>row([title,cell(obj.baseline[k]),cell(obj.current[k]),cell(obj.delta[k],true)]);
+    const heading=title=>[row([title,pick("Baseline","基准"),pick("Current","本次"),pick("Change","变化")]),
+      "| --- | ---: | ---: | ---: |"];
+    const lines=["## HAR Silhouette · "+pick("Capture comparison","两次记录对比"),"",
+      ...heading(pick("Elapsed time (ms)","经过时间（毫秒）")),
+      metric(pick("Total span","记录跨度"),"span"),metric(pick("Idle","空闲"),"idle"),
+      metric(pick("Solo wait","单请求等待"),"soloWait"),
+      metric(pick("Other solo time","单请求其他阶段"),"soloOther"),
+      metric(pick("Solo with uncertain phases","单请求计时不全"),"soloUncertain"),
+      metric(pick("Parallel","并行"),"overlap"),"",
+      pick("The five intervals partition the span. Solo wait counts response waiting with exactly one active request and complete timing.",
+           "跨度分成五类，互不重复。单请求等待仅统计唯一活动请求计时完整且处在等待响应阶段的时间。"),"",
+      ...heading(pick("Capture metrics","记录指标")),
+      metric(pick("Requests","请求数"),"requests"),metric(pick("Peak in flight","并发峰值"),"peak"),
+      metric(pick("p95 wait (ms)","等待 p95（毫秒）"),"p95Wait"),
+      metric(pick("Measured waits","有等待记录"),"measuredWaits"),
+      metric("HTTP 4xx","4xx",comparison.status),metric("HTTP 5xx","5xx",comparison.status),
+      metric(pick("Unknown HTTP status","HTTP 状态未知"),"unknownStatus"),
+      metric(pick("Partial timings","计时不全"),"partial"),
+      metric(pick("Inconsistent timings","计时矛盾"),"inconsistent"),
+      metric(pick("Skipped","跳过"),"skipped"),"",
+      pick("| Resource | Waits / requests before | Waits / requests now | p95 before (ms) | p95 now (ms) | Change (ms) |",
+           "| 资源 | 基准等待样本 / 请求 | 本次等待样本 / 请求 | 基准 p95（毫秒） | 本次 p95（毫秒） | 变化（毫秒） |"),
+      "| --- | ---: | ---: | ---: | ---: | ---: |"];
+    for(const r of comparison.resources){
+      const a=r.baseline,z=r.current;
+      if(!a.requests&&!z.requests)continue;
+      lines.push(row([kind(r,zh),a.measuredWaits+"/"+a.requests,z.measuredWaits+"/"+z.requests,
+        cell(a.p95Wait),cell(z.p95Wait),cell(r.delta.p95Wait,true)]));
+    }
+    lines.push("",pick("Change = current − baseline. A dash means unavailable. The p95 uses measured waits only.",
+                       "变化为本次减去基准。横线表示无数据。等待 p95 只使用有记录的样本。"));
+    if([b,c].some(x=>x.skipped||x.partial||x.inconsistent||x.unknownStatus))
+      lines.push("",pick("**Incomplete coverage.** Check missing measurements before interpreting changes.",
+                         "**数据覆盖不全。** 解读变化前请核对缺失项。"));
+    if(comparison.resources.some(x=>x.delta.requests!==0))
+      lines.push("",pick("**The resource mix changed.** Review the request counts for each type.",
+                         "**各类资源的请求数有变化。** 请逐类核对数量。"));
+    lines.push("",pick("These are whole captures. No requests or origins are matched. A difference does not establish a cause. Counts and timing patterns may identify a service.",
+                       "按整份记录比较，未匹配具体请求或站点。差值不能确定原因。计数和时序仍可能透露服务特征。"),"");
+    return lines.join("\n");
+  }
+  return Object.freeze({html,markdown,changes,kind,status,site});
 })(typeof module!=="undefined"&&module.exports?require("./core.js"):Silhouette);
 if(typeof module!=="undefined"&&module.exports)module.exports=Report;

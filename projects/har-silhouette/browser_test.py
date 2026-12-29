@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent
 ORIGIN = "https://fixture.test/"
@@ -84,7 +84,7 @@ def main():
         first["_resourceType"] = "PRIVATE_CANARY"
         first["time"] = 120
         load(page, json.dumps(data))
-        page.wait_for_function("document.querySelector('#count').textContent==='3'")
+        expect(get("#count")).to_have_text("3")
         assert "inconsistent" in get("#quality").inner_text()
         exports = []
         for i in range(4):
@@ -107,7 +107,7 @@ def main():
         get("#results").wait_for(state="visible")
         assert get("#count").inner_text() == "3"
         load(page, "PRIVATE_CANARY bad JSON")
-        get("#notice").wait_for(state="visible")
+        expect(get("#notice")).to_contain_text("retained")
         assert "PRIVATE_CANARY" not in get("#notice").inner_text()
         assert "retained" in get("#notice").inner_text()
         click("#clear")
@@ -116,6 +116,80 @@ def main():
         pages[ORIGIN + "copy"] = copy.encode()
         page.goto(ORIGIN + "copy")
         assert get("#rows button").count() == 15
+
+        # The ordered pair in the demo, its sign, coverage and resource drill-down.
+        click("#compare")
+        assert get("#delta").inner_text()=="+430 ms"
+        assert get("#elapsed tbody tr").count()==6
+        assert get("#elapsed tbody tr").nth(2).inner_text().endswith("+230")
+        assert "580 ms" in get("#detail .soloBreak").inner_text()
+        click("#breakdown summary")
+        for lang in ["en","zh-CN"]:
+            assert get("html").get_attribute("lang")==lang
+            for width in [320,375,660,768,960,1340]:
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                assert page.evaluate("[...document.querySelectorAll('.changeTableWrap')].every(d=>d.scrollWidth<=d.clientWidth)")
+            click("#lang")
+        get('#typeStats button[data-kind="data"]').click()
+        assert get("#rows button").count()==3
+        assert get("#sort").input_value()=="waitSort"
+        assert get("#selection").inner_text().startswith("#11")
+        assert get("#kind").evaluate("el=>document.activeElement===el")
+        click("#swap")
+        assert get("#delta").inner_text()=="-430 ms"
+        assert get("#breakdown").evaluate("el=>el.open")
+        assert get("#wait95").get_attribute("title")=="480 ms"
+        click("#swap")
+        click("#share")
+        assert get("#content .choice").count()==6
+        example=json.loads(download(page,"#content .choice:nth-of-type(2)"))
+        assert example["delta"]["span"]==430 and example["current"]["requests"]==15
+        click("#compare")
+        assert get("#comparison").is_hidden() and get("#elapsed").text_content()==""
+
+        # Real file selection, invalid second file, adding a baseline to a
+        # single current run, and privacy of both exports and the offline copy.
+        def uploaded(payload):
+            return {"name":"PRIVATE_CAPTURE.har","buffer":payload.encode(),"mimeType":"application/json"}
+        raw=(ROOT/"examples/demo.har").read_text(encoding="utf8")
+        base=(ROOT/"examples/baseline.json").read_text(encoding="utf8")
+        get("#file").set_input_files([uploaded(base),uploaded(raw)])
+        get("#comparison").wait_for()
+        assert get("#delta").inner_text()=="+430 ms"
+        assert get("#tag").is_hidden()
+        get("#file").set_input_files([uploaded(portable),uploaded("PRIVATE_BAD")])
+        expect(get("#notice")).to_contain_text("retained")
+        assert get("#delta").inner_text()=="+430 ms" and get("#count").inner_text()=="15"
+        get("#file").set_input_files([uploaded(raw),uploaded(raw),uploaded(raw)])
+        assert "one file" in get("#notice").inner_text()
+        assert get("#delta").inner_text()=="+430 ms"
+        load(page,raw)
+        get("#comparison").wait_for(state="hidden")
+        assert "Add baseline" in get("#compare").inner_text()
+        with page.expect_file_chooser() as fc:
+            click("#compare")
+        fc.value.set_files(uploaded(json.dumps(data)))
+        get("#comparison").wait_for()
+        assert get("#caution p").count()==2
+        click("#share")
+        delta_md=download(page,"#content .choice:nth-of-type(1)")
+        click("#share")
+        delta_json=download(page,"#content .choice:nth-of-type(2)")
+        cmp=json.loads(delta_json)
+        assert cmp["baseline"]["requests"]==3 and cmp["delta"]["requests"]==12
+        assert "Incomplete coverage" in delta_md and "resource mix changed" in delta_md
+        for body in [delta_json,delta_md,get("body").text_content(),download(page,"#offline")]:
+            assert "PRIVATE_" not in body and "private.example" not in body
+        assert '"site"' not in delta_json and '"parts"' not in delta_json
+        click("#swap")
+        assert get("#count").inner_text()=="3" and get("#caution p").count()==2
+        click("#compare")
+        assert get("#count").inner_text()=="3" and get("#comparison").is_hidden()
+        click("#clear")
+        assert not get("#span").get_attribute("title") and not get("#wait95").get_attribute("title")
+        assert not get("#elapsed").inner_text() and get("#compare").is_hidden()
+        click("#demo")
         assert not problems, problems
         print("Passed offline imports, exports, disclosures, controls and layouts", browser.version)
         browser.close()

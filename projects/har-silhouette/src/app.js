@@ -2,11 +2,33 @@
 const h=Silhouette,$=id=>document.getElementById(id);
 const pageText="<!doctype html>\n"+document.documentElement.outerHTML;
 const demoReport=JSON.parse($("sample").textContent);
+const earlierDemo=JSON.parse($("prior").textContent);
 const color=["#8497b8","#ec91be","#ad95ff","#70d4ba","#f2b269","#6acedf","#697387"];
 const phaseText=[["Queue","排队"],["DNS","DNS"],["Connect","连接"],["Send","发送"],["Wait","等待"],["Receive","接收"],["Other","其他"]];
 const text={
   title:["Network waterfall","请求瀑布图"],sample:["Sample capture","模拟记录"],local:["Local processing","本机处理"],
-  desc:["Drop a HAR to see where requests overlap and where the network goes quiet.","拖入 HAR，查看请求何时并行、何时出现空闲。"],
+  desc:["Drop one HAR to inspect, or two to compare. Put the baseline first.","拖入一份 HAR 查看时序，或拖入两份进行对比，基准记录在前。"],
+  compare:["Compare runs","对比两次记录"],exitCompare:["End comparison","结束对比"],addBase:["Add baseline","添加基准"],
+  comparison:["Where did the time go?","时间差在哪里？"],swap:["Swap runs","交换顺序"],
+  spanChange:["change in span","跨度变化"],elapsed:["Elapsed · ms","时间 · 毫秒"],
+  base:["Baseline","基准"],current:["Current","本次"],change:["Change","变化"],
+  waitAlone:["Solo wait","单请求等待"],soloOther:["Other solo time","单请求其他阶段"],
+  soloUncertain:["Solo, timing unclear","单请求计时不全"],idleTime:["Idle","空闲"],overlap:["Parallel","并行"],
+  soloWaitNote:["Solo wait counts only the time when the sole active request was waiting for a response and its timing was complete. The five categories add up to each span.","单请求等待只统计唯一活动请求处于等待响应阶段且计时完整的时间。五类时间之和等于记录跨度。"],
+  breakdown:["Wait samples, HTTP status and resource types","等待样本、HTTP 状态与资源类型"],
+  metric:["Metric","指标"],resourceP95:["p95 · ms","p95 · 毫秒"],measured:["Measured waits","有等待记录"],
+  noStatus:["Unknown status","状态未知"],missing:["Partial timings","计时不全"],conflict:["Inconsistent timings","计时矛盾"],skipped:["Skipped","跳过"],
+  inspectKind:["Show current requests by wait","按等待时间查看本次请求"],
+  readP95:["Each resource shows p95 wait in ms, then measured waits / requests. A dash means unavailable. Choose a type to inspect the current run, longest wait first.","每类资源上方是等待 p95 毫秒数，下方是有等待记录的请求数 / 总请求数。横线表示无可用数据。点资源类型，可按等待时间从长到短查看本次请求。"],
+  compareNote:["Current minus baseline. Requests and sites are never paired. Differences alone cannot establish a cause.","变化为本次减去基准。未配对请求或站点。差值本身无法确定原因。"],
+  currentWaterfall:["Current waterfall","本次请求瀑布图"],
+  mix:["The counts by resource type changed. Check the mix before comparing p95.","各类资源的请求数有变化，比较 p95 前请核对样本构成。"],
+  coverage:["Incomplete data. Check timing and status coverage in both captures below.","数据不完整。请展开下表核对两份记录的计时与状态覆盖情况。"],
+  deltaMD:["Comparison Markdown","对比 Markdown"],deltaMDHint:["Two runs, their differences and timing coverage. No request or site identifiers.","两次记录的汇总、差值和计时覆盖情况，无请求或站点编号。"],
+  deltaJSON:["Comparison JSON","对比 JSON"],deltaJSONHint:["Aggregate changes for CI. This file cannot be reopened as a waterfall.","适用于持续集成的汇总差值。这种文件无法重新打开为瀑布图。"],
+  changes:["Both captures","两份记录"],onlyCurrent:["Current capture only","仅本次记录"],
+  fourth:["Compare two captures","比较两次记录"],
+  step4:["Try Compare runs in the sample. For your own data, open the current capture and choose Add baseline for the earlier one. Or drop two files, baseline first. Check the totals and swap if needed. One new file replaces the whole view. Never mix a sample with private data.","示例中可以直接点「对比两次记录」。使用自有文件时，先打开本次记录，再点「添加基准」选择之前的记录。也可一次拖入两份文件，基准在前。请核对跨度，必要时交换顺序。新打开一份文件会替换整个视图。示例和个人记录分开使用。"],
   open:["Open HAR","打开 HAR"],export:["Export report","导出报告"],guide:["Guide","使用指南"],
   span:["Total span","记录跨度"],requests:["Requests","请求数"],peak:["Peak in flight","并发峰值"],active:["Concurrency","并发趋势"],
   wait95:["p95 wait","等待 p95"],duration:["Duration","耗时"],start:["Start time","开始时间"],site:["Site","站点"],
@@ -25,7 +47,7 @@ const text={
   saveApp:["Save offline app","下载离线版"],privacy:["URLs, headers and bodies stay out of these reports.","报告不含网址、请求头或正文。"],
   clear:["Clear","清空"],landing:["Drop a HAR or a Silhouette report","拖入 HAR 或 Silhouette 报告"],
   types:["UTF-8 · 32 MiB · 10,000 requests · 24-hour span","UTF-8 · 32 MiB · 最多 1 万个请求 · 跨度不超过 24 小时"],
-  loadSample:["Load sample","载入示例"],one:["Open one file at a time.","请选择单个文件。"],reading:["Reading locally…","正在本机读取…"],
+  loadSample:["Load sample","载入示例"],one:["Choose one file, or two with the baseline first.","请选择一份文件，或选择两份，基准在前。"],reading:["Reading locally…","正在本机读取…"],
   kept:["Previous view retained.","保留上次视图。"],quality:["All timings accounted for","计时数据完整"],view:["Select a request","请选择请求"],
   html:["Static HTML","静态 HTML"],htmlHint:["A script-free waterfall with the 300 longest requests and totals for the full capture.","无需脚本即可查看。展示耗时最长的 300 个请求及完整汇总。"],
   json:["Portable JSON","可重开的 JSON"],jsonHint:["Reopen every timing in Silhouette. Includes temporary site numbers, status groups, resource types and relative timings.","可重新载入全部时序，含站点临时编号、状态码分组、资源类型和相对计时。"],
@@ -38,6 +60,7 @@ const text={
   step3:["Open a local HAR exported by browser developer tools, or a portable JSON from this app. Keep real captures off issue trackers and public repositories. This app discards raw fields and makes no network requests. Browser extensions and downloaded reports are outside its control.","选择浏览器开发者工具导出的本地 HAR，或本应用导出的可重开 JSON。请勿公开原始记录。应用不请求外部数据，解析后仅保留白名单字段。浏览器扩展和下载后文件的使用不受应用控制。"]
 };
 let zh=/^zh/i.test(navigator.language), result=null, sample=false, loadId=0;
+let baseline=null, comparison=null, reading=false;
 let mode="all", category="all", order="start", selection=0, zoom=false, rows=[], windowRange=[0,1];
 const pageSize=75;
 const t=id=>text[id][+zh];
@@ -255,20 +278,104 @@ function choose(i,scroll=true) {
   if(r.quality!=="ok")detail.append(el("p","meta",t(r.quality)));
   const note=el("p","hint");
   note.append(el("b",null,ms(r.solo)+" · "+t("solo")),t(!r.duration?"zero":r.solo?"alone":"noActive"));
+  if(r.solo && r.soloWait!==null)note.append(el("span","soloBreak",t("waitAlone")+" · "+ms(r.soloWait)));
   detail.append(note);
 }
+const elapsedFields=[
+  ["idle","idleTime","#f1b76d"],["soloWait","waitAlone","#71d9eb"],
+  ["soloOther","soloOther","#85dbaf"],["soloUncertain","soloUncertain","#b3c1d5"],
+  ["overlap","overlap","#b39aff"]
+];
+function signed(value){
+  return value===null?"—":(value>0?"+":"")+fmt(value);
+}
+function changeTable(id,title,metrics){
+  const table=el("table","changeTable"),head=table.createTHead().insertRow(),body=table.createTBody();
+  const caption=el("caption","srOnly",t(title));table.prepend(caption);
+  for(const key of [title,"base","current","change"]){
+    const th=el("th",null,t(key));th.scope="col";head.append(th);
+  }
+  for(const [field,name,fill,group=comparison] of metrics){
+    const row=body.insertRow(),label=el("th");label.scope="row";row.append(label);
+    if(fill)label.append(tone(el("i","swatch"),fill));
+    if(group.kind && group.current.requests){
+      const inspect=button(name,"plain",()=>{
+        mode="all";zoom=false;category=group.kind;order="waitSort";
+        $("kind").value=category;$("sort").value=order;
+        updateFilters();refreshRows(true);
+        $("kind").focus({preventScroll:true});$("waterfall").scrollIntoView({block:"start"});
+      });
+      inspect.dataset.kind=group.kind;
+      aria(inspect,name+" · "+t("inspectKind"));label.append(inspect);
+    }else label.append(name);
+    for(const side of ["baseline","current","delta"]){
+      const td=row.insertCell(),value=group[side][field];
+      td.textContent=side==="delta"?signed(value):value===null?"—":fmt(value);
+      if(side==="delta" && value)td.classList.add(value>0?"rising":"falling");
+      if(group.kind&&side!=="delta"){
+        const {measuredWaits,requests}=group[side];
+        td.append(el("small",null,fmt(measuredWaits)+" / "+fmt(requests)));
+      }
+    }
+  }
+  const wrap=$(id);
+  wrap.className="changeTableWrap";wrap.setAttribute("role","region");
+  wrap.setAttribute("aria-label",t(title));wrap.tabIndex=0;
+  wrap.replaceChildren(table);
+}
+function renderComparison(){
+  const active=!!comparison;
+  $("compare").hidden=!result;
+  $("compare").disabled=$("swap").disabled=reading;
+  $("compareLabel").textContent=t(active?"exitCompare":sample?"compare":"addBase");
+  $("comparison").hidden=$("currentTag").hidden=!active;
+  for(const id of ["delta","elapsed","elapsedBars","captureStats","typeStats","caution"])$(id).replaceChildren();
+  if(!active)return;
+  const {baseline:a,current:b,delta:d,resources,status}=comparison;
+  $("delta").textContent=signed(d.span)+" ms";
+  const scale=Math.max(1,a.span,b.span);
+  for(const [label,data] of [["base",a],["current",b]]){
+    const row=el("div","elapsedRow"),bar=el("div","elapsedBar");
+    for(const [field,name,fill] of elapsedFields){
+      if(!data[field])continue;
+      const block=tone(el("i"),fill);
+      block.style.width=(100*data[field]/scale)+"%";block.title=t(name)+" · "+ms(data[field]);
+      bar.append(block);
+    }
+    row.append(el("span",null,t(label)),bar,el("b",null,ms(data.span)));$("elapsedBars").append(row);
+  }
+  changeTable("elapsed","elapsed",[
+    ["span",t("span")],...elapsedFields.map(([k,name,color])=>[k,t(name),color])
+  ]);
+  changeTable("captureStats","metric",[
+    ["requests",t("requests")],["peak",t("peak")],["p95Wait",t("wait95")+" (ms)"],
+    ["measuredWaits",t("measured")],["4xx","HTTP 4xx",null,status],["5xx","HTTP 5xx",null,status],
+    ["unknownStatus",t("noStatus")],["partial",t("missing")],["inconsistent",t("conflict")],["skipped",t("skipped")]
+  ]);
+  changeTable("typeStats","resourceP95",resources.filter(r=>r.baseline.requests||r.current.requests)
+    .map(r=>["p95Wait",Report.kind(r,zh),null,r]));
+  if([a,b].some(c=>c.skipped||c.unknownStatus||c.partial||c.inconsistent))$("caution").append(el("p",null,t("coverage")));
+  if(resources.some(r=>r.delta.requests))$("caution").append(el("p",null,t("mix")));
+}
+
 function render(){
-  translate();
+  translate();renderComparison();
   $("tag").hidden=!sample;$("results").hidden=!result;$("landing").hidden=!!result;
-  $("share").disabled=$("clear").disabled=!result;
+  $("share").disabled=reading||!result;$("clear").disabled=!reading&&!result;
   if(result){overview();updateFilters();refreshRows();if(rows.length)choose(selection,true);}
   else {
     for(const id of ["rows","selection","detail","timeRows","occupancy","span","count","peak","wait95","errors","axis","sampleEnd","quality","found","gap","range"])$(id).replaceChildren();
     $("line").removeAttribute("d");$("area").removeAttribute("d");
+    $("span").removeAttribute("title");$("wait95").removeAttribute("title");
+    $("errors").classList.remove("warn");$("filters").replaceChildren();
+    $("pager").hidden=true;
   }
 }
-function use(data,example=false) {
-  result=data?h.analyze(data):null;sample=example;
+function use(data,example=false,prior=null) {
+  const analyzed=data?h.analyze(data):null;
+  const changes=prior?h.compare(prior,analyzed.data):null;
+  result=analyzed;sample=example;baseline=prior;comparison=changes;reading=false;
+  $("breakdown").open=false;
   mode=category="all";order="start";zoom=false;
   rows=[];windowRange=[0,1];selection=0;
   if(result) {
@@ -299,35 +406,63 @@ function share(){
     });
     b.append(el("b",null,t(key)),el("small",null,t(key+"Hint")));main.append(b);
   }
+  if(baseline){
+    main.append(el("h3",null,t("changes")));
+    choice("deltaMD","-comparison.md",d=>Report.changes(baseline,d,zh),"text/markdown");
+    choice("deltaJSON","-comparison.json",d=>JSON.stringify(h.compare(baseline,d),null,2)+"\n","application/json");
+    main.append(el("h3",null,t("onlyCurrent")));
+  }
   choice("md",".md",d=>Report.markdown(d,zh),"text/markdown");
   choice("html",".html",d=>Report.html(d,zh),"text/html");
   choice("json",".json",d=>JSON.stringify(h.portable(d))+"\n","application/json");
   choice("totals","-counts.json",d=>JSON.stringify(h.totals(d),null,2)+"\n","application/json");
 }
-async function load(files){
-  if(!files.length || $("modal").open)return;
+async function load(files,asBaseline=false){
+  if(!files.length || $("modal").open || (asBaseline&&(!result||sample)))return;
   const id=++loadId;
-  if(files.length!==1){notify(t("one"));$("share").disabled=!result;return;}
-  const f=files[0];notify(t("reading"));$("share").disabled=true;$("clear").disabled=false;
-  try {
-    if(f.size>h.MAX_BYTES)throw new h.CaptureError("size");
-    const bytes=await f.arrayBuffer();
-    if(loadId!==id)return;
-    use(h.decode(bytes));
+  if(files.length>(asBaseline?1:2)){reading=false;render();notify(t("one"));return;}
+  reading=true;
+  $("share").disabled=$("compare").disabled=$("swap").disabled=true;
+  $("clear").disabled=false;notify(t("reading"));
+  try{
+    if(files.some(f=>f.size>h.MAX_BYTES))throw new h.CaptureError("size");
+    // Read sequentially. Discard raw input as each side is projected and
+    // keep the previous view intact until both files have validated.
+    const values=[];
+    for(const file of files){
+      const bytes=await file.arrayBuffer();
+      if(loadId!==id)return;
+      values.push(h.decode(bytes));
+    }
+    if(asBaseline)use(result.data,false,values[0]);
+    else use(values[values.length-1],false,values.length===2?values[0]:null);
   }catch(e){
     if(loadId!==id)return;
+    reading=false;
     const reason=e instanceof h.CaptureError?e.local(zh):new h.CaptureError("io").local(zh);
-    notify(reason+(result?" "+t("kept"):""));$("share").disabled=$("clear").disabled=!result;
+    notify(reason+(result?" "+t("kept"):""));
+    $("compare").disabled=$("swap").disabled=false;$("share").disabled=$("clear").disabled=!result;
   }
 }
 $("guide").onclick=()=>{
   const main=dialog(t("guide"));
-  for(const [key,i] of ["first","second","third"].entries())main.append(el("h3",null,t(i)),el("p",null,t("step"+(key+1))));
+  for(const [key,i] of ["first","second","third","fourth"].entries())main.append(el("h3",null,t(i)),el("p",null,t("step"+(key+1))));
   main.append(el("p",null,t("types")),button(t("loadSample"),null,()=>{$("modal").close();$("demo").click();}));
 };
 $("close").onclick=()=>$("modal").close();
 $("modal").onclose=()=>{$("content").replaceChildren();};
-$("lang").onclick=()=>{zh=!zh;render();if($("notice").textContent===text.reading[+!zh]){notify(t("reading"));$("share").disabled=true;$("clear").disabled=false;}};
+$("lang").onclick=()=>{zh=!zh;render();if(reading)notify(t("reading"));};
+$("compare").onclick=()=>{
+  if(baseline)use(sample?demoReport:result.data,sample);
+  else if(sample)use(demoReport,true,earlierDemo);
+  else $("baseFile").click();
+};
+$("baseFile").onchange=e=>{load([...e.target.files],true);e.target.value="";};
+$("swap").onclick=()=>{
+  const keepOpen=$("breakdown").open;
+  use(baseline,sample,result.data);
+  $("breakdown").open=keepOpen;
+};
 $("load").onclick=()=>$("file").click();
 $("file").onchange=e=>{load([...e.target.files]);e.target.value="";};
 $("clear").onclick=()=>{loadId++;use(null);};

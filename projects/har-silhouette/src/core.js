@@ -164,6 +164,7 @@ const Silhouette=(()=>{
       event(r.at).start.push(r.no);event(r.at+r.duration).end.push(r.no);
     }
     const active=new Set(),solo=new Map(),segments=[];
+    const byNo=new Map(reqs.map(r=>[r.no,r])),waitingAlone=new Map();
     let prev=0,peak=0,idle=0,alone=0,overlap=0,longestGap=null;
     for(const t of [...events.keys()].sort((a,b)=>a-b)) {
       const width=t-prev;
@@ -177,6 +178,15 @@ const Silhouette=(()=>{
           alone+=width;
           const no=active.keys().next().value;
           solo.set(no,(solo.get(no)||0)+width);
+          // Only place a wait within a fully attributed timeline. A partial
+          // row may have a measured wait but an unreliable start offset.
+          const r=byNo.get(no);
+          if(r.quality==="ok"){
+            const [queue,dns,connect,send,wait]=r.parts;
+            const start=r.at+queue+dns+connect+send;
+            const intersection=Math.max(0,Math.min(t,start+wait)-Math.max(prev,start));
+            waitingAlone.set(no,(waitingAlone.get(no)||0)+intersection);
+          }
         } else overlap+=width;
         peak=Math.max(peak,count);
       }
@@ -185,20 +195,52 @@ const Silhouette=(()=>{
       for(const no of point.start)active.add(no);
       prev=t;
     }
-    const waits=reqs.filter(r=>r.waitKnown).map(r=>r.parts[4]).sort((a,b)=>a-b);
-    const p95=waits.length?waits[Math.ceil(waits.length*.95)-1]:null;
+    const waits=waitTimes(reqs);
     const counts={requests:reqs.length,skipped:data.skipped,span,peak,idle,alone,overlap,
       errors:reqs.filter(r=>r.family>=4).length,unknownStatus:reqs.filter(r=>!r.family).length,
       partial:reqs.filter(r=>r.quality==="partial").length,
       inconsistent:reqs.filter(r=>r.quality==="inconsistent").length,
-      measuredWaits:waits.length,p95Wait:p95};
-    return {data,counts,segments,longestGap,rows:reqs.map(r=>({...r,solo:solo.get(r.no)||0}))};
+      measuredWaits:waits.length,p95Wait:percentile95(waits)};
+    return {data,counts,segments,longestGap,rows:reqs.map(r=>({...r,solo:solo.get(r.no)||0,
+      soloWait:r.quality==="ok"?(waitingAlone.get(r.no)||0):null}))};
+  }
+  function waitTimes(rows){return rows.filter(r=>r.waitKnown).map(r=>r.parts[4]).sort((a,b)=>a-b);}
+  function percentile95(sorted){return sorted.length?sorted[Math.ceil(sorted.length*0.95)-1]:null;}
+
+  // A comparison is an aggregate projection of two independently validated
+  // captures. Neither origin numbers nor request IDs are stable across loads.
+  function projection(input) {
+    const {counts,rows}=analyze(input);
+    const soloWait=sum(rows.map(r=>r.soloWait??0));
+    const soloUncertain=sum(rows.filter(r=>r.soloWait===null).map(r=>r.solo));
+    const soloOther=counts.alone-soloWait-soloUncertain;
+    const totals={...counts,soloWait,soloOther,soloUncertain};
+    const kinds=KINDS.map(kind=>{
+      const subset=rows.filter(r=>r.kind===kind),waits=waitTimes(subset);
+      return {requests:subset.length,measuredWaits:waits.length,p95Wait:percentile95(waits),
+        errors:subset.filter(r=>r.family>=4).length};
+    });
+    const status={unknown:0,"1xx":0,"2xx":0,"3xx":0,"4xx":0,"5xx":0};
+    for(const r of rows)status[r.family?r.family+"xx":"unknown"]++;
+    return {totals,kinds,status};
+  }
+  function pair(baseline,current){
+    const delta={};
+    for(const key of Object.keys(current)){
+      delta[key]=baseline[key]===null||current[key]===null?null:current[key]-baseline[key];
+    }
+    return {baseline,current,delta};
+  }
+  function compare(baseline,current) {
+    const a=projection(baseline),b=projection(current);
+    return {format:"har-silhouette-compare/1",unit:"ms",...pair(a.totals,b.totals),
+      status:pair(a.status,b.status),resources:KINDS.map((kind,i)=>({kind,...pair(a.kinds[i],b.kinds[i])}))};
   }
   function totals(input) {
     const {counts:c}=analyze(input);
     return {format:"har-silhouette-counts/1",unit:"ms",...c};
   }
   return Object.freeze({FORMAT,MAX_BYTES,MAX_REQUESTS,MAX_SPAN,PHASES:Object.freeze(PHASES),
-    KINDS:Object.freeze(KINDS),CaptureError,parse,decode,fromHAR,portable,analyze,totals});
+    KINDS:Object.freeze(KINDS),CaptureError,parse,decode,fromHAR,portable,analyze,totals,compare});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=Silhouette;

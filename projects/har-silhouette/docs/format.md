@@ -39,3 +39,16 @@ Start instants use the millisecond resolution of JavaScript dates. Phase endpoin
 For each interval between consecutive endpoints, count active requests. Attribute the entire interval to one of idle, solo or parallel occupancy. With exactly one active request, its number receives the interval’s solo duration. The three aggregate durations always add up to the span. A zero-length event can extend the observed range but contributes no activity.
 
 The reader rejects unexpected properties, nonnumeric times, mixed types, unknown categories, duplicate entry numbers, inconsistent phase sums and impossible ranges. Reopening checks the recognized structure. An author can still fabricate a valid report. Aggregate counts use a separate `har-silhouette-counts/1` format and cannot be reopened as a timeline.
+
+## Comparing two runs
+
+The `har-silhouette-compare/1` report is aggregate JSON. `baseline`, `current` and `delta` contain the same numeric fields as a single summary plus the three subdivisions of solo time. A delta equals current minus baseline. Times are integer milliseconds. No measured waits means a null p95. Its delta is null whenever either side has no measured waits. A measured zero is distinct from null.
+
+For each interval with one active request, intersect it with the wait interval on that request. Only complete timings can locate the start of the wait. A solo interval on a partial or inconsistent request goes entirely to `soloUncertain`, even if a wait length is available for p95. Other complete solo time goes to `soloOther`. The identities hold for both captures and for signed differences.
+
+```text
+alone = soloWait + soloOther + soloUncertain
+span  = idle + soloWait + soloOther + soloUncertain + overlap
+```
+
+`status` counts each HTTP family and unknown statuses. The `resources` array contains one row per fixed type, including absent types. Each side includes request count, known wait count, p95 wait and HTTP error count for the type. These aggregates cannot reconstruct a waterfall. Keep a portable report to load a baseline again. No filename, relative start time, site or individual request number is included in a comparison.

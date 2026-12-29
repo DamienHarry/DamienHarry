@@ -23,6 +23,7 @@
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M2 7h18m-5-5 5 5-5 5M22 17H4m5 5-5-5 5-5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 13h4l4-10 4 18 4-12 2 4h2"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5m-10 5h6m-6 4h6"/></symbol>
@@ -40,8 +41,10 @@
       <p id="desc" data-t="desc"></p>
     </div>
     <div class="flex actions">
-      <input type="file" hidden id="file" accept=".har,.json,application/json">
+      <input type="file" hidden id="baseFile" accept=".har,.json,application/json">
+      <input type="file" multiple hidden id="file" accept=".har,.json,application/json">
       <button id="load"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
+      <button id="compare" aria-controls="comparison"><svg><use href="#i-compare"/></svg><span id="compareLabel"></span></button>
       <button id="share" class="primary"><svg><use href="#i-download"/></svg><span data-t="export"></span></button>
     </div>
   </section>
@@ -52,6 +55,27 @@
     <button id="demo" data-t="loadSample"></button>
   </div>
   <section id="results" hidden>
+    <section id="comparison" class="panel" aria-labelledby="changeTitle" hidden>
+      <div class="pair changeHead">
+        <h2 id="changeTitle" data-t="comparison"></h2>
+        <button id="swap"><svg><use href="#i-compare"/></svg><span data-t="swap"></span></button>
+      </div>
+      <div class="changeGrid">
+        <div class="changeSummary">
+          <div class="flex"><strong id="delta" role="status"></strong><span data-t="spanChange"></span></div>
+          <div id="elapsedBars" aria-hidden="true"></div>
+          <p data-t="soloWaitNote"></p>
+        </div>
+        <div id="elapsed"></div>
+      </div>
+      <div id="caution"></div>
+      <details id="breakdown">
+        <summary data-t="breakdown"></summary>
+        <div class="changeGrid"><div id="captureStats"></div><div id="typeStats"></div></div>
+        <p data-t="readP95"></p>
+      </details>
+    </section>
+    <div class="pair currentTag" id="currentTag" hidden><h2 data-t="currentWaterfall"></h2><p data-t="compareNote"></p></div>
     <div class="panel metrics">
       <div class="stat"><span data-t="span"></span><b id="span"></b></div>
       <div class="stat"><span data-t="requests"></span><b id="count"></b></div>
@@ -120,6 +144,7 @@
 <script id="reports">
 @@REPORTS@@
 </script>
+<script type="application/json" id="prior">@@BASELINE@@</script>
 <script type="application/json" id="sample">@@SAMPLE@@</script>
 <script>
 @@APP@@

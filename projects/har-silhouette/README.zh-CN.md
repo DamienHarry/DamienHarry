@@ -17,6 +17,18 @@
 
 示例跨度共 2,840 毫秒，单请求占 1,015 毫秒，多请求并行 1,545 毫秒，空闲 280 毫秒。这只能说明当前记录中的网络活动，无法据此推断页面渲染的关键路径或承诺具体加速幅度。
 
+## 两次记录相差的 430 毫秒去了哪里
+
+在示例点「对比两次记录」。[基准时序](./examples/baseline.json)跨度 2,410 毫秒，[本次记录](./examples/demo.har)跨度 2,840 毫秒。增加的 430 毫秒中，空闲多了 200 毫秒，只有一个请求在等待响应的时间多了 230 毫秒。并行时间仍为 1,545 毫秒。
+
+![在相同刻度上比较两次跨度，并逐类核对等待时间。](./docs/compare-zh-CN.png)
+
+展开「等待样本、HTTP 状态与资源类型」，点击「数据」。瀑布图会按等待时间从长到短排列本次的三条数据请求。第 11 个请求等待响应的 710 毫秒中，有 580 毫秒没有其他请求在运行。等待 p95 也恰好是 710 毫秒。这个分位数不能与五类时间相加。
+
+打开自己的文件时，先打开本次记录，再点「添加基准」选择先前的记录。也可一次拖入两份，基准在前，核对跨度后可「交换顺序」。每份都允许使用 HAR 或可重开的 JSON。打开一份新文件会替换整组记录。「导出报告」将两份记录的对比汇总与本次单独导出分开列出。
+
+请尽量保持操作、缓存状态和记录窗口一致，多次采样后再判断。应用不会跨记录配对单个请求或站点编号。资源类型的比例或等待样本覆盖率变化也会影响 p95，无法仅凭差值断定原因。
+
 ## 隐私范围
 
 **请勿公开真实 HAR。** 原始文件可能包含账号信息、Cookie 和请求正文。工具仅保留白名单中的相对时间、请求序号、临时站点分组、资源类别、状态码分组和计时质量。应用不保存会话，不会访问捕获的网址。在线演示加载时会访问 GitHub Pages，敏感场景请使用可信离线副本。
@@ -31,7 +43,11 @@
 node silhouette.cjs examples/demo.har --format markdown --zh
 node silhouette.cjs examples/demo.har --max-wait 750 --max-errors 1 --strict
 node silhouette.cjs examples/demo.har --format html --zh > report.html
+node silhouette.cjs examples/demo.har --baseline examples/baseline.json --format markdown --zh
+node silhouette.cjs examples/demo.har --baseline examples/baseline.json --max-span-increase 430 --max-wait-increase 230 --strict
 ```
+
+最后一条按本次减去基准计算增量，正好达到上限时通过。把 430 改为 429 即会失败。两类增量检查都要求两份记录无跳过项，等待增量还要求两侧每个请求都有等待计时。绝对上限只约束本次记录，严格模式检查两份。对比支持 `counts` 汇总 JSON 和 `markdown`，均不含请求或站点编号。
 
 重定向请用新的文件名。正常退出码为 0，超出阈值或所需数据不足为 1，输入错误为 2。等待时间按有效记录的最近秩取 p95。严格模式会检查跳过的记录、缺失或冲突的计时、未知状态码。
 

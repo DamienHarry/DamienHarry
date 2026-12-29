@@ -6,19 +6,30 @@ const report=require("./src/reports.js");
 const help=[
   "Usage: node silhouette.cjs CAPTURE [options]",
   "  --format counts|markdown|json|html     Defaults to aggregate counts",
+  "  --baseline FILE                       Compare against an earlier HAR or",
+  "                                        portable JSON. Use counts or markdown.",
+  "  --max-wait-increase MS                Limit growth in p95 wait vs baseline",
+  "  --max-span-increase MS                Limit growth in full span vs baseline",
   "  --zh                                  Chinese Markdown or HTML",
   "  --max-wait MS                         Fail for p95 above MS or missing waits",
   "  --max-errors N                        Fail when 4xx + 5xx responses exceed N",
   "  --strict                              Fail on skipped, partial, inconsistent",
-  "                                        or unknown-status requests",
+  "                                        or unknown statuses in either capture",
+  "Absolute limits apply to the current capture. Increases require --baseline.",
   "Read a local HAR or Silhouette JSON. Output goes to stdout.",
   "Exit 0 for success, 1 for a failed check, 2 for invalid input.",
   "Redirect to a NEW path, since the shell opens it before the program runs."
 ].join("\n")+"\n";
 
+function read(path) {
+  const stat=fs.statSync(path);
+  if(!stat.isFile() || stat.size>core.MAX_BYTES)throw Error("Use a regular file up to 32 MiB.");
+  return core.decode(fs.readFileSync(path));
+}
 function run(argv) {
   if(argv.length===1&&argv[0]==="--help")return {text:help,exit:0};
   let path,format="counts",zh=false,strict=false,maxWait=null,maxErrors=null;
+  let baselinePath=null,waitIncrease=null,spanIncrease=null;
   const seen=new Set();
   for(let i=0;i<argv.length;i++) {
     const arg=argv[i];
@@ -32,20 +43,34 @@ function run(argv) {
       case "--format": format=argv[++i];break;
       case "--zh":zh=true;break;
       case "--strict":strict=true;break;
-      case "--max-wait":case "--max-errors":{
+      case "--baseline":
+        baselinePath=argv[++i];
+        if(!baselinePath || baselinePath.startsWith("--"))throw Error("Expected a baseline path.");
+        break;
+      case "--max-wait":case "--max-errors":
+      case "--max-wait-increase":case "--max-span-increase":{
         const raw=argv[++i];
         if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw)))throw Error("Use whole, non-negative limits.");
-        if(arg==="--max-wait")maxWait=Number(raw);else maxErrors=Number(raw);
+        if(arg==="--max-wait")maxWait=Number(raw);
+        else if(arg==="--max-errors")maxErrors=Number(raw);
+        else if(arg==="--max-wait-increase")waitIncrease=Number(raw);
+        else spanIncrease=Number(raw);
         break;
       }
       default: throw Error("Unknown option. Use --help.");
     }
   }
   if(!path || !["counts","markdown","json","html"].includes(format))throw Error("Check file and format. Use --help.");
-  const stat=fs.statSync(path);
-  if(!stat.isFile() || stat.size>core.MAX_BYTES)throw Error("Use a regular file up to 32 MiB.");
-  const capture=core.decode(fs.readFileSync(path)), c=core.totals(capture);
-  const result=format==="html"?report.html(capture,zh):
+  if((waitIncrease!==null||spanIncrease!==null)&&!baselinePath)
+    throw Error("Increase budgets require --baseline.");
+  if(baselinePath && !["counts","markdown"].includes(format))
+    throw Error("Use counts or markdown with --baseline.");
+  const capture=read(path), baseline=baselinePath?read(baselinePath):null;
+  const comparison=baseline?core.compare(baseline,capture):null;
+  const c=comparison?comparison.current:core.totals(capture);
+  const result=comparison?(format==="markdown"?report.changes(baseline,capture,zh):
+    JSON.stringify(comparison,null,2)+"\n"):
+    format==="html"?report.html(capture,zh):
     format==="markdown"?report.markdown(capture,zh):
     JSON.stringify(format==="counts"?c:core.portable(capture),null,format==="counts"?2:0)+"\n";
   const fail=[];
@@ -53,7 +78,13 @@ function run(argv) {
     fail.push("p95 wait exceeds the budget or lacks full coverage");
   if(maxErrors!==null && (c.errors>maxErrors || c.unknownStatus || c.skipped))
     fail.push("HTTP errors exceed the budget or lack full coverage");
-  if(strict && (c.partial||c.inconsistent||c.skipped||c.unknownStatus))fail.push("incomplete capture");
+  const inputs=comparison?[comparison.baseline,c]:[c];
+  if(waitIncrease!==null && (inputs.some(x=>x.skipped||x.measuredWaits!==x.requests)||
+      comparison.delta.p95Wait===null||comparison.delta.p95Wait>waitIncrease))
+    fail.push("p95 wait increase exceeds the budget or lacks full coverage");
+  if(spanIncrease!==null && (inputs.some(x=>x.skipped)||comparison.delta.span>spanIncrease))
+    fail.push("span increase exceeds the budget or has skipped entries");
+  if(strict && inputs.some(x=>x.partial||x.inconsistent||x.skipped||x.unknownStatus))fail.push("incomplete capture");
   return {text:result,exit:fail.length?1:0,fail};
 }
 if(require.main===module) {

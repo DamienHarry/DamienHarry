@@ -1,0 +1,291 @@
+{
+  "format": "har-silhouette/1",
+  "skipped": 0,
+  "requests": [
+    {
+      "no": 1,
+      "at": 0,
+      "duration": 430,
+      "site": 1,
+      "kind": "document",
+      "family": 2,
+      "parts": [
+        10,
+        30,
+        80,
+        10,
+        230,
+        70,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 2,
+      "at": 260,
+      "duration": 320,
+      "site": 2,
+      "kind": "style",
+      "family": 2,
+      "parts": [
+        10,
+        30,
+        100,
+        10,
+        100,
+        70,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 3,
+      "at": 310,
+      "duration": 270,
+      "site": 1,
+      "kind": "style",
+      "family": 2,
+      "parts": [
+        50,
+        0,
+        0,
+        10,
+        140,
+        70,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 4,
+      "at": 375,
+      "duration": 565,
+      "site": 1,
+      "kind": "script",
+      "family": 2,
+      "parts": [
+        10,
+        0,
+        0,
+        15,
+        260,
+        280,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 5,
+      "at": 395,
+      "duration": 780,
+      "site": 1,
+      "kind": "image",
+      "family": 2,
+      "parts": [
+        25,
+        0,
+        0,
+        10,
+        180,
+        565,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 6,
+      "at": 460,
+      "duration": 430,
+      "site": 2,
+      "kind": "font",
+      "family": 2,
+      "parts": [
+        55,
+        0,
+        0,
+        15,
+        175,
+        185,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 7,
+      "at": 535,
+      "duration": 215,
+      "site": 1,
+      "kind": "data",
+      "family": 2,
+      "parts": [
+        10,
+        0,
+        0,
+        15,
+        160,
+        30,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 8,
+      "at": 625,
+      "duration": 320,
+      "site": 3,
+      "kind": "image",
+      "family": 4,
+      "parts": [
+        5,
+        35,
+        70,
+        10,
+        185,
+        15,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 9,
+      "at": 690,
+      "duration": 250,
+      "site": 2,
+      "kind": "image",
+      "family": 2,
+      "parts": [
+        25,
+        0,
+        0,
+        10,
+        135,
+        80,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 10,
+      "at": 885,
+      "duration": 375,
+      "site": 1,
+      "kind": "image",
+      "family": 2,
+      "parts": [
+        20,
+        0,
+        0,
+        10,
+        225,
+        120,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 11,
+      "at": 1340,
+      "duration": 610,
+      "site": 1,
+      "kind": "data",
+      "family": 2,
+      "parts": [
+        10,
+        0,
+        0,
+        20,
+        480,
+        100,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 12,
+      "at": 1720,
+      "duration": 540,
+      "site": 3,
+      "kind": "image",
+      "family": 2,
+      "parts": [
+        30,
+        0,
+        0,
+        10,
+        110,
+        390,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 13,
+      "at": 1790,
+      "duration": 560,
+      "site": 3,
+      "kind": "image",
+      "family": 2,
+      "parts": [
+        15,
+        0,
+        0,
+        15,
+        190,
+        340,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 14,
+      "at": 2000,
+      "duration": 260,
+      "site": 1,
+      "kind": "data",
+      "family": 2,
+      "parts": [
+        10,
+        0,
+        0,
+        10,
+        240,
+        0,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    },
+    {
+      "no": 15,
+      "at": 2080,
+      "duration": 330,
+      "site": 2,
+      "kind": "other",
+      "family": 2,
+      "parts": [
+        20,
+        0,
+        0,
+        10,
+        180,
+        120,
+        0
+      ],
+      "waitKnown": true,
+      "quality": "ok"
+    }
+  ]
+}

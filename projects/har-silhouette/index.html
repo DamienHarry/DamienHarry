@@ -182,6 +182,66 @@ dialog button.choice{width:100%;text-align:start;align-items:flex-start;flex-dir
 }
 @media(max-width:370px){.brand span{display:none}.stat,.spark{padding-inline:8px}.line{grid-template-columns:25px 60px minmax(0,1fr) 49px}.resource .error{display:none}.resource:has(.error){color:var(--peach)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Measurements in the two bars share the same millisecond scale. */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#comparison{padding:17px 21px 0;margin-bottom:20px}
+.changeHead h2{font-size:19px}
+#swap{font-size:13px;min-height:35px;padding:6px 11px}
+.changeGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4%;align-items:center;margin:13px 0 17px}
+.changeSummary .flex,.elapsedRow,.changeTable{font-variant-numeric:tabular-nums}
+.changeSummary .flex{color:var(--sub);font-size:14px;gap:13px;align-items:baseline}
+#delta{font-size:clamp(26px,2.9vw,35px);line-height:1.22;letter-spacing:-.04em;font-weight:630;color:var(--text)}
+#elapsedBars{margin:18px 0}
+.elapsedRow{display:grid;align-items:center;grid-template-columns:66px minmax(0,1fr) max-content;gap:10px;font-size:13px;margin:9px 0}
+.elapsedRow b{font:13px var(--mono);text-align:right;min-width:68px}
+.elapsedBar{background:var(--rail);display:flex;height:17px;border-radius:4px;overflow:hidden}
+.elapsedBar i{display:block;background:var(--color)}
+.changeTableWrap{overflow:auto;min-width:0}
+.changeTable{border-collapse:collapse;font-size:13px;line-height:1.45;text-align:right;width:100%}
+.changeTable th,.changeTable td{padding:5px 7px;font-weight:500}
+.changeTable th:first-child{text-align:left;padding-left:0}
+.changeTable th:last-child,.changeTable td:last-child{padding-right:0}
+.changeTable td,.changeTable thead th{white-space:nowrap}
+.changeTable td{font-family:var(--mono)}
+.changeTable thead th{font-size:12px;color:var(--sub);font-weight:570}
+.changeTable tbody tr{border-top:1px solid var(--line)}
+.changeTable .swatch{margin-right:7px}
+#elapsed tbody tr:not(:first-child) th{padding-left:16px;text-indent:-16px}
+#elapsed tbody tr:first-child>*{font-weight:690}
+.changeTable .rising{color:#ffba89}.changeTable .falling{color:#78dcc5}
+#comparison p,.currentTag p{font-size:13px;line-height:1.6}
+#caution p{color:#ffc496;margin-bottom:10px}
+.changeTable small{display:block;color:var(--sub);font-size:11px}
+.changeTable button.plain{padding:4px 3px;font-size:13px;min-height:29px;text-decoration:underline;text-underline-offset:3px}
+.changeTable button:focus-visible{outline-offset:-2px}
+#breakdown{border-top:1px solid var(--line)}
+#breakdown .changeGrid{align-items:start;margin-top:0}
+#breakdown summary{color:var(--cyan);cursor:pointer;font-size:14px;font-weight:570;padding:14px 0;width:fit-content}
+#breakdown p{margin:10px 0 17px}
+.currentTag{margin:0 1px 11px}
+.soloBreak{display:block;margin-top:6px;color:var(--cyan)}
+#waterfall{scroll-margin-top:15px}
+@media(max-width:880px){
+  .changeGrid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:15px}
+  #comparison{padding:16px 15px 0}
+}
+@media(max-width:660px){
+  .actions button{min-width:0;padding-inline:6px;gap:4px;line-height:1.3}
+  .actions button svg{display:none}
+  .intro .actions{align-items:stretch}
+  .changeTable th,.changeTable td{padding:6px 3px}
+  .changeTable,.changeTable thead th,.changeTable button.plain{font-size:12px}
+  .changeTable small{font-size:10px}
+  #comparison{padding:13px 11px 0;margin-bottom:13px}
+  #comparison p,.currentTag p,#breakdown summary{font-size:12px}
+  .changeHead h2{font-size:16px}
+  #swap{font-size:12px;padding:5px 8px}
+  .elapsedRow{font-size:12px;grid-template-columns:51px minmax(0,1fr) max-content;gap:7px}
+  .elapsedRow b{font-size:12px;min-width:61px}
+  #elapsedBars{margin:12px 0}
+}
+@media(max-width:380px){#swap svg{display:none}.changeHead h2{font-size:15px}}
 </style>
 </head>
 <body>
@@ -191,6 +251,7 @@ dialog button.choice{width:100%;text-align:start;align-items:flex-start;flex-dir
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M2 7h18m-5-5 5 5-5 5M22 17H4m5 5-5-5 5-5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 13h4l4-10 4 18 4-12 2 4h2"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5m-10 5h6m-6 4h6"/></symbol>
@@ -208,8 +269,10 @@ dialog button.choice{width:100%;text-align:start;align-items:flex-start;flex-dir
       <p id="desc" data-t="desc"></p>
     </div>
     <div class="flex actions">
-      <input type="file" hidden id="file" accept=".har,.json,application/json">
+      <input type="file" hidden id="baseFile" accept=".har,.json,application/json">
+      <input type="file" multiple hidden id="file" accept=".har,.json,application/json">
       <button id="load"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
+      <button id="compare" aria-controls="comparison"><svg><use href="#i-compare"/></svg><span id="compareLabel"></span></button>
       <button id="share" class="primary"><svg><use href="#i-download"/></svg><span data-t="export"></span></button>
     </div>
   </section>
@@ -220,6 +283,27 @@ dialog button.choice{width:100%;text-align:start;align-items:flex-start;flex-dir
     <button id="demo" data-t="loadSample"></button>
   </div>
   <section id="results" hidden>
+    <section id="comparison" class="panel" aria-labelledby="changeTitle" hidden>
+      <div class="pair changeHead">
+        <h2 id="changeTitle" data-t="comparison"></h2>
+        <button id="swap"><svg><use href="#i-compare"/></svg><span data-t="swap"></span></button>
+      </div>
+      <div class="changeGrid">
+        <div class="changeSummary">
+          <div class="flex"><strong id="delta" role="status"></strong><span data-t="spanChange"></span></div>
+          <div id="elapsedBars" aria-hidden="true"></div>
+          <p data-t="soloWaitNote"></p>
+        </div>
+        <div id="elapsed"></div>
+      </div>
+      <div id="caution"></div>
+      <details id="breakdown">
+        <summary data-t="breakdown"></summary>
+        <div class="changeGrid"><div id="captureStats"></div><div id="typeStats"></div></div>
+        <p data-t="readP95"></p>
+      </details>
+    </section>
+    <div class="pair currentTag" id="currentTag" hidden><h2 data-t="currentWaterfall"></h2><p data-t="compareNote"></p></div>
     <div class="panel metrics">
       <div class="stat"><span data-t="span"></span><b id="span"></b></div>
       <div class="stat"><span data-t="requests"></span><b id="count"></b></div>
@@ -449,6 +533,7 @@ const Silhouette=(()=>{
       event(r.at).start.push(r.no);event(r.at+r.duration).end.push(r.no);
     }
     const active=new Set(),solo=new Map(),segments=[];
+    const byNo=new Map(reqs.map(r=>[r.no,r])),waitingAlone=new Map();
     let prev=0,peak=0,idle=0,alone=0,overlap=0,longestGap=null;
     for(const t of [...events.keys()].sort((a,b)=>a-b)) {
       const width=t-prev;
@@ -462,6 +547,15 @@ const Silhouette=(()=>{
           alone+=width;
           const no=active.keys().next().value;
           solo.set(no,(solo.get(no)||0)+width);
+          // Only place a wait within a fully attributed timeline. A partial
+          // row may have a measured wait but an unreliable start offset.
+          const r=byNo.get(no);
+          if(r.quality==="ok"){
+            const [queue,dns,connect,send,wait]=r.parts;
+            const start=r.at+queue+dns+connect+send;
+            const intersection=Math.max(0,Math.min(t,start+wait)-Math.max(prev,start));
+            waitingAlone.set(no,(waitingAlone.get(no)||0)+intersection);
+          }
         } else overlap+=width;
         peak=Math.max(peak,count);
       }
@@ -470,21 +564,53 @@ const Silhouette=(()=>{
       for(const no of point.start)active.add(no);
       prev=t;
     }
-    const waits=reqs.filter(r=>r.waitKnown).map(r=>r.parts[4]).sort((a,b)=>a-b);
-    const p95=waits.length?waits[Math.ceil(waits.length*.95)-1]:null;
+    const waits=waitTimes(reqs);
     const counts={requests:reqs.length,skipped:data.skipped,span,peak,idle,alone,overlap,
       errors:reqs.filter(r=>r.family>=4).length,unknownStatus:reqs.filter(r=>!r.family).length,
       partial:reqs.filter(r=>r.quality==="partial").length,
       inconsistent:reqs.filter(r=>r.quality==="inconsistent").length,
-      measuredWaits:waits.length,p95Wait:p95};
-    return {data,counts,segments,longestGap,rows:reqs.map(r=>({...r,solo:solo.get(r.no)||0}))};
+      measuredWaits:waits.length,p95Wait:percentile95(waits)};
+    return {data,counts,segments,longestGap,rows:reqs.map(r=>({...r,solo:solo.get(r.no)||0,
+      soloWait:r.quality==="ok"?(waitingAlone.get(r.no)||0):null}))};
+  }
+  function waitTimes(rows){return rows.filter(r=>r.waitKnown).map(r=>r.parts[4]).sort((a,b)=>a-b);}
+  function percentile95(sorted){return sorted.length?sorted[Math.ceil(sorted.length*0.95)-1]:null;}
+
+  // A comparison is an aggregate projection of two independently validated
+  // captures. Neither origin numbers nor request IDs are stable across loads.
+  function projection(input) {
+    const {counts,rows}=analyze(input);
+    const soloWait=sum(rows.map(r=>r.soloWait??0));
+    const soloUncertain=sum(rows.filter(r=>r.soloWait===null).map(r=>r.solo));
+    const soloOther=counts.alone-soloWait-soloUncertain;
+    const totals={...counts,soloWait,soloOther,soloUncertain};
+    const kinds=KINDS.map(kind=>{
+      const subset=rows.filter(r=>r.kind===kind),waits=waitTimes(subset);
+      return {requests:subset.length,measuredWaits:waits.length,p95Wait:percentile95(waits),
+        errors:subset.filter(r=>r.family>=4).length};
+    });
+    const status={unknown:0,"1xx":0,"2xx":0,"3xx":0,"4xx":0,"5xx":0};
+    for(const r of rows)status[r.family?r.family+"xx":"unknown"]++;
+    return {totals,kinds,status};
+  }
+  function pair(baseline,current){
+    const delta={};
+    for(const key of Object.keys(current)){
+      delta[key]=baseline[key]===null||current[key]===null?null:current[key]-baseline[key];
+    }
+    return {baseline,current,delta};
+  }
+  function compare(baseline,current) {
+    const a=projection(baseline),b=projection(current);
+    return {format:"har-silhouette-compare/1",unit:"ms",...pair(a.totals,b.totals),
+      status:pair(a.status,b.status),resources:KINDS.map((kind,i)=>({kind,...pair(a.kinds[i],b.kinds[i])}))};
   }
   function totals(input) {
     const {counts:c}=analyze(input);
     return {format:"har-silhouette-counts/1",unit:"ms",...c};
   }
   return Object.freeze({FORMAT,MAX_BYTES,MAX_REQUESTS,MAX_SPAN,PHASES:Object.freeze(PHASES),
-    KINDS:Object.freeze(KINDS),CaptureError,parse,decode,fromHAR,portable,analyze,totals});
+    KINDS:Object.freeze(KINDS),CaptureError,parse,decode,fromHAR,portable,analyze,totals,compare});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=Silhouette;
 </script>
@@ -564,21 +690,92 @@ const Report = (function(core) {
         "不包含网址、请求头、内容或绝对时间戳。请求模式仍可能暴露服务特征。")+"</p></main></body></html>"
     ].join("\n")+"\n";
   }
-  return Object.freeze({html,markdown,kind,status,site});
+  function changes(baseline,current,zh=false) {
+    const comparison=core.compare(baseline,current);
+    const {baseline:b,current:c}=comparison;
+    const pick=(a,b)=>zh?b:a;
+    const cell=(v,delta=false)=>v===null?"—":(delta&&v>0?"+":"")+v;
+    const row=values=>"| "+values.join(" | ")+" |";
+    const metric=(title,k,obj=comparison)=>row([title,cell(obj.baseline[k]),cell(obj.current[k]),cell(obj.delta[k],true)]);
+    const heading=title=>[row([title,pick("Baseline","基准"),pick("Current","本次"),pick("Change","变化")]),
+      "| --- | ---: | ---: | ---: |"];
+    const lines=["## HAR Silhouette · "+pick("Capture comparison","两次记录对比"),"",
+      ...heading(pick("Elapsed time (ms)","经过时间（毫秒）")),
+      metric(pick("Total span","记录跨度"),"span"),metric(pick("Idle","空闲"),"idle"),
+      metric(pick("Solo wait","单请求等待"),"soloWait"),
+      metric(pick("Other solo time","单请求其他阶段"),"soloOther"),
+      metric(pick("Solo with uncertain phases","单请求计时不全"),"soloUncertain"),
+      metric(pick("Parallel","并行"),"overlap"),"",
+      pick("The five intervals partition the span. Solo wait counts response waiting with exactly one active request and complete timing.",
+           "跨度分成五类，互不重复。单请求等待仅统计唯一活动请求计时完整且处在等待响应阶段的时间。"),"",
+      ...heading(pick("Capture metrics","记录指标")),
+      metric(pick("Requests","请求数"),"requests"),metric(pick("Peak in flight","并发峰值"),"peak"),
+      metric(pick("p95 wait (ms)","等待 p95（毫秒）"),"p95Wait"),
+      metric(pick("Measured waits","有等待记录"),"measuredWaits"),
+      metric("HTTP 4xx","4xx",comparison.status),metric("HTTP 5xx","5xx",comparison.status),
+      metric(pick("Unknown HTTP status","HTTP 状态未知"),"unknownStatus"),
+      metric(pick("Partial timings","计时不全"),"partial"),
+      metric(pick("Inconsistent timings","计时矛盾"),"inconsistent"),
+      metric(pick("Skipped","跳过"),"skipped"),"",
+      pick("| Resource | Waits / requests before | Waits / requests now | p95 before (ms) | p95 now (ms) | Change (ms) |",
+           "| 资源 | 基准等待样本 / 请求 | 本次等待样本 / 请求 | 基准 p95（毫秒） | 本次 p95（毫秒） | 变化（毫秒） |"),
+      "| --- | ---: | ---: | ---: | ---: | ---: |"];
+    for(const r of comparison.resources){
+      const a=r.baseline,z=r.current;
+      if(!a.requests&&!z.requests)continue;
+      lines.push(row([kind(r,zh),a.measuredWaits+"/"+a.requests,z.measuredWaits+"/"+z.requests,
+        cell(a.p95Wait),cell(z.p95Wait),cell(r.delta.p95Wait,true)]));
+    }
+    lines.push("",pick("Change = current − baseline. A dash means unavailable. The p95 uses measured waits only.",
+                       "变化为本次减去基准。横线表示无数据。等待 p95 只使用有记录的样本。"));
+    if([b,c].some(x=>x.skipped||x.partial||x.inconsistent||x.unknownStatus))
+      lines.push("",pick("**Incomplete coverage.** Check missing measurements before interpreting changes.",
+                         "**数据覆盖不全。** 解读变化前请核对缺失项。"));
+    if(comparison.resources.some(x=>x.delta.requests!==0))
+      lines.push("",pick("**The resource mix changed.** Review the request counts for each type.",
+                         "**各类资源的请求数有变化。** 请逐类核对数量。"));
+    lines.push("",pick("These are whole captures. No requests or origins are matched. A difference does not establish a cause. Counts and timing patterns may identify a service.",
+                       "按整份记录比较，未匹配具体请求或站点。差值不能确定原因。计数和时序仍可能透露服务特征。"),"");
+    return lines.join("\n");
+  }
+  return Object.freeze({html,markdown,changes,kind,status,site});
 })(typeof module!=="undefined"&&module.exports?require("./core.js"):Silhouette);
 if(typeof module!=="undefined"&&module.exports)module.exports=Report;
 </script>
+<script type="application/json" id="prior">{"format":"har-silhouette/1","skipped":0,"requests":[{"no":1,"at":0,"duration":430,"site":1,"kind":"document","family":2,"parts":[10,30,80,10,230,70,0],"waitKnown":true,"quality":"ok"},{"no":2,"at":260,"duration":320,"site":2,"kind":"style","family":2,"parts":[10,30,100,10,100,70,0],"waitKnown":true,"quality":"ok"},{"no":3,"at":310,"duration":270,"site":1,"kind":"style","family":2,"parts":[50,0,0,10,140,70,0],"waitKnown":true,"quality":"ok"},{"no":4,"at":375,"duration":565,"site":1,"kind":"script","family":2,"parts":[10,0,0,15,260,280,0],"waitKnown":true,"quality":"ok"},{"no":5,"at":395,"duration":780,"site":1,"kind":"image","family":2,"parts":[25,0,0,10,180,565,0],"waitKnown":true,"quality":"ok"},{"no":6,"at":460,"duration":430,"site":2,"kind":"font","family":2,"parts":[55,0,0,15,175,185,0],"waitKnown":true,"quality":"ok"},{"no":7,"at":535,"duration":215,"site":1,"kind":"data","family":2,"parts":[10,0,0,15,160,30,0],"waitKnown":true,"quality":"ok"},{"no":8,"at":625,"duration":320,"site":3,"kind":"image","family":4,"parts":[5,35,70,10,185,15,0],"waitKnown":true,"quality":"ok"},{"no":9,"at":690,"duration":250,"site":2,"kind":"image","family":2,"parts":[25,0,0,10,135,80,0],"waitKnown":true,"quality":"ok"},{"no":10,"at":885,"duration":375,"site":1,"kind":"image","family":2,"parts":[20,0,0,10,225,120,0],"waitKnown":true,"quality":"ok"},{"no":11,"at":1340,"duration":610,"site":1,"kind":"data","family":2,"parts":[10,0,0,20,480,100,0],"waitKnown":true,"quality":"ok"},{"no":12,"at":1720,"duration":540,"site":3,"kind":"image","family":2,"parts":[30,0,0,10,110,390,0],"waitKnown":true,"quality":"ok"},{"no":13,"at":1790,"duration":560,"site":3,"kind":"image","family":2,"parts":[15,0,0,15,190,340,0],"waitKnown":true,"quality":"ok"},{"no":14,"at":2000,"duration":260,"site":1,"kind":"data","family":2,"parts":[10,0,0,10,240,0,0],"waitKnown":true,"quality":"ok"},{"no":15,"at":2080,"duration":330,"site":2,"kind":"other","family":2,"parts":[20,0,0,10,180,120,0],"waitKnown":true,"quality":"ok"}]}</script>
 <script type="application/json" id="sample">{"format":"har-silhouette/1","skipped":0,"requests":[{"no":1,"at":0,"duration":430,"site":1,"kind":"document","family":2,"parts":[10,30,80,10,230,70,0],"waitKnown":true,"quality":"ok"},{"no":2,"at":260,"duration":320,"site":2,"kind":"style","family":2,"parts":[10,30,100,10,100,70,0],"waitKnown":true,"quality":"ok"},{"no":3,"at":310,"duration":270,"site":1,"kind":"style","family":2,"parts":[50,0,0,10,140,70,0],"waitKnown":true,"quality":"ok"},{"no":4,"at":375,"duration":565,"site":1,"kind":"script","family":2,"parts":[10,0,0,15,260,280,0],"waitKnown":true,"quality":"ok"},{"no":5,"at":395,"duration":780,"site":1,"kind":"image","family":2,"parts":[25,0,0,10,180,565,0],"waitKnown":true,"quality":"ok"},{"no":6,"at":460,"duration":430,"site":2,"kind":"font","family":2,"parts":[55,0,0,15,175,185,0],"waitKnown":true,"quality":"ok"},{"no":7,"at":535,"duration":215,"site":1,"kind":"data","family":2,"parts":[10,0,0,15,160,30,0],"waitKnown":true,"quality":"ok"},{"no":8,"at":625,"duration":320,"site":3,"kind":"image","family":4,"parts":[5,35,70,10,185,15,0],"waitKnown":true,"quality":"ok"},{"no":9,"at":690,"duration":250,"site":2,"kind":"image","family":2,"parts":[25,0,0,10,135,80,0],"waitKnown":true,"quality":"ok"},{"no":10,"at":885,"duration":375,"site":1,"kind":"image","family":2,"parts":[20,0,0,10,225,120,0],"waitKnown":true,"quality":"ok"},{"no":11,"at":1540,"duration":840,"site":1,"kind":"data","family":2,"parts":[10,0,0,20,710,100,0],"waitKnown":true,"quality":"ok"},{"no":12,"at":2150,"duration":540,"site":3,"kind":"image","family":2,"parts":[30,0,0,10,110,390,0],"waitKnown":true,"quality":"ok"},{"no":13,"at":2220,"duration":560,"site":3,"kind":"image","family":2,"parts":[15,0,0,15,190,340,0],"waitKnown":true,"quality":"ok"},{"no":14,"at":2430,"duration":260,"site":1,"kind":"data","family":2,"parts":[10,0,0,10,240,0,0],"waitKnown":true,"quality":"ok"},{"no":15,"at":2510,"duration":330,"site":2,"kind":"other","family":2,"parts":[20,0,0,10,180,120,0],"waitKnown":true,"quality":"ok"}]}</script>
 <script>
 "use strict";
 const h=Silhouette,$=id=>document.getElementById(id);
 const pageText="<!doctype html>\n"+document.documentElement.outerHTML;
 const demoReport=JSON.parse($("sample").textContent);
+const earlierDemo=JSON.parse($("prior").textContent);
 const color=["#8497b8","#ec91be","#ad95ff","#70d4ba","#f2b269","#6acedf","#697387"];
 const phaseText=[["Queue","排队"],["DNS","DNS"],["Connect","连接"],["Send","发送"],["Wait","等待"],["Receive","接收"],["Other","其他"]];
 const text={
   title:["Network waterfall","请求瀑布图"],sample:["Sample capture","模拟记录"],local:["Local processing","本机处理"],
-  desc:["Drop a HAR to see where requests overlap and where the network goes quiet.","拖入 HAR，查看请求何时并行、何时出现空闲。"],
+  desc:["Drop one HAR to inspect, or two to compare. Put the baseline first.","拖入一份 HAR 查看时序，或拖入两份进行对比，基准记录在前。"],
+  compare:["Compare runs","对比两次记录"],exitCompare:["End comparison","结束对比"],addBase:["Add baseline","添加基准"],
+  comparison:["Where did the time go?","时间差在哪里？"],swap:["Swap runs","交换顺序"],
+  spanChange:["change in span","跨度变化"],elapsed:["Elapsed · ms","时间 · 毫秒"],
+  base:["Baseline","基准"],current:["Current","本次"],change:["Change","变化"],
+  waitAlone:["Solo wait","单请求等待"],soloOther:["Other solo time","单请求其他阶段"],
+  soloUncertain:["Solo, timing unclear","单请求计时不全"],idleTime:["Idle","空闲"],overlap:["Parallel","并行"],
+  soloWaitNote:["Solo wait counts only the time when the sole active request was waiting for a response and its timing was complete. The five categories add up to each span.","单请求等待只统计唯一活动请求处于等待响应阶段且计时完整的时间。五类时间之和等于记录跨度。"],
+  breakdown:["Wait samples, HTTP status and resource types","等待样本、HTTP 状态与资源类型"],
+  metric:["Metric","指标"],resourceP95:["p95 · ms","p95 · 毫秒"],measured:["Measured waits","有等待记录"],
+  noStatus:["Unknown status","状态未知"],missing:["Partial timings","计时不全"],conflict:["Inconsistent timings","计时矛盾"],skipped:["Skipped","跳过"],
+  inspectKind:["Show current requests by wait","按等待时间查看本次请求"],
+  readP95:["Each resource shows p95 wait in ms, then measured waits / requests. A dash means unavailable. Choose a type to inspect the current run, longest wait first.","每类资源上方是等待 p95 毫秒数，下方是有等待记录的请求数 / 总请求数。横线表示无可用数据。点资源类型，可按等待时间从长到短查看本次请求。"],
+  compareNote:["Current minus baseline. Requests and sites are never paired. Differences alone cannot establish a cause.","变化为本次减去基准。未配对请求或站点。差值本身无法确定原因。"],
+  currentWaterfall:["Current waterfall","本次请求瀑布图"],
+  mix:["The counts by resource type changed. Check the mix before comparing p95.","各类资源的请求数有变化，比较 p95 前请核对样本构成。"],
+  coverage:["Incomplete data. Check timing and status coverage in both captures below.","数据不完整。请展开下表核对两份记录的计时与状态覆盖情况。"],
+  deltaMD:["Comparison Markdown","对比 Markdown"],deltaMDHint:["Two runs, their differences and timing coverage. No request or site identifiers.","两次记录的汇总、差值和计时覆盖情况，无请求或站点编号。"],
+  deltaJSON:["Comparison JSON","对比 JSON"],deltaJSONHint:["Aggregate changes for CI. This file cannot be reopened as a waterfall.","适用于持续集成的汇总差值。这种文件无法重新打开为瀑布图。"],
+  changes:["Both captures","两份记录"],onlyCurrent:["Current capture only","仅本次记录"],
+  fourth:["Compare two captures","比较两次记录"],
+  step4:["Try Compare runs in the sample. For your own data, open the current capture and choose Add baseline for the earlier one. Or drop two files, baseline first. Check the totals and swap if needed. One new file replaces the whole view. Never mix a sample with private data.","示例中可以直接点「对比两次记录」。使用自有文件时，先打开本次记录，再点「添加基准」选择之前的记录。也可一次拖入两份文件，基准在前。请核对跨度，必要时交换顺序。新打开一份文件会替换整个视图。示例和个人记录分开使用。"],
   open:["Open HAR","打开 HAR"],export:["Export report","导出报告"],guide:["Guide","使用指南"],
   span:["Total span","记录跨度"],requests:["Requests","请求数"],peak:["Peak in flight","并发峰值"],active:["Concurrency","并发趋势"],
   wait95:["p95 wait","等待 p95"],duration:["Duration","耗时"],start:["Start time","开始时间"],site:["Site","站点"],
@@ -597,7 +794,7 @@ const text={
   saveApp:["Save offline app","下载离线版"],privacy:["URLs, headers and bodies stay out of these reports.","报告不含网址、请求头或正文。"],
   clear:["Clear","清空"],landing:["Drop a HAR or a Silhouette report","拖入 HAR 或 Silhouette 报告"],
   types:["UTF-8 · 32 MiB · 10,000 requests · 24-hour span","UTF-8 · 32 MiB · 最多 1 万个请求 · 跨度不超过 24 小时"],
-  loadSample:["Load sample","载入示例"],one:["Open one file at a time.","请选择单个文件。"],reading:["Reading locally…","正在本机读取…"],
+  loadSample:["Load sample","载入示例"],one:["Choose one file, or two with the baseline first.","请选择一份文件，或选择两份，基准在前。"],reading:["Reading locally…","正在本机读取…"],
   kept:["Previous view retained.","保留上次视图。"],quality:["All timings accounted for","计时数据完整"],view:["Select a request","请选择请求"],
   html:["Static HTML","静态 HTML"],htmlHint:["A script-free waterfall with the 300 longest requests and totals for the full capture.","无需脚本即可查看。展示耗时最长的 300 个请求及完整汇总。"],
   json:["Portable JSON","可重开的 JSON"],jsonHint:["Reopen every timing in Silhouette. Includes temporary site numbers, status groups, resource types and relative timings.","可重新载入全部时序，含站点临时编号、状态码分组、资源类型和相对计时。"],
@@ -610,6 +807,7 @@ const text={
   step3:["Open a local HAR exported by browser developer tools, or a portable JSON from this app. Keep real captures off issue trackers and public repositories. This app discards raw fields and makes no network requests. Browser extensions and downloaded reports are outside its control.","选择浏览器开发者工具导出的本地 HAR，或本应用导出的可重开 JSON。请勿公开原始记录。应用不请求外部数据，解析后仅保留白名单字段。浏览器扩展和下载后文件的使用不受应用控制。"]
 };
 let zh=/^zh/i.test(navigator.language), result=null, sample=false, loadId=0;
+let baseline=null, comparison=null, reading=false;
 let mode="all", category="all", order="start", selection=0, zoom=false, rows=[], windowRange=[0,1];
 const pageSize=75;
 const t=id=>text[id][+zh];
@@ -827,20 +1025,104 @@ function choose(i,scroll=true) {
   if(r.quality!=="ok")detail.append(el("p","meta",t(r.quality)));
   const note=el("p","hint");
   note.append(el("b",null,ms(r.solo)+" · "+t("solo")),t(!r.duration?"zero":r.solo?"alone":"noActive"));
+  if(r.solo && r.soloWait!==null)note.append(el("span","soloBreak",t("waitAlone")+" · "+ms(r.soloWait)));
   detail.append(note);
 }
+const elapsedFields=[
+  ["idle","idleTime","#f1b76d"],["soloWait","waitAlone","#71d9eb"],
+  ["soloOther","soloOther","#85dbaf"],["soloUncertain","soloUncertain","#b3c1d5"],
+  ["overlap","overlap","#b39aff"]
+];
+function signed(value){
+  return value===null?"—":(value>0?"+":"")+fmt(value);
+}
+function changeTable(id,title,metrics){
+  const table=el("table","changeTable"),head=table.createTHead().insertRow(),body=table.createTBody();
+  const caption=el("caption","srOnly",t(title));table.prepend(caption);
+  for(const key of [title,"base","current","change"]){
+    const th=el("th",null,t(key));th.scope="col";head.append(th);
+  }
+  for(const [field,name,fill,group=comparison] of metrics){
+    const row=body.insertRow(),label=el("th");label.scope="row";row.append(label);
+    if(fill)label.append(tone(el("i","swatch"),fill));
+    if(group.kind && group.current.requests){
+      const inspect=button(name,"plain",()=>{
+        mode="all";zoom=false;category=group.kind;order="waitSort";
+        $("kind").value=category;$("sort").value=order;
+        updateFilters();refreshRows(true);
+        $("kind").focus({preventScroll:true});$("waterfall").scrollIntoView({block:"start"});
+      });
+      inspect.dataset.kind=group.kind;
+      aria(inspect,name+" · "+t("inspectKind"));label.append(inspect);
+    }else label.append(name);
+    for(const side of ["baseline","current","delta"]){
+      const td=row.insertCell(),value=group[side][field];
+      td.textContent=side==="delta"?signed(value):value===null?"—":fmt(value);
+      if(side==="delta" && value)td.classList.add(value>0?"rising":"falling");
+      if(group.kind&&side!=="delta"){
+        const {measuredWaits,requests}=group[side];
+        td.append(el("small",null,fmt(measuredWaits)+" / "+fmt(requests)));
+      }
+    }
+  }
+  const wrap=$(id);
+  wrap.className="changeTableWrap";wrap.setAttribute("role","region");
+  wrap.setAttribute("aria-label",t(title));wrap.tabIndex=0;
+  wrap.replaceChildren(table);
+}
+function renderComparison(){
+  const active=!!comparison;
+  $("compare").hidden=!result;
+  $("compare").disabled=$("swap").disabled=reading;
+  $("compareLabel").textContent=t(active?"exitCompare":sample?"compare":"addBase");
+  $("comparison").hidden=$("currentTag").hidden=!active;
+  for(const id of ["delta","elapsed","elapsedBars","captureStats","typeStats","caution"])$(id).replaceChildren();
+  if(!active)return;
+  const {baseline:a,current:b,delta:d,resources,status}=comparison;
+  $("delta").textContent=signed(d.span)+" ms";
+  const scale=Math.max(1,a.span,b.span);
+  for(const [label,data] of [["base",a],["current",b]]){
+    const row=el("div","elapsedRow"),bar=el("div","elapsedBar");
+    for(const [field,name,fill] of elapsedFields){
+      if(!data[field])continue;
+      const block=tone(el("i"),fill);
+      block.style.width=(100*data[field]/scale)+"%";block.title=t(name)+" · "+ms(data[field]);
+      bar.append(block);
+    }
+    row.append(el("span",null,t(label)),bar,el("b",null,ms(data.span)));$("elapsedBars").append(row);
+  }
+  changeTable("elapsed","elapsed",[
+    ["span",t("span")],...elapsedFields.map(([k,name,color])=>[k,t(name),color])
+  ]);
+  changeTable("captureStats","metric",[
+    ["requests",t("requests")],["peak",t("peak")],["p95Wait",t("wait95")+" (ms)"],
+    ["measuredWaits",t("measured")],["4xx","HTTP 4xx",null,status],["5xx","HTTP 5xx",null,status],
+    ["unknownStatus",t("noStatus")],["partial",t("missing")],["inconsistent",t("conflict")],["skipped",t("skipped")]
+  ]);
+  changeTable("typeStats","resourceP95",resources.filter(r=>r.baseline.requests||r.current.requests)
+    .map(r=>["p95Wait",Report.kind(r,zh),null,r]));
+  if([a,b].some(c=>c.skipped||c.unknownStatus||c.partial||c.inconsistent))$("caution").append(el("p",null,t("coverage")));
+  if(resources.some(r=>r.delta.requests))$("caution").append(el("p",null,t("mix")));
+}
+
 function render(){
-  translate();
+  translate();renderComparison();
   $("tag").hidden=!sample;$("results").hidden=!result;$("landing").hidden=!!result;
-  $("share").disabled=$("clear").disabled=!result;
+  $("share").disabled=reading||!result;$("clear").disabled=!reading&&!result;
   if(result){overview();updateFilters();refreshRows();if(rows.length)choose(selection,true);}
   else {
     for(const id of ["rows","selection","detail","timeRows","occupancy","span","count","peak","wait95","errors","axis","sampleEnd","quality","found","gap","range"])$(id).replaceChildren();
     $("line").removeAttribute("d");$("area").removeAttribute("d");
+    $("span").removeAttribute("title");$("wait95").removeAttribute("title");
+    $("errors").classList.remove("warn");$("filters").replaceChildren();
+    $("pager").hidden=true;
   }
 }
-function use(data,example=false) {
-  result=data?h.analyze(data):null;sample=example;
+function use(data,example=false,prior=null) {
+  const analyzed=data?h.analyze(data):null;
+  const changes=prior?h.compare(prior,analyzed.data):null;
+  result=analyzed;sample=example;baseline=prior;comparison=changes;reading=false;
+  $("breakdown").open=false;
   mode=category="all";order="start";zoom=false;
   rows=[];windowRange=[0,1];selection=0;
   if(result) {
@@ -871,35 +1153,63 @@ function share(){
     });
     b.append(el("b",null,t(key)),el("small",null,t(key+"Hint")));main.append(b);
   }
+  if(baseline){
+    main.append(el("h3",null,t("changes")));
+    choice("deltaMD","-comparison.md",d=>Report.changes(baseline,d,zh),"text/markdown");
+    choice("deltaJSON","-comparison.json",d=>JSON.stringify(h.compare(baseline,d),null,2)+"\n","application/json");
+    main.append(el("h3",null,t("onlyCurrent")));
+  }
   choice("md",".md",d=>Report.markdown(d,zh),"text/markdown");
   choice("html",".html",d=>Report.html(d,zh),"text/html");
   choice("json",".json",d=>JSON.stringify(h.portable(d))+"\n","application/json");
   choice("totals","-counts.json",d=>JSON.stringify(h.totals(d),null,2)+"\n","application/json");
 }
-async function load(files){
-  if(!files.length || $("modal").open)return;
+async function load(files,asBaseline=false){
+  if(!files.length || $("modal").open || (asBaseline&&(!result||sample)))return;
   const id=++loadId;
-  if(files.length!==1){notify(t("one"));$("share").disabled=!result;return;}
-  const f=files[0];notify(t("reading"));$("share").disabled=true;$("clear").disabled=false;
-  try {
-    if(f.size>h.MAX_BYTES)throw new h.CaptureError("size");
-    const bytes=await f.arrayBuffer();
-    if(loadId!==id)return;
-    use(h.decode(bytes));
+  if(files.length>(asBaseline?1:2)){reading=false;render();notify(t("one"));return;}
+  reading=true;
+  $("share").disabled=$("compare").disabled=$("swap").disabled=true;
+  $("clear").disabled=false;notify(t("reading"));
+  try{
+    if(files.some(f=>f.size>h.MAX_BYTES))throw new h.CaptureError("size");
+    // Read sequentially. Discard raw input as each side is projected and
+    // keep the previous view intact until both files have validated.
+    const values=[];
+    for(const file of files){
+      const bytes=await file.arrayBuffer();
+      if(loadId!==id)return;
+      values.push(h.decode(bytes));
+    }
+    if(asBaseline)use(result.data,false,values[0]);
+    else use(values[values.length-1],false,values.length===2?values[0]:null);
   }catch(e){
     if(loadId!==id)return;
+    reading=false;
     const reason=e instanceof h.CaptureError?e.local(zh):new h.CaptureError("io").local(zh);
-    notify(reason+(result?" "+t("kept"):""));$("share").disabled=$("clear").disabled=!result;
+    notify(reason+(result?" "+t("kept"):""));
+    $("compare").disabled=$("swap").disabled=false;$("share").disabled=$("clear").disabled=!result;
   }
 }
 $("guide").onclick=()=>{
   const main=dialog(t("guide"));
-  for(const [key,i] of ["first","second","third"].entries())main.append(el("h3",null,t(i)),el("p",null,t("step"+(key+1))));
+  for(const [key,i] of ["first","second","third","fourth"].entries())main.append(el("h3",null,t(i)),el("p",null,t("step"+(key+1))));
   main.append(el("p",null,t("types")),button(t("loadSample"),null,()=>{$("modal").close();$("demo").click();}));
 };
 $("close").onclick=()=>$("modal").close();
 $("modal").onclose=()=>{$("content").replaceChildren();};
-$("lang").onclick=()=>{zh=!zh;render();if($("notice").textContent===text.reading[+!zh]){notify(t("reading"));$("share").disabled=true;$("clear").disabled=false;}};
+$("lang").onclick=()=>{zh=!zh;render();if(reading)notify(t("reading"));};
+$("compare").onclick=()=>{
+  if(baseline)use(sample?demoReport:result.data,sample);
+  else if(sample)use(demoReport,true,earlierDemo);
+  else $("baseFile").click();
+};
+$("baseFile").onchange=e=>{load([...e.target.files],true);e.target.value="";};
+$("swap").onclick=()=>{
+  const keepOpen=$("breakdown").open;
+  use(baseline,sample,result.data);
+  $("breakdown").open=keepOpen;
+};
 $("load").onclick=()=>$("file").click();
 $("file").onchange=e=>{load([...e.target.files]);e.target.value="";};
 $("clear").onclick=()=>{loadId++;use(null);};

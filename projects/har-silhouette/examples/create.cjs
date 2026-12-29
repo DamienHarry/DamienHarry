@@ -30,5 +30,19 @@ const entries=plan.map(([at,host,path,status,mimeType,blocked,dns,connect,send,w
   cache:{},timings:{blocked,dns,connect,send,wait,receive,ssl:connect?connect/2:-1}
 }));
 const sample=JSON.stringify({log:{version:"1.2",creator:{name:"Silhouette example",version:"1"},entries}},null,2)+"\n";
-if(require.main===module)fs.writeFileSync(join(__dirname,"demo.har"),sample);
+// In the earlier capture the inter-burst gap is 200 ms shorter and
+// the single active data request waits 230 ms less for a response.
+// The earlier capture is distributed as a timing-only report.
+if(require.main===module){
+  fs.writeFileSync(join(__dirname,"demo.har"),sample);
+  const earlier=JSON.parse(sample);
+  for(const [i,entry] of earlier.log.entries.entries()){
+    if(i<10)continue;
+    const shift=i===10?200:430;
+    entry.startedDateTime=new Date(Date.parse(entry.startedDateTime)-shift).toISOString();
+    if(i===10){entry.time-=230;entry.timings.wait-=230;}
+  }
+  const baseline=require("../src/core.js").fromHAR(earlier);
+  fs.writeFileSync(join(__dirname,"baseline.json"),JSON.stringify(baseline,null,2)+"\n");
+}
 module.exports=sample;
