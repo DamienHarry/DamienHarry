@@ -11,6 +11,7 @@ OUTPUT = ROOT / "demos"
 ASSETS = {
     "cueharbor": ["cueharbor.js", "app.js"],
     "fieldatlas": [],
+    "maskpair": [],
     "phase-loom": ["orbit.js", "ui.js"],
     "streamloom": [],
 }
@@ -50,6 +51,12 @@ def check(name, raw):
         raise ValueError(f"{name} requires an external file")
     if "connect-src 'none'" not in raw and "default-src 'none'" not in raw:
         raise ValueError(f"{name} has no network policy")
+    if name=="maskpair":
+        code = re.search('<script id="runtime">(.*?)</script>', raw, re.S)
+        if not code or content_hash(code[1]) not in raw.split("<title>")[0]:
+            raise ValueError("MaskPair script digest mismatch")
+        if "Copyright (c) 2025, Mapbox" not in raw or "ISC License" not in raw:
+            raise ValueError("Keep the pixelmatch attribution in the app")
     if ASSETS[name]:
         for tag in ("style", "script"):
             for code in re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S):

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" width="624" height="228" role="img">
+  <title>MaskPair · Both addresses covered. The total changed from $48 to $54.</title>
+  <rect width="312" height="114" fill="#252738"/>
+  <g fill="#f6f4ef">
+    <rect x="14" y="13" width="135" height="88" rx="6"/>
+    <rect x="163" y="13" width="135" height="88" rx="6"/>
+  </g>
+  <path stroke="#bdc5c4" stroke-width="2" d="M25 53h113M174 53h113"/>
+  <path stroke="#24283a" stroke-width="11" d="M55 34h82M204 34h82"/>
+  <g font-family="system-ui,sans-serif" font-weight="650" font-size="13" fill="#293240">
+    <text x="25" y="39">A</text><text x="174" y="39">B</text>
+    <text x="25" y="80">Total</text><text x="174" y="80">Total</text>
+  </g>
+  <g stroke="#df6238" stroke-width="1.6" fill="#ffeadd">
+    <rect x="82" y="62" width="56" height="28" rx="5"/>
+    <rect x="231" y="62" width="56" height="28" rx="5"/>
+  </g>
+  <g fill="#9a3212" font-size="17" font-family="monospace" font-weight="700" text-anchor="middle">
+    <text x="110" y="82">$48</text><text x="259" y="82">$54</text>
+  </g>
+</svg>

@@ -10,11 +10,12 @@
 | --- | --- | --- |
 | 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。再切到订单示例，用订单号和行号组成联合主键。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
 | 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，检查 280 毫秒的空档。报告省略网址、请求头和正文。 | [项目](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
+| 分享两张界面截图 | 在 [MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) 的虚构订单里，收件人已同步遮住。按 J 或 K 检查运费和总价两处变化，再导出并排图。 | [项目](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
 | 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |
 | 合并中英文字幕 | [双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/)里重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。 | [对齐与校准](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明) |
 | 审阅 Jupyter 笔记本 | 在[笔记本对比](https://damienharry.github.io/ipynb-diff-desk/)中搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。 | [审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明) |
 
-以上五款工具可以用页面里的「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。浏览在线页面会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以上六款工具可以用页面里的「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。浏览在线页面会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ## 可以组合使用的项目
 

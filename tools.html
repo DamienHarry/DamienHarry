@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Find DamienHarry’s open-source tools by task or file format. Compare CSVs by key, inspect HAR timing, align subtitles and review notebook changes. Browse in English or Chinese.">
+<meta name="description" content="Find DamienHarry’s open-source tools by task or file format. Compare CSVs by key, cover screenshot pairs, inspect HAR timing, align subtitles and review notebook changes. Browse in English or Chinese.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Tool finder · DamienHarry 开源工具索引</title>
@@ -189,6 +189,28 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-maskpair">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#252738"/>
+  <g fill="#f6f4ef">
+    <rect x="14" y="13" width="135" height="88" rx="6"/>
+    <rect x="163" y="13" width="135" height="88" rx="6"/>
+  </g>
+  <path stroke="#bdc5c4" stroke-width="2" d="M25 53h113M174 53h113"/>
+  <path stroke="#24283a" stroke-width="11" d="M55 34h82M204 34h82"/>
+  <g font-family="system-ui,sans-serif" font-weight="650" font-size="13" fill="#293240">
+    <text x="25" y="39">A</text><text x="174" y="39">B</text>
+    <text x="25" y="80">Total</text><text x="174" y="80">Total</text>
+  </g>
+  <g stroke="#df6238" stroke-width="1.6" fill="#ffeadd">
+    <rect x="82" y="62" width="56" height="28" rx="5"/>
+    <rect x="231" y="62" width="56" height="28" rx="5"/>
+  </g>
+  <g fill="#9a3212" font-size="17" font-family="monospace" font-weight="700" text-anchor="middle">
+    <text x="110" y="82">$48</text><text x="259" y="82">$54</text>
+  </g>
+</svg>
+</template>
 <template id="art-chat-export-branch-reader">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#37294a"/>
@@ -211,6 +233,7 @@ const collection=[
   // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
   ["code","@rowtrail","RowTrail","Compare two CSVs by key. Find changed cells even after a sort and set duplicate IDs aside.","按主键比较两个 CSV，排序后仍能定位改动，重复编号单独列出。","csv tsv diff spreadsheet comparison rows keys merge join 表格对比 数据差异 对账 主键 复合键 排序","demo"],
   ["code","@har-silhouette","HAR Silhouette","See when requests ran alone or overlapped. Export a timing report without URLs, headers or bodies.","找出请求重叠和网络空档，生成不含网址、请求头及正文的时间报告。","har network waterfall performance browser timing trace chrome devtools 性能 网络 瀑布图 请求 报告 隐私","demo"],
+  ["code","maskpair","MaskPair","Cover private areas on both screenshots at once. Compare visible pixels and export flattened PNGs.","一次框选同时遮住两张截图中的隐私区域，对比可见像素，导出扁平化 PNG。","png screenshot difference diff pixel visual testing masks redact before after 截图对比 遮挡 像素 视觉差异","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare alternate ChatGPT answers side by side and export a single path from your JSON archive.","跨分支搜索 ChatGPT 导出的 JSON，并排比较不同回答，单独保存所选路径。","conversation history chat archive markdown md txt export 对话 跨分支 导出 对话记录 聊天记录 分卷 备份","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Estimate the timing offset, fix drift and merge two subtitle tracks into SRT or WebVTT.","估算时间偏移，用双点校准漂移。分句不同也能合并双语字幕。","srt webvtt vtt align merge sync subtitles 字幕合并 时间轴 校准 中英","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Review Jupyter source, locate moves and export a Markdown checklist without the code.","对比 Jupyter 笔记本、搜索改动，导出不含源码的审阅清单。","ipynb notebook diff compare code review 代码审查 笔记本比较 差异","v1.0.0"],
@@ -266,7 +289,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair"].includes(slug);
   const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -286,6 +309,7 @@ const formats={
   csv:["@rowtrail","csv-markdown-workbench","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform","@transect-diversity","@close-to-close-audit"],
   tsv:["@rowtrail","csv-markdown-workbench"],
   har:["@har-silhouette"],
+  png:["maskpair"],
   ipynb:["ipynb-diff-desk","notebook-output-cleaner"],
   srt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor","cutline-conform"],
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
@@ -328,7 +352,7 @@ function rankFormats(list,types) {
   });
   return list.filter(p=>score.has(p.id)).sort((a,b)=>score.get(b.id)-score.get(a.id));
 }
-const shortTags=new Set(["har","ai","diff","csv","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
+const shortTags=new Set(["har","png","ai","diff","csv","srt","vtt","pdf","md","txt","tsv","ics","vscode","json","css","ipynb","sse","llm"]);
 function search(text,section="all",kind="any"){
   const phrase=normalize(text);
   const terms=phrase.split(" ").filter(Boolean);
@@ -476,7 +500,7 @@ function matchFiles(files){
 $("names").onchange=()=>{matchFiles($("names").files);$("names").value="";};
 $("pick").onclick=()=>$("names").click();
 $("clearFormats").onclick=()=>{routing=null;draw();$("pick").focus();};
-for(const type of ["csv","har","ipynb","srt","json","ics"]){
+for(const type of ["csv","har","png","ipynb","srt","json","ics"]){
   const b=el("button",null,"."+type);b.dataset.type=type;b.type="button";
   b.onclick=()=>{
     if(routing?.types.length===1&&routing.types[0]===type){routing=null;draw();}

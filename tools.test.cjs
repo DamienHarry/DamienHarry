@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -117,6 +117,8 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(recommend(["srt","vtt"])[0],"bilingual-subtitle-weaver");
   assert.equal(recommend(["csv","tsv"])[0],"@rowtrail");
   assert.deepEqual(recommend(["har"]),["@har-silhouette"]);
+  assert.deepEqual(recommend([classify("pair-A.PNG")]),["maskpair"]);
+  assert.equal(ids("截图对比")[0],"maskpair");
   assert.deepEqual(recommend([classify("lecture.WEBM")]),["@vscode-video-margins"]);
   assert.ok(recommend(["csv"],"稀释曲线").includes("@transect-diversity"));
   assert.ok(recommend(["csv"],"signal").includes("@close-to-close-audit"));

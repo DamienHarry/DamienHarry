@@ -4,13 +4,13 @@ I build tools for checking what changed in data, code and media. Try a sample, i
 
 [**Find a tool by task or file type · 按用途和文件类型查找**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline HTML](https://damienharry.github.io/DamienHarry/tools.html#all/offline) · [中文指南](./README.zh-CN.md)
 
-| [RowTrail · Compare CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [HAR Silhouette · Inspect a slow page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
-| --- | --- |
-| [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
-| Match by one or more keys, even after a sort. Find seven changed cells in the inventory and isolate duplicate order IDs. | Locate 280 ms with no active requests. Export a timing report that omits URLs, headers and bodies. |
-| [**Open example**](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Source and CLI](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Source and CLI](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
+| [RowTrail · Compare CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [HAR Silhouette · Inspect a slow page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) | [MaskPair · Compare screenshots](https://damienharry.github.io/DamienHarry/demos/maskpair/) |
+| --- | --- | --- |
+| [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) | [![The addresses in both screenshots are covered, while the order total changes from $48 to $54.](./assets/maskpair.svg)](https://damienharry.github.io/DamienHarry/demos/maskpair/) |
+| Match by one or more keys, even after a sort. Find seven changed cells in the inventory and isolate duplicate order IDs. | Locate 280 ms with no active requests. Export a timing report that omits URLs, headers and bodies. | Cover both addresses with a single rectangle. Check the two changes that remain, then export flattened PNGs. |
+| [**Open example**](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Source and CLI](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [Source and CLI](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) | [**Open example**](https://damienharry.github.io/DamienHarry/demos/maskpair/) · [Source and CLI](https://github.com/DamienHarry/maskpair) · [中文](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
 
-Both run in a single HTML file or from the command line. The examples are synthetic. Keep original browser captures private and review timing reports before sharing.
+All three run as a single HTML file and also offer a command line. The examples are synthetic. Keep original browser captures private and review timing reports before sharing.
 
 ## Three things to try in a minute
 
@@ -41,12 +41,12 @@ Both run in a single HTML file or from the command line. The examples are synthe
 - [Source Shelf Browser](https://github.com/DamienHarry/source-shelf-browser) saves notes beside the final URL and title of a page opened in its Chromium reader.
 - [Physics Notebook Atlas](./projects/physics-notebook-atlas) turns linked notes into a [study checklist](https://damienharry.github.io/DamienHarry/projects/physics-notebook-atlas/).
 - [Deep Brain Research](https://github.com/DamienHarry/deep-brain-research) searches Crossref and runs a paired model review of an evidence packet.
-- [Video Margins for VS Code](./projects/vscode-video-margins) attaches notes to local video timestamps.
+- [Video Margins for VS Code](./projects/vscode-video-margins) searches timestamped notes and merges backups when a clip moves.
 - [Matrix Witness](./projects/matrix-witness) verifies exact linear systems, including certificates of inconsistency.
 - [Alloy Tie-Line Audit](./projects/alloy-tie-line-audit) shows [phase mass bounds](https://damienharry.github.io/DamienHarry/projects/alloy-tie-line-audit/) and which readings produce them.
-- [CC Switch provider inventory](./projects/cc-switch-inventory) compares provider counts across local configuration snapshots.
-- [Transect Diversity](./projects/transect-diversity) compares sampling effort and community dissimilarity.
-- [Close-to-Close Audit](./projects/close-to-close-audit) records when each trading signal can be executed.
+- [CC Switch provider inventory](./projects/cc-switch-inventory) reports changes that cancel out in the total and can omit application labels.
+- [Transect Diversity](./projects/transect-diversity) shows [where two sites switch order as sample size increases](./projects/transect-diversity/crossing.svg).
+- [Close-to-Close Audit](./projects/close-to-close-audit) pairs each signal with the next recorded close and separates unfilled orders.
 
 ### Developer tools
 
