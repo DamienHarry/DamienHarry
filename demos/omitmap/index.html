@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; script-src 'sha256-uhMq9FcZORBEeqWeFv/Pq8dRiIId0fC+uBTk86d4wXM=' 'sha256-WpTzhAD7mAi8wwHdpFWZUh5jnY830e36gbGogLb9tkc=' 'sha256-HjnheCsqr/VP3+Kp9RuppbyD3CHjRREUAGB+7drpy0A=' 'sha256-SvYM6H6JPy7G3hFcty0zRtpgAT7hBHBCWMWxfXadiyY=' 'sha256-dEgE6AvApdkC3ASccsPSLiWtnAS+8CRK+lSxooqa1Xw='; style-src 'sha256-ip07diu58OGGmHwb13PswQc/ZKVlgBowVTt0uiY6mNM='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; script-src 'sha256-uhMq9FcZORBEeqWeFv/Pq8dRiIId0fC+uBTk86d4wXM=' 'sha256-WpTzhAD7mAi8wwHdpFWZUh5jnY830e36gbGogLb9tkc=' 'sha256-HjnheCsqr/VP3+Kp9RuppbyD3CHjRREUAGB+7drpy0A=' 'sha256-zDcJqOnQh/OEf4oKCyCTGvn71FAtj4l7kMOivg3RGx8=' 'sha256-dEgE6AvApdkC3ASccsPSLiWtnAS+8CRK+lSxooqa1Xw='; style-src 'sha256-ip07diu58OGGmHwb13PswQc/ZKVlgBowVTt0uiY6mNM='">
   <meta name="description" content="See which npm dependencies leave together. Simulate changes, trace every direct owner and compare lockfiles offline.">
   <title>OmitMap · Shared npm dependencies</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23202243'/%3E%3Cpath d='M7 8h4c6 0 4 8 10 8h4M7 24h4c6 0 4-8 10-8' fill='none' stroke='%23fec46b' stroke-width='3'/%3E%3C/svg%3E">
@@ -1834,7 +1834,7 @@ dialog .primary { margin-top:19px; }
           " · " +
           (bytes ? t("file bytes", "按文件字节数") : t("locations", "按安装位置数")),
         "",
-        t("| Direct requests | Unreachable | Only together |", "| 移除项数 | 不可达位置 | 仅共同移除 |") +
+        t("| Omit | Paths lost | Joint |", "| 移除项数 | 不可达位置 | 仅共同移除 |") +
           (bytes ? t(" Bytes |", " 字节数 |") : ""),
         "| --- | --- | --- |" + (bytes ? " --- |" : ""),
       );
