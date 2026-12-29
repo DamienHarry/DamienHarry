@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -123,6 +123,13 @@ test("suggestions have real targets, favor multi-format matches and respect othe
     assert.equal(recommend([ext,"md"],"","all","offline")[0],"csv-markdown-workbench");
   }
   assert.equal(ids("发布规则")[0],"csv-markdown-workbench");
+  for(const f of ["saved.jsonld","highlights.moved.JSONLD","annotations.json","highlights (2).json"]){
+    assert.equal(classify(f),"jsonld");
+    assert.deepEqual(recommend([classify(f)]),["duet-evidence"]);
+  }
+  assert.equal(classify("other.annotations.json"),"json");
+  assert.equal(recommend(["txt","md"])[0],"duet-evidence");
+  assert.equal(ids("重复引文")[0],"duet-evidence");
   assert.equal(ids("README CSV")[0],"csv-markdown-workbench");
   assert.deepEqual(recommend([classify("库存.XLSX")]),["@rowtrail"]);
   assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail"]);

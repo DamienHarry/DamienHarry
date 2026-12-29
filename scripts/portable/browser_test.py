@@ -149,6 +149,15 @@ def main():
                 tool.locator("#sheetInfo").wait_for()
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
+            if name=="duet-evidence":
+                tool.locator("#now mark strong").wait_for(timeout=9000)
+                assert tool.locator("#old mark strong").inner_text()=="15"
+                assert tool.locator("#now mark strong").inner_text()=="18"
+                assert tool.locator("#savePage").is_disabled()
+                tool.locator("#demoResolved").click()
+                tool.locator("#savePage:enabled").wait_for()
+                tool.locator("#strict").check()
+                assert tool.locator("#savePage").is_disabled()
             if name=="csv-markdown-workbench":
                 tool.locator('#verdict[data-state="stale"]').wait_for(timeout=9000)
                 assert tool.locator("#preview .hot").inner_text()=="5"

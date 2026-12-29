@@ -41,6 +41,12 @@
     "license_sha256": "f17b2defddfe353afc18f23118bfb009b582ae334aa11c956c495b86e3a0b832",
     "project": "https://github.com/DamienHarry/cueharbor"
   },
+  "duet-evidence": {
+    "bytes": 88457,
+    "html_sha256": "e9143f4c49dda3617840688c1549039ced79626f4e1516b424390a3da15474fd",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
+    "project": "https://github.com/DamienHarry/duet-evidence"
+  },
   "fieldatlas": {
     "bytes": 31386,
     "html_sha256": "299d0dde6ba78d55e9f7d817384dc413705b2e07e3639e2385e6a630323633f7",

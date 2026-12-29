@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 21 款工具里任选，或从构建审查、数据审阅、字幕整理和物理学习四组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 22 款工具里任选，或从构建审查、数据审阅、字幕整理和物理学习四组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下十三款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下十四款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -97,6 +97,12 @@
 [打开表格核对示例](https://damienharry.github.io/csv-markdown-workbench/) · [中文说明和命令行](https://github.com/DamienHarry/csv-markdown-workbench/blob/main/README.zh-CN.md)
 
 原表的 5 行 6 列中，只发布 3 行 3 列。先看第二行的名额从 12 减到 5，再点「只改备注」。公开表格没有变化。切到「手动改表」，程序会停止更新，保留 README 中的人工修改。
+
+### 14. 原文已改成 18 毫秒，为什么还能找到 15 毫秒？
+
+[打开 Duet 引文核对](https://damienharry.github.io/DamienHarry/demos/duet-evidence/) · [中文说明和命令行](https://github.com/DamienHarry/duet-evidence/blob/main/README.zh-CN.md)
+
+看第 3 条标注。试验组改成 18 毫秒，对照组仍写 15 毫秒。新版本有 3 条能定位，另 3 条需要核对。切到「已核对版」后 6 条都能定位，勾选「要求逐字一致」可找出换行变化。
 
 ## 可以组合使用的项目
 

@@ -6,6 +6,7 @@ Each subdirectory contains one HTML document and the project's MIT license. The 
 | --- | --- |
 | [BuildSlip](https://github.com/DamienHarry/buildslip) | [Open](buildslip/index.html) · Six sample reports and editable limits are embedded. The script digest is verified. |
 | [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Open](cueharbor/index.html) · CSS and two scripts are embedded with content hashes. |
+| [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | [Open](duet-evidence/index.html) · Compare two editions using six saved highlights. Verify both inline hashes. |
 | [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | [Open](fieldatlas/index.html) · The standalone page is unchanged. |
 | [MaskPair](https://github.com/DamienHarry/maskpair) | [Open](maskpair/index.html) · The offline app includes the pixelmatch ISC license. Its inline script hash is verified. |
 | [Phase Loom](https://github.com/DamienHarry/phase-loom) | [Open](phase-loom/index.html) · CSS and two scripts are embedded with content hashes. |

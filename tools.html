@@ -321,7 +321,7 @@ const collection=[
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect timing drift, merge two subtitle tracks, and export short clips for review.","估算偏移和时间比例，合并双语字幕，单独导出闪现时段的复核清单。","srt webvtt vtt align merge automatic sync subtitles drift fps 24 25 review clips cutline 字幕合并 时间轴 校速 漂移 闪现 校准 中英","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Find a new error in unchanged Jupyter code. Clean a copy and check that its source stayed intact.","定位 Jupyter 中代码未变却新增的报错。清理运行状态，核对副本有没有误改源码。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异","v1.0.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
-  ["ai","duet-evidence","Duet Evidence","Find quoted text in a source and distinguish unknown references from missing excerpts.","定位直接引文，区分未知编号和没有摘录的文献。","deepseek kimi llm evidence quotes citations python 引用 引文 证据核查"],
+  ["ai","duet-evidence","Duet Evidence","Check highlights against a new edition. Spot changed numbers and repeated quotes before moving annotations.","对比两版原文，核对数值和重复引文，重新定位标注。","deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
   ["code","json-pointer-diff","JSON Pointer Diff","Follow JSON records by ID, separate moves from edits and export a patch or its inverse.","按编号追踪 JSON 记录，区分调序和字段修改，生成正向和撤销补丁。","compare diff path json-patch rfc6902 reorder array unique id 比较 数据差异 唯一编号 数组 路径 位置","demo"],
   ["media","subtitle-offset-studio","Subtitle Offset Studio","Locate cuts from two subtitle versions, retime a translation or correct clock drift.","比较长短两版字幕，找出剪切范围，校准译文或修正时间漂移。","srt webvtt vtt csv losslesscut timing delay sync subtitle subtitles drift 剪辑后校时 保留清单 偏移 延迟 字幕校准","demo"],
   ["code","csv-markdown-workbench","CSV Markdown Workbench","Filter public rows and columns, then check a README table for changes and manual edits.","筛选 CSV 或 TSV 的公开行列，检查 README 表格变化和手动改动。","csv tsv md markdown table readme sync ci published columns filter rules 转换 表格 同步 核对 发布规则 公开列 筛选","demo"],
@@ -372,7 +372,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence"].includes(slug);
   const path=embedded?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -416,11 +416,14 @@ const formats={
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
   sse:["llm-stream-inspector","streamloom"],
-  md:["fieldatlas","@physics-notebook-atlas","csv-markdown-workbench"]
+  txt:["duet-evidence"],
+  jsonld:["duet-evidence"],
+  md:["fieldatlas","@physics-notebook-atlas","csv-markdown-workbench","duet-evidence"]
 };
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
   if(/\.har\.json$/.test(base))return "har";
+  if(/^(?:annotations|highlights)(?:[.-]moved)?(?: \(\d+\))?\.json$/.test(base))return "jsonld";
   if(/^(?:split|tail)\.case\.json$/.test(base))return "splitcase";
   if(/\.har\.(?:gz|zip)$/.test(base)||/\.network(?:\.gz)?$/.test(base))return "harpack";
   if(/(?:^|[._-])(?:trace(?:[-_]\d+)?|two-runs)\.zip$/.test(base))return "harpack";
@@ -545,7 +548,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

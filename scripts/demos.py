@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "demos"
 ASSETS = {
     "cueharbor": ["cueharbor.js", "app.js"],
+    "duet-evidence": [],
     "fieldatlas": [],
     "maskpair": [],
     "phase-loom": ["orbit.js", "ui.js"],
@@ -63,7 +64,7 @@ def check(name, raw):
     if name=="maskpair":
         if "Copyright (c) 2025, Mapbox" not in raw or "ISC License" not in raw:
             raise ValueError("Keep the pixelmatch attribution in the app")
-    if ASSETS[name]:
+    if ASSETS[name] or name == "duet-evidence":
         for tag in ("style", "script"):
             for code in re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S):
                 if content_hash(code) not in raw.split("<title>")[0]:
