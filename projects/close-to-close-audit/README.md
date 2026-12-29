@@ -20,10 +20,10 @@ At prices 100, 110, 130 the two-session mean first signals a purchase at 110. Ex
 
 The sample produces three orders. Its first two demonstrate the delay.
 
-| Signal date | Close vs. mean | Order | Next recorded close | Fill |
-| --- | --- | --- | --- | ---: |
-| 2025-01-07 | 110 above 105 | Buy | 2025-01-08 | 130 |
-| 2025-01-09 | 100 below 115 | Sell | 2025-01-10 | 90 |
+| Signal and order | Next recorded close |
+| --- | --- |
+| Buy on 2025-01-07. The close of 110 exceeded the mean of 105. | Filled on 2025-01-08 at 130. |
+| Sell on 2025-01-09. The close of 100 fell below the mean of 115. | Filled on 2025-01-10 at 90. |
 
 `close_move` is the fractional change in price between signal and fill. It is not a portfolio return. A final instruction that would change the position appears as `pending`, without a fill or fee. A missing session in the CSV is invisible to this calculation. Check date coverage separately with [Session Lens](https://github.com/DamienHarry/session-lens).
 

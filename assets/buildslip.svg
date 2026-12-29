@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 82" width="1552" height="164" role="img">
+  <title>BuildSlip · 4 checks passed, 2 exceeded their limits</title>
+  <style>@media(max-width:640px){.full{display:none}.brief{display:inline}}</style>
+  <rect width="776" height="82" rx="11" fill="#102f37"/>
+  <g font-family="system-ui, sans-serif" font-weight="650" class="full">
+    <g transform="translate(10 0)"><g transform="translate(6 10)" stroke="#ffb28e" fill="none" stroke-linecap="round"><path d="M8 2v7m0 3v1" stroke-width="3"/></g><text x="27" y="22" fill="#dbeceb" font-size="13">Lost tests</text><text x="10" y="52" fill="#ffb28e" font-size="22">4</text><path d="M9 66h104" stroke="#ffb28e" stroke-width="6" stroke-linecap="round"/></g>
+    <g transform="translate(136 0)"><g transform="translate(6 10)" stroke="#ffb28e" fill="none" stroke-linecap="round"><path d="M8 2v7m0 3v1" stroke-width="3"/></g><text x="27" y="22" fill="#dbeceb" font-size="13">Load time</text><text x="10" y="52" fill="#ffb28e" font-size="22">+430 ms</text><path d="M9 66h104" stroke="#ffb28e" stroke-width="6" stroke-linecap="round"/></g>
+    <g transform="translate(262 0)"><g transform="translate(6 10)" stroke="#75e3bc" fill="none" stroke-linecap="round"><path d="m3 7 3 3 6-7" stroke-width="2.5"/></g><text x="27" y="22" fill="#dbeceb" font-size="13">Pixels</text><text x="10" y="52" fill="#75e3bc" font-size="22">540</text><path d="M9 66h104" stroke="#75e3bc" stroke-width="6" stroke-linecap="round"/></g>
+    <g transform="translate(388 0)"><g transform="translate(6 10)" stroke="#75e3bc" fill="none" stroke-linecap="round"><path d="m3 7 3 3 6-7" stroke-width="2.5"/></g><text x="27" y="22" fill="#dbeceb" font-size="13">Rows</text><text x="10" y="52" fill="#75e3bc" font-size="22">7</text><path d="M9 66h104" stroke="#75e3bc" stroke-width="6" stroke-linecap="round"/></g>
+    <g transform="translate(514 0)"><g transform="translate(6 10)" stroke="#75e3bc" fill="none" stroke-linecap="round"><path d="m3 7 3 3 6-7" stroke-width="2.5"/></g><text x="27" y="22" fill="#dbeceb" font-size="13">Performance</text><text x="10" y="52" fill="#75e3bc" font-size="22">93</text><path d="M9 66h104" stroke="#75e3bc" stroke-width="6" stroke-linecap="round"/></g>
+    <g transform="translate(640 0)"><g transform="translate(6 10)" stroke="#75e3bc" fill="none" stroke-linecap="round"><path d="m3 7 3 3 6-7" stroke-width="2.5"/></g><text x="27" y="22" fill="#dbeceb" font-size="13">Coverage</text><text x="10" y="52" fill="#75e3bc" font-size="22">93.33%</text><path d="M9 66h104" stroke="#75e3bc" stroke-width="6" stroke-linecap="round"/></g>
+  </g>
+  <g class="brief" display="none" font-family="system-ui, sans-serif" font-size="32" font-weight="700">
+    <text x="27" y="53" fill="#ffb28e">2 over limit</text>
+    <text x="750" y="53" text-anchor="end" fill="#75e3bc">4 passed</text>
+    <rect x="251" y="22" width="40" height="38" rx="5" fill="#ffb28e"/>
+    <rect x="300" y="22" width="40" height="38" rx="5" fill="#ffb28e"/>
+    <rect x="349" y="22" width="40" height="38" rx="5" fill="#75e3bc"/>
+    <rect x="398" y="22" width="40" height="38" rx="5" fill="#75e3bc"/>
+    <rect x="447" y="22" width="40" height="38" rx="5" fill="#75e3bc"/>
+    <rect x="496" y="22" width="40" height="38" rx="5" fill="#75e3bc"/>
+  </g>
+</svg>

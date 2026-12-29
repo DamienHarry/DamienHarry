@@ -1,30 +1,30 @@
 # DamienHarry
 
-I build tools for checking what changed in data, code and media. Try a sample, inspect the result and take the tool offline.
+I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
 
-[**Find a tool by task or file type · 按用途和文件类型查找**](https://damienharry.github.io/DamienHarry/tools.html) · [Browser demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Build an offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [23 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
-| [**RowTrail** · Compare Excel sheets or CSV files](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Explain a slower page](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
+| [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
 | [![Record RB-408 moved from row 3 to 2. Stock dropped from 20 to 8, and price fell from 189 to 169.](./assets/rowtrail.svg)](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [![Selected requests from a 2.84 second trace show a 280 millisecond gap.](./assets/har-silhouette.svg)](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
-| Compare [two tabs in one workbook](./projects/rowtrail/examples/inventory.xlsx) after a sort. Replay seven edits using substitute data. [Source and CLI](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | Open [two network tracks in a ZIP](./projects/har-silhouette/examples/two-runs.zip) to explain a 430 ms slowdown. Share timings without URLs or headers. [Source and CLI](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
-| [**MaskPair** · Compare screenshots](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [**SuiteDelta** · Find lost Playwright checks](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
+| Spot a price cut after a sort. Compare [two Excel tabs](./projects/rowtrail/examples/inventory.xlsx) by product ID. | Explain a 430 ms delay with [two network traces](./projects/har-silhouette/examples/two-runs.zip). Keep URLs private. |
+| [Source](https://github.com/DamienHarry/rowtrail) · [中文](./projects/rowtrail/README.zh-CN.md) | [Source](https://github.com/DamienHarry/har-silhouette) · [中文](./projects/har-silhouette/README.zh-CN.md) |
+| [**MaskPair** · Screenshot diff](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [**SuiteDelta** · Test changes](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
 | [![Both addresses are covered. The order total changed from $48 to $54.](./assets/maskpair.svg)](https://damienharry.github.io/DamienHarry/demos/maskpair/) | [![Clean passes increased from 18 to 21. Four checks changed or disappeared, 14 stayed clean and 7 became clean.](./assets/suite-delta.svg)](https://damienharry.github.io/DamienHarry/demos/suite-delta/) |
-| Cover both addresses in one drag. Share a change map with no screenshot pixels and locate a marked cell locally. [Source and CLI](https://github.com/DamienHarry/maskpair) · [中文](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) | Clean passes rose from 18 to 21. See which four old checks disappeared, retried, skipped or became expected failures. [Source and Action](https://github.com/DamienHarry/suite-delta) · [中文](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
+| Mask both screenshots in one drag. Share a map of what changed. | More tests passed. Which four Playwright checks stopped passing cleanly? |
+| [Source](https://github.com/DamienHarry/maskpair) · [中文](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) | [Source](https://github.com/DamienHarry/suite-delta) · [中文](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
 
-Click any image for a working example with synthetic data. Each tool fits in a single HTML file and has a CLI. Keep original captures and test reports private.
+[![BuildSlip combines the four reports with Lighthouse and Istanbul. Four checks passed, test losses and load time exceeded their limits.](./assets/buildslip.svg)](https://damienharry.github.io/DamienHarry/demos/buildslip/)
 
-**[BuildSlip](https://github.com/DamienHarry/buildslip)** combines these four JSON summaries with Lighthouse and Istanbul coverage. [Try the six checks](https://damienharry.github.io/DamienHarry/demos/buildslip/). The sample page took 430 ms longer to load. Raise the limit from 250 to 430 ms and see which check still fails. [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
+**[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Pack a custom offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Select any of 21 tools, or start with the build review, data review, subtitles or physics set. Download the ZIP, extract it and open `index.html`. The files, licenses and checksums are built into the [single-page picker](./offline.html). No sign-up, build step or upload.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 21 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Three things to try in a minute
 
-| Task | Try the sample | Source |
-| --- | --- | --- |
-| Find a regenerated answer | [Try a sample ZIP](https://damienharry.github.io/chat-export-branch-reader/), search for `Lantern Bay`, compare two answers and save the coastal route. | [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader) |
-| Align two subtitle files | [Reset timing and estimate the shift](https://damienharry.github.io/bilingual-subtitle-weaver/). Confirm −450 ms, then snap by 80 ms to remove brief flashes. | [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver) |
-| Review a Jupyter change | [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/), press **R** and export a pull request checklist without the source. | [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk) |
+- **Find a regenerated answer.** [Try a ZIP](https://damienharry.github.io/chat-export-branch-reader/) in [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader). Search for `Lantern Bay`, compare both answers and save the coastal route.
+- **Align subtitles.** [Reset the timing](https://damienharry.github.io/bilingual-subtitle-weaver/) in [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver). Estimate the shift, confirm −450 ms and snap by 80 ms to remove brief flashes.
+- **Review a Jupyter change.** [Search for `head()`](https://damienharry.github.io/ipynb-diff-desk/) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Press **R** and export a pull request checklist without the source.
 
 以上八款工具均有中英文界面。用 **离线版** 或 **下载离线版** 保存当前版本，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
 
@@ -56,23 +56,23 @@ Click any image for a working example with synthetic data. Each tool fits in a s
 
 ### Developer tools
 
-| Project | Use it for | Try it |
-| --- | --- | --- |
-| [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Reconstruct assistant text and inspect individual server-sent events | [Open inspector](https://damienharry.github.io/llm-stream-inspector/) |
-| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Generate a JSON Patch and its inverse, including escaped keys | [Compare documents](https://damienharry.github.io/json-pointer-diff/) |
-| [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | Clear Jupyter output, execution timing and widget state before sharing | [Python CLI and tests](https://github.com/DamienHarry/notebook-output-cleaner) |
-| [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Choose CSV or TSV columns to share in a GitHub Markdown table | [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |
+| Project | What to try |
+| --- | --- |
+| [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Reconstruct assistant text and inspect individual server-sent events. [Open inspector](https://damienharry.github.io/llm-stream-inspector/) |
+| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Generate a JSON Patch and its inverse, including escaped keys. [Compare documents](https://damienharry.github.io/json-pointer-diff/) |
+| [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | Clear Jupyter output, execution timing and widget state before sharing. [Python CLI and tests](https://github.com/DamienHarry/notebook-output-cleaner) |
+| [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Choose CSV or TSV columns to share in a GitHub Markdown table. [Convert a table](https://damienharry.github.io/csv-markdown-workbench/) |
 
 ### Study, reading and media
 
-| Project | Use it for | Try it |
-| --- | --- | --- |
-| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes | [Map the example](https://damienharry.github.io/DamienHarry/demos/fieldatlas/) |
-| [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Filter study sessions by date, compare subject totals and export notes | [Open journal](https://damienharry.github.io/study-session-ledger/) |
-| [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events | [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
-| [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript | [Try the outline](https://damienharry.github.io/article-heading-map/) |
-| [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | Shift SRT and WebVTT timings and trim cues crossing zero | [Adjust subtitles](https://damienharry.github.io/subtitle-offset-studio/) |
-| [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV | [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
+| Project | What to try |
+| --- | --- |
+| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | Trace physics prerequisites and export unresolved concepts from your notes. [Map the example](https://damienharry.github.io/DamienHarry/demos/fieldatlas/) |
+| [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | Filter study sessions by date, compare subject totals and export notes. [Open journal](https://damienharry.github.io/study-session-ledger/) |
+| [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | Plan spaced reviews and download all-day calendar events. [Build a plan](https://damienharry.github.io/review-calendar-ics/) |
+| [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Jump to headings on MDN, Wikipedia and Python docs with a userscript. [Try the outline](https://damienharry.github.io/article-heading-map/) |
+| [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | Shift SRT and WebVTT timings and trim cues crossing zero. [Adjust subtitles](https://damienharry.github.io/subtitle-offset-studio/) |
+| [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV. [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
 
 ### Additional offline tools
 

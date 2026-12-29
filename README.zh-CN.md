@@ -8,18 +8,57 @@
 
 ## 先用示例试一遍
 
-| 要做的事 | 在示例里试什么 | 源码与用法 |
-| --- | --- | --- |
-| 比较重新排序后的表格 | [RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) 里选价格列。货号 `RB-408` 换了行，价格从 189 降到了 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。也可打开[双工作表示例](projects/rowtrail/examples/inventory.xlsx)。 | [项目](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md) |
-| 找网页加载的空档 | 打开 [HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/)，点「对比两次记录」。430 毫秒的增加中，空闲占 200 毫秒，单请求等待占 230 毫秒。也可以载入[双记录 ZIP](projects/har-silhouette/examples/two-runs.zip)。 | [项目](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md) |
-| 分享两张界面截图 | 在 [MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) 的虚构订单里，收件人已同步遮住。按 J 或 K 核对运费和总价，再打开「变化位置图」，在两张图上定位 O7。 | [项目](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md) |
-| 找出不再稳定通过的测试 | 打开 [SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/)。稳定通过从 18 项增加到 21 项，为什么还有 4 项丢失？点「稳定 → 重试」的数字，展开后核对两次执行记录。 | [项目](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md) |
-| 一次审阅六项检查 | [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/) 汇总上述四款工具、Lighthouse 和 Istanbul 的报告。把总跨度增加上限从 250 改到 430 毫秒，看看还有哪一项没有达标。 | [项目](https://github.com/DamienHarry/buildslip) · [中文指南与 GitHub Action](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md) |
-| 找到重新生成的旧回答 | 在[对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/)中选「试用 ZIP 示例」，搜 `Lantern Bay`，并排比较两种行程，只导出海岸路线。 | [支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明) |
-| 合并中英文字幕 | [双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/)里重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。 | [对齐与校准](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明) |
-| 审阅 Jupyter 笔记本 | 在[笔记本对比](https://damienharry.github.io/ipynb-diff-desk/)中搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。 | [审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明) |
+以下八款工具都能通过「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
-以上八款工具可以用页面里的「离线版」或「下载离线版」另存为一个 HTML 文件。下载的应用只包含程序和示例。浏览在线页面会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+### 1. 表格重排后，哪件商品降价了？
+
+[打开 RowTrail](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [双工作表示例](projects/rowtrail/examples/inventory.xlsx) · [源码](https://github.com/DamienHarry/rowtrail) · [中文指南与命令行](projects/rowtrail/README.zh-CN.md)
+
+选中价格列。货号 `RB-408` 换了行，价格从 189 降到 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。
+
+### 2. 网页多花的 430 毫秒在哪里？
+
+[打开 HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [双记录 ZIP](projects/har-silhouette/examples/two-runs.zip) · [源码](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md)
+
+点「对比两次记录」。空闲增加了 200 毫秒，单请求等待增加了 230 毫秒。也可以在「使用指南」中试用双记录 ZIP，选择记录 1 和 2，核对两次结果是否相同。
+
+### 3. 怎样展示订单变化，又遮住收件人？
+
+[打开 MaskPair](https://damienharry.github.io/DamienHarry/demos/maskpair/) · [源码](https://github.com/DamienHarry/maskpair) · [隐私边界与用法](https://github.com/DamienHarry/maskpair/blob/main/README.zh-CN.md)
+
+在虚构订单里，两张截图中的收件人都已遮住。按 **J** 或 **K** 核对运费和总价，再打开「变化位置图」，用 `O7` 回到截图里对应的区域。分享前先检查两张图是否都遮好了。
+
+### 4. 通过的测试多了，哪些原有测试却不再稳定？
+
+[打开 SuiteDelta](https://damienharry.github.io/DamienHarry/demos/suite-delta/) · [源码](https://github.com/DamienHarry/suite-delta) · [中文指南与 GitHub Action](https://github.com/DamienHarry/suite-delta/blob/main/README.zh-CN.md)
+
+稳定通过的测试从 18 项增加到 21 项，其中 14 项保持稳定、5 项新增、2 项恢复稳定。原有的 4 项发生变化或缺失。点「稳定 → 重试」的数字，展开后核对两次执行记录。
+
+### 5. 六项检查里，哪两项超出了阈值？
+
+[打开 BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/) · [源码](https://github.com/DamienHarry/buildslip) · [中文指南与 GitHub Action](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
+
+[![六项示例检查，原有测试和加载时长超限，另外四项达标。](assets/buildslip.svg)](https://damienharry.github.io/DamienHarry/demos/buildslip/)
+
+这里汇总上述四款工具、Lighthouse 和 Istanbul 的报告。把总跨度增加上限从 250 改到 430 毫秒，就只剩测试一项需要处理。
+
+### 6. 只记得地名，怎么找回重新生成前的回答？
+
+[打开对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明)
+
+选「试用 ZIP 示例」，搜 `Lantern Bay`。三条对话中有一条命中。并排比较两种行程，只导出海岸路线。
+
+### 7. 中英文字幕分句不同，怎样合并？
+
+[打开双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/) · [源码与对齐方法](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明)
+
+重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。检查合并后的六个区间，同一句中文字幕会跨越两句英文。
+
+### 8. 怎么交接 Jupyter 审阅进度？
+
+[打开笔记本对比](https://damienharry.github.io/ipynb-diff-desk/) · [源码与审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明)
+
+搜 `head()`，按 **R** 标记看过的改动。导出 Markdown 审阅清单。清单保留审阅进度，不含笔记本源码。
 
 ## 可以组合使用的项目
 

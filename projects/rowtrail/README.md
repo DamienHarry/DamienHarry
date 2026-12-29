@@ -44,10 +44,13 @@ node rowtrail.cjs examples/before.csv examples/after.csv --key sku
 node rowtrail.cjs examples/before.csv examples/after.csv --rules examples/stock-rules.json --format markdown
 ```
 
-| Inventory comparison | Changed rows | Changed cells | Added | Removed | Unchanged |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Match by SKU | 4 | 7 | 2 | 1 | 7 |
-| Ignore price | 3 | 5 | 2 | 1 | 8 |
+| Inventory | By SKU | Ignore price |
+| --- | ---: | ---: |
+| Changed rows | 4 | 3 |
+| Changed cells | 7 | 5 |
+| Added rows | 2 | 2 |
+| Removed rows | 1 | 1 |
+| Unchanged rows | 7 | 8 |
 
 For your own orders, make a change fail the check and emit a Markdown table.
 

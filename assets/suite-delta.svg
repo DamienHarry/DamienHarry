@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" width="624" height="228" role="img">
   <title>SuiteDelta · 14 retained, 4 lost, 7 gained. Clean passes rise from 18 to 21.</title>
+  <style>@media(max-width:260px){.full{display:none}.brief{display:inline}}</style>
+  <g class="full">
   <rect width="312" height="114" fill="#211e43"/>
   <g font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#e4e3ff">
     <text x="15" y="23">14 kept</text><text x="121" y="23" fill="#ffb193">4 lost</text>
@@ -13,5 +15,17 @@
   </g>
   <g font-family="monospace" font-size="17" fill="#fff" font-weight="700">
     <text x="277" y="56">18</text><text x="277" y="89">21</text>
+  </g>
+  </g>
+  <g class="brief" display="none">
+  <rect width="312" height="114" fill="#211e43"/>
+  <g stroke-width="25">
+    <path stroke="#a298ff" d="M18 36h136M18 78h136"/>
+    <path stroke="#ff9063" d="M154 36h39"/>
+    <path stroke="#62d8aa" d="M154 78h68"/>
+  </g>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="34" fill="#fff" font-weight="700">
+    <text x="244" y="47">18</text><text x="244" y="90">21</text>
+  </g>
   </g>
 </svg>

@@ -19,10 +19,13 @@ The `abundance` section compares the same two full surveys twice. If one
 site simply doubles all counts, a presence list misses the change, the raw
 Bray–Curtis distance is 1/3 and the relative distance stays zero.
 
-| Two taxa, counts by site | Sørensen | Raw Bray–Curtis | Relative Bray–Curtis |
-| --- | ---: | ---: | ---: |
-| [9, 1] and [18, 2] | 0 | 1/3 | 0 |
-| [9, 1] and [1, 9] | 0 | 0.8 | 0.8 |
+Start with counts `[9, 1]` for two taxa. Compare a site with twice the counts, `[18, 2]`, then a site with reversed counts, `[1, 9]`.
+
+| Index | [18, 2] | [1, 9] |
+| --- | ---: | ---: |
+| Sørensen | 0 | 0 |
+| Raw Bray–Curtis | 1/3 | 0.8 |
+| Relative Bray–Curtis | 0 | 0.8 |
 
 Raw distance divides the sum of absolute count differences by the two site
 totals combined. The relative version takes half the absolute differences

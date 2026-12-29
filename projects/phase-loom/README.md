@@ -16,11 +16,13 @@ Open index.html with orbit.js, ui.js and style.css in the same folder. Select Eu
 
 Choose **Try the 32-step lesson**. The app runs three periods at 32 and 64 steps per period for each method. **First quarter** picks sample 8 of 96 in the coarser run. Compare that row with **End**.
 
-| Integrator | Quarter ratio | Final ratio | Sampled peak ratio |
-| --- | ---: | ---: | ---: |
-| Explicit Euler | 2.061 | 3.420 | 3.420 |
-| Symplectic Euler | 2.034 | 4.047 | 2.256 |
-| Velocity Verlet | 4.010 | 3.998 | 4.004 |
+| Integrator | Error ratio at a quarter period → three periods | Peak ratio |
+| --- | ---: | ---: |
+| Explicit Euler | 2.061 → 3.420 | 3.420 |
+| Symplectic Euler | 2.034 → 4.047 | 2.256 |
+| Velocity Verlet | 4.010 → 3.998 | 4.004 |
+
+The last column compares the peak errors over all sampled times.
 
 A ratio is the state error on the coarse grid divided by the error after halving the step. The time slider pairs coarse sample `i` with fine sample `2i`. If the fine error is zero the ratio is undefined and the CSV field is empty. Peak ratios use each grid's own maximum. A non-multiple of four puts the first-quarter control at the nearest sampled time.
 

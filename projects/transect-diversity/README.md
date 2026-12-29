@@ -10,11 +10,13 @@ Compare field sites at equal sampling effort, with a second view of how much dis
 
 Each site in the synthetic [crossing example](crossing.csv) has ten individuals, except for an empty control. One has species counts 5 and 5. The other has counts 8, 1 and 1.
 
-| Individuals drawn | Even | Patchy | Higher expectation |
-| ---: | ---: | ---: | --- |
-| 4 | 1.952 | 1.800 | Even |
-| 5 | 1.992 | 2.000 | Patchy |
-| 10 | 2.000 | 3.000 | Patchy |
+The table shows expected richness for each draw size. The higher value in each row is bold.
+
+| Draw | Even | Patchy |
+| ---: | ---: | ---: |
+| 4 | **1.952** | 1.800 |
+| 5 | 1.992 | **2.000** |
+| 10 | 2.000 | **3.000** |
 
 ```sh
 python transects.py crossing.csv --curve 1,2,3,4,5,6,7,8,9,10

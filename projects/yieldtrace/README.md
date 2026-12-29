@@ -22,11 +22,11 @@ python yieldtrace.py example.csv --fit-end 0.0015 --compare-fit-end 0.001 --comp
 python yieldtrace.py example.csv --fit-end 0.0015 --format svg > curve.svg
 ```
 
-| Upper strain | Elastic modulus | Fit RMSE | Proof stress |
-| ---: | ---: | ---: | ---: |
-| 0.0010 | 200 GPa | ≈0 MPa | 336.84 MPa |
-| 0.0015 | 200 GPa | ≈0 MPa | 336.84 MPa |
-| 0.0020 | 168 GPa | 22.63 MPa | 339.24 MPa |
+| Upper strain | Elastic fit | Proof stress |
+| ---: | --- | ---: |
+| 0.0010 | 200 GPa with RMSE ≈0 MPa | 336.84 MPa |
+| 0.0015 | 200 GPa with RMSE ≈0 MPa | 336.84 MPa |
+| 0.0020 | 168 GPa with RMSE 22.63 MPa | 339.24 MPa |
 
 Extending the interval into the bend changes the slope and raises the residual.
 The first fit stays primary. Up to 20 additional windows can be compared. The

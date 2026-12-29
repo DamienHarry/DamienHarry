@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" width="624" height="228" role="img">
   <title>HAR Silhouette · Selected requests with a 280 ms idle interval</title>
+  <style>@media(max-width:260px){.full{display:none}.brief{display:inline}}</style>
+  <g class="full">
   <rect width="312" height="114" fill="#152643"/>
   <path stroke="#344867" d="M14 28h284M14 32v69M64 32v69M114 32v69M164 32v69M214 32v69M264 32v69"/>
   <path d="M140 28h28v74h-28z" fill="#f2c26e" opacity=".15"/>
@@ -10,5 +12,16 @@
   <g stroke-width="5" stroke-linecap="round">
     <path d="M16 39h39M42 50h28M54 61h53M56 72h73M79 83h27M105 94h33" stroke="#7cdddb"/>
     <path d="M170 39h80M231 54h50M238 67h52M259 80h22M267 94h29" stroke="#a9a1ff"/>
+  </g>
+  </g>
+  <g class="brief" display="none">
+  <rect width="312" height="114" fill="#152643"/>
+  <rect x="135" y="47" width="42" height="58" fill="#f2c26e" opacity=".15"/>
+  <g stroke-width="10" stroke-linecap="round">
+    <path d="M18 53h64M38 75h57M77 97h48" stroke="#7cdddb"/>
+    <path d="M187 53h75M222 75h71M234 97h40" stroke="#a9a1ff"/>
+  </g>
+  <path stroke="#edc46f" d="M135 43v62m42-62v62" stroke-width="3" stroke-dasharray="5 5"/>
+  <text x="156" y="34" font-family="ui-monospace,Consolas,monospace" font-size="33" font-weight="700" text-anchor="middle" fill="#ffd782">280 ms</text>
   </g>
 </svg>
