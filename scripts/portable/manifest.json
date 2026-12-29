@@ -54,8 +54,8 @@
     "project": "https://github.com/DamienHarry/har-silhouette"
   },
   "ipynb-diff-desk": {
-    "bytes": 47167,
-    "html_sha256": "b4111867aed7c672884a32930387e9a1e56811288b1e37a7293e1daa06ab4e97",
+    "bytes": 72291,
+    "html_sha256": "c230806c8b208bb70f848927ee2af11f83fbfbf1e3633149ebe53793a8784cd0",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/ipynb-diff-desk"
   },

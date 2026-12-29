@@ -99,6 +99,11 @@ def main():
                 clip = tool.locator("#clipPreview").get_attribute("srcdoc")
                 assert clip.count("⟦…⟧")==2 and "Lantern Bay" not in clip and "mountains" not in clip
                 tool.locator("#clipClose").click()
+            if name=="ipynb-diff-desk":
+                tool.locator("#savedHeading").click()
+                tool.locator('[data-mode="newError"]').click()
+                tool.locator(".resItem").click()
+                assert tool.locator("#cellTitle").inner_text()=="A7 → B5"
             if name=="har-silhouette":
                 tool.locator("#guide").click()
                 tool.locator("#exampleTracks").click()

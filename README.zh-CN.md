@@ -54,11 +54,11 @@
 
 重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。检查合并后的六个区间，同一句中文字幕会跨越两句英文。还可以[试用漂移示例](https://damienharry.github.io/bilingual-subtitle-weaver/#drift)，对比 3 个和 48 个边界对齐时的双语占比。
 
-### 8. 怎么交接 Jupyter 审阅进度？
+### 8. Jupyter 代码没改，输出为什么变了？
 
-[打开笔记本对比](https://damienharry.github.io/ipynb-diff-desk/) · [源码与审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明)
+[打开笔记本输出对比](https://damienharry.github.io/ipynb-diff-desk/#outputs) · [源码与审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明)
 
-搜 `head()`，按 **R** 标记看过的改动。导出 Markdown 审阅清单。清单保留审阅进度，不含笔记本源码。
+选「新增错误」，跳到 A7 → B5。断言没有改，但后一个文件保存了报错。也可以搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。
 
 ## 可以组合使用的项目
 
