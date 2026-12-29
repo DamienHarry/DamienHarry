@@ -64,7 +64,7 @@
 
 [打开笔记本输出对比](https://damienharry.github.io/ipynb-diff-desk/#outputs) · [源码与审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明)
 
-选「新增错误」，跳到 A7 → B5。断言没有改，但后一个文件保存了报错。也可以搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。
+选「新增错误」，跳到 A7 → B5。断言没有改，但后一个文件保存了报错。也可以搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。再[核对两份 1,369 字节的清理版](https://damienharry.github.io/ipynb-diff-desk/#clean)，找出被误改的校准系数。
 
 ### 9. 日志里有结束标记，为什么浏览器还在等？
 
@@ -98,7 +98,7 @@
 
 - **模型调用**　[打开 HAR 示例](https://damienharry.github.io/llm-stream-inspector/#har)，选 #3，再点「查看响应」。把这份合成 SSE 保存到本机，交给 [StreamLoom](https://damienharry.github.io/DamienHarry/demos/streamloom/) 查看两次交错调用的 4 个参数片段。真实 SSE 可能含隐私信息。
 - **研究复核**　从 [Source Shelf](projects/source-shelf-browser) 勾选摘录，交给 [Deep Brain Research](projects/deep-brain-research) 离线复核保存的回答。用 [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) 转换两份研究草稿，再由 [Duet Evidence](projects/duet-evidence) 核对引用编号和直接引文。引用一致也可能得出错误结论，需要回到证据本身核实。
-- **笔记本提交**　用 [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) 的 `--check` 找出带运行结果的文件，清理到新文件，再在笔记本对比工具中检查源码是否保持一致。
+- **笔记本提交**　[Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/blob/main/README.zh-CN.md) 可以只清理 Git 暂存区的笔记本，本地实验和图表保留在工作文件里。
 - **旧字幕整理**　[曲笺](https://damienharry.github.io/DamienHarry/demos/cueharbor/) 转换旧编码字幕，也能导出角色的剪辑区间，交给 [Cutline Conform](https://github.com/DamienHarry/cutline-conform) 重算时间轴。[单轨偏移工具](https://damienharry.github.io/subtitle-offset-studio/) 可校准时间，双语字幕工具再合并两条轨道。
 - **理科学习**　[物理笔记图谱](projects/physics-notebook-atlas/README.zh-CN.md) 导出先修清单，[Phase Loom](https://damienharry.github.io/phase-loom/) 观察数值计算的能量误差，[合金系线核算](projects/alloy-tie-line-audit/README.zh-CN.md) 复核质量和读数区间。
 - **社区分支**　[星衡](https://github.com/DamienHarry/antigravity-family-pulse) 基于 [xy-tuoren/agy-family](https://github.com/xy-tuoren/agy-family)。[手机演示](https://damienharry.github.io/antigravity-family-pulse/)使用虚构数据。

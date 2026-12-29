@@ -118,6 +118,15 @@ def main():
                 tool.locator('[data-mode="newError"]').click()
                 tool.locator(".resItem").click()
                 assert tool.locator("#cellTitle").inner_text()=="A7 → B5"
+                tool.locator("#toCleanup").click()
+                tool.locator('#verifyPanel[data-tone="review"]').wait_for()
+                assert "−808" in tool.locator("#cleanDelta").inner_text()
+                assert "#2" in tool.locator("#copyChanges").inner_text()
+                tool.locator("#testRight").click()
+                tool.locator('#verifyPanel[data-tone="match"]').wait_for()
+                tool.locator("#compareCopy").click()
+                tool.locator("#savedBody").wait_for()
+                assert tool.locator("#resultList .resItem").count()==2
             if name=="llm-stream-inspector":
                 assert tool.locator("#sent").inner_text()=="2"
                 assert tool.locator("#intact").inner_text()=="🌊"
