@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 513" role="img" aria-labelledby="title desc">
+<title id="title">Expected species richness by sampling effort</title>
+<desc id="desc">2 nonempty sites at 10 depths. 1 pairwise order changes. Markers show requested draws.</desc>
+<rect width="860" height="513" rx="16" fill="#f6f9f7"/>
+<g font-family="system-ui,sans-serif" fill="#18332e">
+<text x="37" y="46" font-size="25" font-weight="700">How many species would a sample contain?</text>
+<text x="38" y="74" fill="#49625c" font-size="14">Without replacement  ·  One reversal between draws 4 and 5  ·  1 empty site omitted</text>
+<text x="84" y="105" font-size="13" font-weight="600">Expected species</text>
+<rect x="323.00" y="120" width="79.33" height="231" fill="#fcebc8"/>
+<path d="M85 351.00 H799" fill="none" stroke="#ccdcd6"/>
+<text x="72" y="356.00" text-anchor="end" font-size="13">0</text>
+<path d="M85 293.25 H799" fill="none" stroke="#ccdcd6"/>
+<text x="72" y="298.25" text-anchor="end" font-size="13">0.75</text>
+<path d="M85 235.50 H799" fill="none" stroke="#ccdcd6"/>
+<text x="72" y="240.50" text-anchor="end" font-size="13">1.5</text>
+<path d="M85 177.75 H799" fill="none" stroke="#ccdcd6"/>
+<text x="72" y="182.75" text-anchor="end" font-size="13">2.25</text>
+<path d="M85 120.00 H799" fill="none" stroke="#ccdcd6"/>
+<text x="72" y="125.00" text-anchor="end" font-size="13">3</text>
+<text x="85.00" y="375" text-anchor="middle" font-size="13">1</text>
+<text x="164.33" y="375" text-anchor="middle" font-size="13">2</text>
+<text x="243.67" y="375" text-anchor="middle" font-size="13">3</text>
+<text x="323.00" y="375" text-anchor="middle" font-size="13">4</text>
+<text x="402.33" y="375" text-anchor="middle" font-size="13">5</text>
+<text x="481.67" y="375" text-anchor="middle" font-size="13">6</text>
+<text x="561.00" y="375" text-anchor="middle" font-size="13">7</text>
+<text x="640.33" y="375" text-anchor="middle" font-size="13">8</text>
+<text x="719.67" y="375" text-anchor="middle" font-size="13">9</text>
+<text x="799" y="375" text-anchor="middle" font-size="13">10</text>
+<text x="442" y="400" text-anchor="middle" font-size="13">Individuals drawn</text>
+<polyline points="85.00,274.00 164.33,231.22 243.67,209.83 323.00,200.67 402.33,197.61 481.67,197.00 561.00,197.00 640.33,197.00 719.67,197.00 799.00,197.00" fill="none" stroke="#00766a" stroke-width="2.7"/>
+<circle cx="85.00" cy="274.00" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 1 draws · 1 species</title></circle>
+<circle cx="164.33" cy="231.22" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 2 draws · 1.55556 species</title></circle>
+<circle cx="243.67" cy="209.83" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 3 draws · 1.83333 species</title></circle>
+<circle cx="323.00" cy="200.67" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 4 draws · 1.95238 species</title></circle>
+<circle cx="402.33" cy="197.61" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 5 draws · 1.99206 species</title></circle>
+<circle cx="481.67" cy="197.00" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 6 draws · 2 species</title></circle>
+<circle cx="561.00" cy="197.00" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 7 draws · 2 species</title></circle>
+<circle cx="640.33" cy="197.00" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 8 draws · 2 species</title></circle>
+<circle cx="719.67" cy="197.00" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 9 draws · 2 species</title></circle>
+<circle cx="799.00" cy="197.00" r="3.6" fill="white" stroke="#00766a" stroke-width="2"><title>Even · 10 draws · 2 species</title></circle>
+<path d="M85 434 H128" stroke="#00766a" stroke-width="2.7"/>
+<text x="144" y="439" font-size="15">Even</text>
+<text x="799" y="439" text-anchor="end" font-size="14">1.000 → 2.000</text>
+<polyline points="85.00,274.00 164.33,244.91 243.67,227.80 323.00,212.40 402.33,197.00 481.67,181.60 561.00,166.20 640.33,150.80 719.67,135.40 799.00,120.00" fill="none" stroke="#c84f23" stroke-width="2.7" stroke-dasharray="8 4"/>
+<circle cx="85.00" cy="274.00" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 1 draws · 1 species</title></circle>
+<circle cx="164.33" cy="244.91" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 2 draws · 1.37778 species</title></circle>
+<circle cx="243.67" cy="227.80" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 3 draws · 1.6 species</title></circle>
+<circle cx="323.00" cy="212.40" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 4 draws · 1.8 species</title></circle>
+<circle cx="402.33" cy="197.00" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 5 draws · 2 species</title></circle>
+<circle cx="481.67" cy="181.60" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 6 draws · 2.2 species</title></circle>
+<circle cx="561.00" cy="166.20" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 7 draws · 2.4 species</title></circle>
+<circle cx="640.33" cy="150.80" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 8 draws · 2.6 species</title></circle>
+<circle cx="719.67" cy="135.40" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 9 draws · 2.8 species</title></circle>
+<circle cx="799.00" cy="120.00" r="3.6" fill="white" stroke="#c84f23" stroke-width="2"><title>Patchy · 10 draws · 3 species</title></circle>
+<path d="M85 465 H128" stroke="#c84f23" stroke-width="2.7" stroke-dasharray="8 4"/>
+<text x="144" y="470" font-size="15">Patchy</text>
+<text x="799" y="470" text-anchor="end" font-size="14">1.000 → 3.000</text>
+</g></svg>
