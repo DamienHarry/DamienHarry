@@ -57,6 +57,8 @@ test("the same examples can be found in Chinese, English and full-width input",(
   assert.equal(ids("跨分支")[0],"chat-export-branch-reader");
   assert.equal(ids("  .IpYnb  diff")[0],"ipynb-diff-desk");
   assert.equal(ids("Jupyter 对比")[0],"ipynb-diff-desk");
+  assert.equal(ids("Jupyter 审阅清单")[0],"ipynb-diff-desk");
+  assert.equal(ids("ipynb saved results")[0],"ipynb-diff-desk");
   assert.equal(ids("ＳＲＴ   合并")[0],"bilingual-subtitle-weaver");
   assert.deepEqual(ids("srt"),ids("ＳＲＴ"));
   assert.equal(ids("双语字幕")[0],"bilingual-subtitle-weaver");
