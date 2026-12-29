@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-SqsynQxadLzUqsLR35KEOd9jMWE90N+0i8kf54IU2hw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-dS05pqeMasFJgf+s2Qsd0r79MQCIp2ZKcPjDuECK9Yg='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
 <title>BuildSlip · Local CI report review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
@@ -999,8 +999,16 @@ const SlipReport=(function(core){
     const cells=row=>[metric(row),observed(row),rule(row),delta(row),t(row.state),explanation(row)];
     function markdown(data){
       const table=row=>"| "+row.join(" | ")+" |";
+      // GitHub job summaries and PR comments share a narrow viewport.
+      // Pair the verdict with its check, then keep all three numbers together.
+      const titles=[t("metric"),[t("reading"),t("limit"),t("margin")].join(" · ")];
+      const rows=data.rows.map(row=>{
+        const [name,value,limit,margin,state,context]=cells(row);
+        return table([name+"<br>**"+state+"**",
+          "**"+value+"** · "+limit+" · "+margin+"<br>"+context]);
+      });
       return ["## BuildSlip · "+title(data),"","**"+breakdown(data)+"**","",
-        table(headers),"| --- | ---: | ---: | ---: | --- | --- |",...data.rows.map(row=>table(cells(row))),
+        table(titles),"| --- | --- |",...rows,
         "",t("caveat"),"",t("calendar"),""].join("\n");
     }
     function html(data){

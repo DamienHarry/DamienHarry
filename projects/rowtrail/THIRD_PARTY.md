@@ -2,10 +2,8 @@
 
 The standalone HTML and CLI contain the same XML parser. The reviewed bundle is [vendor/xml.js](vendor/xml.js). It contains both complete notices at the top, including the upstream SAX credits. Keep them when redistributing the page. The repository's MIT license applies to the RowTrail code.
 
-| Component | Published version | License | Included code |
-| --- | --- | --- | --- |
-| [saxes](https://github.com/lddubeau/saxes) | 6.0.0 | [ISC and historical notices](vendor/saxes-LICENSE.txt) | The published CommonJS parser |
-| [xmlchars](https://github.com/lddubeau/xmlchars) | 2.2.0 | [MIT](vendor/xmlchars-LICENSE.txt) | XML 1.0, XML 1.1 and XML namespace character helpers |
+- [saxes 6.0.0](https://github.com/lddubeau/saxes) provides the published CommonJS parser. Keep its [ISC license and historical notices](vendor/saxes-LICENSE.txt).
+- [xmlchars 2.2.0](https://github.com/lddubeau/xmlchars) provides character helpers for XML 1.0, XML 1.1 and XML namespaces. Keep its [MIT license](vendor/xmlchars-LICENSE.txt).
 
 The saxes notice is from [its release commit](https://github.com/lddubeau/saxes/blob/211fa0ebec9b628affc09219199639887174bfc3/LICENSE). The xmlchars notice is from the npm package. The [packaging script](tools/vendor-xml.cjs) checks the SHA-256 of each input, normalizes line endings, strips source map references and trailing spaces, and wraps the four published JavaScript files in a local module registry. The application does not download scripts.
 
