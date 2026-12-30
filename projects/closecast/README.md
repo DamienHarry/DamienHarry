@@ -100,7 +100,7 @@ price values or prove that an exchange calendar is correct.
 
 Use UTF-8 CSV with date,close (ISO dates in strictly increasing order). Use a consistent adjustment basis for splits and corporate actions. Without a date plan each row is one observation. Prices must fit a positive finite binary64 value. The sliding mean keeps an exact sum of those binary values so a large observation cannot distort the mean after it leaves the window. The window is fixed in advance. Predictors are the previous close, trailing arithmetic mean and one step of drift from the window endpoints. Each trial records the last training date, prediction and observed price. The final row of the report forecasts the next observation without assigning a calendar date. MAE and RMSE use identical test dates and price units. No live feed, transaction costs or return claims. Choosing the best window on this same series adds selection bias.
 
-[Forecasting — Principles and Practice, time series cross-validation](https://otexts.com/fpp3/tscv.html).
+For a diagram of how each forecast moves forward, see [Time series cross-validation](https://otexts.com/fpp3/tscv.html). To compare this with the [forecast package’s `tsCV`](https://search.r-project.org/CRAN/refmans/forecast/html/tsCV.html), use `h = 1` and set `window` to the number of training observations. Compare only targets with a complete training window. The default `window = NULL` would let the history grow.
 
 ## Contributing
 

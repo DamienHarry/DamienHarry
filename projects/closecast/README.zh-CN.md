@@ -55,4 +55,6 @@ python -B -m unittest -v
 
 基础命令沿用双精度结果，按时间逐次评分，提供平均绝对误差、均方根误差和逐次胜负。`example.csv` 中趋势外推赢了 5 次，打平 1 次，输了 3 次，但较大的失误仍使其平均绝对误差高于前收盘价基线。日期不完整时，优先用日期计划核对。若未提供计划，工具会按相邻记录计算。
 
-[时间序列交叉验证参考](https://otexts.com/fpp3/tscv.html) · [MIT 许可](LICENSE)
+[时间序列交叉验证](https://otexts.com/fpp3/tscv.html)用图示说明如何逐次推进预测点。与 [R 的 `forecast::tsCV`](https://search.r-project.org/CRAN/refmans/forecast/html/tsCV.html) 对照时，设 `h = 1`，把 `window` 设为训练窗口的观测数，并且只比较训练窗口完整的目标。默认的 `window = NULL` 会让训练集随时间增长。
+
+[MIT 许可](LICENSE)
