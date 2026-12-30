@@ -477,7 +477,7 @@ const collection=[
   ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check npm arrivals, performance and test changes together.","找出改动中没测到的行，同时核对 npm 依赖变化、性能和回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip omitmap-counts lagproof-counts pluraldeck-counts pluraldeck-delta maxUnseenMessages 未见文案变化 对比文案 maxMissedBranches minReachableBranches rowtrail-assignment maxHeldEdits numerical proof 合并证明 数值证明 npm arrivals 构建报告 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
   ["code","omitmap","OmitMap","Dropping either tool saves one package. Dropping both saves ten. Trace shared npm dependencies.","单独移除一个模块少装 1 个包，一起移除却能少装 10 个。追踪共享依赖和开发依赖转入。","npm package-lock.json package lock lockfile node_modules npm-shrinkwrap json dependencies owners bundle file size promote installs cli github actions dev optional peer workspace lockfiles 锁文件 可达 组合移除 依赖关系 依赖分析 共享依赖 包大小 开发依赖 保护","demo"],
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
-  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Did both clues appear on one path? Search a ChatGPT ZIP or JSON. Compare branches and save a masked excerpt.","两个地名出自同一次回答吗？搜索 ChatGPT ZIP 或 JSON，找出最短片段或并排核对分支，保存遮盖后的摘录。","conversation history chat archive json zip streaming markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.0.0"],
+  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare two ChatGPT exports. Find an earlier answer on another branch, follow an edited line or save a masked excerpt.","对比两次 ChatGPT 导出。在另一条分支上找回旧回复，追踪一句被改写的话，或保存遮盖后的摘录。","conversation history chat archive json zip streaming compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.0.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.0.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
@@ -589,6 +589,8 @@ const formats={
   playwright:["suite-delta","json-pointer-diff"],
   junit:["suite-delta"],
   build:["buildslip","json-pointer-diff"],
+  branchcounts:["json-pointer-diff","chat-export-branch-reader"],
+  branchsubset:["json-pointer-diff","chat-export-branch-reader"],
   atlaswindows:["json-pointer-diff","fieldatlas"],
   draftreport:["json-pointer-diff","papertrail-bridge"],
   csljson:["papertrail-bridge","json-pointer-diff"],
@@ -616,6 +618,8 @@ const formats={
 const extensions=new Set("csv xlsx tsv har png ipynb otio srt vtt ics patch lcov diff json webm mp4 ogv sse txt jsonld html md".split(" "));
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^branch-changes(?: \(\d+\))?\.json$/.test(base))return "branchcounts";
+  if(/^branch-follow(?: \(\d+\))?\.json$/.test(base))return "branchsubset";
   if(/^fieldatlas-windows(?: \(\d+\))?\.json$/.test(base))return "atlaswindows";
   if(/^draft-(?:pairings|counts)(?: \(\d+\))?\.json$/.test(base))return "draftreport";
   if(/^duet-omissions(?: \(\d+\))?\.json$/.test(base))return "duetcounts";
@@ -699,6 +703,15 @@ function search(text,section="all",kind="any"){
   return found;
 }
 function demoTarget(p,types,zh,query="") {
+  if(p.slug==="chat-export-branch-reader"){
+    const q=normalize(query);
+    const task=/(?:three clues|三条线索)/.test(q)?"three":
+      /(?:two clues|same path|多线索|两条线索)/.test(q)?"clues":
+      /(?:same words|repeated text|相同文字)/.test(q)?"echo":
+      types.includes("branchsubset")||/(?:rewritten message|follow a phrase|追踪旧词|改写的消息)/.test(q)?"rewritten":
+      types.includes("branchcounts")||/(?:two exports|old answer|earlier reply|default path|旧回复|旧回答|两次导出|默认路径)/.test(q)?"rewind":"";
+    return task?p.live+"#"+task+(zh?"-zh":""):p.live;
+  }
   if(p.slug==="fieldatlas"){
     const q=normalize(query);
     const task=/(?:locked break|lock window|lock a break|锁定时段|锁住)/.test(q)?"locked":
@@ -775,6 +788,7 @@ const formatNames={
   csljson:["Bibliography or manuscript JSON","文献或稿件 JSON"],bibliography:["BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"],
   npmlock:["npm lockfile","npm 锁文件"],npmsummary:["OmitMap counts","OmitMap 统计"],
   shelf:["Source Shelf JSON","阅读笔记或复核文件"],sessionplan:["Trading session plan","交易日期计划"],
+  branchcounts:["Export comparison","对话导出对比"],branchsubset:["Followed conversations","追踪旧词统计"],
   atlaswindows:["Study window report","分段学习报告"],
   weeklyplan:["Weekly meeting plan","每周日程设置"],studyplan:["Study dates or plan","学习日或复习计划"],
   journal:["Journal backup","学习日志备份"],harpack:["HAR archive or trace","HAR 压缩包或追踪"],

@@ -52,7 +52,11 @@
 
 [验证预约合并](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge-zh)。从「预约」切到「优先 B4」，暂缓数从 2 变成 3。再点「两场都要」，即使把阈值设为 100 也无法通过。两场都指定 14 点的同一间工作室，只有一个可用位置。
 
-### 6. 两个地名都记得，怎么查它们是否出自同一个回答？
+### 6. 两次导出的消息数一样，旧回答去哪了？
+
+[对比两次导出](https://damienharry.github.io/chat-export-branch-reader/#rewind-zh) · [定位一个改动的数字](https://damienharry.github.io/chat-export-branch-reader/#rewritten-zh) · [核对相同文字](https://damienharry.github.io/chat-export-branch-reader/#echo-zh)
+
+两份记录各有 11 条可见消息。点「在 B 中打开原消息」，会从默认的松谷 23:10 跳到路径 2 上的灯塔湾 23:40。新版里某句话已经改写时，勾选「追踪旧词」可以用旧版记得的文字找回同一段对话。
 
 [核对两个地名](https://damienharry.github.io/chat-export-branch-reader/#clues-zh) · [试试三条线索](https://damienharry.github.io/chat-export-branch-reader/#three-zh) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#chinese-guide)
 

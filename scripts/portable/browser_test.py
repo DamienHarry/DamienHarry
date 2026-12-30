@@ -136,6 +136,21 @@ def main():
                 tool.locator("#w-adjust").click()
                 assert "挪用 6" in tool.locator("#r-summary").inner_text()
             if name=="chat-export-branch-reader":
+                tool.locator("#versions").click()
+                tool.locator("#sampleExports").click()
+                assert "23:40" in tool.locator(".snapCard.isA").inner_text()
+                assert "23:10" in tool.locator(".snapCard.isB").inner_text()
+                tool.locator(".openOriginal").click()
+                assert tool.locator("#path").input_value()=="1"
+                assert "23:40" in tool.locator(".jump").inner_text()
+                tool.locator("#returnVersions").click()
+                tool.locator("[data-mode=edits]").click()
+                assert tool.locator(".snapCard.isB mark").inner_text()=="9"
+                tool.locator("[data-mode=copies]").click()
+                tool.locator(".openMatch").click()
+                assert "6" in tool.locator(".jump").inner_text()
+                tool.locator("#returnVersions").click()
+                tool.locator("#backToReader").click()
                 tool.locator("#tryZip").click()
                 tool.locator("#tryPhrase").click()
                 tool.locator("#importChecked").click()
@@ -144,6 +159,7 @@ def main():
                 assert tool.locator("#path").input_value()=="1"
                 tool.locator("#excerpt").click()
                 tool.locator("#clipTerms").fill("Lantern Bay\nSea Cliffs")
+                tool.locator("#clipPreview").wait_for(state="visible")
                 tool.frame_locator("#clipPreview").locator("article").filter(has_text="⟦…⟧").wait_for(timeout=9000)
                 clip = tool.locator("#clipPreview").get_attribute("srcdoc")
                 assert clip.count("⟦…⟧")==2 and "Lantern Bay" not in clip and "mountains" not in clip

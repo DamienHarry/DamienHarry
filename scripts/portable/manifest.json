@@ -24,8 +24,8 @@
     "project": "https://github.com/DamienHarry/buildslip"
   },
   "chat-export-branch-reader": {
-    "bytes": 116762,
-    "html_sha256": "c885719d45c37f0dcd67434b98b3b8141dd7362ed04fe7597d66acafe7b2d2ef",
+    "bytes": 197264,
+    "html_sha256": "9d3197c3cdfd5af9008649796c4ac008ae744029cd82442c1a2044488ee52066",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/chat-export-branch-reader"
   },

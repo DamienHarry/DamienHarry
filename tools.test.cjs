@@ -544,3 +544,25 @@ test("field notes, fixed breaks and study dates lead to different tools",()=>{
   assert.equal(rankFormats(catalog,info.types)[0].id,"json-pointer-diff");
   assert.equal(rankFormats(catalog,["studyplan"])[0].id,"review-calendar-ics");
 });
+
+test("ChatGPT export questions open an example without using a filename or search phrase in its URL",()=>{
+  const app=catalog.find(p=>p.slug==="chat-export-branch-reader");
+  for(const [query,route] of [
+    ["two exports","rewind"],["旧回复","rewind"],["old answer","rewind"],["对比两次导出","rewind"],
+    ["追踪旧词","rewritten"],["rewritten message","rewritten"],["same words","echo"],["相同文字","echo"],
+    ["two clues","clues"],["多线索","clues"],["three clues","three"],["三条线索","three"]
+  ]){
+    assert.equal(ids(query)[0],app.id,query);
+    assert.equal(demoTarget(app,[],true,query),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,[],false,query+" PRIVATE"),app.live+"#"+route);
+  }
+  for(const [name,kind,route] of [["branch-changes.json","branchcounts","rewind"],["BRANCH-FOLLOW (2).json","branchsubset","rewritten"]]){
+    const info=inspectNames([{name:"personal/"+name,get text(){throw Error("contents");}}]);
+    assert.equal(info.types.join(","),kind);
+    assert.doesNotMatch(JSON.stringify(info),/personal|.json/i);
+    assert.equal(rankFormats(catalog,info.types)[0].id,"json-pointer-diff");
+    assert.equal(demoTarget(app,info.types,false),app.live+"#"+route);
+  }
+  assert.equal(classify("private-branch-follow.json"),"json");
+  assert.equal(demoTarget(app,["chat"],true),app.live);
+});
