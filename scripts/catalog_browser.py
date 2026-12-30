@@ -1,0 +1,101 @@
+"""Exercise the local CLI directory in Playwright without fetching or running a download."""
+import os
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+URL = "https://directory.test/tools.html"
+SOURCE = Path(__file__).resolve().parents[1] / "tools.html"
+SHIPPED = [
+    ("rowtrail", "rowtrail.cjs", "node rowtrail.cjs --merge --example --probe 5"),
+    ("buildslip", "buildslip.cjs", "node buildslip.cjs --demo"),
+    ("notebook-output-cleaner", "notebook-clean.pyz", "python notebook-clean.pyz demo"),
+]
+CLIPBOARD = """
+window.copied = [];
+window.deny = false;
+Object.defineProperty(navigator,"clipboard",{value:{async writeText(text){
+  if(window.deny) throw Error("Clipboard denied");
+  window.copied.push(text);
+}}});
+"""
+
+
+def check(browser, engine, lang):
+    problems = []
+    zh = lang == "zh"
+    suffix = " --zh" if zh else ""
+
+    def local(route):
+        if route.request.url == URL:
+            return route.fulfill(content_type="text/html; charset=utf-8", body=SOURCE.read_bytes())
+        problems.append("Unexpected request from the directory")
+        route.abort()
+
+    # Test language choice independently of the locale and simulate both clipboard outcomes.
+    ctx = browser.new_context(locale="en-US" if zh else "zh-CN", offline=engine == "chromium",
+                              color_scheme="dark" if zh else "light")
+    ctx.add_init_script(CLIPBOARD)
+    ctx.route("**/*", local)
+    page = ctx.new_page()
+    page.on("pageerror", lambda err: problems.append(str(err)))
+    page.goto(URL + "#all/cli/" + lang)
+    expect(page.locator("html")).to_have_attribute("lang", lang)
+    cards = page.locator(".cli-card")
+    expect(cards).to_have_count(3)
+    for width in (1280, 910, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 830})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, lang)
+    for index, (slug, filename, command) in enumerate(SHIPPED):
+        item = cards.nth(index)
+        base = "https://github.com/DamienHarry/" + slug + "/releases/"
+        expect(item.locator(".go")).to_have_attribute("href", base + "download/v0.1.0/" + filename)
+        expect(item.locator(".version")).to_have_attribute("href", base + "tag/v0.1.0")
+        item.locator(".terminal button").click()
+        expect(item.locator(".copy-status")).not_to_be_empty()
+        expected = command if slug == "rowtrail" else command + suffix
+        assert page.evaluate("window.copied.at(-1)") == expected
+        assert item.locator("code").inner_text() == expected
+
+    pair = page.locator("#pair")
+    for index, choice in enumerate(("", " --keep 5", " --keep 2 --keep 5")):
+        pair.locator("[aria-pressed]").nth(index).click()
+        expect(pair.locator("[aria-pressed=true]")).to_have_count(1)
+        expected = ("node rowtrail.cjs --merge --example" + choice +
+                    " --format proof | node buildslip.cjs --stdin --max-held 2 --check" + suffix)
+        pair.locator(".terminal button").click()
+        assert page.evaluate("window.copied.at(-1)") == expected
+        assert pair.locator("code").inner_text() == expected
+
+    page.evaluate("window.deny = true")
+    cards.first.locator(".terminal button").click()
+    assert page.evaluate("window.getSelection().toString()") == SHIPPED[0][2]
+    page.keyboard.press("/")
+    expect(page.locator("#q")).to_be_focused()
+    page.locator("#q").fill("no-public-match")
+    expect(page.locator("#empty")).to_be_visible()
+    assert "no-public-match" not in page.url
+    page.locator("#q").fill("pyz")
+    expect(cards).to_have_count(1)
+    expect(pair).to_be_hidden()
+    page.locator("#q").fill("")
+    page.locator("#lang").click()
+    expect(page.locator("html")).to_have_attribute("lang", "en" if zh else "zh")
+    expect(cards).to_have_count(3)
+    for mode, count in (("offline", 31), ("browser", 32), ("any", 46)):
+        page.locator("#mode").select_option(mode)
+        expect(page.locator("article")).to_have_count(count)
+        expect(pair).to_be_hidden()
+    ctx.close()
+    assert not problems, problems
+    print(engine, lang, "passed")
+
+
+if __name__ == "__main__":
+    engine = os.getenv("TEST_ENGINE", "chromium")
+    if engine not in ("chromium", "firefox", "webkit"):
+        raise ValueError("Choose chromium, firefox or webkit")
+    with sync_playwright() as pw:
+        browser = getattr(pw, engine).launch(executable_path=os.getenv(engine.upper() + "_PATH"))
+        for lang in ("en", "zh"):
+            check(browser, engine, lang)
+        browser.close()

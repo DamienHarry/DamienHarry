@@ -1,12 +1,14 @@
 # DamienHarry 的开源工具
 
-[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [**下载全部 31 款**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
+[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [3 个命令行工具](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh) · [**下载全部 31 款**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类、使用方式和语言。
 
-[**下载完整工具包**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip)（4.2 MB）。解压整个文件夹，打开 `index.html`，在右上角选「中文」，即可按类别浏览。[发行说明与校验值](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.1.0) · [用源码核对整个 ZIP](scripts/portable/README.md#中文使用)
+[**下载完整工具包**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip)（4.2 MB）。解压整个文件夹，打开 `index.html`，在右上角选「中文」，即可按类别浏览。[发行说明与校验值](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.1.0) · [用该版本源码核对整个 ZIP](https://github.com/DamienHarry/DamienHarry/blob/tool-finder-v1.1.0/scripts/portable/README.md#中文使用)
 
 [**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html#zh)　从 31 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用，可离线切换中英文目录。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+
+[**试用命令行**](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh)　把 [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) 和 [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 放入同一目录，看看为什么只换了一场预约的优先级就会超出暂缓上限。还可以用 [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) 找出文件大小没变、暂存内容却已不同的笔记本。工具内置示例，目录提供命令、预期结果和发行版校验值。
 
 **直接下载 v1.1.0**　[对话分支阅读器](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.1.0/chat-export-branch-reader.html) · [双语字幕与制卡](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.1.0/bilingual-subtitle-weaver.html) · [笔记本对比](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
 

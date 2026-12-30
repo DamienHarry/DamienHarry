@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-0keRb9pHN5udmXBLH5dZwKjO5gCqe49GbcIKQx0+1jw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-Bu6y9ZhQBAdDg3TdjY6YwUtad4b5DNtuYRFANJVC+M0='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
 <title>BuildSlip · Local CI report review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
@@ -1416,7 +1416,8 @@ const SlipReport=(function(core){
         case "merge":{
           if(f.required!==undefined)return zh?
             fmt(f.required)+" 组选择只剩 "+fmt(f.available)+" 个目标":
-            fmt(f.required)+" decisions, "+fmt(f.available)+" available targets";
+            fmt(f.required)+(f.required===1?" decision, ":" decisions, ")+
+            fmt(f.available)+(f.available===1?" available target":" available targets");
           return zh?"逐项至少暂缓 "+fmt(f.independent)+" 项，共用位置再增加 "+fmt(f.competition)+
             " 项。验证下界为 "+fmt(f.lowerBound):
             fmt(f.independent)+" unavoidable separately, "+fmt(f.competition)+

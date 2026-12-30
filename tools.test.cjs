@@ -8,8 +8,8 @@ const vm=require("node:vm");
 const html=readFileSync(join(__dirname,"tools.html"),"utf8");
 const core=html.split('<script id="catalog">')[1].split("</script>")[0];
 new vm.Script(html.split("<script>")[1].split("</script>")[0]);
-const {catalog,categories,readFilter,languageFromHash,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget}=vm.runInNewContext(
-  core+";({catalog,categories,readFilter,languageFromHash,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget})"
+const {catalog,categories,readFilter,languageFromHash,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget,firstCommand,bookingExample}=vm.runInNewContext(
+  core+";({catalog,categories,readFilter,languageFromHash,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget,firstCommand,bookingExample})"
 );
 const ids=(...args)=>Array.from(search(...args),entry=>entry.id);
 test("catalog entries are unique and usable in both languages",()=>{
@@ -74,6 +74,7 @@ test("each access filter is the intersection of task, category and access",()=>{
     const expected=field=>inGroup.filter(k=>catalog.find(x=>x.id===k)[field]);
     assert.deepEqual(ids(input,group,"offline"),expected("file"));
     assert.deepEqual(ids(input,group,"browser"),expected("live"));
+    assert.deepEqual(ids(input,group,"cli"),expected("cli"));
   }
   assert.ok(ids("","media","offline").includes("bilingual-subtitle-weaver"));
   assert.ok(ids("","media","offline").includes("subtitle-offset-studio"));
@@ -570,7 +571,7 @@ test("ChatGPT export questions open an example without using a filename or searc
 test("language bookmarks are explicit, bounded and compatible with earlier categories",()=>{
   for(const lang of ["en","zh"]){
     assert.equal(languageFromHash("#"+lang),lang);
-    for(const section of Object.keys(categories))for(const kind of ["any","offline","browser"]){
+    for(const section of Object.keys(categories))for(const kind of ["any","offline","browser","cli"]){
       const hash="#"+section+"/"+kind+"/"+lang;
       assert.equal(languageFromHash(hash),lang);
       assert.deepEqual(Object.values(readFilter(hash)),[section,kind]);
@@ -624,5 +625,46 @@ test("both profile guides offer the same standalone releases as the catalog",()=
       const url=p.repo+"/releases/download/"+p.version+"/"+p.slug+".html";
       assert.ok(guide.includes("]("+url+")"),file+" missing "+p.slug);
     }
+  }
+});
+
+test("the CLI filter offers three pinned downloads and fixed local examples",()=>{
+  const entries=catalog.filter(p=>p.cli);
+  assert.deepEqual(Array.from(entries,p=>p.slug),["rowtrail","buildslip","notebook-output-cleaner"]);
+  for(const p of entries){
+    const expected=p.slug==="notebook-output-cleaner"?"notebook-clean.pyz":p.slug+".cjs";
+    assert.equal(p.cli.file,expected);
+    assert.equal(p.cli.download,p.repo+"/releases/download/v0.1.0/"+expected);
+    assert.equal(p.cli.notes,p.repo+"/releases/tag/v0.1.0");
+    assert.ok(ids(expected,"all","cli").includes(p.id));
+    assert.match(firstCommand(p,false),/^(node|python) [a-z.-]+ (demo|--demo|--merge --example --probe 5)$/);
+    assert.equal(firstCommand(p,true),firstCommand(p,false)+(p.slug==="rowtrail"?"":" --zh"));
+  }
+  assert.deepEqual(ids("apply-reviewed","all","cli"),["notebook-output-cleaner"]);
+  assert.equal(ids("命令行","all","cli").length,3);
+  assert.ok(!ids("notebook","all","offline").includes("notebook-output-cleaner"));
+});
+
+test("the two-tool walkthrough never puts search text or private file names on the command line",()=>{
+  const options=[""," --keep 5"," --keep 2 --keep 5"];
+  for(let i=0;i<options.length;i++)for(const zh of [false,true]){
+    const x=bookingExample(i,zh);
+    assert.equal(x.exit,i===0?0:1);
+    assert.equal(x.command,"node rowtrail.cjs --merge --example"+options[i]+
+      " --format proof | node buildslip.cjs --stdin --max-held 2 --check"+(zh?" --zh":""));
+    assert.equal(/[\u4e00-\u9fff]/.test(x.expected),zh);
+  }
+  for(const n of [-1,3,null,"1","file.txt",0.1,NaN])assert.throws(()=>bookingExample(n,false));
+});
+
+test("both profile guides link to the current CLI assets and matched ZIP source",()=>{
+  for(const [file,language] of [["README.md","en"],["README.zh-CN.md","zh"]]){
+    const guide=readFileSync(join(__dirname,file),"utf8");
+    assert.ok(guide.includes("](https://damienharry.github.io/DamienHarry/tools.html#all/cli/"+language+")"));
+    for(const p of catalog.filter(app=>app.cli)){
+      assert.ok(guide.includes("]("+p.cli.download+")"),file+" missing "+p.cli.file);
+    }
+    const tag=guide.match(/\/releases\/tag\/(tool-finder-v\d+\.\d+\.\d+)\)/)[1];
+    assert.ok(guide.includes("](https://github.com/DamienHarry/DamienHarry/blob/"+tag+"/scripts/portable/README.md#"));
   }
 });

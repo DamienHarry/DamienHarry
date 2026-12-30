@@ -2,7 +2,7 @@
 
 I build offline tools for comparing data, reviewing code and editing subtitles. Try a built-in example before opening your own files.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html#en) · [32 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser/en) · [**Download 31 apps**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [Pick a few](https://damienharry.github.io/DamienHarry/offline.html#en) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html#en) · [32 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser/en) · [3 CLI downloads](https://damienharry.github.io/DamienHarry/tools.html#all/cli/en) · [**Download 31 apps**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [Pick a few](https://damienharry.github.io/DamienHarry/offline.html#en) · [中文指南](./README.zh-CN.md)
 
 **Start with a file**　[ChatGPT export](https://damienharry.github.io/chat-export-branch-reader/#rewind) · [Jupyter notebook](https://damienharry.github.io/ipynb-diff-desk/#order) · [Subtitles](https://damienharry.github.io/bilingual-subtitle-weaver/#cards) · [JSON patch](https://damienharry.github.io/json-pointer-diff/#drift-en)
 
@@ -20,7 +20,9 @@ I build offline tools for comparing data, reviewing code and editing subtitles. 
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Check the booking proof](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge) without loading the workbook. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Get the offline toolbox](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip)** · Download all 31 apps (4.2 MB) or [build a smaller ZIP](https://damienharry.github.io/DamienHarry/offline.html#en). Extract the entire folder and open `index.html` to browse by category in English or Chinese. [Release notes and checksums](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.1.0) · [Verify a download from source](./scripts/portable/README.md#rebuild-or-check-a-zip)
+**[Get the offline toolbox](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip)** · Download all 31 apps (4.2 MB) or [build a smaller ZIP](https://damienharry.github.io/DamienHarry/offline.html#en). Extract the entire folder and open `index.html` to browse by category in English or Chinese. [Release notes and checksums](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.1.0) · [Check the ZIP against the release source](https://github.com/DamienHarry/DamienHarry/blob/tool-finder-v1.1.0/scripts/portable/README.md#rebuild-or-check-a-zip)
+
+**[Try it in a terminal](https://damienharry.github.io/DamienHarry/tools.html#all/cli/en)** · Put [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) and [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) in one folder. See how reserving a studio for a different booking tips the build over its limit. Or use [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) to catch a staged edit that leaves the file size unchanged. Each example uses built-in data. The guide includes commands, expected results and release checksums.
 
 ## Quick experiments
 

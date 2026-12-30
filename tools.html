@@ -135,6 +135,31 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 }
 @media(max-width:410px){nav .brand{font-size:16px;gap:6px}.meta{gap:8px}.meta button{font-size:13px;padding:6px 9px}nav .brand svg{width:25px}}
 @media(max-width:360px){nav .brand svg{display:none}}
+.terminal{background:#132e2e;color:#ebfff8;border-radius:12px;padding:14px 15px 10px;display:flex;flex-direction:column;gap:12px}
+.terminal code{display:block;overflow-wrap:anywhere;font:14px/1.58 var(--mono);user-select:all;white-space:pre-wrap}
+.terminal button{font-size:13px;color:#ddfff5;border:1px solid #57817a;background:#234c47;min-height:34px;line-height:1.3;padding:6px 12px}
+.terminal button:hover{border-color:#9bd6c5;background:#32645d}
+.terminal button:focus-visible{outline-color:#afffde}
+.copy-status{font-size:13px;color:#a4e8d3}
+.cli-card .terminal{margin-top:auto}
+.cli-card.feature .actions{margin-top:0;gap:12px}
+.cli-card .actions a.go{width:100%;justify-content:center}
+.cli-card .expected{margin:12px 0 16px;font-size:14px}
+#pair{border:1px solid var(--rule);padding:22px 23px;margin-top:18px;border-radius:16px;background:var(--mint)}
+#pair h2{font-size:21px;letter-spacing:-.02em;line-height:1.3}
+#pair p{margin:6px 0 15px;font-size:15px}
+#pair .row{gap:8px}
+#pair .pair-body{margin-top:14px}
+#pair button[aria-pressed=true]{color:#fff;background:#14564a;border-color:#14564a}
+#pair p.expected{margin:13px 0 0;font-weight:570}
+@media(prefers-color-scheme:dark){
+.terminal{background:#0c1b1a;border:1px solid var(--rule)}
+#pair button[aria-pressed=true]{background:#98e3cd;color:#102320;border-color:#98e3cd}
+}
+@media(max-width:690px){
+#pair{padding:17px 15px}#pair .row{gap:6px}#pair button{font-size:13px;padding:7px 9px}.terminal code{font-size:13px}
+}
+@media(forced-colors:active){#pair button[aria-pressed=true]{outline:2px solid Highlight;text-decoration:underline}}
 </style>
 </head>
 <body>
@@ -148,7 +173,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 <noscript><p>Search requires JavaScript. <a href="https://github.com/DamienHarry/DamienHarry">Browse the plain project index on GitHub · 查看项目清单</a></p></noscript>
 <div class="find">
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search tools" maxlength="160" placeholder="Search for SRT, notebook, citations…"><kbd aria-hidden="true">/</kbd></label>
-<select id="mode" aria-label="Access"><option value="any">All formats</option><option value="browser">Online demos</option><option value="offline">Single HTML download</option></select>
+<select id="mode" aria-label="Access"><option value="any">All formats</option><option value="browser">Online demos</option><option value="offline">Single HTML download</option><option value="cli">CLI downloads</option></select>
 </div>
 <section id="route" aria-label="Find by file type">
 <input id="names" type="file" multiple hidden>
@@ -160,6 +185,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 <div class="filters" id="chips" role="group" aria-label="Category"></div>
 <div class="row balance stats"><div role="status" id="summary" aria-live="polite"></div><button id="reset" type="button" class="text">Clear filters</button></div>
 <section class="grid" id="tools" aria-label="Tools"></section>
+<section id="pair" hidden></section>
 <section class="empty" id="empty" hidden><h2 id="missing"></h2><p id="suggest"></p><button type="button" id="again"></button></section>
 <footer class="row balance"><p id="note"></p><a href="https://github.com/DamienHarry/DamienHarry/issues" id="feedback">Suggest a correction</a></footer>
 </main>
@@ -489,7 +515,7 @@ const collection=[
   ["study","review-calendar-ics","Review Calendar","Fit spaced reviews around daily limits and days off. See why a schedule cannot fit.","多科复习排期，找出挤在哪几天。导入休息日，导出全天日历。","ics iCal calendar json study dates schedule planner spaced repetition 复习计划 日程 每日上限 学习日","demo"],
   ["research","fieldatlas","FieldAtlas","Fit 38 minutes of study into four short breaks. Lock a break or move a minute and compare what fits.","把 38 分钟的课排进四段空档。挪 1 分钟少学 10 分钟，锁定第二段再试一次。","physics concepts graph atlas notebook study planner alternatives routes markdown cycles prerequisites short breaks study windows locked break lock window study cap move a minute deadline two labs 知识图谱 先修 学习规划 实验 分段学习 碎片时间 锁定时段 锁住 挪一分钟 挪 1 分钟 截止时段 连续学习","demo"],
   ["media","cutline-conform","Cutline Conform","Move SRT captions with an OpenTimelineIO edit or a CSV keep list. Review repeated shots.","用 OTIO 工程或保留清单重排字幕，核对重复镜头和多机位切换。","otio opentimelineio subrip srt csv edit subtitles video 剪辑 字幕 时间轴 切点"],
-  ["code","notebook-output-cleaner","Notebook Output Cleaner","Clear Jupyter outputs from the staged Git copy. Keep later edits and results in your working file.","只清理 Git 暂存区的 Jupyter 笔记本，本地的后续修改和运行结果照常保留。","python ipynb clear clean notebook git staged index execution timing widget state preserve CLI 清除 输出 运行结果 计时 小组件 暂存区 清理 提交"],
+  ["code","notebook-output-cleaner","Notebook Output Cleaner","Clear Jupyter outputs from the staged Git copy. Keep later edits and results in your working file.","只清理 Git 暂存区的 Jupyter 笔记本，本地的后续修改和运行结果照常保留。","python ipynb clear clean notebook git staged index execution timing widget state preserve CLI check-review apply-reviewed review stamp pyz 清除 输出 运行结果 计时 小组件 暂存区 清理 提交 核对记录"],
   ["media","cueharbor","CueHarbor","Convert legacy SRT or WebVTT. Keep a shared reply, shorten padding around other cues and export retimed subtitles.","曲笺可转换旧编码字幕，按角色保留同场对白，缩短与其他字幕重叠的留白，导出剪辑清单和新字幕。","encoding srt gb18030 big5 webvtt vtt speaker captions subtitles opera duet ferry rehearsal clips role padding overlap 转码 字幕 旧编码 末班渡船 排练片段 留白 戏曲 行当","demo"],
   ["study","study-session-ledger","Study Session Ledger","Filter study sessions, total minutes and export the latest study dates without notes.","筛选学习日志，汇总时长，为每科导出不含笔记的最近学习日。","log study time tracking json backup journal 学习时长 导出学习日","demo"],
   ["research","yieldtrace","YieldTrace","Do all three paths reach 330 MPa? Compare proof stress with and without line 8 of a tensile curve.","三条路径都能达到 330 MPa 吗？比较含第 8 行和不含它的拉伸曲线，追溯各个交点。","mechanics tensile materials proof stress strain offset strain-order csv json yield strength 拉伸试验 材料力学 规定塑性延伸强度 屈服强度 应力 应变","demo"],
@@ -522,6 +548,42 @@ const categories = {
   data:["Market data","市场数据"]
 };
 
+// Filenames, tags and commands are fixed here. Searches and dropped names
+// must never enter a command or a release URL.
+const cliFiles=Object.freeze({
+  rowtrail:["rowtrail.cjs","v0.1.0","Node.js 22 / 24","node rowtrail.cjs --merge --example --probe 5",
+    "Prioritizing booking B4 holds three edits instead of two.",
+    "优先给 B4 留出时段，最少暂缓数从 2 变为 3。"],
+  buildslip:["buildslip.cjs","v0.1.0","Node.js 22 / 24","node buildslip.cjs --demo",
+    "Four checks pass. Test losses and the extra 430 ms exceed their limits.",
+    "四项检查通过。通过的测试减少，额外耗时 430 毫秒，两项超限。"],
+  "notebook-output-cleaner":["notebook-clean.pyz","v0.1.0","Python 3.8+ · Git 2.30+","python notebook-clean.pyz demo",
+    "Two clean notebooks are 1,369 bytes each. Only one keeps the reviewed gain.",
+    "两个清理版都是 1,369 字节。只有一个保留已核对的系数。"]
+});
+function cliFor(slug,repo){
+  if(!Object.hasOwn(cliFiles,slug))return null;
+  const [file,tag,engine,command,en,cn]=cliFiles[slug];
+  const notes=repo+"/releases/tag/"+tag;
+  const download=repo+"/releases/download/"+tag+"/"+file;
+  return {file,tag,engine,command,notes,download,en,cn};
+}
+function bookingExample(index,zh){
+  const choices=[
+    ["",0,"Holding two edits keeps the merged schedule free of double bookings.","暂缓两项改动后，排班符合约束。"],
+    [" --keep 5",1,"Giving B4 the room holds three edits. The limit is two.","优先保留 B4 需要暂缓三项，超过两项上限。"],
+    [" --keep 2 --keep 5",1,"Two bookings need the same room at 14:00. No schedule can keep both.","两笔预约都要同一间房的 14 点，无法同时保留。"]
+  ];
+  if(!Number.isInteger(index)||index<0||index>=choices.length)throw Error("Unknown booking example");
+  const [extra,exit,en,cn]=choices[index];
+  const command="node rowtrail.cjs --merge --example"+extra+
+    " --format proof | node buildslip.cjs --stdin --max-held 2 --check"+(zh?" --zh":"");
+  return {exit,command,expected:zh?cn:en};
+}
+function firstCommand(p,zh){
+  return p.cli.command+(zh&&p.slug!=="rowtrail"?" --zh":"");
+}
+
 function prepare(row,position){
   const [section,id,name,en,cn,terms,version]=row;
   if(!/^[a-z0-9][a-z0-9-]*$/.test(id.replace(/^@/,""))||
@@ -539,8 +601,10 @@ function prepare(row,position){
   // The release notes stay available, but the download is the current page.
   const file=slug==="phase-loom"?"https://damienharry.github.io/DamienHarry/demos/phase-loom/index.html":
     live&&slug!=="antigravity-family-pulse"?live+"index.html":"";
-  const index=normalize([slug,name,en,cn,terms,...categories[section]].join(" "));
-  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,index,version,keyword:normalize(terms).split(" ")[0]};
+  const cli=cliFor(slug,repo);
+  const extra=cli?"CLI terminal command line 命令行 "+cli.file+" "+cli.engine:"";
+  const index=normalize([slug,name,en,cn,terms,extra,...categories[section]].join(" "));
+  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,index,version,keyword:normalize(terms).split(" ")[0]};
 }
 function normalize(value) {
   return String(value).normalize("NFKC").toLowerCase().replace(/[-_./\s]+/g," ").trim();
@@ -702,7 +766,7 @@ function search(text,section="all",kind="any"){
   const terms=phrase.split(" ").filter(Boolean);
   const found=catalog.filter(p=>
     (section==="all"||p.section===section) &&
-    (kind!=="browser"||p.live) && (kind!=="offline"||p.file) &&
+    (kind!=="browser"||p.live) && (kind!=="offline"||p.file) && (kind!=="cli"||p.cli) &&
     terms.every(term=>shortTags.has(term)?(" "+p.index+" ").includes(" "+term+" "):p.index.includes(term)));
   const score=p=>Number(normalize(p.name).includes(phrase))*3+Number(p.keyword===phrase)*2+Number(p.index.includes(phrase));
   if(terms.length)found.sort((a,b)=>score(b)-score(a)||a.position-b.position);
@@ -778,13 +842,13 @@ function demoTarget(p,types,zh,query="") {
 }
 function languageFromHash(hash){
   if (hash==="#en"||hash==="#zh") return hash.slice(1);
-  const m=/^#([a-z]+)\/(any|offline|browser)\/(en|zh)$/.exec(hash);
+  const m=/^#([a-z]+)\/(any|offline|browser|cli)\/(en|zh)$/.exec(hash);
   return m && Object.hasOwn(categories,m[1]) ? m[3] : null;
 }
 function readFilter(hash) {
   const [key,mode]=hash.replace(/^#/,"").split("/");
   const section=Object.hasOwn(categories,key)?key:"all";
-  return {section,kind:mode==="offline"||mode==="browser"?mode:"any"};
+  return {section,kind:["offline","browser","cli"].includes(mode)?mode:"any"};
 }
 </script>
 <script>
@@ -848,7 +912,73 @@ function link(href,txt,item,cls){
   const a=el("a",cls,txt);a.href=href;
   a.setAttribute("aria-label",txt+" · "+item.name);return a;
 }
+function terminal(command,name){
+  const bar=el("div","terminal"),shell=el("code",null,command);
+  shell.dir="ltr";
+  const copy=el("button",null,label("Copy","复制"));
+  copy.type="button";
+  const status=el("span","copy-status");
+  status.setAttribute("role","status");
+  copy.setAttribute("aria-label",label("Copy command","复制命令")+" · "+name);
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(command);
+      status.textContent=label("Copied","已复制");
+    }catch{
+      const selection=window.getSelection();
+      selection?.selectAllChildren(shell);
+      status.textContent=label("Copy the selected text","请复制选中的文字");
+    }
+  };
+  bar.append(shell,el("div","row balance"));
+  bar.lastChild.append(status,copy);
+  return bar;
+}
+function cliCard(p){
+  const cli=p.cli;
+  const outer=el("article","cli-card feature"),info=el("div","info");
+  info.append(icon(p.section),el("span",null,cli.engine));
+  const title=el("h2");
+  title.append(link(p.repo,p.name,p));
+  const command=firstCommand(p,zh);
+  const links=el("div","actions");
+  links.append(link(cli.download,label("Download","下载")+" "+cli.file,p,"go"),
+    link(cli.notes,label("Release","发行版")+" "+cli.tag,p,"version"),
+    link(p.repo,label("Source","源码"),p));
+  outer.append(info,title,el("p",null,zh?p.cn:p.en),terminal(command,p.name),
+    el("p","expected",label(cli.en,cli.cn)),links);
+  return outer;
+}
+let choice=0;
+function pairedExample(){
+  const panel=$("pair");
+  panel.replaceChildren();
+  panel.append(el("h2",null,label("Can two bookings share one room?","两笔预约能共用一间房吗？")),
+    el("p",null,label("Put both .cjs files in one folder. RowTrail sends a numerical proof to BuildSlip, which checks the two-edit limit.",
+      "将两个 .cjs 文件放在同一目录。RowTrail 将数值证明交给 BuildSlip，检查是否超过暂缓两项的上限。")));
+  const group=el("div","row"),body=el("div","pair-body");
+  group.setAttribute("role","group");
+  group.setAttribute("aria-label",label("Booking rule","排班要求"));
+  const report=el("p","expected");
+  report.setAttribute("role","status");
+  function display(){
+    const {exit,command,expected}=bookingExample(choice,zh);
+    for(const [i,button] of Array.from(group.children).entries())
+      button.setAttribute("aria-pressed",String(i===choice));
+    body.replaceChildren(terminal(command,"RowTrail + BuildSlip"));
+    report.textContent=label("Expected exit ","预计退出码 ")+exit+" · "+expected;
+  }
+  [label("No priority","不指定优先级"),label("Keep B4","保留 B4"),label("Keep both","同时保留")].forEach((name,i)=>{
+    const b=el("button",null,name);b.type="button";
+    b.onclick=()=>{choice=i;display();};
+    group.append(b);
+  });
+  panel.append(group,body,report);
+  display();
+}
+
 function card(p){
+  if(kind==="cli")return cliCard(p);
   const outer=el("article",p.file?"feature":"");
   const art=document.getElementById("art-"+p.slug);
   const demo=demoTarget(p,routing?.types||[],zh,$("q").value);
@@ -871,7 +1001,8 @@ function card(p){
     links.append(download);
   }
   if(p.release)links.append(link(p.release,p.version,p,"version"));
-  if(!p.live)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
+  if(p.cli)links.append(link(p.cli.notes,label("CLI","命令行"),p,"cli-notes"));
+  if(!p.live&&!p.cli)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
   links.append(link(p.repo,label("Source","源码"),p));
   outer.append(info,h2,el("p",null,zh?p.cn:p.en),links);return outer;
 }
@@ -893,6 +1024,19 @@ function draw(){
   $("summary").textContent=zh?
     "匹配 "+total+" / "+catalog.length+" 项  ·  "+examples+" 个演示  ·  "+files+" 个离线版":
     total+" of "+catalog.length+" tools  ·  "+examples+(examples===1?" demo":" demos")+"  ·  "+files+(files===1?" download":" downloads");
+  const commandMode=kind==="cli";
+  $("route").hidden=commandMode&&!routing;
+  $("chips").hidden=commandMode&&section==="all";
+  $("pair").hidden=!(commandMode&&["rowtrail","buildslip"].every(id=>records.some(p=>p.slug===id)));
+  if(!$("pair").hidden)pairedExample();
+  $("intro").textContent=commandMode?label("Try a command-line tool","试用命令行工具"):label("Find a tool for your task","按用途查找开源工具");
+  $("desc").textContent=commandMode?
+    label("Download a script, verify it against the linked release, then run the example in its folder. Each script includes sample data.",
+      "下载脚本并对照发行版校验，在文件所在目录运行示例。每个脚本都内置示例数据。"):
+    label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
+  $("q").placeholder=commandMode?label("Search for Excel, CI, Python…","搜索 Excel、构建、Python…"):
+    label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");
+  if(commandMode)$("summary").textContent=label(total+(total===1?" CLI download":" CLI downloads"),total+" 个命令行下载");
   $("mode").value=kind;
   for(const b of $("chips").children)b.setAttribute("aria-pressed",String(b.dataset.id===section));
   $("reset").hidden=section==="all"&&kind==="any"&&!$("q").value&&!routing;
@@ -914,16 +1058,13 @@ function translate(){
   $("lang").lang=label("zh-CN","en");
   $("pack").hash=label("en","zh");
   $("pack").textContent=label("Build a ZIP","离线打包");
-  $("intro").textContent=label("Find a tool for your task","按用途查找开源工具");
-  $("desc").textContent=label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
   $("route").setAttribute("aria-label",label("Find by file type","按文件类型查找"));
   $("pick").textContent=label("Match files…","按文件匹配…");
   $("fileNote").textContent=label("Drop files to match by name only. No contents read or uploaded.","按文件名推荐工具，不读取或上传内容。");
   $("clearFormats").textContent=label("Clear file types","清除文件类型");
-  $("q").placeholder=label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");
   $("q").setAttribute("aria-label",label("Search tools","搜索工具"));
   $("mode").setAttribute("aria-label",label("Access","使用方式"));
-  const modes=[label("All formats","全部使用方式"),label("Online demos","可在线试用"),label("Single HTML download","可下载单文件")];
+  const modes=[label("All formats","全部使用方式"),label("Online demos","可在线试用"),label("Single HTML download","可下载单文件"),label("CLI downloads","命令行下载")];
   Array.from($("mode").options).forEach((opt,i)=>opt.textContent=modes[i]);
   $("chips").setAttribute("aria-label",label("Category","类别"));
   $("tools").setAttribute("aria-label",label("Tools","工具列表"));
