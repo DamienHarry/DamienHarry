@@ -16,3 +16,16 @@ rowtrail.md
 
 *.xlsx
 !examples/inventory.xlsx
+*.plan.json
+*.proof.json
+*.review.json
+!examples/merge/base.csv
+!examples/merge/left.csv
+!examples/merge/right.csv
+!examples/merge/desks-base.csv
+!examples/merge/desks-left.csv
+!examples/merge/desks-right.csv
+!examples/merge/studio.xlsx
+!examples/merge/studio.plan.json
+!examples/merge/studio.proof.json
+!examples/merge/blocked.proof.json

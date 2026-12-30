@@ -1,10 +1,28 @@
-# RowTrail · 乱序表格对比
+# RowTrail · Excel 与 CSV 对比、三方合并
 
-同事把库存表按仓库重排了，哪些商品真的降价？按一列或多列主键匹配两份表格，直接查看发生变化的单元格。可以在浏览器中确认规则，再让命令行按同一规则检查下一份导出。
+**两个人没有改过同一格，为什么工作室还是被订了两次？** 他们从同一份排班表出发，分别调整了两场预约。两份表各自都合法，合并后却同时占用了 Pine 的 14 点。
 
-[试用示例](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [下载单文件](./index.html) · [English](./README.md)
+[试算两场预约](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge-zh) · [下载三张工作表](./examples/merge/studio.xlsx) · [合并指南](./docs/merge.zh-CN.md) · [English](./README.md)
 
-[![按 SKU 对比库存，RB-408 调整了库存、价格和状态。](docs/zh-CN.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/)
+[![给 B2 留下 14 点只需暂缓两项，改给 B4 则需暂缓三项。](docs/merge-zh-CN.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge-zh)
+
+点第 **5** 项的「试算」。保留 B4 的调时，B3 就能用腾出来的 12 点。B2 必须留在 10 点，于是 B1 只能留在 9 点，B5 也挪不过来。**暂缓数从 2 变成 3**，课程名和负责人的两处改动仍能保留。
+
+[换成并列方案](https://damienharry.github.io/DamienHarry/projects/rowtrail/#tie-zh) · [一边删除、一边修改](https://damienharry.github.io/DamienHarry/projects/rowtrail/#desks-zh) · [用 Python 核对最少暂缓数](./checks/proof.py)
+
+```sh
+node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/right.csv --key booking --unique studio --unique hour --probe 5
+```
+
+浏览器和命令行共用同一套本地算法。选定的多列组成一个整体，例如房间与时段。其余业务约束需自行复核。导出前请检查暂缓项。
+
+## 两份表格怎么比
+
+同事把库存表按仓库重排了，哪些商品真的降价？用一列或多列主键匹配两份表格，查看发生变化的单元格。可以在浏览器中确认规则，再让命令行按同一规则检查下一份导出。
+
+[试用双表示例](https://damienharry.github.io/DamienHarry/projects/rowtrail/#compare-zh) · [下载单文件](./index.html)
+
+[![按 SKU 对比库存，RB-408 调整了库存、价格和状态。](docs/zh-CN.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/#compare-zh)
 
 ## 先用示例试一次
 

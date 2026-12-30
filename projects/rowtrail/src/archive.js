@@ -85,6 +85,6 @@ const SheetArchive = (() => {
     }
     return Object.freeze({xml,has:name=>files.has(name)});
   }
-  return Object.freeze({open});
+  return Object.freeze({open,crc});
 })();
 if(typeof module!=="undefined" && module.exports)module.exports=SheetArchive;

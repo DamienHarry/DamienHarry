@@ -26,7 +26,7 @@ The [ZIP reader](src/archive.js) and [SpreadsheetML importer](src/workbook.js) a
 
 The importer requires a normal, unencrypted `.xlsx` package with UTF-8 XML, common workbook paths and transitional SpreadsheetML. It reads shared and inline strings, plain numeric values, Boolean values and date strings. It does not apply style formats, read drawings, execute formulas or follow external links. Hidden rows and columns participate in comparisons. If a formula's saved result is used, the user must opt in. A saved result cannot prove that a workbook was recalculated. Use the [comparison guide](README.md#compare-excel-sheets) for the remaining limits.
 
-The bundled [sample workbook](examples/inventory.xlsx) was created from the two synthetic CSV files. To regenerate it, run [tools/inventory.py](tools/inventory.py) with Python and XlsxWriter 3.2.9. The writer is a development-only tool. Neither XlsxWriter nor Excel is required to open the demo.
+The bundled [sample workbook](examples/inventory.xlsx) was created from the two synthetic CSV files. To regenerate it, run [tools/inventory.py](tools/inventory.py) with Python and XlsxWriter 3.2.9. The [booking workbook](examples/merge/studio.xlsx) is also synthetic. Rebuild it with [tools/studio.py](tools/studio.py) from the three CSVs in that folder. XlsxWriter is a development-only tool. The app exports fresh, text-only workbooks via [its own writer](src/text-book.js). Neither XlsxWriter nor Excel is required to open the demo.
 
 ## 中文
 

@@ -27,6 +27,8 @@ def stages():
             node_tests.append("test.cjs")
         if (folder / "build.cjs").is_file():
             yield folder, [node, "build.cjs", "--check"]
+        if folder.name == "rowtrail":
+            yield folder, [sys.executable, "-B", "checks/test_proof.py"]
         if python_tests:
             yield folder, [sys.executable, "-B", "-m", "unittest", *python_tests]
         if node_tests:

@@ -1,8 +1,24 @@
 # RowTrail
 
-**Compare CSV files or Excel sheets by key, even after a sort.** Find the cells that changed, set aside ambiguous IDs, and replay a problem with substitute data.
+**Compare or merge Excel sheets and CSVs by key.** Two people move different bookings. Both schedules work. Merge them and the same studio is booked twice.
 
-[Open the demo](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Single HTML file](./index.html) · [中文说明](./README.zh-CN.md) · [CLI](#use-it-in-ci) · [Excel](#compare-excel-sheets) · [Sample data](./examples/)
+[Try the double booking](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge) · [Download the workbook](./examples/merge/studio.xlsx) · [Merge guide](./docs/merge.md) · [中文说明](./README.zh-CN.md)
+
+[![Two revisions want Pine at 14:00. Keeping B2 holds two edits. Keeping B4 holds three.](./docs/merge-en.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge)
+
+**Give B4 the room.** Choose **What if?** on edit **#5**. B4 can take 14:00 and free 12:00 for B3. Now B2 must stay at 10:00, so B1 stays at 09:00 and B5 cannot move there. Two other edits to the program and lead survive either choice.
+
+[Try a tie](https://damienharry.github.io/DamienHarry/projects/rowtrail/#tie) · [Review a deletion against an edit](https://damienharry.github.io/DamienHarry/projects/rowtrail/#desks) · [Check the minimum in Python](./checks/proof.py)
+
+```sh
+node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/right.csv --key booking --unique studio --unique hour --probe 5
+```
+
+The browser and Node CLI solve the same assignment locally. Review the held edits before exporting. A unique combination is one rule, such as studio **and** hour. Other business rules still need your judgment.
+
+## Compare two versions
+
+[Open the demo](https://damienharry.github.io/DamienHarry/projects/rowtrail/) · [Single HTML file](./index.html) · [CLI](#use-it-in-ci) · [Excel](#compare-excel-sheets) · [Sample data](./examples/)
 
 [![RowTrail compares two inventory CSVs. Studio shelf moved from record 3 to 2, lost 12 units and dropped in price.](docs/en.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/)
 
@@ -113,10 +129,13 @@ Edit files in [src](./src/), then run the following. The checked-in page is gene
 ```sh
 node build.cjs
 node build.cjs --check
-node --test core.test.cjs cli.test.cjs case.test.cjs workbook.test.cjs
+node --test *.test.cjs
+python3 -B checks/test_proof.py
 ```
 
 Tests include 600 independently matched table pairs, 200 CSV round trips, 150 generated worksheets, 700 randomized case replays, and parity between the shipped HTML and CLI. The optional [browser check](./browser_test.py) uses Python Playwright and Chromium. Run `python browser_test.py` with Playwright installed. Set `CHROMIUM_PATH` for a system browser. All content is served from memory and external requests fail the test.
+
+Run `python merge_browser_test.py` for the [three-way workflow](./merge_browser_test.py), including stale plans, export consent and browser/CLI output parity. The [assignment oracle](./assignment.test.cjs) checks optimal choices against enumeration. A [second oracle](./merge-oracle.test.cjs) enumerates complete merged tables from raw versions, separately from the solver.
 
 Chromium is the default. Install the other Playwright engines with `python -m playwright install firefox webkit`. Set `TEST_ENGINE` to `firefox` or `webkit` to run the same offline suite in each engine. These are development checks only.
 

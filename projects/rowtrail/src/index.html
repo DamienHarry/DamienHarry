@@ -6,7 +6,7 @@
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Compare CSV, TSV and XLSX tables by key. Review reordered rows, changed cells and duplicate IDs locally, then reuse the rules in CI.">
+<meta name="description" content="Compare or merge CSV and Excel by key. Catch double bookings across two edits, preview alternatives and export a reviewed table offline.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RowTrail · CSV and Excel diff by key</title>
@@ -32,10 +32,11 @@
 </svg>
 <header><nav class="wrap bar">
   <div class="flex"><div class="brand"><svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><path d="M3 10h8c9 0 7 18 16 18h8" stroke="#e9fff7"/><path d="M3 28h8c9 0 7-18 16-18h8" stroke="#68e4b1"/><path d="m30 5 5 5-5 5m0 8 5 5-5 5" stroke="#68e4b1"/></svg>RowTrail</div><span class="product">CSV + XLSX</span></div>
+  <div class="modePicker"><button id="compareTab" aria-pressed="true" data-t="modeCompare"></button><button id="mergeTab" aria-pressed="false" data-t="modeMerge"></button></div>
   <div class="flex"><span class="private flex"><svg><use href="#i-shield"/></svg><span data-t="local"></span></span>
   <button id="guide" data-t="help"></button><button id="lang"></button></div>
 </nav></header>
-<main class="wrap">
+<main class="wrap" id="compareView">
   <section class="bar intro">
     <div><div class="flex"><h1 data-t="title"></h1><span id="sampleTag" class="badge" data-t="sample"></span></div>
     <p data-t="sub"></p></div>
@@ -115,6 +116,37 @@
   <footer class="bar"><div class="flex"><svg><use href="#i-shield"/></svg><span data-t="privacy"></span></div>
     <div class="flex"><button id="saveApp" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
 </main>
+<main class="wrap" id="mergeView" hidden>
+  <section class="bar intro">
+    <div><div class="flex"><h1 id="mergeTitle" data-t="mergeTitle"></h1><span id="mergeTag" class="badge"></span></div>
+      <p data-t="mergeSub"></p></div>
+    <div class="flex actions">
+      <button class="link" id="mergeExamples"><svg><use href="#i-return"/></svg><span data-t="examples"></span></button>
+      <button id="mergeImport"><svg><use href="#i-folder"/></svg><span data-t="mergeImport"></span></button>
+      <button class="primary" id="mergeExport"><svg><use href="#i-save"/></svg><span data-t="export"></span></button>
+    </div>
+  </section>
+  <div role="alert" id="mergeAlert" hidden></div>
+  <div id="mergeBlank" hidden></div>
+  <div id="mergeResults">
+    <div id="mergeMeta" class="bar"></div>
+    <section id="mergeBoard"></section>
+    <section id="mergeList">
+      <div class="bar m-listTop">
+        <div class="flex"><h2 data-t="mergeEdits"></h2><span id="mergeFound" role="status"></span></div>
+        <div class="flex m-filters">
+          <select id="mergeFilter"></select>
+          <label class="search"><svg><use href="#i-search"/></svg><input type="search" maxlength="140" autocomplete="off" spellcheck="false" id="mergeQuery"></label>
+        </div>
+      </div>
+      <div id="mergeRows"></div>
+      <div id="mergePager" class="bar" hidden></div>
+    </section>
+    <div class="bar m-note" id="mergeNote"></div>
+  </div>
+  <footer class="bar"><div class="flex"><svg><use href="#i-shield"/></svg><span data-t="privacy"></span></div>
+    <div class="flex"><button id="mergeSave" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
+</main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="bar"><h2 id="modalTitle"></h2><button class="link" id="close"><svg><use href="#i-close"/></svg></button></div>
   <div id="content"></div><p id="warning" role="alert" hidden></p>
@@ -126,6 +158,9 @@
 </script>
 <script id="sheets">
 @@SHEETS@@
+</script>
+<script id="mergeEngine">
+@@MERGE@@
 </script>
 <script id="examples" type="application/json">@@EXAMPLES@@</script>
 <script>

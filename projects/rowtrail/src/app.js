@@ -3,8 +3,12 @@ const rt=RowTrail;
 const $=id=>document.getElementById(id);
 const standalone="<!doctype html>\n"+document.documentElement.outerHTML;
 const fixtures=JSON.parse($("examples").textContent);
-let zh=/^zh/i.test(navigator.language);
+let zh=/^#(?:merge|tie|desks|compare)-zh$/.test(location.hash)||/^zh/i.test(navigator.language);
 const words={
+  modeCompare:["Compare","双表对比"],modeMerge:["3-way merge","三方合并"],
+  mergeTitle:["Merge three tables","合并三份表格"],
+  mergeSub:["Match two revisions to a shared base. Check what still fits together.","从同一份原表出发，看看两个版本的改动能否同时生效。"],
+  mergeImport:["Open tables","打开表格"],mergeEdits:["Review edits","复核改动"],
   tabs:["Choose worksheets","选择工作表"],workbook:["Two tabs in one Excel file","一个 Excel 文件中的两张表"],
   tabsTip:["Compare Before and After in the sample inventory workbook.","直接对比示例库存工作簿里的 Before 和 After。"],
   saveBook:["Save sample .xlsx","保存示例 .xlsx"],
@@ -566,6 +570,7 @@ for(const i of [0,1]){
 document.addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault();});
 document.addEventListener("drop",e=>{
   if(!e.dataTransfer.files.length)return;
+  if($("compareView").hidden){e.preventDefault();return;}
   e.preventDefault();
   for(const i of [0,1])$("slot"+i).classList.remove("over");
   const slot=e.target.closest("#slot1")?1:e.target.closest("#slot0")?0:!demo&&tables[0]&&!tables[1]?1:0;
@@ -608,7 +613,7 @@ $("prevPage").onclick=()=>select((Math.floor(focus/pageSize)-1)*pageSize);
 $("nextPage").onclick=()=>select((Math.floor(focus/pageSize)+1)*pageSize);
 $("saveApp").onclick=()=>save("rowtrail.html",standalone,"text/html");
 document.addEventListener("keydown",e=>{
-  if(!result || !visible.length || $("modal").open || e.ctrlKey || e.metaKey || e.shiftKey ||
+  if($("compareView").hidden || !result || !visible.length || $("modal").open || e.ctrlKey || e.metaKey || e.shiftKey ||
      e.altKey || e.isComposing || ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
   if(e.key==="j" || e.key==="k"){e.preventDefault();select(focus+(e.key==="j"?1:-1));}
 });

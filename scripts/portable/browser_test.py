@@ -188,6 +188,16 @@ def main():
                 tool.locator("#sheetInfo").wait_for()
                 assert tool.locator("#rows button").count()==7
                 assert tool.locator("#name1").inner_text().startswith("After")
+                tool.locator("#mergeTab").click()
+                assert tool.locator("#mergeFound").inner_text()=="7 / 7"
+                assert tool.locator(".m-number").inner_text().startswith("2")
+                tool.locator("#mergePin5").click()
+                assert tool.locator(".m-number").inner_text().startswith("3")
+                tool.locator("#mergePin2").click()
+                assert tool.locator(".m-board.m-blocked").is_visible()
+                tool.locator("#mergeReset").click()
+                tool.locator("#compareTab").click()
+                assert tool.locator("#rows button").count()==7
             if name=="article-heading-map":
                 tool.locator("#oldLink").click()
                 tool.locator(".load").click()

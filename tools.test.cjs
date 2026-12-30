@@ -336,6 +336,18 @@ test("review cases and raw stress-strain samples recommend the right viewer",()=
   assert.ok(formats.json.includes("yieldtrace"));
 });
 
+test("recognize saved merge decisions using only the filename",()=>{
+  for(const name of ["studio.plan.json","RowTrail-Decisions.plan (3).JSON","C:\\schedules\\rowtrail-decisions.plan.json"]){
+    const info=inspectNames([{name,get text(){throw Error("unexpected file read");}}]);
+    assert.deepEqual(Array.from(info.types),["rowplan"]);
+    assert.equal(rankFormats(search("","code","offline"),info.types)[0].id,"@rowtrail");
+    assert.doesNotMatch(JSON.stringify(info),/schedules|decisions|studio/i);
+  }
+  assert.equal(classify("sample.rowplan"),null);
+  assert.equal(classify("other.plan.json"),"json");
+  for(const q of ["三方合并","double booking","唯一组合"])assert.equal(ids(q)[0],"@rowtrail");
+});
+
 test("historical replay and ordinary spreadsheet comparison remain separate recommendations",()=>{
   for(const raw of ["C:\\Data\\lagproof-shipping.xlsx","shipping.xlsx","LAGPROOF-EVENTS (3).CSV","rates-history.tsv","quote.events.csv","lagproof-changes.csv"]){
     const file={name:raw,get text(){throw Error("no table reads");}};

@@ -26,7 +26,7 @@ SOFTWARE.
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Compare CSV, TSV and XLSX tables by key. Review reordered rows, changed cells and duplicate IDs locally, then reuse the rules in CI.">
+<meta name="description" content="Compare or merge CSV and Excel by key. Catch double bookings across two edits, preview alternatives and export a reviewed table offline.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RowTrail · CSV and Excel diff by key</title>
@@ -226,6 +226,215 @@ dialog h2{font-size:22px}dialog p{margin:10px 0;line-height:1.6;font-size:14px}
 .sheetPanel p.small{margin-top:1px}
 #sheetInfo,.storedHint{padding:10px 13px;border-radius:9px;font-size:13px;color:#544420;background:#fff6dc}
 #sheetInfo{margin-bottom:12px}
+.modePicker{display:flex;gap:2px;border-radius:10px;background:#0a242a;border:1px solid #33585a;padding:3px}
+.modePicker button{border:0;color:#c4dcdb;letter-spacing:.005em;border-radius:7px;min-height:32px}
+.modePicker [aria-pressed=true],.modePicker [aria-pressed=true]:hover:not(:disabled){background:#d6faed;color:#094d42}
+#mergeView,#modal.m-wide{overflow-wrap:anywhere}
+#mergeView .intro{margin-bottom:12px}
+#mergeMeta{font-size:14px;border-top:1px solid var(--line);padding:9px 0;margin-bottom:3px}
+.m-meta{gap:8px;color:var(--muted);min-width:0}
+.m-meta button{font-size:13px}
+.m-meta b{font:570 13px/1.45 var(--mono);background:#e4ecef;color:#234451;padding:4px 7px;border-radius:5px}
+.m-meta b+span{margin-left:8px}.m-meta .m-files{color:#3d5963;padding-left:0;font:560 13px var(--mono)}
+#mergeAlert,.m-accept{background:#fff1d9;color:#6b4219;border:1px solid #ebca93;padding:10px 16px;border-radius:9px;font-size:14px;margin:12px 0}
+.m-board,#mergeList{background:white;border:1px solid #d2dfe1;border-radius:15px;box-shadow:0 2px 5px #16374605}
+.m-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(302px,29%);scroll-margin:14px}
+.m-issues{padding:19px 23px 21px;min-width:0}
+.m-head{margin-bottom:11px}
+.m-tally{gap:7px;font-weight:600;font-size:12px;color:#475f69}
+.m-tally span{background:#edf3f5;padding:4px 9px;border-radius:5px}
+.m-tally .m-double{color:#91430a;background:#fff0de}
+.m-arrows{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.m-arrows button{min-height:28px;padding:1px 9px}
+.m-issues h2{font-size:23px;font-weight:660;margin-bottom:4px}
+.m-issues>p{font-size:14px;margin-bottom:17px}
+.m-path{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:84px;
+padding:10px 0;border-top:1px solid #e1e9ea}
+.m-path:last-child{padding-bottom:0;min-height:70px}
+.m-side,.m-from{border-radius:7px;display:inline-grid;place-items:center;font-weight:670}
+.m-side{font-size:15px;width:31px;min-height:31px}
+.m-A{background:#e7eefe;color:#1b4e94}
+.m-B{background:#dbf5ed;color:#00604d}
+.m-AB{background:#f3eaff;color:#653688;width:auto;font-size:12px;padding-inline:6px}
+.m-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.m-flow svg{width:16px;height:16px;stroke-width:2;color:#748f99}
+.m-move{display:flex;flex-direction:column;gap:4px;align-items:stretch;padding:8px 12px;min-width:min(139px,100%);
+text-align:left;max-width:100%;color:#0d5247;background:#effaf5;border:1px solid #acdbcc;border-radius:9px}
+.m-move:hover:not(:disabled){background:#d9f8ed;border-color:var(--accent)}
+.m-move b,.m-move span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+font:630 15px/1.35 var(--mono);unicode-bidi:plaintext}
+.m-move small{font:560 12px/1.35 system-ui,sans-serif}
+.m-move span{font:520 13px/1.45 var(--mono);letter-spacing:-.02em}
+.m-move.m-muted{background:#fff9f0;border-color:#e6bc8d;color:#804510;border-style:dashed}
+.m-move.m-muted:hover:not(:disabled){background:#fff0d9;border-color:#b9772c}
+.m-pathAction{align-self:center;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:100px}
+.m-cost{font-size:12px;font-weight:560;color:#526370}
+.m-pathAction button{width:100%;font-size:13px;color:#10594b;border-color:#a6c9c2;padding:5px 12px;min-height:34px}
+.m-pathAction button.m-lock{background:#08594a;color:white;border-color:#08594a}
+.m-pathAction button.m-lock:hover{background:#0e463d}
+.m-score{border-radius:0 14px 14px 0;background:#123f40;color:#fff;display:flex;flex-direction:column;
+justify-content:space-between;padding:25px 23px;gap:16px;min-width:0}
+.m-scoreTitle{justify-content:space-between;color:#e1f4ef;font-size:14px;font-weight:600}
+.m-scoreTitle span+span{font:550 12px/1.45 system-ui,sans-serif;color:#c4e8df}
+.m-number{font:600 59px/1.2 var(--mono);letter-spacing:-.08em;margin:15px 0 11px;color:#ffcf91}
+.m-number span{margin-left:14px;font:500 16px system-ui,sans-serif;letter-spacing:0;color:#f4fffc}
+.m-progress{height:10px;background:#ffcf91;border-radius:6px;overflow:hidden}
+.m-progress div{height:100%;background-color:#6de2be}
+.m-legend{margin-top:8px;font-size:13px;gap:5px;font-weight:550}
+.m-legend span:before{content:"";display:inline-block;vertical-align:2px;border-radius:3px;
+width:8px;height:8px;margin-right:6px;background:#6de2be}
+.m-legend span+span:before{background:#ffcf91}
+.m-total p{color:#daf1ec;font-size:14px;line-height:1.5;margin:15px 0 0}
+.m-tools{gap:6px}
+.m-tools button{background:none;border:1px solid #628381;color:white;font-size:13px;padding:7px 9px;flex:auto}
+.m-tools button:hover:not(:disabled){background:#245054}
+.m-tools .m-light{background:#ccfae8;border-color:#ccfae8;color:#103e36}
+.m-tools .m-light:hover:not(:disabled){background:#fff}
+.m-tools button:disabled{opacity:.73;border-color:#56817b}
+.m-tools button:focus-visible,nav button:focus-visible{outline-color:#9ce3ff}
+.m-blocked .m-score{background:#5c382c}
+.m-blocked .m-move{background:#f3f6f7;color:#40535d;border-color:#ccd9e2}
+.m-blocked .m-total{margin-block:auto}
+.m-blocked .m-total strong{font-size:21px}
+.m-blocked .m-total p{color:#ffecd8}
+.m-conflictKeys{font:600 16px var(--mono);margin-top:16px;color:#ffddae}
+#mergeList{margin-top:18px;scroll-margin:14px}
+.m-listTop{padding:16px 22px}
+#mergeFound{font-size:13px;color:var(--muted)}
+.m-filters select,.m-filters input{font-size:13px}
+.m-filters .search,.m-tableTop .search{margin:0;width:min(245px,100%)}
+.m-row{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,2fr) minmax(145px,1fr) 178px;
+padding:11px 22px;gap:14px;align-items:center;border-top:1px solid #e4e9ed;font-size:14px}
+.m-row button{font-size:13px}.m-row>button.link{justify-self:start;padding:5px;color:#205799;
+font:600 14px var(--mono);text-decoration:underline;text-underline-offset:3px}
+.m-row>.m-which,.m-answer{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.m-which b{font:610 14px var(--mono)}
+.m-which span,.m-answer span{font-size:12px;color:#54666f}
+.m-rowHead{font-size:12px;color:#435863;font-weight:600;background:#f6f9fa;padding-block:10px}
+.m-proposal{display:flex;align-items:center;gap:10px;min-width:0}
+.m-proposal span+span{font:13px/1.55 var(--mono);white-space:pre-wrap;min-width:0;unicode-bidi:plaintext}
+.m-from{flex:none;min-width:24px;min-height:24px;font-size:12px}
+.m-answer b{font-size:13px;font-weight:620}
+.m-ok{color:#00634b}.m-wait{color:#974f14}
+.m-row select{font-size:13px;width:90px}
+.m-forced{background:#e0f7f1;border-color:#539688;color:#005442}
+.m-select{gap:7px}
+#mergePager,.m-noRows{padding:15px 22px;border-top:1px solid var(--line);font-size:14px}
+.m-note{padding:8px 0;font-size:13px;color:var(--muted)}
+.m-note button{font-size:13px}
+dialog.m-wide{width:min(94vw,810px)}
+.m-table{overflow:auto;max-height:49vh;width:100%;margin:9px 0;border-bottom:1px solid var(--line)}
+.m-table tbody tr:last-child>*{border-bottom:0}
+.m-table th,.m-table td{font-size:13px}
+.m-table thead th{position:sticky;top:0;background:#edf4f4;color:#2f494f;z-index:1}
+.m-table thead th:first-child,.m-table tbody th{width:auto;padding-left:8px}
+.m-detailGrid{min-width:610px}
+.m-highlight{background:#fff4e6}
+.m-what{padding:13px 17px;background:#eef7f5;border:1px solid #c5ded7;font-size:14px;color:#264644;
+border-radius:11px;margin:12px 0;line-height:1.6}
+.m-what h3{font-size:15px;margin:0 0 5px}
+.m-what strong{font-size:19px;color:var(--accent);display:block;margin-bottom:6px}
+.m-what p{font-size:13px;margin:5px 0 0}
+.m-request,.m-why div,.m-inSummary{font:14px/1.6 var(--mono);margin-top:9px;white-space:pre-wrap;unicode-bidi:plaintext}
+.m-why,.m-inSummary,.m-tableData p{overflow-wrap:anywhere}
+.m-tableTop{margin:16px 0}
+.m-tableTop select,.m-tableTop .search{max-width:100%}
+.m-tableGrid td{font-size:13px}
+.m-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.m-input{display:flex;flex-direction:column;padding:14px;min-width:0;border-radius:10px;background:#f3f7f8;
+align-items:flex-start;border:1px solid var(--line);font-size:14px}
+.m-inputLabel{font-size:13px;font-weight:650;letter-spacing:.03em;color:#006451;margin-bottom:5px}
+.m-input b{font-weight:540}
+.m-input select{width:100%}
+#content .m-input textarea{height:135px;font-size:13px}
+.m-input>.link{min-height:28px;padding-block:3px;margin-top:4px;font-size:13px}
+.m-fieldList{overflow:auto;max-height:40vh;padding:0 4px}
+.m-fieldList label{border-top:1px solid var(--line);padding:8px 2px;cursor:pointer}
+.m-fieldList label span{font:14px var(--mono);max-width:65%}
+.m-fieldList select{max-width:100%}
+.m-inSummary{font-size:13px;color:var(--muted)}
+.m-inputPanel .small,.m-inputPanel .small select{max-width:100%}
+.m-rules>.bar{border-top:1px solid var(--line)}
+.m-export{overflow-wrap:anywhere}
+.m-export .choice:disabled{opacity:.68}
+@media(max-width:1060px){
+ .m-row{grid-template-columns:50px minmax(0,1fr) minmax(0,1.8fr) minmax(0,1.2fr) 165px;gap:9px}
+ .m-flow{gap:5px}.m-flow svg{width:12px}.m-path{gap:9px}
+ .m-move{min-width:116px;padding:7px 8px}.m-move span{font-size:12px}
+ .m-score{padding:21px 18px}.m-issues{padding-inline:18px}
+}
+@media(max-width:980px){
+ .m-board{grid-template-columns:1fr}
+ .m-score{border-radius:0 0 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;padding:18px 23px;gap:20px}
+ .m-total{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+ .m-scoreTitle,.m-total p,.m-total>strong,.m-conflictKeys{grid-column:1/-1}
+ .m-number{margin:1px 0;grid-row:span 2;font-size:42px}.m-number span{display:none}
+ .m-progress{align-self:end}.m-legend{align-self:start;margin-top:5px}
+ .m-total p{margin-top:3px;font-size:13px}
+ .m-tools{justify-content:end}.m-tools button{flex:initial;padding-inline:13px}
+ .m-issues{padding:17px 22px 18px}
+ .private{display:none}
+}
+@media(max-width:790px){
+ .m-row{grid-template-columns:48px minmax(0,1fr) 170px;gap:6px 12px;padding:14px 18px}
+ .m-rowHead{display:none}.m-row+.m-row{border-top:1px solid var(--line)}
+ .m-row>.m-which{flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap}
+ .m-proposal{grid-column:2;grid-row:2}
+ .m-select{grid-column:3;grid-row:2}
+ .m-inputs{grid-template-columns:1fr;gap:7px}
+ .m-input{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:7px 12px;gap:5px 10px}
+ .m-input>.flex{margin:0!important}
+ .m-inputLabel{margin:0}
+ .m-input select,.m-input textarea{grid-column:1/-1}
+ .m-input>.link{margin:0;justify-self:start}
+}
+@media(max-width:690px){
+ nav{padding-block:10px}.modePicker{order:3;width:100%}
+ .modePicker button{flex:1}
+ .m-score{grid-template-columns:1fr;gap:13px;padding:15px 18px}
+ .m-tools button{flex:auto}
+ .m-meta{gap:5px}
+ .m-head{gap:4px}.m-issues{padding:15px}.m-issues h2{font-size:20px}
+ .m-path{gap:8px;grid-template-columns:auto minmax(0,1fr)}
+ .m-side{align-self:start;margin-top:4px}
+ .m-pathAction{grid-column:2;flex-direction:row;justify-content:space-between}
+ .m-pathAction button{width:auto}
+ .m-listTop{padding:14px}
+ .m-filters{width:100%}.m-filters select{max-width:50%}.m-filters .search{flex:1;min-width:100px}
+ .m-number span{display:inline;font-size:13px;margin-left:10px}
+ .m-move{min-width:min(116px,100%)}
+ .m-legend{font-size:12px}
+}
+@media(max-width:545px){
+ .m-row{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:13px 14px}
+ .m-row>button.link{grid-column:2;grid-row:1;min-height:26px;padding:2px}
+ .m-row>.m-which{grid-row:1;grid-column:1}
+ .m-proposal{grid-column:1/-1;grid-row:2}
+ .m-select{grid-row:3;grid-column:2;gap:3px}.m-select select{width:78px;padding-inline:6px}
+ .m-which span{overflow-wrap:anywhere}
+ .m-answer{grid-column:1;grid-row:3}
+ .m-answer span{font-size:11px}
+ .m-meta b{font-size:12px}.m-meta{font-size:12px}
+ #mergeMeta{display:flex;gap:5px 8px;justify-content:flex-start;padding:6px 0 10px}
+ #mergeMeta>.m-meta:first-child{order:0}#mergeMeta>.m-meta:last-child{display:contents}
+ #mergeMeta>.m-meta:last-child>*{order:3}#mergeMeta>.m-meta:last-child #mergeRules{order:1;margin-left:auto}
+ #mergeMeta:after{content:"";order:2;flex-basis:100%;height:0}
+ .m-score{grid-row:1;border-radius:14px 14px 0 0}
+ .m-total .m-scoreTitle{margin-bottom:4px}
+ .m-move{width:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 9px;gap:9px}
+ .m-move b{font-size:13px;gap:6px}
+ .m-move span,.m-move b{min-width:0}
+ .m-flow{gap:5px;flex-direction:column}
+ .m-flow svg{display:none}
+ .m-tools button{padding-inline:7px}
+ .m-input{grid-template-columns:auto minmax(0,1fr)}.m-input .flex{grid-column:1/-1}
+ .m-input>.link{grid-row:2;grid-column:2;justify-self:end;z-index:1}
+ #content .m-input .flex{grid-row:2}
+ .m-tally{gap:5px}.m-tally span{font-size:11px;padding:4px 6px}
+ .m-inputPanel .small select{width:100%}
+ .m-fieldList label span{max-width:100%}
+ .m-number span{display:none}
+}
 </style>
 </head>
 <body>
@@ -245,10 +454,11 @@ dialog h2{font-size:22px}dialog p{margin:10px 0;line-height:1.6;font-size:14px}
 </svg>
 <header><nav class="wrap bar">
   <div class="flex"><div class="brand"><svg class="mark" viewBox="0 0 38 38" aria-hidden="true"><path d="M3 10h8c9 0 7 18 16 18h8" stroke="#e9fff7"/><path d="M3 28h8c9 0 7-18 16-18h8" stroke="#68e4b1"/><path d="m30 5 5 5-5 5m0 8 5 5-5 5" stroke="#68e4b1"/></svg>RowTrail</div><span class="product">CSV + XLSX</span></div>
+  <div class="modePicker"><button id="compareTab" aria-pressed="true" data-t="modeCompare"></button><button id="mergeTab" aria-pressed="false" data-t="modeMerge"></button></div>
   <div class="flex"><span class="private flex"><svg><use href="#i-shield"/></svg><span data-t="local"></span></span>
   <button id="guide" data-t="help"></button><button id="lang"></button></div>
 </nav></header>
-<main class="wrap">
+<main class="wrap" id="compareView">
   <section class="bar intro">
     <div><div class="flex"><h1 data-t="title"></h1><span id="sampleTag" class="badge" data-t="sample"></span></div>
     <p data-t="sub"></p></div>
@@ -327,6 +537,37 @@ dialog h2{font-size:22px}dialog p{margin:10px 0;line-height:1.6;font-size:14px}
   </div>
   <footer class="bar"><div class="flex"><svg><use href="#i-shield"/></svg><span data-t="privacy"></span></div>
     <div class="flex"><button id="saveApp" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
+</main>
+<main class="wrap" id="mergeView" hidden>
+  <section class="bar intro">
+    <div><div class="flex"><h1 id="mergeTitle" data-t="mergeTitle"></h1><span id="mergeTag" class="badge"></span></div>
+      <p data-t="mergeSub"></p></div>
+    <div class="flex actions">
+      <button class="link" id="mergeExamples"><svg><use href="#i-return"/></svg><span data-t="examples"></span></button>
+      <button id="mergeImport"><svg><use href="#i-folder"/></svg><span data-t="mergeImport"></span></button>
+      <button class="primary" id="mergeExport"><svg><use href="#i-save"/></svg><span data-t="export"></span></button>
+    </div>
+  </section>
+  <div role="alert" id="mergeAlert" hidden></div>
+  <div id="mergeBlank" hidden></div>
+  <div id="mergeResults">
+    <div id="mergeMeta" class="bar"></div>
+    <section id="mergeBoard"></section>
+    <section id="mergeList">
+      <div class="bar m-listTop">
+        <div class="flex"><h2 data-t="mergeEdits"></h2><span id="mergeFound" role="status"></span></div>
+        <div class="flex m-filters">
+          <select id="mergeFilter"></select>
+          <label class="search"><svg><use href="#i-search"/></svg><input type="search" maxlength="140" autocomplete="off" spellcheck="false" id="mergeQuery"></label>
+        </div>
+      </div>
+      <div id="mergeRows"></div>
+      <div id="mergePager" class="bar" hidden></div>
+    </section>
+    <div class="bar m-note" id="mergeNote"></div>
+  </div>
+  <footer class="bar"><div class="flex"><svg><use href="#i-shield"/></svg><span data-t="privacy"></span></div>
+    <div class="flex"><button id="mergeSave" class="link" data-t="saveApp"></button><a href="https://github.com/DamienHarry/rowtrail" rel="noreferrer">GitHub ↗</a></div></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="bar"><h2 id="modalTitle"></h2><button class="link" id="close"><svg><use href="#i-close"/></svg></button></div>
@@ -3255,7 +3496,7 @@ const SheetArchive = (() => {
     }
     return Object.freeze({xml,has:name=>files.has(name)});
   }
-  return Object.freeze({open});
+  return Object.freeze({open,crc});
 })();
 if(typeof module!=="undefined" && module.exports)module.exports=SheetArchive;
 /* Read rectangular data from transitional SpreadsheetML, without evaluating formulas. MIT. */
@@ -3539,15 +3780,700 @@ const SheetBook = (() => {
 })();
 if(typeof module!=="undefined" && module.exports)module.exports=SheetBook;
 </script>
-<script id="examples" type="application/json">{"before":"sku,item,warehouse,stock,price,state\nRB-210,Daylight lamp,Helsinki,36,42.00,Available\nRB-408,Studio shelf,Kyoto,20,189.00,Available\nRB-105,Oak stool,Lisbon,14,69.00,Available\nRB-723,Canvas chair,Kyoto,7,120.00,Low\nRB-302,Desk mat,Helsinki,56,24.00,Available\nRB-051,Glass carafe,Lisbon,32,34.00,Available\nRB-640,Wall hook,Bergen,8,19.00,Low\nRB-980,Print tray,Bergen,24,15.00,Available\nRB-111,Paper shade,Oslo,31,19.00,Available\nRB-228,Cedar candle,Kyoto,64,15.00,Available\nRB-417,Paperweight,Oslo,20,8.00,Available\nRB-618,Floor lamp,Helsinki,16,85.00,Available","after":"sku,item,warehouse,stock,price,state\nRB-408,Studio shelf,Kyoto,8,169.00,Low\nRB-105,Oak stool,Lisbon,14,69.00,Available\nRB-723,Canvas chair,Kyoto,18,120.00,Available\nRB-904,Folded clock,Oslo,10,49.00,Available\nRB-302,Desk mat,Helsinki,56,24.00,Available\nRB-210,Daylight lamp,Helsinki,36,45.00,Available\nRB-980,Print tray,Bergen,24,15.00,Available\nRB-640,Wall hook,Bergen,8,19.00,Low\nRB-051,Glass carafe,Lisbon,32,34.00,Available\nRB-417,Paperweight,Oslo,20,8.00,Available\nRB-228,Cedar candle,Oslo,64,15.00,Available\nRB-602,Travel mug,Bergen,15,10.00,Available\nRB-618,Floor lamp,Helsinki,16,85.00,Available","workbook":"UEsDBBQAAAAIAAAAPwBZu7xvVAEAABcFAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbMWUy27CMBBF9/2KyNsqNrCoqorAoo9li1T6Aa49IRaObXkGCn9fJwHUVi0PgdRNrHju3HPHsjwcr2qbLSGi8a5gfd5jGTjltXGzgr1Nn/JbliFJp6X1Dgq2BmTj0dVwug6AWWp2WLCKKNwJgaqCWiL3AVyqlD7WktJvnIkg1VzOQAx6vRuhvCNwlFPjwUbDByjlwlL2uErbXZAIFll23wkbVsFkCNYoSakulk7/oOQbAk+drQYrE/A6CZj4ldBU/gZs+l7SyUSjIZvISM+yTiqhvZpEH1AkPd/v8ktMX5ZGQfJY1KmFQxNIg85DsoRIBnaZ97KVj3A6fHtGTfeRxJUVSGsLePaoGCJIjRUA1ZZ3pgfIlO4TdN/+2fzW5gDww8f5u/fzSw/brLyWxh3Bb8Uo2uX8qb8H2fmfmGPwTzmwkhH0K8X0HF38Bn713uYQ7bs2+gRQSwMEFAAAAAgAAAA/APKfSdrpAAAASwIAAAsAAABfcmVscy8ucmVsc62SwU7DMAxA73xF5PuabkgIoaW7IKTdJjQ+wCRuG7WNo8SD7u+JkEAMjWkHjnHs52fL6808jeqNUvYcDCyrGhQFy86HzsDL/mlxDyoLBocjBzJwpAyb5mb9TCNKqcm9j1kVSMgGepH4oHW2PU2YK44Uyk/LaUIpz9TpiHbAjvSqru90+smA5oSpts5A2rolqP0x0jVsbltv6ZHtYaIgZ1r8yihkTB2JgXnU75yGV+ahKlDQ511W17v8PaeeSNChoLacaBFTqU7iy1q/dRzbXQnnz4xLQrf/uRyahYIjd1kJY/wy0ic30HwAUEsDBBQAAAAIAAAAPwC0o8su8AAAAEYDAAAaAAAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHO9ks1qwzAQhO99CrH3WrbTllIi51ICubbpAwhrbZnYktBuf/z2FQlNHQimB9OTmBU787HMevM19OIDI3XeKSiyHAS62pvOtQre9tvbRxDE2hnde4cKRiTYVDfrF+w1px2yXSCRTBwpsMzhSUqqLQ6aMh/QpZ/Gx0FzkrGVQdcH3aIs8/xBxqkHVBeeYmcUxJ0pQOzHgH/x9k3T1fjs6/cBHV+JkJ8+HsgicjLVsUVWcB6RPD5FllxBXocp/xmmnINZLQnDaRd/QY7yNJw9yN2SDMRjn9p1hjjpufj7ReOtjmheOabqTymm4x8YeVH/6htQSwMEFAAAAAgAAAA/ANGqHoywAwAAwQ4AABgAAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWyNV9uOozgQfd+vQH7f5g6hlWTUSUC70q7UmtnLs5s4CRrArHFfZr9+bCCJq+KOeIkMp07Zpy4pvPzy0dTOGxN9xdsV8R884rC25PuqPa7I338Vvy6I00va7mnNW7YiP1hPvqx/Wb5z8b0/MSYd5aDtV+QkZffoun15Yg3tH3jHWoUcuGioVI/i6PadYHQ/kJraDTwvcRtatWT08Cjm+OCHQ1WyHS9fG9bK0YlgNZXq+P2p6nqyXg47PIv1UtKXLa+5cMTxZUWKws/iTbYl7nrpXmz2lXKkxTuCHVbkyX8s/FCbDBb/VOy9N9aOcvmN1ayUbK+iRRwdhhfOv2vwd/XKU/t3tGXOx7euruRg8+O6lLz7gx3kltX1imwC4tBSVm/smerQvnApefO1Op7kEHOp3h0E/5+1w3mGbfVBu8FauZpMRx+TT7VJ/98gRS0ttHETfQhIfAouRLX8lDhueYmglm2uz7EqhpQ9C2fPDvS1ll/5+29MU1UUYk0ved0Pv05TtUNoGvoxRrTay5NaRQ+p72VhGhOnfO3V1v9OwEQficFEDC7EIJlFDCdieN1xMYsYTcToSgxmEeOJGF+J4SxiMhGTKzG9R3TH4A6J2FFJ10vB3x0xRLdXyVTN6j8qZzobQXT2cMmPquBSWz9p87FqV0T31dvaW7pv2v9ksbm18KHF9tYigBa7W4sQWuS3FhG0KG4t4ouFq8RfIhCACJyFBgYxQRJNLEXiTGyBZAWjFOQuNykZUmFivmcXEFoFhCYTpWADQBT9LQBR4HfhmDCU9RxwcCrCGSIiq4jIZMZIBABRULcAREnaRdZz5oCDkldEM0TEVhGxyUQJ3pggjuo2vpeJ2FZ/OfCH0l4AMLBrSKwaEpOJTrIBIArqNrnTEMnYl7ghgD+U9SKZkYfUqiE13eKeBiBu6vReMaVjV6MuyoFDXEzpDBELq4iF6RYXkwmGuJgAiCpjt7DlJwcUJLBYzCimzKohM93iYgIgLqbsnobMWoA54OBqymYkwvesKvTrq2NcTxDFBQVR3Ba+ZxWYQxbOB0A/1eLbtYBZi8sKoBGuK4De/Ev5/jhCcVbgjjgt0OdnWuyT2zdnZoQnH0Tx6APobV4C+/CDPkOsZc4M9+1D3DdHZxRhLQCNsRYTvZESWsdmDl0mWMrdSe4aX5f0VfKiqiUT+A7V0SP7k4pj1fZOra4c6n70oP4OxfilOazVNWZYqXE13jDOTyd1V2RCP6mDHDiX5wf9hXu5fa5/AlBLAwQUAAAACAAAAD8Ac6B/LdIDAAB+DwAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQyLnhtbI1XTY+jOBC9z69A3LfBfCatkFGHBO1KO1JrZnfmTBMnQQOYNe5Oz/76sYEkrsIdcUkMr165XpXtwqvP73VlvVHelaxJbPLg2hZtCrYvm2Ni//tP9sfCtjqRN/u8Yg1N7F+0sz+vP63OjP/sTpQKSzpousQ+CdE+Ok5XnGiddw+spY1EDozXuZCP/Oh0Laf5vifVleO5buTUednYg4dHPscHOxzKgm5Z8VrTRgxOOK1yIcPvTmXb2etVP8MzX69E/pKyinGLH18SO8tcd5HGxHbWK+dqsy+lIyXe4vSQ2E/kMSOBMuktvpf03GljS8l+Yeynevhrn9iunK/NG2q9f2urUsgM2tav21Cw9m96ECmtqsTeeLaVF6J8o8+5SuULE4LVX8vjSfQ5FvLdgbP/adPPTytaKFlW21tLV6Pp4GP0KSfp/utD3xATbZhEBQGJT96VKIcfEocprxlTsvXxJTdZX6Jnbu3pIX+txFd2/pMqqsxCqOgFq7r+16rLpk9Nnb/3/+dyL05yFDzExF36cWhbxWsnp/4xAiN9IHoj0bsSvWgW0R+J/m3GxSxiMBKDG9GbRQxHYngj+rOI0UiMbsT4HtEZktsXYpuLfL3i7GzxPrudLKbcnORROlPV8IKLh2t95AoulPWTMh9WbWKrffS2dlfOm/I/WmymFgRapFMLD1pspxY+tNhNLQJokU0twquFI8VfM+CBDFyEeroApGADQBR8CkAU99brXy+QGp0SxEiIDnqeWYNv1ODrkYRIAwAjpAGAKKCtP7xGCd8BDlKYAdA1iwiMIgKduUQidNBDKzEN7hUiMMa5Aw5R2bNghojQKCLUC4zm3AAQKUx10EfMbYhDGUTonBCBWThDRGQUEem5QfncABAtjVQHsYZoCBOtwB3wh9ZuFs3QEBs1xBoTTbnRMbTm0/iOgngoDlagU0K8lOIZChZGBQt9QeAqABBXAYAooO3CWLkd4OAyLGaIWBpFLPXq4k2tgz7e1Mt7IpbG0xVQ0GmdgUg+OF2JaxShXt+4eDVBFK8ngE5OWOIag91Bn/iMhT4/qAchZi2gleJ+B1Hc8AA6OaMIMZ7OO+jTx1rIHC3m1k30junj1QXQAC8vyJ1oGdp3hHcJZOFtAtAPtZhbONEbZ+hhLQD1sRb/3l4hvvG7YAd9Tr6q5jRyYu7kRO+fQYC1ADTEWnR0UpbA+BWzgy4jLOVuO3e0T+X8VbCsrATl+ALY5kf6JefHsumsSt6f5GXvQR7tfPhs7sfyTtaPZN8drkuXp5O86FKunmROD4yJy4P6XL9ende/AVBLAwQUAAAACAAAAD8AWNGRSKEBAAA5AwAADwAAAHhsL3dvcmtib29rLnhtbJ1RS0/jMBC+76/wWr1SJyGNaNUE8apAWsFKy+OITDxpLBw7sp1N+feM0w2ke0Kc7BmPv9esT3eNIn/BOml0TuN5RAno0giptzl9uN8cnVDiPNeCK6Mhp2/g6GnxY90b+/pizCvB/9rltPa+XTHmyhoa7uamBY0vlbEN91jaLXOtBS5cDeAbxZIoyljDpaZ7hJX9CoapKlnCpSm7BrTfg1hQ3KN6V8vW0WJdSQWPe0OEt+0tb1D2TlGiuPNXQnoQOU2xND0cNGzXnndShWIRLSgrPkz+tkRAxTvl71HaiI5xJWmSZGEyTD1K6N3np1CS3ZPUwvQ5TVJM9m2s4gUl/XB/ksLX2Mii5UfvGuS29jldZlkUwNkEfchvPIkezJ0DZgS4p9C7Qf0xmllJvNgbEQeE6fRZ5cFOhpPJcDLQjRzoWWoQIcHD6h/S807pZv68kQoRL7nnL9xBCLbk6s9ESy2FgBAXLQbyn7OzWbyabWZxumYT2G9zRAcc+zg+SY7/I2GHvhCoxAWHY9CbpIt4SUnVKXWBvTv9y/DBR4hmXG7xDlBLAwQUAAAACAAAAD8AcqcGUMcBAACNBQAAFAAAAHhsL3NoYXJlZFN0cmluZ3MueG1sdZRRb9sgFIXf9ysQ743BcRJnclytmbpJq9Rq67TnW/vGRsbgAU6Wfz+iPhXwI9+1z70cDlT3/0ZJzmis0OpA+YpRgqrRrVDdgf5+fbwrKbEOVAtSKzzQK1p6X3+qrHXE/6rsgfbOTZ+zzDY9jmBXekLlKydtRnB+abrMTgahtT2iG2WWM7bNRhCKkkbPyvm26x0lsxJ/Zzy+k82G1pUVdeVqO8xV5uoquy3fkXA4huwCBns9WwwL1ulmCOFkRJP4ElwEfz7c5ZyF9Ctcpeh6RySMU1j8jtIKNYiQF/mKRUpfziAkvMlU44KVIf3l5lZo4r2Up7D246qdDiEv94muXpyzTUifYfCHrbUMC0/CvmkV0u2C8i5fh/QI6gyWND0IE02Ys4TOk74kpNcsj44C7UB81EKeF+np2IaH9JsE64cDA6foGNYLMtsion9AStJrHaXtAU2HkX18wb59GdEXI5QjzsA1EtksnC6PdvkCExqfHGijTT5bGQXnFvw8yt8RWzDeKtWmE8t3ybYXvN2WsFQuWMujto9Sa5O8bGXKAL4UzT0rImktW2xJIxPPRJGSKRYs38bZfDVwRknGuYsm/Jj5zL+n9X9QSwMEFAAAAAgAAAA/AHVokVXdAQAAmgQAAA0AAAB4bC9zdHlsZXMueG1srVRNb5wwEL33V1i+Jyw02bQRkEMkpEptVSlbKVeDDWvJH8geVtBf3zF4WVZK1KoqBzzzPO/Nhwbyp1ErchLOS2sKmt7uKBGmsVyarqA/D9XNJ0o8MMOZskYUdBKePpUfcg+TEi9HIYCggvEFPQL0j0nim6PQzN/aXhi8aa3TDNB1XeJ7Jxj3gaRVku12+0QzaWiZt9aAJ40dDBQ0i0CZ+1/kxBSWldKkzBurrCOA8ljHjBimxRLxzJSsnQxgy7RU0wJnAZgrinFaGusCmCwZlnedvJ3LdXVBq/j8n4Tz4ZEklVo7/kgXoMx7BiCcqdAh0T5MPfZrcPqLzBz3h+jOsSnN7v+e4K2SPFTRPW87T/f3D3cPQaaOF9JwMQpe0P3drL5RXHPNB/ZYW8dxs85dpvQMlbkSLSDdye4YTrB9yGEBrEaDS9ZZw1RIcGZEA2UbodRLWL/X9kp7bIkZdKXhC5aHexwmfTaxoGguMosT9Ldqi/ZGNvsnWTK2q/577PTCzt5hE9b3aqrs0l/0kBOXP4m1bgZyNY4VJWFrC/o9fIlqI18PUoE0b4wCNfl4mcJ8C6zGD/4qC2pw0bJBwWG9LOjF/ia4HPTnNeqHPFmIURf7a9iBdD9XcPmrlL8BUEsDBBQAAAAIAAAAPwAY+kZUsAUAAFIbAAATAAAAeGwvdGhlbWUvdGhlbWUxLnhtbO1ZTY/bRBi+8ytGvreOEzvNrpqtNtmkhe22q920qMeJPbGnGXusmcluc0PtEQkJURAXJG4cEFCplbiUX7NQBEXqX+D1R5LxZrLNtosAtTkknvHzfn/4HefqtQcxQ0dESMqTtuVcrlmIJD4PaBK2rTuD/qWWhaTCSYAZT0jbmhJpXdv64CreVBGJCQLyRG7ithUplW7atvRhG8vLPCUJ3BtxEWMFSxHagcDHwDZmdr1Wa9oxpomFEhwD19ujEfUJGmQsra0Z8x6Dr0TJbMNn4tDPJeoUOTYYO9mPnMouE+gIs7YFcgJ+PCAPlIUYlgputK1a/rHsrav2nIipFbQaXT//lHQlQTCu53QiHM4Jnb67cWVnzr9e8F/G9Xq9bs+Z88sB2PfBUmcJ6/ZbTmfGUwMVl8u8uzWv5lbxGv/GEn6j0+l4GxV8Y4F3l/CtWtPdrlfw7gLvLevf2e52mxW8t8A3l/D9KxtNt4rPQRGjyXgJncVzHpk5ZMTZDSO8BfDWLAEWKFvLroI+UatyLcb3uegDIA8uVjRBapqSEfYB18XxUFCcCcCbBGt3ii1fLm1lspD0BU1V2/ooxVARC8ir5z+8ev4UvXr+5OThs5OHP588enTy8CcD4Q2chDrhy+8+/+ubT9CfT799+fhLM17q+N9+/PTXX74wA5UOfPHVk9+fPXnx9Wd/fP/YAN8WeKjDBzQmEt0ix+iAx2CbQQAZivNRDCJMKxQ4AqQB2FNRBXhripkJ1yFV590V0ABMwOuT+xVdDyMxUdQA3I3iCnCPc9bhwmjObiZLN2eShGbhYqLjDjA+Msnungptb5JCJlMTy25EKmruM4g2DklCFMru8TEhBrJ7lFb8ukd9wSUfKXSPog6mRpcM6FCZiW7QGOIyNSkIoa74Zu8u6nBmYr9DjqpIKAjMTCwJq7jxOp4oHBs1xjHTkTexikxKHk6FX3G4VBDpkDCOegGR0kRzW0wr6u5i6ETGsO+xaVxFCkXHJuRNzLmO3OHjboTj1KgzTSId+6EcQ4pitM+VUQlerZBsDXHAycpw36VEna+s79AwMidIdmciyq5d6b8xTc5qxoxCN37fjGfwbXg0mUridAtehfsfNt4dPEn2CeT6+777vu++i313VS2v220XDdbW5+KcX7xySB5Rxg7VlJGbMm/NEpQO+rCZL3Ki+UyeRnBZiqvgQoHzayS4+piq6DDCKYhxcgmhLFmHEqVcwknAWsk7P05SMD7f82ZnQEBjtceDYruhnw3nbPJVKHVBjYzBusIaV95OmFMA15TmeGZp3pnSbM2bUA0IZwd/p1kvREPGYEaCzO8Fg1lYLjxEMsIBKWPkGA1xGmu6rfV6r2nSNhpvJ22dIOni3BXivAuIUm0pSvZyObKkukLHoJVX9yzk47RtjWCSgss4BX4ya0CYhUnb8lVpymuL+bTB5rR0aisNrohIhVQ7WEYFVX5r9uokWehf99zMDxdjgKEbradFo+X8i1rYp0NLRiPiqxU7i2V5j08UEYdRcIyGbCIOMOjtFtkVUAnPjPpsIaBC3TLxqpVfVsHpVzRldWCWRrjsSS0t9gU8v57rkK809ewVur+hKY0LNMV7d03JMhfG1kaQH6hgDBAYZTnatrhQEYculEbU7wsYHHJZoBeCsshUQix735zpSo4WfavgUTS5MFIHNESCQqdTkSBkX5V2voaZU9efrzNGZZ+ZqyvT4ndIjggbZNXbzOy3UDTrJqUjctzpoNmm6hqG/f/w5OOumHzOHg8WgtzzzCKu1vS1R8HG26lwzkdt3Wxx3Vv7UZvC4QNlX9C4qfDZYr4d8AOIPppPlAgS8VKrLL/55hB0bmnGZaz+2TFqEYLWinhf5PCpObuxwtlni3tzZ3sGX3tnu9peLlFbO8jkq6U/nvjwPsjegYPShClZvE16AEfN7uwvA+BjL0i3/gZQSwMEFAAAAAgAAAA/ANlh3+ZCAQAAjgIAABEAAABkb2NQcm9wcy9jb3JlLnhtbJ2S30rDMBSH732Kkvs26YYipe3Aya4ciFYU70JytoU1f0ii3Z7Me5/MNK7dhrsSctP8vvPl5DTlbCfb5BOsE1pVKM8ISkAxzYVaV+ilWaS3KHGeKk5braBCe3BoVl+VzBRMW3i02oD1AlwSRMoVzFRo470pMHZsA5K6LBAqhCttJfXh066xoWxL14AnhNxgCZ5y6inuhakZjeig5GxUmg/bRgFnGFqQoLzDeZbjI+vBSnexICYnpBR+b+AiOoQjvXNiBLuuy7ppREP/OX5bPjzHq6ZC9aNigOqSs8IL30L9pLvGUtEm31/JXEtDLYSBarYt8cj0NLNAvbYjH+Nhsx93S51fhh+zEsDv9ifc36w8jOG3HngS2i9+Lzskr9P5fbNA9YRMrlOSh9UQUsT13h99Vn8UysMh/zYOgjr2ff6E6h9QSwMEFAAAAAgAAAA/AI5svqR+AQAAKgMAABAAAABkb2NQcm9wcy9hcHAueG1snVLBbtswDL3vKwzdG7lBMQyBrKJNN/SwYQGSdmdOpmOhsiSIrJHs6yc7iOu0hwHz6fHx4emZpLo9dK7oMZENvhLXi1IU6E2ord9X4mn37eqLKIjB1+CCx0ockcSt/qQ2KURMbJGK7OCpEi1zXElJpsUOaJHbPneakDrgXKa9DE1jDT4E89qhZ7ksy88SD4y+xvoqTobi5Ljq+X9N62CGfPS8O8bsp9VdjM4a4PyT+oc1KVBouPh6MOiUnDdVNtqieU2Wj7pUcl6qrQGH62ysG3CESr4R6hFhmNkGbCKtel71aDikguyfPLWlKH4D4RCnEj0kC57FSXYqRuwicdK/QnqhFpFJyYkc4Vw7x/ZGL0dBBpdCOQXJ+DLizrJD+tlsIPG/Eo8ZxCzjPeYV4DzfhO4axvQh+TnDu1fXoYvg82jlhL5b/0JPcRcegPE86EtSbVtIWOfdTIuYCPWYEyc36Nct+D3WZ83HxnAWz6fT19fLRZm/8RrOnJJvV67/AlBLAQIUAxQAAAAIAAAAPwBZu7xvVAEAABcFAAATAAAAAAAAAAAAAACAgQAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQDFAAAAAgAAAA/APKfSdrpAAAASwIAAAsAAAAAAAAAAAAAAICBhQEAAF9yZWxzLy5yZWxzUEsBAhQDFAAAAAgAAAA/ALSjyy7wAAAARgMAABoAAAAAAAAAAAAAAICBlwIAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzUEsBAhQDFAAAAAgAAAA/ANGqHoywAwAAwQ4AABgAAAAAAAAAAAAAAICBvwMAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbFBLAQIUAxQAAAAIAAAAPwBzoH8t0gMAAH4PAAAYAAAAAAAAAAAAAACAgaUHAAB4bC93b3Jrc2hlZXRzL3NoZWV0Mi54bWxQSwECFAMUAAAACAAAAD8AWNGRSKEBAAA5AwAADwAAAAAAAAAAAAAAgIGtCwAAeGwvd29ya2Jvb2sueG1sUEsBAhQDFAAAAAgAAAA/AHKnBlDHAQAAjQUAABQAAAAAAAAAAAAAAICBew0AAHhsL3NoYXJlZFN0cmluZ3MueG1sUEsBAhQDFAAAAAgAAAA/AHVokVXdAQAAmgQAAA0AAAAAAAAAAAAAAICBdA8AAHhsL3N0eWxlcy54bWxQSwECFAMUAAAACAAAAD8AGPpGVLAFAABSGwAAEwAAAAAAAAAAAAAAgIF8EQAAeGwvdGhlbWUvdGhlbWUxLnhtbFBLAQIUAxQAAAAIAAAAPwDZYd/mQgEAAI4CAAARAAAAAAAAAAAAAACAgV0XAABkb2NQcm9wcy9jb3JlLnhtbFBLAQIUAxQAAAAIAAAAPwCObL6kfgEAACoDAAAQAAAAAAAAAAAAAACAgc4YAABkb2NQcm9wcy9hcHAueG1sUEsFBgAAAAALAAsAxgIAAHoaAAAAAA=="}</script>
+<script id="mergeEngine">
+/* Sparse minimum-loss assignment and all optimal alternatives. MIT.
+ * Every input unit chooses exactly one option. Each target has capacity one.
+ * Parallel options are allowed. All losses are small, nonnegative integers. */
+"use strict";
+const RowAssignment=(()=>{
+  const MAX_VISITS=5000000;
+  function check(ok){
+    if(!ok)throw Error("Assignment invariant failed.");
+  }
+
+  // Small binary heap for the original problem and constrained replays.
+  // Break equal-distance ties at a free slot to avoid needless displacement.
+  const before=(a,b)=>a.dist!==b.dist?a.dist<b.dist:
+      a.occupied!==b.occupied?!a.occupied:a.seq<b.seq;
+  function push(heap,item){
+    let pos=heap.length;
+    while(pos>0) {
+      const up=(pos-1)>>1;
+      if(!before(item,heap[up]))break;
+      heap[pos]=heap[up];
+      pos=up;
+    }
+    heap[pos]=item;
+  }
+  function pop(heap){
+    const top=heap[0],last=heap.pop();
+    if(!heap.length)return top;
+    let pos=0;
+    while(2*pos+1<heap.length) {
+      let next=2*pos+1;
+      if(next+1<heap.length&&before(heap[next+1],heap[next]))next++;
+      if(!before(heap[next],last))break;
+      heap[pos]=heap[next];
+      pos=next;
+    }
+    heap[pos]=last;
+    return top;
+  }
+
+  // An optimal reassignment can use a tight option on an alternating
+  // cycle. A spare node also represents paths between zero-price targets.
+  // Iterative Kosaraju keeps a long chain out of the JS call stack.
+  function alternatives(units,selected,owner,potential,price){
+    const n=units.length,hub=n+owner.length;
+    const edges=Array.from({length:hub+1},()=>[]);
+    const back=Array.from({length:hub+1},()=>[]);
+    function edge(a,b){edges[a].push(b);back[b].push(a);}
+    const tight=(i,option)=>option.loss+price[option.slot]===potential[i];
+    for(let i=0;i<n;i++){
+      for(const option of units[i])if(tight(i,option))edge(i,n+option.slot);
+      edge(n+units[i][selected[i]].slot,i);
+    }
+    for(let j=0;j<owner.length;j++){
+      if(owner[j]<0)edge(n+j,hub);
+      else if(!price[j])edge(hub,n+j);
+    }
+    const entered=new Uint8Array(hub+1),order=[],stack=[];
+    for(let i=0;i<=hub;i++){
+      if(entered[i])continue;
+      stack.push(i);
+      while(stack.length){
+        const a=stack.pop();
+        if(a<0){order.push(~a);continue;}
+        if(entered[a])continue;
+        entered[a]=1;
+        stack.push(~a);
+        for(const b of edges[a])if(!entered[b])stack.push(b);
+      }
+    }
+    const part=new Int32Array(hub+1).fill(-1);
+    while(order.length){
+      const i=order.pop();
+      if(part[i]>=0)continue;
+      stack.push(i);
+      while(stack.length){
+        const a=stack.pop();
+        if(part[a]>=0)continue;
+        part[a]=i;
+        for(const b of back[a])if(part[b]<0)stack.push(b);
+      }
+    }
+    return units.map((opts,i)=>opts.map(o=>tight(i,o)&&part[i]===part[n+o.slot]));
+  }
+
+  // Each unit pays its loss plus the price of its target. The least it
+  // can pay is its potential. Free targets have price zero. A path search
+  // changes prices only enough to make one more assignment possible.
+  function solve(units,width,{limit=MAX_VISITS,all=true}={}){
+    const n=units.length;
+    const owner=new Int32Array(width).fill(-1);
+    const selected=new Int32Array(n).fill(-1);
+    const potential=new Int32Array(n),price=new Int32Array(width);
+    const seen=new Uint32Array(width),distance=new Int32Array(width);
+    const parent=new Int32Array(width),choice=new Int32Array(width);
+    let visits=0;
+    for(let root=0;root<n;root++){
+      const options=units[root];
+      if(!options.length)return {status:"blocked",units:[root],slots:[]};
+      let best=Infinity,direct=-1;
+      for(const [k,o] of options.entries()){
+        const cost=o.loss+price[o.slot];
+        if(cost<best){best=cost;direct=-1;}
+        if(cost===best&&owner[o.slot]===-1&&direct<0)direct=k;
+      }
+      potential[root]=best;
+      if(direct>=0){
+        selected[root]=direct;
+        owner[options[direct].slot]=root;
+        continue;
+      }
+
+      const queue=[],settled=[];
+      const step=root+1;
+      function expand(i,d){
+        const opts=units[i];
+        if((visits+=opts.length)>limit)throw Object.assign(Error("Search budget reached."),{code:"work"});
+        for(let k=0;k<opts.length;k++){
+          const o=opts[k],j=o.slot;
+          const slack=o.loss+price[j]-potential[i];
+          check(slack>=0);
+          const next=d+slack;
+          if(seen[j]===step&&distance[j]<=next)continue;
+          seen[j]=step;
+          distance[j]=next;
+          parent[j]=i;
+          choice[j]=k;
+          push(queue,{dist:next,slot:j,occupied:owner[j]>=0,seq:visits+k});
+        }
+      }
+      expand(root,0);
+      let free=-1;
+      while(queue.length){
+        const {dist,slot}=pop(queue);
+        if(distance[slot]!==dist)continue;
+        if(owner[slot]<0){free=slot;break;}
+        settled.push(slot);
+        expand(owner[slot],dist);
+      }
+      if(free<0){
+        // The reached units have fewer available targets than units.
+        return {status:"blocked",units:[root,...settled.map(j=>owner[j])],slots:settled};
+      }
+
+      const d=distance[free];
+      potential[root]+=d;
+      for(const j of settled){
+        const add=d-distance[j];
+        price[j]+=add;
+        potential[owner[j]]+=add;
+      }
+      for(let j=free;j!==-1;){
+        const i=parent[j],previous=selected[i];
+        owner[j]=i;
+        selected[i]=choice[j];
+        j=previous<0?-1:units[i][previous].slot;
+      }
+    }
+
+    let loss=0,bound=0;
+    for(let i=0;i<n;i++){
+      const o=units[i][selected[i]];
+      check(owner[o.slot]===i&&o.loss+price[o.slot]===potential[i]);
+      loss+=o.loss;
+      bound+=potential[i];
+      for(const other of units[i])check(other.loss+price[other.slot]>=potential[i]);
+    }
+    for(let j=0;j<width;j++){
+      check(price[j]>=0&&(!price[j]||owner[j]>=0));
+      bound-=price[j];
+    }
+    check(loss===bound);
+    return {status:"optimal",selected,loss,price,visits,
+      possible:all?alternatives(units,selected,owner,potential,price):null};
+  }
+  return Object.freeze({solve,MAX_VISITS});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=RowAssignment;
+/* Three versions of a keyed table. A unique combination is one indivisible
+ * assignment. Non-key fields stay independent unless the whole row changes
+ * existence, in which case the alternative is an entire observed row. MIT. */
+"use strict";
+const RowMerge=(solver=>{
+  const MAX_ROWS=50000, MAX_EDITS=100000, MAX_UNITS=120000;
+  const reason={
+    schema:["Use the same named columns in all three sheets. Column order can differ.",
+            "三张表的列名需要一致，可以调整列顺序。"],
+    rules:["Choose a key and, optionally, different columns that must be unique together.",
+           "请选择主键。需要检查唯一组合时，请另外选择与主键不重复的列。"],
+    blank:["A key contains a blank value.","主键含空值。"],
+    duplicate:["A key occurs more than once.","同一主键出现多次。"],
+    blankSlot:["A unique combination contains a blank value.","唯一组合中含空值。"],
+    duplicateSlot:["This sheet already contains a duplicate combination.",
+                   "这张表本身就有重复的唯一组合。"],
+    size:["Limit the review to 50,000 distinct rows, 100,000 edits and 120,000 choices.",
+          "复核上限为 5 万个不同主键、10 万项改动和 12 万组选择。"],
+    locks:["Use each valid edit number at most once in the choices.",
+           "请使用有效的改动编号，同一编号只能指定一次。"],
+    work:["The assignment search reached its limit. Check a smaller, independent set of rows.",
+          "已达到分配计算上限。请选更小且相互独立的数据集。"],
+    blocked:["Some choices cannot coexist. No table has been produced.",
+             "有些要求无法同时满足。未生成结果表。"],
+    csv:["A header or value could start a spreadsheet formula. Use the text-only workbook or JSON.",
+         "某个列名或单元格可能被表格软件当作公式。请改用纯文本工作簿或 JSON。"],
+    long:["Output exceeds the supported size. Choose a smaller set or download counts.",
+          "结果超出支持的大小。请缩小数据范围或只保存计数。"],
+    hidden:["Unhide all rows and columns in the selected sheet before merging.",
+            "请取消所选表中隐藏的行、列后再合并。"],
+    formula:["Merge requires values only. Copy formulas as values into a separate table first.",
+             "合并仅接受数值或文本，请先将公式结果粘贴为值，再载入副本。"],
+    hash:["Saving decisions requires Web Crypto. Use HTTPS, a local file or the CLI.",
+          "保存和复用决定需要 Web Crypto。请用 HTTPS、本地文件或命令行。"],
+    text:["A value cannot round trip as Excel text. Use table JSON instead.",
+          "某项内容无法无损地写为 Excel 文本，请使用整表 JSON。"],
+    stale:["The plan, options or input values have changed. Generate a fresh review.",
+           "某项输入、设置或方案已经变化。请重新生成复核记录。"]
+  };
+  class MergeError extends Error {
+    constructor(code,side,rows){
+      super(reason[code][0]);
+      this.code=code;this.side=side;this.records=rows;
+      this.message=this.local(false);
+    }
+    local(zh){
+      const source=(zh?["原表","版本 A","版本 B"]:["Base","Version A","Version B"])[this.side];
+      const where=source?source+(zh?" · 记录 ":" · record ")+this.records.join(zh?" 和 ":" and ")+" · ":"";
+      return where+reason[this.code][Number(zh)];
+    }
+  }
+  function requireThat(ok,code,side,records){
+    if(!ok)throw new MergeError(code,side,records);
+  }
+  const same=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]));
+  const pick=(row,indices)=>indices.map(i=>row[i]);
+  const idFor=values=>JSON.stringify(values);
+
+  function prepare(tables,keys,unique=[]){
+    requireThat(Array.isArray(tables)&&tables.length===3,"schema");
+    const header=tables[0].header.slice();
+    const at=new Map(header.map((v,i)=>[v,i]));
+    requireThat(Array.isArray(keys)&&Array.isArray(unique)&&keys.length&&
+      [...keys,...unique].every(k=>at.has(k))&&new Set([...keys,...unique]).size===keys.length+unique.length,"rules");
+    const ids=keys.map(k=>at.get(k)),resource=unique.map(k=>at.get(k));
+    const reserved=new Set(ids.concat(resource));
+    const byKey=new Map(),items=[],slots=[],slotMap=new Map(),units=[],edits=[];
+    function slot(values){
+      if(values!==null&&resource.length){
+        const hash=idFor(values);
+        if(slotMap.has(hash))return slotMap.get(hash);
+        slotMap.set(hash,slots.length);
+        slots.push(values);
+      }else slots.push(null); // a private target, always distinct
+      return slots.length-1;
+    }
+
+    // Align columns first. The order of first appearance is the stable output
+    // order for existing records and then for added keys from A followed by B.
+    for(const [s,table] of tables.entries()){
+      requireThat(table.header.length===header.length&&header.every(c=>table.index.has(c)),"schema");
+      const used=new Map();
+      const positions=header.map(k=>table.index.get(k));
+      for(const [i,raw] of table.rows.entries()){
+        const row=pick(raw,positions);
+        const key=pick(row,ids),hash=idFor(key);
+        requireThat(key.every(v=>v.trim()),"blank",s,[i+2]);
+        let item=byKey.get(hash);
+        if(!item){
+          requireThat(items.length<MAX_ROWS,"size");
+          item={index:items.length,key,values:[null,null,null],records:[null,null,null],units:[]};
+          byKey.set(hash,item);items.push(item);
+        }
+        requireThat(!item.values[s],"duplicate",s,[item.records[s],i+2]);
+        item.records[s]=i+2;item.values[s]=row;
+        if(resource.length){
+          const pos=pick(row,resource);
+          requireThat(pos.every(v=>v.trim()),"blankSlot",s,[i+2]);
+          const key=idFor(pos);
+          requireThat(!used.has(key),"duplicateSlot",s,[used.get(key),i+2]);
+          used.set(key,i+2);
+        }
+      }
+    }
+
+    // A proposal is one distinct change to one unit. Identical requests by
+    // A and B are recorded once. Keeping the original always costs all of
+    // this unit's proposals. Options ordered A, B, original for stable ties.
+    function add(item,kind,column,values){
+      const [base,a,b]=values;
+      if(kind==="cell"&&a===base&&b===base)return;
+      const index=units.length;
+      const opts=[];
+      const ownTarget=kind==="cell"||!resource.length?slot(null):-1;
+      const target=value=>ownTarget>=0?ownTarget:kind==="slot"?slot(value):slot(value?pick(value,resource):null);
+      for(const [side,value] of [["A",a],["B",b]]){
+        if(same(base,value))continue;
+        if(opts.length&&same(value,opts[0].value)){
+          opts[0].by="AB";
+          continue;
+        }
+        const proposal={id:edits.length+1,by:side,value,slot:target(value),unit:index};
+        opts.push(proposal);edits.push(proposal);
+      }
+      const cost=opts.length;
+      for(const o of opts)o.loss=cost-1;
+      opts.push({id:0,by:"base",value:base,slot:target(base),unit:index,loss:cost});
+      requireThat(units.length<MAX_UNITS&&edits.length<=MAX_EDITS,"size");
+      units.push({index,row:item.index,kind,column,original:base,opts});
+      item.units.push(index);
+    }
+    for(const item of items){
+      if(item.values.some(row=>!row)){
+        add(item,"row",null,item.values);
+        continue;
+      }
+      if(resource.length)add(item,"slot",null,item.values.map(row=>pick(row,resource)));
+      for(let j=0;j<header.length;j++)if(!reserved.has(j))
+        add(item,"cell",j,item.values.map(row=>row[j]));
+    }
+    // Only unambiguous tentative assignments contribute to these collisions.
+    // Disputed cells/rows are reported separately, never silently resolved.
+    const occupied=new Map();
+    let direct=0;
+    for(const u of units){
+      if(u.opts.length>2){direct++;continue;}
+      const j=u.opts[0].slot;
+      if(!slots[j])continue;
+      if(!occupied.has(j))occupied.set(j,[]);
+      occupied.get(j).push(u.index);
+    }
+    const collisions=[...occupied].filter(([,us])=>us.length>1).map(([slot,units])=>({slot,units}));
+    return {header,keys:keys.slice(),unique:unique.slice(),resource,items,units,edits,slots,
+      direct,collisions,shared:edits.filter(e=>e.by==="AB").length,
+      sizes:tables.map(t=>t.rows.length)};
+  }
+
+  function analyze(model,{keep=[],hold=[]}={},options={}){
+    const {units,edits,slots}=model;
+    requireThat(Array.isArray(keep)&&Array.isArray(hold)&&
+      [...keep,...hold].every(id=>Number.isInteger(id)&&id>0&&id<=edits.length)&&
+      new Set([...keep,...hold]).size===keep.length+hold.length,"locks");
+    const must=new Set(keep),omit=new Set(hold);
+    const allowed=units.map(u=>{
+      const n=u.opts.reduce((count,o)=>count+Number(must.has(o.id)),0);
+      if(n>1)return [];
+      return u.opts.filter(o=>n?must.has(o.id):!omit.has(o.id));
+    });
+    const locks={keep:[...keep].sort((a,b)=>a-b),hold:[...hold].sort((a,b)=>a-b)};
+    let solution;
+    try{solution=solver.solve(allowed,slots.length,{all:!options.preview});}
+    catch(err){if(err.code==="work")throw new MergeError("work");throw err;}
+    if(solution.status==="blocked"){
+      return {status:"blocked",locks,allowed,shortage:{units:solution.units,slots:solution.slots}};
+    }
+    const choice=allowed.map((opts,i)=>opts[solution.selected[i]]);
+    const accepted=choice.filter(o=>o.id).map(o=>o.id);
+    requireThat(accepted.length+solution.loss===edits.length,"blocked");
+    const plan={status:"optimal",locks,choice,accepted,allowed,held:solution.loss,solution};
+    if(options.preview)return plan;
+    const possible=allowed.map((opts,i)=>opts.filter((o,k)=>solution.possible[i][k]));
+    const role=edits.map(e=>!possible[e.unit].includes(e)?"never":possible[e.unit].length===1?"always":"sometimes");
+    return {...plan,possible,role};
+  }
+
+  function resolvedRow(m,p,item){
+    requireThat(p.status==="optimal","blocked");
+    const row=item.values[0]?.slice();
+    for(const i of item.units){
+      const u=m.units[i],o=p.choice[i];
+      if(u.kind==="row")return o.value?.slice()??null;
+      if(u.kind==="cell")row[u.column]=o.value;
+      else m.resource.forEach((c,k)=>{row[c]=o.value[k];});
+    }
+    return row;
+  }
+
+  function output(m,p){
+    requireThat(p.status==="optimal","blocked");
+    const rows=[],used=new Set();
+    for(const item of m.items){
+      const value=resolvedRow(m,p,item);
+      if(!value)continue;
+      if(m.resource.length){
+        const hash=idFor(pick(value,m.resource));
+        requireThat(!used.has(hash),"blocked");
+        used.add(hash);
+      }
+      requireThat((rows.length+2)*m.header.length<=1000000,"long");
+      rows.push(value);
+    }
+    return {header:m.header.slice(),rows};
+  }
+
+  function counts(m,p){
+    const summary={format:"rowtrail-merge-counts/1",inputs:m.sizes,keys:m.items.length,
+      edits:m.edits.length,shared:m.shared,disputes:m.direct,collisions:m.collisions.length,
+      constrained:m.unique.length>0,keep:p.locks.keep.length,hold:p.locks.hold.length,status:p.status};
+    if(p.status==="blocked")
+      return {...summary,units:p.shortage.units.length,targets:p.shortage.slots.length};
+    return {...summary,accepted:p.accepted.length,held:p.held,
+      always:p.role.filter(v=>v==="always").length,sometimes:p.role.filter(v=>v==="sometimes").length,
+      never:p.role.filter(v=>v==="never").length};
+  }
+
+  // An anonymous numerical assignment instance and a checkable witness.
+  // Omits the meaning of each slot and all original data. Topology leaks.
+  function proof(m,p){
+    const data={format:"rowtrail-assignment/1",width:m.slots.length,
+      units:p.allowed.map(opts=>opts.map(o=>[o.slot,o.loss])),status:p.status};
+    if(p.status==="blocked")return {...data,shortage:p.shortage};
+    return {...data,choice:Array.from(p.solution.selected),loss:p.held,prices:Array.from(p.solution.price)};
+  }
+
+  function review(m,p){
+    const summary=counts(m,p);
+    const edits=m.edits.map((e,i)=>{
+      const u=m.units[e.unit],item=m.items[u.row];
+      return {id:e.id,key:item.key,records:item.records,kind:u.kind,
+        column:u.kind==="cell"?m.header[u.column]:null,by:e.by,original:u.original,requested:e.value,
+        ...(p.status==="optimal"?{accepted:p.choice[u.index].id===e.id,acrossOptima:p.role[i]}:{})};
+    });
+    const collisions=m.collisions.map(c=>({value:m.slots[c.slot],keys:c.units.map(i=>m.items[m.units[i].row].key)}));
+    const shortage=p.status==="blocked"?{keys:p.shortage.units.map(i=>m.items[m.units[i].row].key),
+      targets:p.shortage.slots.map(j=>m.slots[j])}:null;
+    return {format:"rowtrail-merge/1",header:m.header,keys:m.keys,unique:m.unique,locks:p.locks,summary,
+      edits,collisions,shortage};
+  }
+
+  // A what-if replaces this edit's lock only. Keep the other decisions fixed.
+  // The deltas compare two actual plans, not every pair of optimal plans.
+  function change(m,p,id,action,{preview=true}={}){
+    requireThat(Number.isInteger(id)&&id>0&&id<=m.edits.length&&
+      ["keep","hold","auto"].includes(action),"locks");
+    const locks={};
+    for(const key of ["keep","hold"]){
+      locks[key]=p.locks[key].filter(n=>n!==id);
+      if(key===action)locks[key].push(id);
+    }
+    return analyze(m,locks,{preview});
+  }
+  function difference(before,after){
+    requireThat(before.status==="optimal"&&after.status==="optimal","blocked");
+    const first=new Set(before.accepted),second=new Set(after.accepted);
+    return {extra:after.held-before.held,gained:after.accepted.filter(id=>!first.has(id)),
+      lost:before.accepted.filter(id=>!second.has(id))};
+  }
+
+  // Never prefix a silent apostrophe to real data. When a spreadsheet might
+  // interpret a value as a formula, offer the typed workbook or JSON instead.
+  function csv(table){
+    let size=0;
+    function quote(v){
+      requireThat(!/^[\s\p{C}]*[=+\-@＝＋－＠]/u.test(v)&&!/^[\t\r\n]/.test(v),"csv");
+      return '"'+v.replaceAll('"','""')+'"';
+    }
+    return [table.header,...table.rows].map(row=>{
+      const line=row.map(quote).join(",")+"\r\n";
+      size+=line.length;
+      requireThat(size<=40*1024*1024,"long");
+      return line;
+    }).join("");
+  }
+  return Object.freeze({prepare,analyze,counts,output,resolvedRow,review,proof,change,difference,csv,MergeError,
+    MAX_ROWS,MAX_EDITS,MAX_UNITS});
+})(typeof module!=="undefined"&&module.exports?require("./assignment.js"):RowAssignment);
+if(typeof module!=="undefined"&&module.exports)module.exports=RowMerge;
+/* Shared import, export and replay. MIT. */
+"use strict";
+const MergeFiles=((merge,rt)=>{
+  const server=typeof module!=="undefined"&&module.exports;
+  const {MergeError}=merge;
+  const PLAN="rowtrail-decisions/1";
+  const encoder=new TextEncoder();
+
+  // Refuse cached values for a merge even when the comparison tool is
+  // configured to read them. Never silently write previously hidden data.
+  async function sheet(book,name,escapes){
+    let result;
+    try{result=await book.read(name,{escapes});}
+    catch(e){
+      if(e.code==="formula")throw new MergeError("formula");
+      throw e;
+    }
+    if(result.hidden)throw new MergeError("hidden");
+    return result.table;
+  }
+
+  // Long keys may be repeated for many edits. Check the expanded size before
+  // serializing a review, including quote escapes, to keep memory bounded.
+  function stringify(data,limit=48*1024*1024){
+    let budget=limit;
+    function debit(value){
+      if(typeof value==="string")budget-=JSON.stringify(value).length+1;
+      else if(value===null||typeof value!=="object")budget-=String(value).length+1;
+      else {
+        budget-=2;
+        if(Array.isArray(value))for(const item of value)debit(item);
+        else for(const [k,v] of Object.entries(value)){
+          debit(k);debit(v);
+        }
+      }
+      if(budget<0)throw new MergeError("long");
+    }
+    debit(data);
+    const text=JSON.stringify(data);
+    if(encoder.encode(text).length>limit)throw new MergeError("long");
+    return text;
+  }
+
+  async function digest(data){
+    const cryptoAPI=server?require("node:crypto").webcrypto:globalThis.crypto;
+    if(!cryptoAPI?.subtle)throw new MergeError("hash");
+    const bytes=encoder.encode(stringify(data));
+    const raw=await cryptoAPI.subtle.digest("SHA-256",bytes);
+    return Array.from(new Uint8Array(raw),n=>n.toString(16).padStart(2,"0")).join("");
+  }
+  // Pin input order as well as decoded data. The same records can be carried
+  // in two containers, but even a record reorder invalidates edit numbers.
+  // Digest is an integrity guard, not authentication or proof of authorship.
+  async function decisions(tables,m,p){
+    if(p.status!=="optimal")throw new MergeError("blocked");
+    const inputs=[];
+    for(const t of tables)inputs.push(await digest([t.header,t.rows]));
+    const record={format:PLAN,inputs,keys:m.keys,unique:m.unique,
+      keep:p.locks.keep,hold:p.locks.hold,accepted:p.accepted};
+    const checksum=await digest(record);
+    return {...record,checksum};
+  }
+  function parsePlan(text){
+    try{
+      if(text.length>4*1024*1024)throw Error();
+      const plan=JSON.parse(text);
+      const names=["format","inputs","keys","unique","keep","hold","accepted","checksum"];
+      if(!plan||plan.format!==PLAN||Object.keys(plan).length!==names.length||
+         names.some(k=>!Object.hasOwn(plan,k))||
+         !/^[0-9a-f]{64}$/.test(typeof plan.checksum==="string"?plan.checksum:"")||
+         ![plan.keys,plan.unique].every(v=>Array.isArray(v)&&v.length<=rt.limits.columns&&
+           v.every(k=>typeof k==="string"&&k.length<=256))||
+         !Array.isArray(plan.inputs)||plan.inputs.length!==3||
+         !plan.inputs.every(k=>typeof k==="string"&&/^[0-9a-f]{64}$/.test(k))||
+         ![plan.keep,plan.hold,plan.accepted].every(v=>Array.isArray(v)&&v.length<=merge.MAX_EDITS&&
+           v.every(n=>Number.isInteger(n)&&n>0&&n<=merge.MAX_EDITS)))throw Error();
+      return plan;
+    }catch{throw new MergeError("stale");}
+  }
+  async function replay(tables,text){
+    const plan=parsePlan(text);
+    try {
+      const m=merge.prepare(tables,plan.keys,plan.unique);
+      const p=merge.analyze(m,plan);
+      const actual=await decisions(tables,m,p);
+      if(Object.entries(actual).some(([k,v])=>JSON.stringify(v)!==JSON.stringify(plan[k])))
+        throw new MergeError("stale");
+      return {m,p};
+    }catch(e){
+      if(e.code==="hash"||e.code==="work"||e.code==="long")throw e;
+      throw new MergeError("stale");
+    }
+  }
+  return Object.freeze({sheet,stringify,decisions,replay});
+})(typeof module!=="undefined"&&module.exports?require("./merge.js"):RowMerge,
+   typeof module!=="undefined"&&module.exports?require("./core.js"):RowTrail);
+if(typeof module!=="undefined"&&module.exports)module.exports=MergeFiles;
+/* A fresh XLSX with one values-only sheet. Every value is a literal
+ * inline string. No templates, input ZIP parts, links or formulas. MIT. */
+"use strict";
+const TextBook=((archive,merge)=>{
+  const pkg="http://schemas.openxmlformats.org/package/2006/";
+  const office="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const mime="application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const limit=12*1024*1024,encoder=new TextEncoder();
+  const prolog='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const checkSize=n=>{if(n>limit)throw new merge.MergeError("long");};
+  const types=`<Types xmlns="${pkg}content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${mime}worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="${mime}styles+xml"/>
+</Types>`;
+  const root=`<Relationships xmlns="${pkg}relationships">
+<Relationship Id="rId1" Type="${office}/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const links=`<Relationships xmlns="${pkg}relationships">
+<Relationship Id="rId1" Type="${office}/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="${office}/styles" Target="styles.xml"/>
+</Relationships>`;
+  const book=`<workbook xmlns="${ns}" xmlns:r="${office}">
+<bookViews><workbookView activeTab="0"/></bookViews>
+<sheets><sheet name="Merged" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const styles=`<styleSheet xmlns="${ns}">
+<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF104F48"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+  // No compression. All six paths below are ASCII constants. No timestamps
+  // from the source files or host, even when the inputs are workbooks.
+  function pack(entries){
+    let total=22;
+    const files=entries.map(([path,xml])=>{
+      const name=encoder.encode(path),data=encoder.encode(xml);
+      total+=30+46+2*name.length+data.length;
+      checkSize(total);
+      return {name,data,crc:archive.crc(data)};
+    });
+    const bytes=new Uint8Array(total),view=new DataView(bytes.buffer);
+    let at=0;
+    function short(n){view.setUint16(at,n,true);at+=2;}
+    function word(n){view.setUint32(at,n,true);at+=4;}
+    function copy(data){bytes.set(data,at);at+=data.length;}
+    function info(file){
+      short(20);short(0);short(0);short(0);short(33); // 1980-01-01
+      word(file.crc);word(file.data.length);word(file.data.length);
+      short(file.name.length);short(0);
+    }
+    for(const f of files){
+      f.offset=at;
+      word(0x04034b50);info(f);copy(f.name);copy(f.data);
+    }
+    const start=at;
+    for(const f of files){
+      word(0x02014b50);short(20);info(f);
+      short(0);short(0);short(0);word(0);word(f.offset);copy(f.name);
+    }
+    const size=at-start;
+    word(0x06054b50);short(0);short(0);short(files.length);short(files.length);
+    word(size);word(start);short(0);
+    if(at!==total)throw Error("Unexpected ZIP size.");
+    return bytes;
+  }
+
+  function column(index){
+    let out="";
+    for(let n=index+1;n>0;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;
+    return out;
+  }
+  function escapeText(v){
+    // Readers disagree on _xHHHH_ and ST_Xstring escape handling. Don't
+    // silently turn a literal identifier into a character (or vice versa).
+    if(v.length>32767||/[\0-\x08\x0b-\x1f\ufffe\uffff\ud800-\udfff]|_x[\da-f]{4}_/iu.test(v)||
+      (v.match(/\n/g)||[]).length>253)throw new merge.MergeError("text");
+    return v.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  }
+  function write({header,rows}){
+    const names=header.map((_,j)=>column(j)),width=header.map(()=>14);
+    let size=0;
+    const records=[header,...rows].map((row,i)=>{
+      const tag=i===0?' ht="24" customHeight="1"':"";
+      const cells=row.map((value,j)=>{
+        if(value==="")return "";
+        width[j]=Math.max(width[j],Math.min(45,value.length+4));
+        return `<c r="${names[j]}${i+1}" t="inlineStr" s="${i?2:1}"><is><t xml:space="preserve">${escapeText(value)}</t></is></c>`;
+      }).join("");
+      const text=`<row r="${i+1}"${tag}>${cells}</row>`;
+      checkSize(size+=text.length);
+      return text;
+    });
+    const range="A1:"+names.at(-1)+(rows.length+1);
+    const cols=width.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
+    const sheet=`<worksheet xmlns="${ns}"><dimension ref="${range}"/>
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${cols}</cols><sheetData>${records.join("")}</sheetData>
+<autoFilter ref="${range}"/></worksheet>`;
+    return pack([["[Content_Types].xml",types],["_rels/.rels",root],["xl/workbook.xml",book],
+      ["xl/_rels/workbook.xml.rels",links],["xl/styles.xml",styles],["xl/worksheets/sheet1.xml",sheet]]
+      .map(([name,xml])=>[name,prolog+xml]));
+  }
+  return Object.freeze({write});
+})(typeof module!=="undefined"&&module.exports?require("./archive.js"):SheetArchive,
+   typeof module!=="undefined"&&module.exports?require("./merge.js"):RowMerge);
+if(typeof module!=="undefined"&&module.exports)module.exports=TextBook;
+</script>
+<script id="examples" type="application/json">{"before":"sku,item,warehouse,stock,price,state\nRB-210,Daylight lamp,Helsinki,36,42.00,Available\nRB-408,Studio shelf,Kyoto,20,189.00,Available\nRB-105,Oak stool,Lisbon,14,69.00,Available\nRB-723,Canvas chair,Kyoto,7,120.00,Low\nRB-302,Desk mat,Helsinki,56,24.00,Available\nRB-051,Glass carafe,Lisbon,32,34.00,Available\nRB-640,Wall hook,Bergen,8,19.00,Low\nRB-980,Print tray,Bergen,24,15.00,Available\nRB-111,Paper shade,Oslo,31,19.00,Available\nRB-228,Cedar candle,Kyoto,64,15.00,Available\nRB-417,Paperweight,Oslo,20,8.00,Available\nRB-618,Floor lamp,Helsinki,16,85.00,Available","after":"sku,item,warehouse,stock,price,state\nRB-408,Studio shelf,Kyoto,8,169.00,Low\nRB-105,Oak stool,Lisbon,14,69.00,Available\nRB-723,Canvas chair,Kyoto,18,120.00,Available\nRB-904,Folded clock,Oslo,10,49.00,Available\nRB-302,Desk mat,Helsinki,56,24.00,Available\nRB-210,Daylight lamp,Helsinki,36,45.00,Available\nRB-980,Print tray,Bergen,24,15.00,Available\nRB-640,Wall hook,Bergen,8,19.00,Low\nRB-051,Glass carafe,Lisbon,32,34.00,Available\nRB-417,Paperweight,Oslo,20,8.00,Available\nRB-228,Cedar candle,Oslo,64,15.00,Available\nRB-602,Travel mug,Bergen,15,10.00,Available\nRB-618,Floor lamp,Helsinki,16,85.00,Available","workbook":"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","studio":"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","merge":["booking,studio,hour,program,lead\nB1,Pine,09:00,Sketch,Mira\nB2,Pine,10:00,Ceramics,Tao\nB3,Pine,11:00,Weaving,Nina\nB4,Pine,12:00,Type,Leo\nB5,Pine,13:00,Print,Rae\nB6,Cove,14:00,Photo,Sol","program,booking,studio,hour,lead\nPhoto,B6,Cove,14:00,Sol\nCeramics,B2,Pine,14:00,Tao\nSketch,B1,Pine,10:00,Mira\nType,B4,Pine,12:00,Lee\nWeaving,B3,Pine,11:00,Nina\nPrint,B5,Pine,09:00,Rae","booking,studio,hour,program,lead\nB4,Pine,14:00,Type,Leo\nB2,Pine,10:00,Clay,Tao\nB1,Pine,09:00,Sketch,Mira\nB6,Cove,14:00,Photo,Sol\nB3,Pine,12:00,Weaving,Nina\nB5,Pine,13:00,Print,Rae"],"desks":["id,desk,duty,name\nS1,101,Welcome,Kai\nS2,102,Lights,Sol\nS3,103,Audio,Tao\nS4,104,Tickets,Rae","id,desk,duty,name\nS1,101,Welcome,Ari\nS3,103,Sound,Tao\nS5,105,Camera,Mina\nS6,102,Guides,Leo","id,desk,duty,name\nS1,101,Check-in,Liu\nS2,102,Lamps,Sol\nS3,103,Sound,Tao\nS5,106,Camera,Nina"]}</script>
 <script>
 "use strict";
 const rt=RowTrail;
 const $=id=>document.getElementById(id);
 const standalone="<!doctype html>\n"+document.documentElement.outerHTML;
 const fixtures=JSON.parse($("examples").textContent);
-let zh=/^zh/i.test(navigator.language);
+let zh=/^#(?:merge|tie|desks|compare)-zh$/.test(location.hash)||/^zh/i.test(navigator.language);
 const words={
+  modeCompare:["Compare","双表对比"],modeMerge:["3-way merge","三方合并"],
+  mergeTitle:["Merge three tables","合并三份表格"],
+  mergeSub:["Match two revisions to a shared base. Check what still fits together.","从同一份原表出发，看看两个版本的改动能否同时生效。"],
+  mergeImport:["Open tables","打开表格"],mergeEdits:["Review edits","复核改动"],
   tabs:["Choose worksheets","选择工作表"],workbook:["Two tabs in one Excel file","一个 Excel 文件中的两张表"],
   tabsTip:["Compare Before and After in the sample inventory workbook.","直接对比示例库存工作簿里的 Before 和 After。"],
   saveBook:["Save sample .xlsx","保存示例 .xlsx"],
@@ -4109,6 +5035,7 @@ for(const i of [0,1]){
 document.addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault();});
 document.addEventListener("drop",e=>{
   if(!e.dataTransfer.files.length)return;
+  if($("compareView").hidden){e.preventDefault();return;}
   e.preventDefault();
   for(const i of [0,1])$("slot"+i).classList.remove("over");
   const slot=e.target.closest("#slot1")?1:e.target.closest("#slot0")?0:!demo&&tables[0]&&!tables[1]?1:0;
@@ -4151,7 +5078,7 @@ $("prevPage").onclick=()=>select((Math.floor(focus/pageSize)-1)*pageSize);
 $("nextPage").onclick=()=>select((Math.floor(focus/pageSize)+1)*pageSize);
 $("saveApp").onclick=()=>save("rowtrail.html",standalone,"text/html");
 document.addEventListener("keydown",e=>{
-  if(!result || !visible.length || $("modal").open || e.ctrlKey || e.metaKey || e.shiftKey ||
+  if($("compareView").hidden || !result || !visible.length || $("modal").open || e.ctrlKey || e.metaKey || e.shiftKey ||
      e.altKey || e.isComposing || ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
   if(e.key==="j" || e.key==="k"){e.preventDefault();select(focus+(e.key==="j"?1:-1));}
 });
@@ -4267,6 +5194,913 @@ function chooseSheets(pending,both,sampleBook=false){
   $("modal").scrollTop=0;
   options.find(o=>!o.wrap.hidden).picker.focus({preventScroll:true});
 }
+/* Stage all three inputs before replacing the last valid review. */
+"use strict";
+function mergeInput(api){
+  const {tr,makeButton,selectOf,openDialog,replace,display,error}=api;
+  const sides=()=>[tr("Base","原表"),"A","B"];
+  const accept=".csv,.tsv,.txt,.xlsx";
+  const message=(side,e)=>sides()[side]+" · "+error(e);
+
+  function open(files=[]){
+    const panel=openDialog(t("mergeImport"),true);
+    const wrap=el("div","m-inputPanel");
+    const top=el("div","bar");
+    const pick=el("input");pick.id="mergeFiles";pick.type="file";pick.accept=accept;pick.multiple=true;pick.hidden=true;
+    top.append(makeButton("mergeChoose",tr("Select files","选择文件"),"",()=>pick.click()),pick,
+      el("span","small",tr("CSV, TSV, XLSX · 12 MiB each","CSV、TSV、XLSX · 每份不超过 12 MiB")));
+    const prompt=el("p",null,tr("Pick three files in Base, A, B order, or one workbook with three tabs. Check the order below.",
+      "按原表、A、B 的顺序选择三份文件，或选择含三张工作表的工作簿。请在下方核对顺序。"));
+    const grid=el("div","m-inputs"),entries=[null,null,null],panels=[];
+    const note=el("p","storedHint",tr(
+      "Use values only. Hidden rows or columns and formulas block a merge. Hidden tabs are skipped. Dates may be serial numbers.",
+      "只读取存储值。所选表含公式或隐藏行列时拒绝合并，跳过隐藏工作表。日期可能是序列号。"));
+    const options=el("div","flex");
+    const separator=selectOf("mergeSeparator",t("delimiter"),[["auto",t("auto")],["comma","CSV (,)"],
+      ["tab","TSV (⇥)"],["semicolon","CSV (;)"],["pipe","PSV (|)"]],"auto",()=>warn());
+    const escapes=selectOf("mergeEscapes",t("codes"),[["",tr("Ask on ambiguity","有歧义时暂停")],
+      ["literal",t("literal")],["decode",t("decode")]],"",()=>warn());
+    const escapeLabel=el("label","flex small","_xHHHH_");
+    escapeLabel.append(escapes);
+    const sepLabel=el("label","flex small",t("delimiter"));sepLabel.append(separator);
+    options.append(sepLabel,escapeLabel);
+    const progress=el("p","small");
+    progress.setAttribute("role","status");
+    wrap.append(prompt,top,grid,note,options,progress);
+    panel.append(wrap);
+    let busy=false;
+    const alive=()=>wrap.isConnected&&$("modal").open;
+    function sync(){
+      const hasBook=entries.some(x=>x?.book);
+      note.hidden=escapeLabel.hidden=!hasBook;
+      sepLabel.hidden=entries.every(x=>x?.book);
+      next.disabled=busy||entries.some(x=>!x);
+    }
+    function lock(value){
+      busy=value;
+      progress.textContent=value?t("reading"):"";
+      for(const control of wrap.querySelectorAll("button,select,input,textarea"))control.disabled=value;
+      sync();
+    }
+    function render(i,editing=false){
+      const box=panels[i],source=entries[i],label=sides()[i];
+      const controls=el("div","flex");
+      const file=el("input");file.id="mergeFile"+i;file.type="file";file.accept=accept;file.hidden=true;
+      file.onchange=()=>{const list=[...file.files];file.value="";if(list.length)read(list,i);};
+      const browse=makeButton("mergeBrowse"+i,t("open"),"",()=>file.click());
+      const paste=makeButton("mergePaste"+i,t("paste"),"link",()=>{
+        entries[i]={pasted:"",name:t("pasted")};render(i,true);sync();warn();$("mergeText"+i).focus();
+      });
+      aria(browse,t("open")+" · "+label);aria(paste,t("paste")+" · "+label);
+      controls.append(browse,paste,file);
+      const name=el("b",null,source?display(source.name,85):tr("No file","未选择"));
+      box.replaceChildren(el("span","m-inputLabel",label),name,controls);
+      if(source?.book){
+        const tab=selectOf("mergeSheet"+i,t("tabs")+" · "+label,source.book.sheets.map(name=>[name,name]),
+          source.sheet,v=>{source.sheet=v;warn();});
+        box.append(tab);
+      }else if(editing||source?.pasted!==undefined){
+        const area=el("textarea");
+        area.spellcheck=false;area.id="mergeText"+i;
+        area.autocomplete="off";area.placeholder=t("pasteHelp");area.value=source.pasted;
+        aria(area,t("paste")+" · "+label);
+        area.oninput=()=>{source.pasted=area.value;warn();};
+        box.append(area);
+      }
+      if(source){
+        box.append(makeButton("mergeRemove"+i,t("clear"),"link",()=>{
+          entries[i]=null;render(i);sync();warn();$("mergeBrowse"+i).focus();
+        }));
+      }
+    }
+    for(const i of [0,1,2]){
+      const box=el("div","m-input");panels.push(box);grid.append(box);render(i);
+      box.ondragover=e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault();};
+      box.ondrop=e=>{
+        if(!e.dataTransfer.files.length)return;
+        e.preventDefault();e.stopPropagation();
+        const dropped=[...e.dataTransfer.files];read(dropped,dropped.length===1?i:null);
+      };
+    }
+    async function read(list,side=null){
+      if(busy||!list.length||!alive())return;
+      warn();
+      if(list.length>3){warn(tr("Choose at most three tables.","最多选择三份表。"));return;}
+      lock(true);
+      let at=side??0;
+      const incoming=side===null?[null,null,null]:entries.slice();
+      try{
+        for(const [j,file] of list.entries()){
+          at=side??j;
+          if(file.size>rt.limits.bytes)throw new rt.DataError("large");
+          const bytes=new Uint8Array(await file.arrayBuffer());
+          if(!alive())return;
+          if(/\.xlsx$/i.test(file.name)||bytes[0]===80&&bytes[1]===75&&bytes[2]===3&&bytes[3]===4){
+            const book=await SheetBook.open(bytes);
+            if(!alive())return;
+            if(side===null&&list.length===1&&book.sheets.length>=3){
+              for(let k=0;k<3;k++)incoming[k]={name:file.name,book,sheet:book.sheets[k]};
+            }else incoming[at]={name:file.name,book,sheet:book.sheets[0]};
+          }else incoming[at]={name:file.name,text:rt.decode(bytes)};
+        }
+        for(const i of [0,1,2]){
+          if(entries[i]!==incoming[i]){entries[i]=incoming[i];render(i);}
+        }
+      }catch(e){
+        if(!alive())return;
+        for(const i of [0,1,2])if(side===null||i===side){entries[i]=null;render(i);}
+        warn(message(at,e));
+      }finally{if(alive())lock(false);}
+    }
+    async function load(){
+      if(busy||entries.some(x=>!x))return;
+      const tables=[],names=[];
+      let i=0;
+      lock(true);warn();
+      try{
+        for(const entry of entries){
+          if(entry.book){
+            if(entries.some((x,j)=>j<i&&x.book===entry.book&&x.sheet===entry.sheet)){
+              warn(tr("Select different tabs within the shared workbook.","同一个工作簿内请选三张不同的表。"));return;
+            }
+            tables.push(await MergeFiles.sheet(entry.book,entry.sheet,escapes.value||undefined));
+            if(!alive())return;
+            names.push(entry.name+" / "+entry.sheet);
+          }else{
+            const text=entry.text??entry.pasted;
+            if(text.length>rt.limits.bytes||new TextEncoder().encode(text).length>rt.limits.bytes)
+              throw new rt.DataError("large");
+            tables.push(rt.parse(text,separator.value));names.push(entry.name);
+          }
+          i++;
+        }
+        if(tables.slice(1).some(t=>t.header.length!==tables[0].header.length||tables[0].header.some(h=>!t.index.has(h)))){
+          warn(new RowMerge.MergeError("schema").local(zh));return;
+        }
+        const stored=entries.some(x=>x.book);
+        rules({tables,names,stored},()=>{
+          const panel=openDialog(t("mergeImport"),true);
+          panel.append(wrap,end);lock(false);
+        });
+      }catch(e){if(alive())warn(message(i,e));}
+      finally{if(alive())lock(false);}
+    }
+    const end=el("div","flex end");
+    const next=makeButton("mergeNext",tr("Choose columns","选择列"),"primary",load);
+    end.append(button(t("cancel"),"link",()=>$("modal").close()),next);
+    panel.append(end);sync();
+    pick.onchange=()=>{const list=[...pick.files];pick.value="";read(list);};
+    wrap.ondrop=e=>{e.preventDefault();e.stopPropagation();read([...e.dataTransfer.files]);};
+    if(files.length)read(files);
+  }
+
+  function rules(source,back){
+    const {tables,names,stored,tag,m}=source;
+    const panel=openDialog(t("rules"),true),wrap=el("div","m-rules");
+    const fields=tables[0].header;
+    const suggestion=fields.find(h=>/^(?:id|key|booking|sku|编号|主键)$/i.test(h));
+    const summary=el("div","m-inSummary");
+    for(const [i,name] of names.entries())summary.append(el("div",null,
+      sides()[i]+" · "+display(name,60)+" · "+fmt(tables[i].rows.length)));
+    wrap.append(summary,el("p",null,tr(
+      "Select a stable key in all three versions. Optionally choose columns that must form one unique combination, like room + hour.",
+      "选择三份表中稳定的主键。也可以再指定一组列，要求组合起来不能重复，例如房间和时段。")));
+    const list=el("div","m-fieldList");
+    const controls=[];
+    fields.forEach((name,i)=>{
+      const row=el("label","bar");
+      const role=m?.keys.includes(name)?"key":m?.unique.includes(name)?"unique":
+        !m&&suggestion===name?"key":"value";
+      const control=selectOf("mergeRole"+i,name,[["value",tr("Ordinary value","普通值")],
+        ["key",t("key")],["unique",tr("Unique together","唯一组合")]],role,()=>warn());
+      controls.push(control);
+      row.append(el("span",null,display(name,270)),control);list.append(row);
+    });
+    wrap.append(list,el("p","small"));
+    wrap.lastChild.textContent=m?tr("Applying rules again resets all pins.","重新应用规则会清除全部指定选择。"):
+      suggestion?tr("Check the suggested key. Each key and unique combination must be nonblank and unique in each input.",
+      "请核对建议主键。主键和唯一组合在各表中都须非空且不重复。"):
+      tr("Each key and each constrained combination must be nonblank and unique in its own table.",
+      "每张表中的主键和唯一组合都必须非空且不重复。");
+    const end=el("div","bar");
+    const replay=el("input");replay.type="file";replay.accept=".json,application/json";replay.hidden=true;replay.id="mergeReplayFile";
+    const reload=makeButton("mergeReplay",tr("Load decisions","复用决定"),"link",()=>replay.click());
+    const go=makeButton("mergeApply",tr("Review merge","开始复核"),"primary",()=>{
+      const pick=value=>fields.filter((_,i)=>controls[i].value===value);
+      try{
+        const model=RowMerge.prepare(tables,pick("key"),pick("unique"));
+        replace({tables,names,stored,tag,m:model,p:RowMerge.analyze(model)});
+      }catch(e){warn(error(e));}
+    });
+    const actions=el("div","flex");
+    const cancel=button(back?tr("Back","返回"):t("cancel"),"",back||(()=>$("modal").close()));
+    actions.append(cancel,go);end.append(reload,replay,actions);
+    wrap.append(end);
+    panel.append(wrap);
+    replay.onchange=async()=>{
+      const f=replay.files[0];replay.value="";
+      if(!f)return;
+      const alive=()=>wrap.isConnected&&$("modal").open;
+      go.disabled=reload.disabled=cancel.disabled=true;
+      warn(t("reading"));
+      try{
+        if(f.size>4*1024*1024)throw new RowMerge.MergeError("stale");
+        const text=rt.decode(new Uint8Array(await f.arrayBuffer()));
+        if(!alive())return;
+        const result=await MergeFiles.replay(tables,text);
+        if(alive())replace({tables,names,stored,tag,...result,replayed:true});
+      }catch(e){if(alive())warn(error(e));}
+      finally{if(alive())go.disabled=reload.disabled=cancel.disabled=false;}
+    };
+  }
+  return {open,rules};
+}
+/* Inspection and explicit export. All cell values use textContent. */
+"use strict";
+function mergeDialogs(api){
+  const {tr,display,short,label,field,key,state,edit,unit,item,action,selected,held,lockText,error,
+    openDialog,makeButton,selectOf,loadSample,change,tagName}=api;
+  const merge=RowMerge;
+  const excel="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  function examples(){
+    const panel=openDialog(t("examples"));
+    const descriptions={
+      merge:tr("Zero cell disputes, one double booking. Compare two moves for Pine at 14:00.",
+               "同一格没有分歧，合并后却重复预约。比较两场争用 Pine 14 点的方案。"),
+      tie:tr("Shorten one release chain. Either booking can get 14:00 at the same cost.",
+             "缩短一条调时链。两场中任选一场占用 14 点，暂缓数都相同。"),
+      desks:tr("Compare a deletion with an edit, two new records with the same ID and an agreed change.",
+               "核对删除与修改的分歧、同一编号的两条新增记录，以及双方相同的改动。")
+    };
+    for(const [tag,text] of Object.entries(descriptions)){
+      const b=choice(tagName(tag),text,()=>loadSample(tag));
+      b.id="mergeSample-"+tag;panel.append(b);
+    }
+    panel.append(makeButton("mergeSampleBook",tr("Download studio.xlsx","下载 studio.xlsx"),"link",()=>{
+      const data=Uint8Array.from(atob(fixtures.studio),v=>v.charCodeAt(0));save("studio.xlsx",data,excel);
+    }));
+  }
+  function guide(){
+    const panel=openDialog(t("help"));
+    const steps=[
+      [tr("1. Bring the same columns","1. 使用相同的列"),
+       tr("Load an original and two revisions. Column and row order may differ. Select a stable row key, then an optional combination such as room + hour that cannot repeat. Matching uses exact text.",
+       "载入一份原表和两个版本，允许调换行、列顺序。选择稳定的主键，还可设置不能重复的组合，例如房间和时段。按原文精确匹配。")],
+      [tr("2. Check both kinds of conflict","2. 区分两类冲突"),
+       tr("Different requests for one field are a dispute. A duplicate can appear even without a dispute. A move covers the whole unique combination. An insertion, deletion or edit against a deletion uses an entire observed row.",
+       "同一字段上出现不同请求属于直接分歧。即使没有直接分歧，合并后仍可能出现重复。唯一组合视为整体，新增、删除、删除与修改相遇时以整行为单位。")],
+      [tr("3. Try the other choice","3. 先试算，再指定"),
+       tr("The plan minimizes distinct edits put on hold. Shared requests count once. Choose What if? to see the cost of reversing a decision. A pin overrides the default. All other pins stay. Clear pins to recover the original optimum.",
+       "让暂缓的不同改动尽量少，双方相同的请求只算一次。点击「试算」看反过来选的代价。指定一项时其余指定保持不变，解除全部指定后恢复初始最优方案。")],
+      [tr("4. Review before exporting","4. 导出前复核"),
+       tr("Counts omit values. Numerical proofs disclose the assignment structure. Decisions store field names and input digests. Never post these publicly without review. Limits are 12 MiB per input, 50,000 distinct keys and 100,000 edits.",
+       "计数不含原文。数值证明仍会暴露分配关系，决定文件包含列名和输入摘要。公开分享前请检查。每份输入限 12 MiB，合计最多 5 万个不同主键、10 万项改动。")]
+    ];
+    for(const [title,text] of steps)panel.append(el("h3",null,title),el("p",null,text));
+  }
+  function scrollTable(table,name){
+    const box=el("div","m-table");
+    box.tabIndex=0;box.setAttribute("role","region");box.setAttribute("aria-label",name);
+    box.append(table);
+    return box;
+  }
+  function headers(table,labels){
+    const row=table.createTHead().insertRow();
+    for(const v of labels){
+      const th=el("th",null,v);th.scope="col";row.append(th);
+    }
+    return table.createTBody();
+  }
+  function detail(id){
+    const {m,p}=state(),u=unit(id),o=edit(id),it=item(id),ok=p.status==="optimal";
+    const panel=openDialog("#"+id+" · "+key(id)+" · "+short(field(u),100),true);
+    const version=label(o.by);
+    const current=selected(id);
+    const request=el("div","m-request",version+" · "+display(u.original,200)+" → "+display(o.value,200));
+    panel.append(request);
+    if(ok){
+      const flip=current?"hold":"keep";
+      const box=el("div","m-what");
+      box.id="mergeDelta";
+      const hint=tr("This replaces only the pin on #"+id+". Other pins stay.",
+        "只改变第 "+id+" 项的指定状态，其他指定保持不变。");
+      try{
+        const alternative=merge.change(m,p,id,flip);
+        const heading=current?tr("If you hold this edit","如果暂缓这项改动"):tr("If you keep this edit","如果保留这项改动");
+        box.append(el("h3",null,heading));
+        if(alternative.status==="optimal"){
+          const delta=merge.difference(p,alternative);
+          const cost=delta.extra===0?tr("Same minimum","最少暂缓数不变"):
+            (delta.extra>0?"+":"")+delta.extra;
+          box.append(el("strong",null,held(p.held)+" → "+held(alternative.held)+"  ("+cost+")"));
+          const show=(name,ids)=>{
+            const text=ids.slice(0,16).map(i=>"#"+i+" "+key(i)).join(" · ")+(ids.length>16?" …":"");
+            box.append(el("div",null,name+" "+fmt(ids.length)+(text?"  /  "+text:"")));
+          };
+          show(tr("Newly accepted","转为采纳"),delta.gained);
+          show(tr("Newly held","转为暂缓"),delta.lost);
+          box.append(el("p",null,tr("These two plans are one possible comparison. ","这是两份具体方案的差异。")+hint));
+        }else{
+          box.append(el("strong",null,tr("Incompatible with the current pins.","与当前指定互不相容。")),
+            shortage(m,alternative),el("p",null,hint));
+        }
+      }catch(e){box.append(el("p",null,error(e)));}
+      panel.append(box);
+    }
+    const grid=el("table","m-detailGrid");
+    const name=tr("Original records","原始记录");
+    const rowLabels=[tr("Base","原表"),"A","B"].map((v,i)=>v+" · "+(it.records[i]??"—"));
+    const result=ok?merge.resolvedRow(m,p,it):null;
+    const body=headers(grid,[t("field"),...rowLabels,...(ok?[tr("Merged","合并结果")]:[])]);
+    const columns=ok?[...it.values,result]:it.values;
+    for(const [j,k] of m.header.entries()){
+      const row=body.insertRow();
+      const th=el("th",null,k);th.scope="row";row.append(th);
+      if(u.kind==="row"||u.kind==="cell"&&u.column===j||u.kind==="slot"&&m.resource.includes(j))row.className="m-highlight";
+      for(const v of columns)row.append(cellValue(v?.[j]));
+    }
+    panel.append(el("p","small",tr("Numbers include the header. A dash means this row is absent.",
+      "记录号从表头计起。横线表示没有这条记录。")),scrollTable(grid,name));
+    const controls=el("div","flex end");
+    for(const a of ["auto","hold","keep"]){
+      const lock=makeButton("mergeUse-"+a,lockText(a),a==="keep"?"primary":"",
+        ()=>change(id,a,"mergeChoice"+id));
+      lock.disabled=action(id)===a;controls.append(lock);
+    }
+    panel.append(controls);
+  }
+  function shortage(m,p){
+    const a=p.shortage.units.length,b=p.shortage.slots.length;
+    const keys=p.shortage.units.slice(0,16).map(i=>display(m.items[m.units[i].row].key)).join(" · ");
+    const slots=p.shortage.slots.slice(0,16).map(i=>display(m.slots[i])).join(" / ");
+    const message=b?tr("These "+fmt(a)+" decisions have only "+fmt(b)+" distinct targets.",
+      "这 "+fmt(a)+" 组选择只能使用 "+fmt(b)+" 个不同的位置。"):
+      tr("This decision is forced to take two incompatible options.","同一组选择被要求同时采纳两个互不相容的选项。");
+    const group=el("div","m-why");
+    group.append(el("p",null,message),el("div",null,keys+(a>16?" …":"")));
+    if(slots)group.append(el("div",null,slots+(b>16?" …":"")));
+    return group;
+  }
+  function blocked(){
+    const {m,p}=state(),panel=openDialog(tr("Why these pins conflict","为什么指定条件有冲突"));
+    panel.append(shortage(m,p),el("p",null,tr("Release a pin and check again.",
+      "可以解除指定后重新检查。")));
+    const included=new Set(p.shortage.units);
+    const candidates=[...p.locks.keep,...p.locks.hold].filter(id=>included.has(edit(id).unit));
+    for(const id of candidates.slice(0,25)){
+      const b=choice(tr("Unpin #","解除指定 #")+id+" · "+key(id),lockText(action(id))+" · "+display(edit(id).value),
+        ()=>change(id,"auto","mergeSummary"));
+      b.id="mergeRelease"+id;panel.append(b);
+    }
+    if(candidates.length>25)panel.append(el("p",null,tr("Showing the first 25 pins.","仅列出前 25 个指定项。")));
+  }
+  function browse(title,options){
+    const panel=openDialog(title,true);
+    const top=el("div","bar m-tableTop"),content=el("div","m-tableData");
+    const search=el("input");search.id="mergeFind";search.type="search";search.autocomplete="off";
+    search.spellcheck=false;search.placeholder=tr("Find in cells","搜索单元格");aria(search,search.placeholder);
+    const label=el("label","search");label.append(icon("search"),search);
+    const picker=selectOf("mergeSourcePick",tr("Table","表格"),options.map(({title},i)=>[String(i),title]),"0",refresh);
+    if(options.length>1)top.append(picker);
+    top.append(label);panel.append(top,content);
+    let at=0,matching=[];
+    function refresh(){
+      at=0;
+      const term=search.value.trim().toLowerCase();
+      const rows=options[+picker.value].table.rows;
+      matching=term?rows.filter(r=>r.some(x=>x.toLowerCase().includes(term))):rows;
+      draw();
+    }
+    function draw(){
+      const entry=options[+picker.value];
+      const table=el("table","m-tableGrid");
+      table.style.minWidth=entry.table.header.length*118+"px";
+      const body=headers(table,entry.table.header);
+      for(const row of matching.slice(at,at+25)){
+        const tr=body.insertRow();
+        for(const v of row)tr.append(cellValue(v));
+      }
+      const bar=el("div","bar");
+      bar.append(el("span","small",tr("Showing ","当前 ")+(matching.length?fmt(at+1)+"–"+
+        fmt(Math.min(matching.length,at+25)):"0")+" / "+fmt(matching.length)));
+      if(matching.length>25){
+        const buttons=el("div","flex");
+        const prev=button(t("prevPage"),"",()=>{at-=25;draw();});
+        const next=button(t("nextPage"),"",()=>{at+=25;draw();});
+        prev.disabled=!at;next.disabled=at+25>=matching.length;
+        buttons.append(prev,next);bar.append(buttons);
+      }
+      content.replaceChildren(el("p","small",entry.name),scrollTable(table,entry.title),bar);
+    }
+    search.oninput=refresh;refresh();
+  }
+  function preview(){
+    const {m,p}=state(),title=tr("Merged table","合并结果");
+    try{browse(title,[{title,name:held(p.held),table:merge.output(m,p)}]);}
+    catch(e){openDialog(title);warn(error(e));}
+  }
+  function sources(){
+    const {tables,names}=state();
+    browse(tr("Input tables","输入表格"),tables.map((table,i)=>({table,name:names[i],title:[tr("Base","原表"),"A","B"][i]})));
+  }
+  function exports(){
+    const snapshot=state(),{m,p,tables}=snapshot;
+    const panel=openDialog(t("export"));
+    const section=el("div","m-export");
+    panel.append(section);
+    const alive=()=>section.isConnected&&$("modal").open&&state()===snapshot&&snapshot.p===p;
+    const enable=[];
+    function offer(id,name,desc,filename,make,type="application/json",data=false){
+      const control=choice(name,desc,async()=>{
+        warn();control.disabled=true;
+        try{
+          const result=await make();
+          if(!alive())return;
+          const text=type==="application/json"?MergeFiles.stringify(result)+"\n":result;
+          save("rowtrail-"+filename,text,type);
+          $("modal").close();
+        }catch(e){if(alive()){warn(error(e));control.disabled=false;}}
+      });
+      control.id="mergeOut-"+id;
+      if(data)enable.push(control);
+      section.append(control);
+    }
+    if(p.status==="optimal"){
+      section.append(el("p",null,tr("The full table includes every row in the selected plan. Filters do not affect exports.",
+        "导出采用当前方案中的全部行，不受搜索和筛选影响。")));
+      if(p.held){
+        const accept=el("input");accept.type="checkbox";accept.id="mergeAccept";
+        const confirm=el("label","sheetCheck m-accept");
+        confirm.append(accept,el("span",null,tr("I’ve reviewed the "+fmt(p.held)+" held edits and accept this plan.",
+          "已核对暂缓的 "+fmt(p.held)+" 项改动，并接受当前方案。")));
+        section.append(confirm);
+        accept.onchange=()=>enable.forEach(b=>{b.disabled=!accept.checked;});
+      }
+      const table=()=>merge.output(m,p);
+      offer("xlsx",tr("Excel · text only","Excel · 纯文本"),tr(
+        "A new .xlsx with all values as text. No formulas, links or original formatting. Up to 12 MiB.",
+        "新建 .xlsx，所有值按文本保存，不含公式、链接或原有格式。上限 12 MiB。"),
+        "merged.xlsx",()=>TextBook.write(table()),excel,true);
+      offer("csv","CSV · UTF-8",tr("Refuses formula-like prefixes. Spreadsheet apps can still convert dates and IDs.",
+        "拒绝类似公式的前缀。表格软件仍可能自动转换日期和编号。"),"merged.csv",()=>merge.csv(table()),"text/csv",true);
+      offer("table",tr("Table JSON","整表 JSON"),tr("Every column and merged row, including private values.",
+        "全部列及合并后的行，包含原文。"),"merged.json",table,"application/json",true);
+      if(p.held)enable.forEach(b=>{b.disabled=true;});
+      offer("plan",tr("Replayable decisions","可复用的决定"),tr(
+        "Use with the same inputs. Includes column names, input digests, pins and accepted edit numbers.",
+        "与相同输入一起使用。含列名、输入摘要、指定和采纳的改动编号。"),
+        "decisions.plan.json",()=>MergeFiles.decisions(tables,m,p));
+    }else section.append(el("p",null,tr("Conflicting pins. Only diagnostic exports are available.",
+      "指定条件有冲突。仅可保存诊断信息。")));
+    offer("review",tr("Detailed review","改动明细"),tr(
+      "Includes keys, records and proposed values. Review before sharing.","包含主键、记录号、申请值，分享前请检查。"),
+      "merge.review.json",()=>merge.review(m,p));
+    offer("counts",t("counts"),t("countsHelp"),"merge-counts.json",()=>merge.counts(m,p));
+    offer("proof",tr("Numerical proof","数值证明"),tr(
+      "Independently check the minimum or shortage. No names or values, but the assignment graph remains visible.",
+      "可独立验证最少暂缓数或无解原因。无名称和原文，仍可见分配关系。"),
+      "assignment.proof.json",()=>merge.proof(m,p));
+  }
+  return {examples,guide,detail,blocked,sources,preview,exports};
+}
+/* Three-way review. Data stays in memory. The only URL state is the mode,
+ * language and built-in example. No uploaded value ever becomes markup. */
+"use strict";
+(()=>{
+  const merge=RowMerge;
+  const tr=(en,cn)=>zh?cn:en;
+  const title=document.title;
+  const view=$("mergeView"),board=$("mergeBoard");
+  const query=$("mergeQuery"),filter=$("mergeFilter");
+  const pageSize=20;
+  let active=false,started=false,s=null,page=0;
+  const short=(text,n=64)=>text.length>n?text.slice(0,n-1)+"…":text;
+  function display(v,n=64){
+    if(v===null)return tr("Absent","无此记录");
+    if(v==="")return tr("(empty)","（空值）");
+    if(Array.isArray(v))return short(v.slice(0,5).map(x=>display(x,n)).join(" · ")+(v.length>5?" …":""),n);
+    const txt=short(v,n);
+    return short(v.trim()!==v||/[\n\t·]/.test(txt)?JSON.stringify(txt):txt,n);
+  }
+  const field=u=>u.kind==="row"?tr("Whole row","整行"):u.kind==="cell"?
+    s.m.header[u.column]:s.m.unique.join(" + ");
+  const state=()=>s;
+  const edit=id=>s.m.edits[id-1];
+  const unit=id=>s.m.units[edit(id).unit];
+  const item=id=>s.m.items[unit(id).row];
+  const key=id=>display(item(id).key,36);
+  const action=id=>s.p.locks.keep.includes(id)?"keep":s.p.locks.hold.includes(id)?"hold":"auto";
+  const selected=id=>s.p.status==="optimal"&&s.p.choice[edit(id).unit].id===id;
+  const tagName=tag=>({merge:tr("Studio bookings","工作室预约"),tie:tr("Equal choices","并列方案"),
+    desks:tr("Help desks","服务台排班")})[tag];
+  const label=side=>side==="AB"?tr("Both","双方"):side;
+  const held=n=>tr(fmt(n)+" held","暂缓 "+fmt(n)+" 项");
+  const lockText=(value)=>({auto:tr("Auto","自动"),keep:tr("Keep","保留"),hold:tr("Hold","暂缓")})[value];
+  const error=e=>e instanceof merge.MergeError?e.local(zh):errorText(e);
+  function alertText(message=""){
+    $("mergeAlert").hidden=!message;
+    $("mergeAlert").textContent=message;
+  }
+  function openDialog(name,large=false){
+    const box=dialog(name);
+    $("modal").classList.toggle("m-wide",large);
+    $("modal").scrollTop=0;
+    return box;
+  }
+  function makeButton(id,text,style,run){
+    const control=button(text,style,run);
+    control.id=id;
+    return control;
+  }
+  function selectOf(id,text,entries,current,change){
+    const node=el("select");node.id=id;aria(node,text);
+    for(const [value,label] of entries)node.add(new Option(label,value));
+    node.value=current;
+    node.onchange=()=>change(node.value);
+    return node;
+  }
+  const api={tr,display,short,label,field,key,state,edit,unit,item,action,selected,held,lockText,error,
+    openDialog,makeButton,selectOf,replace,loadSample,change,tagName};
+  const input=mergeInput(api);
+  const dialogs=mergeDialogs(api);
+
+  function loadSample(tag="merge"){
+    const csv=(tag==="desks"?fixtures.desks:fixtures.merge).slice();
+    if(tag==="tie")csv[1]=csv[1].replace("Print,B5,Pine,09:00","Print,B5,Pine,13:00");
+    const tables=csv.map(content=>rt.parse(content,"comma"));
+    const m=tag==="desks"?merge.prepare(tables,["id"],["desk"]):
+      merge.prepare(tables,["booking"],["studio","hour"]);
+    const names=tag==="desks"?["desks-base.csv","desks-left.csv","desks-right.csv"]:
+      ["base.csv",tag==="tie"?"shorter.csv":"left.csv","right.csv"];
+    replace({tables,m,p:merge.analyze(m),names,tag});
+  }
+
+  function indexIssues(m){
+    const issues=m.collisions.map(c=>({target:c.slot,ids:c.units.map(i=>m.units[i].opts[0].id)}));
+    const followers={A:new Map(),B:new Map()};
+    for(const u of m.units){
+      if(u.opts.length===3)issues.push({target:null,ids:u.opts.slice(0,2).map(o=>o.id)});
+      for(const o of u.opts){
+        if(!o.id||m.slots[o.slot]===null)continue;
+        for(const side of o.by)followers[side].set(o.slot,o.id);
+      }
+    }
+    return {issues,followers};
+  }
+  function replace(next){
+    started=true;page=0;query.value="";filter.value="all";
+    if(next){
+      const {m,p}=next;
+      const initial=p.locks.keep.length||p.locks.hold.length?merge.analyze(m,{}, {preview:true}).held:p.held;
+      s={...next,...indexIssues(m),initial,undo:[],where:0};
+    }else s=null;
+    if($("modal").open)$("modal").close();
+    alertText();render();remember();
+  }
+  function remember(){
+    if(!active&&!started)return;
+    const hash="#"+(active?s?.tag||"merge":"compare")+(zh?"-zh":"");
+    if(location.hash!==hash)try{history.replaceState(null,"",hash);}catch{/* file URL */}
+  }
+  function change(id,value,focusId){
+    try{
+      const next=merge.change(s.m,s.p,id,value,{preview:false});
+      apply(next,focusId);
+    }catch(e){
+      if($("modal").open)warn(error(e));
+      else{alertText(error(e));list();}
+    }
+  }
+  function apply(next,focusId,save=true){
+    const before=s.p;
+    if(save){
+      s.undo.push(before.locks);
+      if(s.undo.length>50)s.undo.shift();
+    }
+    s.p=next;s.replayed=false;
+    if($("modal").open)$("modal").close();
+    alertText();render();
+    const target=$(focusId)||$("mergeUndo")||$("mergeSummary");
+    if(target&&!target.disabled)target.focus({preventScroll:true});
+    if(next.status==="blocked"&&board.getBoundingClientRect().bottom<100)board.scrollIntoView({block:"start"});
+  }
+  function unlock(undo=false){
+    try{
+      const locks=undo?s.undo.at(-1):{};
+      const next=merge.analyze(s.m,locks);
+      if(undo)s.undo.pop();
+      apply(next,undo?"mergeUndo":"mergeReset",!undo);
+    }catch(e){alertText(error(e));}
+  }
+
+  function render(){
+    if(!active)return;
+    const empty=!s;
+    $("mergeTag").hidden=!(s?.tag||s?.replayed);
+    $("mergeTag").textContent=s?.replayed?tr("Replay verified","已验证复用方案"):s?.tag?
+      tr("Sample · ","示例 · ")+tagName(s.tag):"";
+    $("mergeExport").disabled=empty;
+    $("mergeResults").hidden=empty;
+    $("mergeBlank").hidden=!empty;
+    if(empty){
+      for(const id of ["mergeMeta","mergeBoard","mergeRows","mergeNote","mergePager"])$(id).replaceChildren();
+      const box=$("mergeBlank");box.className="empty";
+      box.replaceChildren(el("h2",null,tr("Start with the original and two revisions","选择一份原表和两个修订版")),
+        el("p",null,tr("Drop three tables in Base, A, B order or a workbook with three tabs.",
+          "按原表、A、B 的顺序拖入三份表，或拖入含三张工作表的 Excel 文件。")));
+      return;
+    }
+    const {m,p}=s;
+    const meta=$("mergeMeta"),sources=el("div","flex m-meta"),rules=el("div","flex m-meta");
+    const text=[tr("Base","原表"),"A","B"].map((v,i)=>v+" "+fmt(m.sizes[i])).join("  /  ");
+    const file=button(text,"link m-files",dialogs.sources);
+    file.prepend(icon("file"));file.id="mergeSources";aria(file,tr("Inspect sources","查看来源")+" · "+text);
+    sources.append(file);
+    rules.append(el("span",null,tr("Key","主键")),el("b",null,display(m.keys,60)));
+    if(m.unique.length)rules.append(el("span",null,tr("Unique","唯一组合")),el("b",null,display(m.unique,60)));
+    else rules.append(el("span",null,tr("No uniqueness rule","未设置唯一组合")));
+    const config=makeButton("mergeRules",t("rules"),"link",()=>input.rules(s));
+    config.prepend(icon("toggle"));rules.append(config);
+    meta.replaceChildren(sources,rules);
+    renderBoard();
+    const prev=filter.value||"all";
+    filter.replaceChildren();
+    const options=[["all",tr("All edits","全部改动")],["held",tr("Held","已暂缓")],
+      ["accepted",tr("Accepted","已采纳")],["ties",tr("Interchangeable","可替换")],
+      ["pins",tr("Pinned","已指定")],["direct",tr("Disputed","有分歧")],["shared",tr("Agreed","双方相同")]];
+    for(const [k,name] of options){
+      if(p.status!=="optimal"&&["held","accepted","ties"].includes(k))continue;
+      filter.add(new Option(name,k));
+    }
+    filter.value=[...filter.options].some(o=>o.value===prev)?prev:"all";
+    aria(filter,tr("Filter edits","筛选改动"));
+    query.placeholder=tr("Key, field or #edit","主键、列名或 #编号");
+    aria(query,query.placeholder);
+    list();
+    $("mergeNote").replaceChildren(el("span",null,tr(
+      "Every distinct edit counts once. A unique combination moves as a whole.",
+      "每项不同改动计一次，唯一组合中的多列一起变动。")),
+      makeButton("mergeClear",tr("Clear merge data","清空合并数据"),"link",()=>replace(null)));
+  }
+
+  // Same-side moves that depend on the preceding release. The actual
+  // accepted/held marks come from the full plan, including any other pins.
+  function chain(start){
+    const side=edit(start).by[0],ids=[start];
+    let more=false;
+    for(;;){
+      const u=unit(ids.at(-1)),before=u.opts.at(-1).slot;
+      if(s.m.slots[before]===null||edit(ids.at(-1)).slot===before)break;
+      const id=s.followers[side].get(before);
+      if(!id||ids.includes(id))break;
+      if(ids.length===4){more=true;break;}
+      ids.push(id);
+    }
+    return {ids,more};
+  }
+  function targetText(id,omit){
+    const u=unit(id),o=edit(id),old=u.opts.at(-1);
+    function value(o){
+      if(u.kind==="slot"){
+        const slot=s.m.slots[o.slot];
+        if(slot)return display(slot.filter((_,i)=>!omit.has(i)),28);
+      }
+      return display(o.value,28);
+    }
+    return value(old)+" → "+value(o);
+  }
+  function constantFields(id,ids){
+    const u=unit(id);
+    if(u.kind==="cell"||u.kind==="row")return new Set();
+    const targets=ids.flatMap(i=>[edit(i),unit(i).opts.at(-1)]).map(o=>s.m.slots[o.slot]).filter(Boolean);
+    const same=new Set();
+    if(targets.length>1)for(let k=0;k<targets[0].length;k++)
+      if(targets.every(t=>t[k]===targets[0][k]))same.add(k);
+    return same.size===s.m.unique.length?new Set():same;
+  }
+  function renderPath(box,id,dispute){
+    const {m,p}=s;
+    const o=edit(id),which=action(id),locked=which==="keep";
+    const path=chain(id);
+    const omit=dispute?new Set():constantFields(id,path.ids);
+    const group=el("div","m-path"+(locked?" m-pinned":""));
+    const side=el("div","m-side m-"+o.by,label(o.by));
+    const flow=el("div","m-flow");
+    for(const [k,n] of path.ids.entries()){
+      if(k)flow.append(icon("right"));
+      const kept=selected(n),muted=p.status==="optimal"&&!kept;
+      const tile=button("","m-move"+(muted?" m-muted":""),()=>dialogs.detail(n));
+      tile.dataset.edit=n;
+      const head=el("b",null,key(n));
+      head.append(el("small",null,p.status!=="optimal"?"#"+n:kept?tr("Kept","采纳"):tr("Held","暂缓")));
+      tile.append(head,el("span",null,targetText(n,omit)));
+      flow.append(tile);
+    }
+    if(path.more)flow.append(el("span",null,"…"));
+    const controls=el("div","m-pathAction");
+    let cost="";
+    if(locked)cost=tr("Pinned","已指定");
+    else if(p.status==="optimal"&&selected(id))cost=held(p.held);
+    else if(m.units.length<=5000){
+      try{
+        const alt=merge.change(m,p,id,"keep");
+        cost=alt.status==="optimal"?held(alt.held):tr("Blocked","无法满足");
+      }catch{/* An explicit click will explain a search limit. */}
+    }
+    if(!locked&&/^[0-9暂]/.test(cost))cost=tr("If kept · ","选后")+cost;
+    const text=locked?tr("Unpin","取消指定"):tr("Keep ","保留 ")+(dispute?label(o.by):short(key(id),16));
+    const pin=makeButton("mergePin"+id,text,locked?"m-lock":"",()=>change(id,locked?"auto":"keep","mergePin"+id));
+    pin.setAttribute("aria-pressed",String(locked));
+    controls.append(el("b","m-cost",cost),pin);
+    group.append(side,flow,controls);box.append(group);
+  }
+  function renderBoard(){
+    const {m,p,where,issues,initial}=s;
+    const optimal=p.status==="optimal",pinned=p.locks.keep.length+p.locks.hold.length;
+    const left=el("div","m-issues"),right=el("div","m-score");
+    const head=el("div","bar m-head");
+    const tally=el("div","flex m-tally");
+    tally.append(el("span",null,tr(fmt(m.direct)+(m.direct===1?" direct dispute":" direct disputes"),"直接分歧 "+fmt(m.direct))),
+      el("span",m.collisions.length?"m-double":"",tr(fmt(m.collisions.length)+(m.collisions.length===1?" duplicate combination":" duplicate combinations"),
+        "组合冲突 "+fmt(m.collisions.length))));
+    head.append(tally);
+    if(issues.length>1){
+      const move=(inc)=>{s.where=(s.where+inc+issues.length)%issues.length;renderBoard();
+        $(inc<0?"mergeBack":"mergeForward").focus({preventScroll:true});};
+      const prev=makeButton("mergeBack","←","",()=>move(-1));
+      const next=makeButton("mergeForward","→","",()=>move(1));
+      aria(prev,tr("Previous conflict","上一处冲突"));aria(next,tr("Next conflict","下一处冲突"));
+      const pager=el("div","flex m-arrows");
+      pager.append(prev,el("span",null,fmt(where+1)+" / "+fmt(issues.length)),next);
+      head.append(pager);
+    }
+    left.append(head);
+    if(issues.length){
+      const issue=issues[where],id=issue.ids[0],direct=issue.target===null;
+      const heading=direct?key(id)+" · "+short(field(unit(id)),64):
+        display(m.slots[issue.target],82)+tr(" is claimed twice"," 被重复占用");
+      left.append(el("h2",null,heading));
+      const caption=direct?tr("These requests disagree. Keeping one excludes the other.",
+        "双方对同一项提出了不同改动，最多只能采纳一项。"):tr(
+        "Within each version, one move frees a place for the next.",
+        "同一版本中，前一项调动腾出的位置，后一项才能使用。");
+      const hasNext=issue.ids.some(n=>chain(n).ids.length>1);
+      left.append(el("p",null,direct||hasNext?caption:tr(
+        "Each input was valid on its own. Only one request can take this combination.",
+        "三份输入各自都合法。合并后，只有一项改动能使用这个组合。")));
+      for(const n of issue.ids)renderPath(left,n,direct);
+    }else{
+      left.append(el("h2",null,tr("No competing requests","没有相互冲突的申请")),
+        el("p",null,m.unique.length?tr("No duplicate combination was found among the proposed assignments.",
+          "按所选的唯一组合，拟采纳的分配之间没有冲突。"):
+          tr("This review only checks changes to the same field or row. Add a uniqueness rule to catch duplicate assignments.",
+          "目前只核对同一字段或整行之间的分歧。请添加唯一组合规则来查找重复分配。")));
+      left.append(makeButton("mergeConfigure",tr("Check matching rules","检查匹配规则"),"",()=>input.rules(s)));
+    }
+    const score=el("div","m-total");
+    score.id="mergeSummary";score.setAttribute("role","status");score.tabIndex=-1;
+    if(optimal){
+      const top=el("div","flex m-scoreTitle");
+      top.append(el("span",null,tr("Minimum on hold","最少暂缓")),
+        el("span",null,pinned?tr(fmt(pinned)+" pinned","指定 "+fmt(pinned)+" 项"):tr("No pins","无指定项")));
+      const number=el("div","m-number",fmt(p.held));
+      number.append(el("span",null,tr("of "+fmt(m.edits.length)+" edits","/ "+fmt(m.edits.length)+" 项改动")));
+      const bar=el("div","m-progress");
+      bar.setAttribute("aria-hidden","true");
+      const part=el("div");part.style.width=(m.edits.length?p.accepted.length/m.edits.length*100:100)+"%";
+      bar.append(part);
+      const foot=el("div","bar m-legend");
+      foot.append(el("span",null,tr(fmt(p.accepted.length)+" accepted","采纳 "+fmt(p.accepted.length)+" 项")),
+        el("span",null,held(p.held)));
+      let note;
+      const tied=p.role.filter(r=>r==="sometimes").length;
+      if(pinned&&initial!==p.held)note=tr(
+        "Your pins add "+fmt(p.held-initial)+" to the minimum of "+fmt(initial)+".",
+        "未指定时最少暂缓 "+fmt(initial)+" 项。当前多暂缓 "+fmt(p.held-initial)+" 项。");
+      else if(tied)note=tr(fmt(tied)+" edits can swap across equally good plans.",
+        fmt(tied)+" 项改动在并列最优方案中可以互换。");
+      else note=tr("Only one set of edits achieves this minimum.","只有这组取舍能达到最少暂缓数。");
+      score.append(top,number,bar,foot,el("p",null,note));
+    }else{
+      const a=p.shortage.units.length,b=p.shortage.slots.length;
+      score.append(el("strong",null,tr("Incompatible pins","指定条件无法共存")),
+        el("p",null,tr(fmt(a)+" decisions have only "+fmt(b)+" available targets. No table can be exported.",
+         fmt(a)+" 组选择只剩 "+fmt(b)+" 个可用位置，无法导出结果表。")));
+      const keys=p.shortage.units.slice(0,4).map(i=>display(m.items[m.units[i].row].key,24));
+      score.append(el("div","m-conflictKeys",keys.join(" · ")+(a>4?" …":"")));
+    }
+    const tools=el("div","flex m-tools");
+    const undo=makeButton("mergeUndo",tr("Undo","撤销"),"",()=>unlock(true));
+    undo.disabled=!s.undo.length;
+    const clear=makeButton("mergeReset",tr("Clear pins","解除指定"),"",()=>unlock(false));
+    clear.disabled=!pinned;
+    const preview=makeButton("mergePreview",optimal?tr("View table","查看结果"):tr("Show why","查看原因"),
+      "m-light",optimal?dialogs.preview:dialogs.blocked);
+    tools.append(preview,undo,clear);
+    right.append(score,tools);
+    board.className="m-board"+(optimal?"":" m-blocked");
+    board.replaceChildren(left,right);
+  }
+
+  function list(){
+    const {m,p}=s;
+    const box=$("mergeRows"),input=query.value.trim().toLowerCase();
+    const pins=new Set([...p.locks.keep,...p.locks.hold]);
+    const match={
+      all:()=>true,pins:e=>pins.has(e.id),shared:e=>e.by==="AB",ties:e=>p.role[e.id-1]==="sometimes",
+      accepted:e=>selected(e.id),held:e=>!selected(e.id),direct:e=>m.units[e.unit].opts.length>2
+    }[filter.value]||(()=>true);
+    const matches=m.edits.filter(e=>match(e)&&(!input||("#"+e.id)===input||
+      item(e.id).key.some(x=>x.toLowerCase().includes(input))||field(unit(e.id)).toLowerCase().includes(input)));
+    page=Math.min(page,Math.max(0,Math.ceil(matches.length/pageSize)-1));
+    $("mergeFound").textContent=fmt(matches.length)+" / "+fmt(m.edits.length);
+    const start=page*pageSize;
+    const heading=el("div","m-row m-rowHead");
+    for(const name of [tr("Edit","改动"),tr("Key · field","主键与字段"),tr("Original → requested","原值 → 申请值"),
+      tr("This plan","当前方案"),tr("Your choice","指定选择")])heading.append(el("span",null,name));
+    box.replaceChildren(heading);
+    if(!matches.length){
+      box.append(el("p","m-noRows",m.edits.length?tr("No matching edits.","没有匹配的改动。"):
+        tr("All three versions match.","三份表格的内容一致。")));
+    }
+    for(const o of matches.slice(start,start+pageSize)){
+      const id=o.id,u=unit(id);
+      const row=el("div","m-row");
+      const code=button("#"+id,"link",()=>dialogs.detail(id));
+      code.id="mergeEdit"+id;
+      const name=el("div","m-which");
+      name.append(el("b",null,key(id)),el("span",null,display(field(u),48)));
+      const proposed=el("div","m-proposal");
+      proposed.append(el("span","m-from m-"+o.by,label(o.by)),
+        el("span",null,display(u.original,55)+" → "+display(o.value,55)));
+      const state=el("div","m-answer");
+      if(p.status==="optimal"){
+        const on=selected(id);
+        const tag=el("b",on?"m-ok":"m-wait",on?tr("Accepted","已采纳"):tr("Held","已暂缓"));
+        const desc={always:tr("In every best plan","所有最优方案采纳"),
+          sometimes:tr("Interchangeable","并列方案可替换"),never:tr("In no best plan","最优方案均暂缓")}[p.role[id-1]];
+        state.append(tag,el("span",null,desc));
+      }else state.append(el("span",null,tr("Blocked","无法合并")));
+      const controls=el("div","flex m-select");
+      const pick=selectOf("mergeChoice"+id,tr("Choice for edit ","指定改动 ")+"#"+id,
+        ["auto","keep","hold"].map(v=>[v,lockText(v)]),action(id),value=>change(id,value,"mergeChoice"+id));
+      if(action(id)!=="auto")pick.className="m-forced";
+      const what=makeButton("mergeWhat"+id,p.status==="optimal"?tr("What if?","试算"):tr("Details","明细"),
+        "link",()=>dialogs.detail(id));
+      controls.append(pick,what);
+      row.append(code,name,proposed,state,controls);box.append(row);
+    }
+    const pager=$("mergePager");pager.hidden=matches.length<=pageSize;
+    pager.replaceChildren();
+    if(!pager.hidden){
+      const jump=n=>{page+=n;list();$("mergeList").scrollIntoView({block:"start"});
+        $("mergeRows").querySelector("button")?.focus({preventScroll:true});};
+      const prev=button(t("prevPage"),"",()=>jump(-1)),next=button(t("nextPage"),"",()=>jump(1));
+      prev.disabled=!page;next.disabled=start+pageSize>=matches.length;
+      pager.append(prev,el("span",null,fmt(start+1)+"–"+fmt(Math.min(start+pageSize,matches.length))),next);
+    }
+  }
+  filter.onchange=query.oninput=()=>{if(s){page=0;list();}};
+  $("mergeImport").onclick=()=>input.open([]);
+  $("mergeExamples").onclick=dialogs.examples;
+  $("mergeExport").onclick=dialogs.exports;
+  $("mergeSave").onclick=$("saveApp").onclick;
+  $("modal").addEventListener("close",()=>{if(!$("modal").open)$("modal").classList.remove("m-wide");});
+  document.addEventListener("drop",e=>{
+    if(!active||$("modal").open||!e.dataTransfer.files.length)return;
+    e.preventDefault();input.open([...e.dataTransfer.files]);
+  });
+
+  const guide=$("guide").onclick;
+  function switchView(show,tag){
+    if($("modal").open)$("modal").close();
+    invalidateReads();
+    active=show;
+    $("compareView").hidden=show;view.hidden=!show;
+    $("mergeTab").setAttribute("aria-pressed",String(show));
+    $("compareTab").setAttribute("aria-pressed",String(!show));
+    $("guide").onclick=show?dialogs.guide:guide;
+    document.title=show?tr("RowTrail · Three-way merge","RowTrail · 三方合并"):title;
+    if(show){
+      if(!started||tag&&tag!==s?.tag)loadSample(tag||"merge");
+      else render();
+    }
+  }
+  $("compareTab").onclick=()=>{switchView(false);remember();};
+  $("mergeTab").onclick=()=>{switchView(true);remember();};
+  const language=$("lang").onclick;
+  $("lang").onclick=()=>{
+    language();alertText();render();remember();
+    if(active)document.title=tr("RowTrail · Three-way merge","RowTrail · 三方合并");
+  };
+  function route(){
+    const match=/^#(merge|tie|desks|compare)(-zh)?$/.exec(location.hash);
+    if(match?.[2]&&!zh){zh=true;paint();}
+    switchView(Boolean(match&&match[1]!=="compare"),match?.[1]);
+  }
+  window.addEventListener("hashchange",route);
+  route();
+})();
 </script>
 </body>
 </html>

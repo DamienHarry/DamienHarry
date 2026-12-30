@@ -16,6 +16,8 @@
 
 选中价格列。货号 `RB-408` 换了行，价格从 189 降到 169。在「导出」中生成结构复现样例，用替代数据重放七处改动。
 
+两份排班表各自都合法，两个人没改同一格，合并后却重复预约了工作室。[试算三方合并](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge-zh)中的第 5 项。14 点留给 B2 只需暂缓两项，改给 B4 则要暂缓三项。[下载三张表](projects/rowtrail/examples/merge/studio.xlsx) · [复用决定与独立验证](projects/rowtrail/docs/merge.zh-CN.md)
+
 ### 2. 网页多花的 430 毫秒在哪里？
 
 [打开 HAR Silhouette](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) · [双记录 ZIP](projects/har-silhouette/examples/two-runs.zip) · [源码](https://github.com/DamienHarry/har-silhouette) · [隐私范围与命令行](projects/har-silhouette/README.zh-CN.md)
