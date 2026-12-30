@@ -1,6 +1,6 @@
 # DamienHarry 的开源工具
 
-[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [3 个命令行工具](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh) · [**下载全部 31 款**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
+[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [4 个命令行工具](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh) · [**下载全部 31 款**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类、使用方式和语言。
 
@@ -8,9 +8,9 @@
 
 [**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html#zh)　从 31 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用，可离线切换中英文目录。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
-[**试用命令行**](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh)　把 [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) 和 [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 放入同一目录，看看为什么只换了一场预约的优先级就会超出暂缓上限。还可以用 [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) 找出文件大小没变、暂存内容却已不同的笔记本。工具内置示例，目录提供命令、预期结果和发行版校验值。
+[**试用命令行**](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh)　把 [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) 和 [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 放入同一目录，看看为什么只换了一场预约的优先级就会超出暂缓上限。还可以用 [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) 找出文件大小没变、暂存内容却已不同的笔记本。用[对话分支阅读器](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/compare.cjs)运行 `node compare.cjs --demo --rows`，对比两个应用的对话记录。工具内置示例，目录提供命令、预期结果和发行版校验值。
 
-**直接下载 v1.1.0**　[对话分支阅读器](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.1.0/chat-export-branch-reader.html) · [双语字幕与制卡](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.1.0/bilingual-subtitle-weaver.html) · [笔记本对比](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
+**下载单文件**　[对话分支阅读器 v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.1.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.1.0/bilingual-subtitle-weaver.html) · [笔记本对比 v1.1.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
 
 ## 先用示例试一遍
 
@@ -62,7 +62,9 @@
 
 [对比两次导出](https://damienharry.github.io/chat-export-branch-reader/#rewind-zh) · [定位一个改动的数字](https://damienharry.github.io/chat-export-branch-reader/#rewritten-zh) · [核对相同文字](https://damienharry.github.io/chat-export-branch-reader/#echo-zh)
 
-两份记录各有 11 条可见消息。点「在 B 中打开原消息」，会从默认的松谷 23:10 跳到路径 2 上的灯塔湾 23:40。新版里某句话已经改写时，勾选「追踪旧词」可以用旧版记得的文字找回同一段对话。
+[同时试用 ChatGPT 和 Claude](https://damienharry.github.io/chat-export-branch-reader/#claude-zh)。两条对话的标题、标识恰好相同，位置也变了。只有 Claude 的取件柜从 17 号变成 42 号，在 B 中打开原消息即可找回 17 号。
+
+上面的列车示例中，两份记录各有 11 条可见消息。点「在 B 中打开原消息」，会从默认的松谷 23:10 跳到路径 2 上的灯塔湾 23:40。新版里某句话已经改写时，勾选「追踪旧词」可以用旧版记得的文字找回同一段对话。
 
 [核对两个地名](https://damienharry.github.io/chat-export-branch-reader/#clues-zh) · [试试三条线索](https://damienharry.github.io/chat-export-branch-reader/#three-zh) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#chinese-guide)
 

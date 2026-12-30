@@ -141,6 +141,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 .terminal button:hover{border-color:#9bd6c5;background:#32645d}
 .terminal button:focus-visible{outline-color:#afffde}
 .copy-status{font-size:13px;color:#a4e8d3}
+@media(min-width:1021px){.grid.four-commands{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cli-card .terminal{margin-top:auto}
 .cli-card.feature .actions{margin-top:0;gap:12px}
 .cli-card .actions a.go{width:100%;justify-content:center}
@@ -503,7 +504,7 @@ const collection=[
   ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check npm arrivals, performance and test changes together.","找出改动中没测到的行，同时核对 npm 依赖变化、性能和回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip omitmap-counts lagproof-counts pluraldeck-counts pluraldeck-delta maxUnseenMessages 未见文案变化 对比文案 maxMissedBranches minReachableBranches rowtrail-assignment maxHeldEdits numerical proof 合并证明 数值证明 npm arrivals 构建报告 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
   ["code","omitmap","OmitMap","Dropping either tool saves one package. Dropping both saves ten. Trace shared npm dependencies.","单独移除一个模块少装 1 个包，一起移除却能少装 10 个。追踪共享依赖和开发依赖转入。","npm package-lock.json package lock lockfile node_modules npm-shrinkwrap json dependencies owners bundle file size promote installs cli github actions dev optional peer workspace lockfiles 锁文件 可达 组合移除 依赖关系 依赖分析 共享依赖 包大小 开发依赖 保护","demo"],
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
-  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare two ChatGPT exports. Find an earlier answer on another branch, follow an edited line or save a masked excerpt.","对比两次 ChatGPT 导出。在另一条分支上找回旧回复，追踪一句被改写的话，或保存遮盖后的摘录。","conversation history chat archive json zip streaming compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.1.0"],
+  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare ChatGPT and Claude account exports. Find an old reply on another branch or follow a line through edits.","对比 ChatGPT 和 Claude 账号导出。在另一条分支上找回旧回复，追踪被改写的句子。","conversation history chat archive json zip streaming anthropic chat_messages claude export account backup 混合导出 账号导出 compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.2.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.1.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.1.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
@@ -557,6 +558,9 @@ const cliFiles=Object.freeze({
   buildslip:["buildslip.cjs","v0.1.0","Node.js 22 / 24","node buildslip.cjs --demo",
     "Four checks pass. Test losses and the extra 430 ms exceed their limits.",
     "四项检查通过。通过的测试减少，额外耗时 430 毫秒，两项超限。"],
+  "chat-export-branch-reader":["compare.cjs","v1.2.0","Node.js 22 / 24","node compare.cjs --demo --rows",
+    "Two chats share an ID across apps. Both match their earlier copies. One switches branches.",
+    "两个应用里的对话用了同一标识。两条都能正确配对，只有一条切换了默认路径。"],
   "notebook-output-cleaner":["notebook-clean.pyz","v0.1.0","Python 3.8+ · Git 2.30+","python notebook-clean.pyz demo",
     "Two clean notebooks are 1,369 bytes each. Only one keeps the reviewed gain.",
     "两个清理版都是 1,369 字节。只有一个保留已核对的系数。"]
@@ -581,7 +585,7 @@ function bookingExample(index,zh){
   return {exit,command,expected:zh?cn:en};
 }
 function firstCommand(p,zh){
-  return p.cli.command+(zh&&p.slug!=="rowtrail"?" --zh":"");
+  return p.cli.command+(zh&&["buildslip","notebook-output-cleaner"].includes(p.slug)?" --zh":"");
 }
 
 function prepare(row,position){
@@ -785,7 +789,8 @@ function demoTarget(p,types,zh,query="") {
   }
   if(p.slug==="chat-export-branch-reader"){
     const q=normalize(query);
-    const task=/(?:three clues|三条线索)/.test(q)?"three":
+    const task=/(?:claude|anthropic|chat messages|chat_messages|混合导出)/.test(q)?"claude":
+      /(?:three clues|三条线索)/.test(q)?"three":
       /(?:two clues|same path|多线索|两条线索)/.test(q)?"clues":
       /(?:same words|repeated text|相同文字)/.test(q)?"echo":
       types.includes("branchsubset")||/(?:rewritten message|follow a phrase|追踪旧词|改写的消息)/.test(q)?"rewritten":
@@ -1034,13 +1039,14 @@ function draw(){
     label("Download a script, verify it against the linked release, then run the example in its folder. Each script includes sample data.",
       "下载脚本并对照发行版校验，在文件所在目录运行示例。每个脚本都内置示例数据。"):
     label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
-  $("q").placeholder=commandMode?label("Search for Excel, CI, Python…","搜索 Excel、构建、Python…"):
+  $("q").placeholder=commandMode?label("Search for Excel, CI, Claude, Python…","搜索 Excel、构建、Claude、Python…"):
     label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");
   if(commandMode)$("summary").textContent=label(total+(total===1?" CLI download":" CLI downloads"),total+" 个命令行下载");
   $("mode").value=kind;
   for(const b of $("chips").children)b.setAttribute("aria-pressed",String(b.dataset.id===section));
   $("reset").hidden=section==="all"&&kind==="any"&&!$("q").value&&!routing;
   $("empty").hidden=total>0;
+  $("tools").classList.toggle("four-commands",commandMode&&total===4);
   $("tools").replaceChildren(...records.map(card));
 }
 function choose(cat,mode){

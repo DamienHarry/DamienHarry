@@ -8,6 +8,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "tools.html"
 SHIPPED = [
     ("rowtrail", "rowtrail.cjs", "node rowtrail.cjs --merge --example --probe 5"),
     ("buildslip", "buildslip.cjs", "node buildslip.cjs --demo"),
+    ("chat-export-branch-reader", "compare.cjs", "node compare.cjs --demo --rows"),
     ("notebook-output-cleaner", "notebook-clean.pyz", "python notebook-clean.pyz demo"),
 ]
 CLIPBOARD = """
@@ -41,18 +42,19 @@ def check(browser, engine, lang):
     page.goto(URL + "#all/cli/" + lang)
     expect(page.locator("html")).to_have_attribute("lang", lang)
     cards = page.locator(".cli-card")
-    expect(cards).to_have_count(3)
+    expect(cards).to_have_count(len(SHIPPED))
     for width in (1280, 910, 768, 390, 320):
         page.set_viewport_size({"width": width, "height": 830})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, lang)
     for index, (slug, filename, command) in enumerate(SHIPPED):
         item = cards.nth(index)
         base = "https://github.com/DamienHarry/" + slug + "/releases/"
-        expect(item.locator(".go")).to_have_attribute("href", base + "download/v0.1.0/" + filename)
-        expect(item.locator(".version")).to_have_attribute("href", base + "tag/v0.1.0")
+        tag = "v1.2.0" if slug == "chat-export-branch-reader" else "v0.1.0"
+        expect(item.locator(".go")).to_have_attribute("href", base + "download/" + tag + "/" + filename)
+        expect(item.locator(".version")).to_have_attribute("href", base + "tag/" + tag)
         item.locator(".terminal button").click()
         expect(item.locator(".copy-status")).not_to_be_empty()
-        expected = command if slug == "rowtrail" else command + suffix
+        expected = command if slug in ("rowtrail", "chat-export-branch-reader") else command + suffix
         assert page.evaluate("window.copied.at(-1)") == expected
         assert item.locator("code").inner_text() == expected
 
@@ -80,7 +82,7 @@ def check(browser, engine, lang):
     page.locator("#q").fill("")
     page.locator("#lang").click()
     expect(page.locator("html")).to_have_attribute("lang", "en" if zh else "zh")
-    expect(cards).to_have_count(3)
+    expect(cards).to_have_count(len(SHIPPED))
     for mode, count in (("offline", 31), ("browser", 32), ("any", 46)):
         page.locator("#mode").select_option(mode)
         expect(page.locator("article")).to_have_count(count)

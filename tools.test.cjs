@@ -549,6 +549,7 @@ test("field notes, fixed breaks and study dates lead to different tools",()=>{
 test("ChatGPT export questions open an example without using a filename or search phrase in its URL",()=>{
   const app=catalog.find(p=>p.slug==="chat-export-branch-reader");
   for(const [query,route] of [
+    ["Claude","claude"],["Anthropic","claude"],["混合导出","claude"],["chat_messages","claude"],
     ["two exports","rewind"],["旧回复","rewind"],["old answer","rewind"],["对比两次导出","rewind"],
     ["追踪旧词","rewritten"],["rewritten message","rewritten"],["same words","echo"],["相同文字","echo"],
     ["two clues","clues"],["多线索","clues"],["three clues","three"],["三条线索","three"]
@@ -584,8 +585,8 @@ test("release links lead to tested versions of the three HTML tools",()=>{
   const releases=catalog.filter(p=>p.release);
   assert.equal(releases.length,3);
   for(const p of releases){
-    assert.equal(p.version,"v1.1.0");
-    assert.equal(p.release,p.repo+"/releases/tag/v1.1.0");
+    assert.equal(p.version,p.slug==="chat-export-branch-reader"?"v1.2.0":"v1.1.0");
+    assert.equal(p.release,p.repo+"/releases/tag/"+p.version);
   }
 });
 test("reach a guarded edit, a conflict or rehearsal padding from an English or Chinese clue",()=>{
@@ -628,20 +629,24 @@ test("both profile guides offer the same standalone releases as the catalog",()=
   }
 });
 
-test("the CLI filter offers three pinned downloads and fixed local examples",()=>{
+test("the CLI filter offers four pinned downloads and fixed local examples",()=>{
   const entries=catalog.filter(p=>p.cli);
-  assert.deepEqual(Array.from(entries,p=>p.slug),["rowtrail","buildslip","notebook-output-cleaner"]);
+  assert.deepEqual(Array.from(entries,p=>p.slug),["rowtrail","buildslip","chat-export-branch-reader","notebook-output-cleaner"]);
   for(const p of entries){
-    const expected=p.slug==="notebook-output-cleaner"?"notebook-clean.pyz":p.slug+".cjs";
+    const reader=p.slug==="chat-export-branch-reader";
+    const expected=reader?"compare.cjs":p.slug==="notebook-output-cleaner"?"notebook-clean.pyz":p.slug+".cjs";
+    const version=reader?"v1.2.0":"v0.1.0";
     assert.equal(p.cli.file,expected);
-    assert.equal(p.cli.download,p.repo+"/releases/download/v0.1.0/"+expected);
-    assert.equal(p.cli.notes,p.repo+"/releases/tag/v0.1.0");
+    assert.equal(p.cli.download,p.repo+"/releases/download/"+version+"/"+expected);
+    assert.equal(p.cli.notes,p.repo+"/releases/tag/"+version);
     assert.ok(ids(expected,"all","cli").includes(p.id));
-    assert.match(firstCommand(p,false),/^(node|python) [a-z.-]+ (demo|--demo|--merge --example --probe 5)$/);
-    assert.equal(firstCommand(p,true),firstCommand(p,false)+(p.slug==="rowtrail"?"":" --zh"));
+    assert.match(firstCommand(p,false),/^(node|python) [a-z.-]+ (demo|--demo|--demo --rows|--merge --example --probe 5)$/);
+    assert.equal(firstCommand(p,true),firstCommand(p,false)+(reader||p.slug==="rowtrail"?"":" --zh"));
   }
+  assert.deepEqual(ids("claude","all","cli"),["chat-export-branch-reader"]);
+  assert.equal(firstCommand(entries[2],true),"node compare.cjs --demo --rows");
   assert.deepEqual(ids("apply-reviewed","all","cli"),["notebook-output-cleaner"]);
-  assert.equal(ids("命令行","all","cli").length,3);
+  assert.equal(ids("命令行","all","cli").length,4);
   assert.ok(!ids("notebook","all","offline").includes("notebook-output-cleaner"));
 });
 
