@@ -148,6 +148,15 @@ def main():
                 assert "挪用 6" in tool.locator("#r-summary").inner_text()
             if name=="chat-export-branch-reader":
                 tool.locator("#versions").click()
+                tool.locator("#tryClaude").click()
+                assert tool.locator("#countPairs").inner_text()=="2 / 2"
+                assert "Claude" in tool.locator("#pairMeta").inner_text()
+                assert "42" in tool.locator(".snapCard.isB").inner_text()
+                tool.locator(".openOriginal").click()
+                assert tool.locator("#path").input_value()=="1"
+                assert "17" in tool.locator(".jump").inner_text()
+                tool.locator("#returnVersions").click()
+                tool.locator("#forgetExports").click()
                 tool.locator("#sampleExports").click()
                 assert "23:40" in tool.locator(".snapCard.isA").inner_text()
                 assert "23:10" in tool.locator(".snapCard.isB").inner_text()

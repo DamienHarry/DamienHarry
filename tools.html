@@ -170,7 +170,8 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 </nav></header>
 <main class="frame">
 <section class="hero"><h1 id="intro">Find a tool for your task</h1>
-<p id="desc">Search by task or file type. Try a demo with sample data or open the source on GitHub.</p></section>
+<p id="desc">Search by task or file type. Try a demo with sample data or open the source on GitHub.</p>
+<p id="commandLinks" hidden><a id="commandGuide" href="https://damienharry.github.io/DamienHarry/commands.html">Seven examples and a local file check</a></p></section>
 <noscript><p>Search requires JavaScript. <a href="https://github.com/DamienHarry/DamienHarry">Browse the plain project index on GitHub · 查看项目清单</a></p></noscript>
 <div class="find">
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search tools" maxlength="160" placeholder="Search for SRT, notebook, citations…"><kbd aria-hidden="true">/</kbd></label>
@@ -1030,14 +1031,17 @@ function draw(){
     "匹配 "+total+" / "+catalog.length+" 项  ·  "+examples+" 个演示  ·  "+files+" 个离线版":
     total+" of "+catalog.length+" tools  ·  "+examples+(examples===1?" demo":" demos")+"  ·  "+files+(files===1?" download":" downloads");
   const commandMode=kind==="cli";
+  $("commandLinks").hidden=!commandMode;
+  $("commandGuide").href="https://damienharry.github.io/DamienHarry/commands.html"+label("#reader","#reader-zh");
+  $("commandGuide").textContent=label("Seven examples and a local file check","七个示例与本地文件校验");
   $("route").hidden=commandMode&&!routing;
   $("chips").hidden=commandMode&&section==="all";
   $("pair").hidden=!(commandMode&&["rowtrail","buildslip"].every(id=>records.some(p=>p.slug===id)));
   if(!$("pair").hidden)pairedExample();
   $("intro").textContent=commandMode?label("Try a command-line tool","试用命令行工具"):label("Find a tool for your task","按用途查找开源工具");
   $("desc").textContent=commandMode?
-    label("Download a script, verify it against the linked release, then run the example in its folder. Each script includes sample data.",
-      "下载脚本并对照发行版校验，在文件所在目录运行示例。每个脚本都内置示例数据。"):
+    label("Download a script, check it against the release, then run the example in its folder.",
+      "下载脚本并对照发行版校验，在文件所在目录运行内置示例。"):
     label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
   $("q").placeholder=commandMode?label("Search for Excel, CI, Claude, Python…","搜索 Excel、构建、Claude、Python…"):
     label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");

@@ -673,3 +673,33 @@ test("both profile guides link to the current CLI assets and matched ZIP source"
     assert.ok(guide.includes("](https://github.com/DamienHarry/DamienHarry/blob/"+tag+"/scripts/portable/README.md#"));
   }
 });
+
+test("the independent script checker pins the same downloads and local commands as Tool Finder",()=>{
+  const guide=readFileSync(join(__dirname,"commands.html"),"utf8");
+  const part=name=>JSON.parse(guide.split('<script type="application/json" id="'+name+'">')[1].split("</script>")[0]);
+  const scenes=part("examples"),assets=part("assets");
+  new vm.Script(guide.split("<script>")[1].split("</script>")[0]);
+  assert.match(guide,/connect-src 'none'/);
+  assert.doesNotMatch(guide,/\.innerHTML\s*=|\b(?:fetch|localStorage|sessionStorage|indexedDB|XMLHttpRequest|eval|WebSocket)\b/);
+  const tools=catalog.filter(p=>p.cli);
+  assert.deepEqual(Object.keys(assets).sort(),Array.from(tools,p=>p.slug).sort());
+  assert.equal(scenes.length,tools.length+3);
+  const sums=new Set();
+  for(const p of tools){
+    const [version,file,size,sum]=assets[p.slug];
+    assert.equal(version,p.cli.tag);
+    assert.equal(file,p.cli.file);
+    assert.ok(Number.isSafeInteger(size)&&size>0&&size<1048576);
+    assert.match(sum,/^[a-f0-9]{64}$/);
+    assert.ok(!sums.has(sum));sums.add(sum);
+    const scene=scenes.find(s=>s.tools.length===1&&s.tools[0]===p.slug);
+    assert.equal(scene.command,firstCommand(p,false));
+    assert.equal(scene.command+(scene.localized?" --zh":""),firstCommand(p,true));
+  }
+  for(const [i,scene] of scenes.filter(s=>s.tools.length>1).entries()){
+    assert.deepEqual(scene.tools,["rowtrail","buildslip"]);
+    assert.equal(scene.command,bookingExample(i,false).command);
+    assert.equal(scene.command+(scene.localized?" --zh":""),bookingExample(i,true).command);
+    assert.deepEqual(scene.values[2],["exit",String(bookingExample(i,false).exit)]);
+  }
+});

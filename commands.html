@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Four command-line tools · DamienHarry</title>
+<style>
+:root{color-scheme:light;--ink:#142826;--sub:#4c6261;--bg:#f5f8f5;--paper:#fff;--rule:#d4dfda;--line:#9fb4ae;--link:#005d51;--mint:#d9f1e4;--warn:#863e0a;--warnbg:#fff1dc;--focus:#1362c9;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--link);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,select{font:inherit;font-size:14px;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--paper);min-height:40px;padding:7px 14px;line-height:1.4}
+button:hover,select:hover{background:var(--mint);border-color:var(--link)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+html{scroll-padding-top:20px}
+.wrap{max-width:1130px;margin:auto;padding:0 32px}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+header .wrap,nav,.brand,.links,.step,.controls,.runHead,.how,.hashHead,.flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .wrap,.how,.step,.hashHead{justify-content:space-between}
+header .wrap{padding-top:13px;padding-bottom:13px}
+nav{gap:21px;font-size:14px}
+.brand{font-weight:740;font-size:18px;letter-spacing:-.04em;gap:10px}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;background:#005d51;border-radius:10px;color:#fff}
+h1,h2,h3,p,pre,dd,dl{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.035em}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3{letter-spacing:0}
+h1{font-size:clamp(32px,4vw,46px);font-weight:735}
+h2{font-size:clamp(24px,3vw,31px)}
+h3{font-size:18px}
+p{color:var(--sub);overflow-wrap:anywhere}
+.intro{padding:32px 0 24px}
+.intro p{margin-top:9px;max-width:84ch}
+.shell{display:grid;grid-template-columns:242px minmax(0,1fr);gap:28px;align-items:start}
+aside{padding-top:7px}
+.label{font:650 12px/1.5 var(--mono);letter-spacing:.075em;text-transform:uppercase;color:var(--sub)}
+.list{display:grid;gap:5px;margin:10px 0 24px}
+.list button{display:flex;gap:12px;text-align:left;align-items:center;padding:11px 13px;line-height:1.5;border-color:transparent;background:transparent;font-size:15px}
+.list button:hover{background:var(--paper);border-color:var(--line)}
+.list [aria-pressed=true],.list [aria-pressed=true]:hover{background:var(--mint);color:var(--link);font-weight:680}
+.num{font:13px var(--mono);color:var(--sub)}
+.num.active{color:var(--link)}
+article,.checker{border:1px solid var(--rule);background:var(--paper);border-radius:16px;padding:26px 29px;min-width:0}
+.step{margin-bottom:10px;gap:9px}
+#caseNo{color:var(--link)}
+#runtime{color:var(--sub);font-size:14px;font-weight:590}
+#detail{margin-top:10px;max-width:75ch}
+.links{margin-top:16px;gap:10px 20px}
+.links a{font-size:14px;font-weight:630;overflow-wrap:anywhere}
+.links .get{display:inline-flex;align-items:center;gap:9px;min-height:41px;padding:8px 15px;background:#005d51;color:#fff;border-radius:8px;text-decoration:none}
+.links .get:hover{background:#004037}
+.controls{gap:9px;margin-top:13px;font-size:14px}
+.terminal{position:relative;background:#122e2d;color:#e6f6ef;border-radius:11px;margin:19px 0 18px;padding:12px 17px 20px}
+.runHead{gap:8px;justify-content:space-between;min-height:36px}
+.runHead .label{color:#b8dcd1}
+#copy{background:#214844;border-color:#86afa6;color:#fff;padding:5px 13px;min-height:34px}
+#copy:hover{background:#305c56}
+#copy:focus-visible{outline-color:#ffd478}
+pre{font:16px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:9px}
+code{font-family:var(--mono);overflow-wrap:anywhere}
+#copyNote{color:#d3eee3;font-size:14px}
+#copyNote:not(:empty){margin-top:8px}
+.flow{margin-top:10px;gap:0}
+.flow div{flex:1;border-left:1px solid var(--rule);padding:0 17px}
+.flow div:first-child{border:0;padding-left:0}
+dt{font:14px/1.5 var(--mono);color:var(--sub)}
+dd{font-size:24px;letter-spacing:-.02em;font-weight:670;color:var(--link);font-variant-numeric:tabular-nums}
+dd.flag{color:var(--warn)}
+#meaning{margin-top:12px}
+.how{padding-top:16px;margin-top:18px;border-top:1px solid var(--rule);gap:10px}
+.how .links{display:contents}
+.how a{font-size:14px}
+.checker{margin:24px 0 16px}
+.checker p{margin-top:10px;max-width:82ch}
+.checker h2{font-size:24px}
+.checker #pick{background:var(--link);color:var(--paper);font-weight:660;min-height:42px;border:0}
+.checker #pick:hover{text-decoration:underline}
+#checkArea{outline-offset:5px}
+#checkArea.over{outline:3px dashed var(--link);background:var(--mint)}
+#checks:empty{display:none}
+#checks{margin:16px 0 0;list-style:none;padding:0;display:grid;gap:6px}
+#checks li{padding:10px 13px;background:var(--mint);color:var(--link);border-radius:7px;overflow-wrap:anywhere}
+#checks li.warn{color:var(--warn);background:var(--warnbg)}
+details{margin-top:17px}
+summary{color:var(--link);cursor:pointer;width:fit-content;font-weight:610}
+#proofs{margin-top:12px}
+#proofs div{border-top:1px solid var(--rule);padding:12px 0 6px}
+#proofs a{display:inline-block;margin-right:10px;font-weight:620}
+#proofs code{display:block;color:var(--sub);font-size:14px;margin-top:4px;user-select:all}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;padding:5px 0 44px;font-size:14px;color:var(--sub)}
+a,button,summary{touch-action:manipulation}
+@media(max-width:860px){
+.wrap{padding-left:22px;padding-right:22px}
+.shell{grid-template-columns:1fr;gap:16px}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0}
+.list{margin:7px 0 0;gap:2px}
+.list button{padding:8px 9px;min-height:40px}
+article,.checker{padding:22px}
+.intro{padding:22px 0 16px}
+}
+@media(max-width:590px){
+.wrap{padding-left:15px;padding-right:15px}
+header .wrap{gap:10px}
+nav{gap:14px;justify-content:flex-start}
+.brand{font-size:16px}
+.logo{width:29px;height:29px}
+header nav a:nth-child(2){display:none}
+aside{gap:7px}
+.list button{font-size:14px;padding:6px;gap:5px;line-height:1.32}
+.num{display:none}
+.label{font-size:11px}
+article,.checker{padding:18px 16px}
+.terminal{padding:12px 13px 16px}
+pre{font-size:15px}
+dt{font-size:12px;overflow-wrap:anywhere}
+dd{font-size:20px}
+.flow div{padding:0 8px;min-width:0}
+}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#0e1717;--paper:#162321;--ink:#eef6f2;--sub:#bfd1ca;--rule:#3d514d;--line:#698a80;--mint:#16483b;--link:#9ce9cb;--warn:#ffcd98;--warnbg:#422717;--focus:#8ec2ff}
+.terminal{background:#0a1514}.links .get{background:#126454}
+}
+@media(forced-colors:active){.list [aria-pressed=true]{outline:2px solid Highlight}.terminal,.links .get{border:1px solid ButtonText}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <span class="brand"><span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m8 0h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></span>DamienHarry</span>
+  <nav><a id="verifyLink" href="#checkArea">Check files</a><a id="catalog" href="https://damienharry.github.io/DamienHarry/tools.html#all/cli/en">Tool Finder</a><button id="lang" lang="zh">中文</button></nav>
+</div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <h1 id="title">Four local commands</h1>
+    <p id="sub">Try seven examples with built-in data. Open a terminal in the folder with the scripts. This page never runs them.</p>
+    <noscript>Enable JavaScript to use the local examples, or read README.md in the extracted kit. 离线包内也有 README.zh-CN.md。</noscript>
+  </section>
+  <div class="shell">
+    <aside>
+      <div><h2 class="label" id="alone">One tool</h2><div id="singles" class="list" role="group" aria-labelledby="alone"></div></div>
+      <div><h2 class="label" id="paired">Two tools together</h2><div id="pairs" class="list" role="group" aria-labelledby="paired"></div></div>
+    </aside>
+    <article aria-labelledby="question">
+      <div class="step"><span class="label" id="caseNo"></span><span id="runtime"></span></div>
+      <h2 id="question" aria-live="polite" aria-atomic="true"></h2>
+      <p id="detail"></p>
+      <div class="links" id="downloads"></div>
+      <div class="controls" id="py" hidden><label for="python">Python</label><select id="python"><option>python</option><option>python3</option><option>py</option></select></div>
+      <div class="terminal">
+        <div class="runHead"><span id="runLabel" class="label">Terminal</span><button id="copy">Copy command</button></div>
+        <pre><code id="command"></code></pre>
+        <p id="copyNote" role="status"></p>
+      </div>
+      <h3 id="what">What to look for</h3>
+      <dl class="flow" id="metrics"></dl>
+      <p id="meaning"></p>
+      <div class="how"><div id="sources" class="links"></div><a id="jump" href="#checkArea">Check a download</a></div>
+    </article>
+  </div>
+  <section class="checker" id="checkArea" aria-labelledby="verifyTitle" tabindex="-1">
+    <div class="hashHead"><h2 id="verifyTitle">Check your scripts</h2>
+      <button id="pick">Choose files</button>
+      <input hidden id="files" type="file" multiple accept=".cjs,.pyz">
+    </div>
+    <p id="privacy"></p>
+    <ul id="checks" role="status" aria-atomic="true"></ul>
+    <details><summary id="show">Expected SHA-256 checksums</summary><div id="proofs"></div></details>
+  </section>
+  <footer><span id="note"></span><a id="project" href="https://github.com/DamienHarry/DamienHarry/tree/main/scripts/commands">Source and license</a></footer>
+</main>
+<script type="application/json" id="assets">
+{
+  "buildslip": [
+    "v0.1.0",
+    "buildslip.cjs",
+    81667,
+    "f1db56edbef93292521eb442151527e20b526b88c0e319e0a35fc4d3ab7d1ce5"
+  ],
+  "notebook-output-cleaner": [
+    "v0.1.0",
+    "notebook-clean.pyz",
+    39251,
+    "7c02575d8d59b5b32be2f46da02c4a07deb8236fec229d1c65f84314dbc60d1d"
+  ],
+  "rowtrail": [
+    "v0.1.0",
+    "rowtrail.cjs",
+    173532,
+    "24e8988516bdce61dc4ca10df823da75e98dfcef191a75d44afca57874218528"
+  ],
+  "chat-export-branch-reader": [
+    "v1.2.0",
+    "compare.cjs",
+    65691,
+    "27a2ae9e53259f84b9eee86fdbf6b7c3faeb376d3a31cd010b9f37f28bd9cf5a"
+  ]
+}
+</script>
+<script type="application/json" id="examples">
+[
+  {
+    "id": "reader", "tools": ["chat-export-branch-reader"],
+    "label": ["Chat history","对话记录"],
+    "title": ["Did a reply disappear?","旧回复消失了吗？"],
+    "command": "node compare.cjs --demo --rows",
+    "detail": ["The ChatGPT and Claude conversations share a title and an ID. Reversing their order in the next export should still pair them by app.","ChatGPT 和 Claude 里各有一条同名、同标识的对话。第二次导出时顺序颠倒，依然要按应用分别配对。"],
+    "values": [["matched","2"],["branch","1"],["same","1"]],
+    "meaning": ["Both conversations match. One switched paths. The old answer still exists on the other branch. For your own exports use two copies from the same account.","两条对话都配对成功，只有一条切换了路径。旧回答还在另一条分支。换成自己的文件时，请使用同一账号的前后两次导出。"]
+  },
+  {
+    "id":"booking", "tools":["rowtrail"],
+    "label":["Spreadsheet merge","表格合并"],
+    "title":["Who gets the studio?","这间工作室留给谁？"],
+    "command":"node rowtrail.cjs --merge --example --probe 5",
+    "detail":["Two edits reserve the same room at 14:00 on different rows. What happens if edit 5 gets priority?","两行改动都想预约 14 点的同一间工作室。优先保留第 5 项改动会怎样？"],
+    "values":[["before.held","2"],["after.held","3"],["extra","1"]],
+    "meaning":["Giving B4 the room forces one more edit to wait. Try the last three examples to enforce a limit of two.","优先给 B4 留出房间，必须多暂缓一项。试试最后三个联合示例，把暂缓上限定为 2 项。"]
+  },
+  {
+    "id":"build", "tools":["buildslip"],
+    "label":["Build reports","构建报告"],
+    "title":["Why did the build miss its targets?","构建为什么没有达标？"],
+    "command":"node buildslip.cjs --demo", "localized":true,
+    "detail":["The dashboard gained seven passing tests. Compare the identities of the old tests and the elapsed time as well.","报告中有 7 个新通过的测试。再核对旧测试是否还在，以及耗时变化。"],
+    "values":[["within","4"],["outside","2"],["span","+430 ms"]],
+    "meaning":["Four previously clean tests dropped out. The run also took 430 ms longer against a 250 ms allowance. The demo reports these findings and exits successfully.","原先稳定通过的测试少了 4 个。耗时增加 430 毫秒，超过了 250 毫秒上限。演示命令会报告这两项问题，正常结束。"]
+  },
+  {
+    "id":"notebook", "tools":["notebook-output-cleaner"],
+    "label":["Git staging","Git 暂存区"],
+    "title":["Can two clean files hide different code?","清理后大小相同，代码也一样吗？"],
+    "command":"python notebook-clean.pyz demo", "localized":true,
+    "detail":["Two notebooks are both 1,369 bytes after clearing outputs. In a temporary repository, an edit changes gain from 2 to 3 after review.","清空输出后，两个笔记本都是 1,369 字节。在临时仓库中，复核后又把 gain 从 2 改成了 3。"],
+    "values":[["bytes","1,369"],["index","2"],["local","3"]],
+    "meaning":["The stale review fails. After restoring the reviewed input, the staged copy has gain = 2 and the working file keeps gain = 3. The demo removes its temporary repository.","过期的复核无法通过。恢复已核对的输入后，暂存区的 gain = 2，工作文件仍是 gain = 3。示例会清理临时仓库。"]
+  },
+  {
+    "id":"pass", "tools":["rowtrail","buildslip"],
+    "label":["Allow two holds","允许暂缓两项"],
+    "title":["Would the booking merge pass?","预约合并能通过检查吗？"],
+    "command":"node rowtrail.cjs --merge --example --format proof | node buildslip.cjs --stdin --max-held 2 --check", "localized":true,
+    "detail":["Pass RowTrail’s numerical proof to BuildSlip. The schedule can defer at most two edits.","把 RowTrail 的数值证明传给 BuildSlip。排班最多允许暂缓两项。"],
+    "values":[["held","2"],["limit","2"],["exit","0"]],
+    "meaning":["Two edits wait. The schedule fits. The proof omits names and raw cells but can reveal assignment patterns. Review it before sharing.","暂缓两项，刚好符合上限。证明省略姓名和原始单元格，但仍能看出分配关系，分享前请复查。"]
+  },
+  {
+    "id":"priority", "tools":["rowtrail","buildslip"],
+    "label":["Prioritize B4","优先保留 B4"],
+    "title":["Can we still hold only two edits?","还能只暂缓两项吗？"],
+    "command":"node rowtrail.cjs --merge --example --keep 5 --format proof | node buildslip.cjs --stdin --max-held 2 --check", "localized":true,
+    "detail":["Keep edit 5 and run the same check. The booking limit stays at two.","优先保留第 5 项，再运行同样的检查。暂缓上限仍然是 2。"],
+    "values":[["held","3"],["limit","2"],["exit","1"]],
+    "meaning":["The schedule needs three holds. Exit 1 is the expected result of this check. Change the limit to three and it passes.","需要暂缓三项。这次检查应当返回退出码 1。把上限改为 3 就能通过。"]
+  },
+  {
+    "id":"both", "tools":["rowtrail","buildslip"],
+    "label":["Keep both bookings","保留两笔预约"],
+    "title":["Would a larger budget help?","提高上限能解决冲突吗？"],
+    "command":"node rowtrail.cjs --merge --example --keep 2 --keep 5 --format proof | node buildslip.cjs --stdin --max-held 2 --check", "localized":true,
+    "detail":["Give both edits priority. Each wants the only available room at the same time.","同时保留两项改动。它们在同一时间要求使用唯一可用的房间。"],
+    "values":[["required","2"],["rooms","1"],["exit","1"]],
+    "meaning":["There is no feasible schedule. Raising the limit cannot satisfy both requests. Exit 1 signals the conflict.","没有可行的排班。即使提高上限也无法同时满足两笔预约。退出码 1 表示冲突。"]
+  }
+]
+</script>
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const assets=JSON.parse($("assets").textContent);
+const scenes=JSON.parse($("examples").textContent);
+const tools=Object.keys(assets);
+const names={"chat-export-branch-reader":"Branch Reader",rowtrail:"RowTrail",buildslip:"BuildSlip","notebook-output-cleaner":"Notebook Output Cleaner"};
+const strings={
+  title:["Four command-line tools","四个本地命令行工具"],
+  sub:["Seven examples use built-in data. Run them in the scripts folder. This page never executes code from your files.","七个示例都用内置数据。请在脚本所在文件夹打开终端。此网页不会执行你所选文件中的代码。"],
+  catalog:["Tool Finder","工具目录"], verifyLink:["Check files","校验文件"],
+  alone:["One tool","单个工具"],paired:["Two tools together","两个工具一起用"],
+  runLabel:["Terminal","终端"],copy:["Copy command","复制命令"],what:["What to look for","如何读结果"],
+  verifyTitle:["Check your scripts","校验脚本"],pick:["Choose files","选择文件"],jump:["Check a download","核对下载文件"],
+  privacy:["Drop up to four extracted scripts here. This page compares the file bytes with the SHA-256 values below, entirely on your device. A match depends on your trust in this guide. Check the original releases before running code.","把解压后的脚本拖到这里，每次最多四个。页面只在本机对照下方 SHA-256 校验文件。匹配结果依赖这份指南本身的可信度。运行脚本前，请核对原始发行页。"],
+  show:["Expected SHA-256 checksums","发行文件的 SHA-256 校验值"],
+  note:["Keep the scripts together. GitHub links need an internet connection.","请将脚本放在同一个目录。访问 GitHub 链接需要联网。"],
+  project:["Source and license","源码与许可"]
+};
+let zh=false, current=0, checks=[], generation=0, copyRun=0;
+const say=(en,cn)=>zh?cn:en;
+const pick=v=>v[zh?1:0];
+const put=(id,value)=>{$(id).textContent=value};
+function node(tag,text,cls) {
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(cls)el.className=cls;
+  return el;
+}
+function link(label,url,cls) {
+  const a=node("a",label,cls);
+  a.href=url;a.rel="noreferrer";return a;
+}
+const repo=key=>"https://github.com/DamienHarry/"+key;
+const release=key=>repo(key)+"/releases/tag/"+assets[key][0];
+const buttons=scenes.map((scene,i)=>{
+  const b=node("button");
+  const number=node("span",String(i+1).padStart(2,"0"),"num");
+  number.setAttribute("aria-hidden","true");
+  b.append(number,node("span"));
+  b.addEventListener("click",()=>{current=i;renderCase();bookmark()});
+  $(scene.tools.length===1?"singles":"pairs").append(b);return b;
+});
+function bookmark(){
+  const part="#"+scenes[current].id+(zh?"-zh":"");
+  if(location.hash!==part){
+    try{history.replaceState(null,"",part)}catch{location.hash=part}
+  }
+}
+function display(){
+  const part=location.hash.slice(1);
+  const index=scenes.findIndex(d=>d.id===part||d.id+"-zh"===part);
+  current=index>=0?index:0;
+  zh=part==="zh"||index>=0&&part.endsWith("-zh");
+  render();
+}
+function render(){
+  document.documentElement.lang=say("en","zh-CN");
+  for(const [key,value] of Object.entries(strings))put(key,pick(value));
+  document.title=$("title").textContent+" · DamienHarry";
+  $("lang").lang=say("zh","en");put("lang",say("中文","English"));
+  $("catalog").href="https://damienharry.github.io/DamienHarry/tools.html#all/cli/"+say("en","zh");
+  $("proofs").replaceChildren(...tools.map(key=>{
+    const [tag,file,size,sum]=assets[key],item=node("div");
+    item.append(link(file+" · "+tag,release(key)),node("span",size+say(" bytes"," 字节")),node("code",sum));
+    return item;
+  }));
+  renderCase();renderChecks();
+}
+function renderCase(){
+  const scene=scenes[current];
+  buttons.forEach((button,i)=>{
+    button.setAttribute("aria-pressed",String(current===i));
+    button.firstChild.classList.toggle("active",current===i);
+    button.lastChild.textContent=pick(scenes[i].label);
+  });
+  put("caseNo",say("Example ","示例 ")+(current+1)+" / "+scenes.length);
+  put("question",pick(scene.title));put("detail",pick(scene.detail));put("meaning",pick(scene.meaning));
+  const python=scene.id==="notebook";
+  $("py").hidden=!python;
+  put("runtime",python?"Python 3.8+ · Git 2.30+":say("Node.js 22 or 24","Node.js 22 或 24"));
+  $("downloads").replaceChildren(...scene.tools.map(key=>{
+    const [tag,file]=assets[key];
+    return link(say("↓  Download ","↓  下载 ")+file,repo(key)+"/releases/download/"+tag+"/"+file,"get");
+  }));
+  $("sources").replaceChildren(...scene.tools.map(key=>link(names[key]+" "+assets[key][0],release(key))));
+  $("metrics").replaceChildren(...scene.values.map(([k,v])=>{
+    const group=node("div"),flag=k==="exit"&&v==="1";
+    group.append(node("dt",k),node("dd",v,flag?"flag":""));return group;
+  }));
+  changeCommand();
+}
+function changeCommand(){
+  const scene=scenes[current];
+  const python=["python","python3","py"][$("python").selectedIndex]||"python";
+  copyRun++;put("copyNote","");
+  put("command",scene.command.replace(/^python /,python+" ")+(zh&&scene.localized?" --zh":""));
+}
+async function copy(){
+  const run=++copyRun, code=$("command");
+  try{
+    await navigator.clipboard.writeText(code.textContent);
+    if(run===copyRun)put("copyNote",say("Copied. Paste into your terminal.","已复制，可粘贴到终端。"));
+  }catch{
+    if(run!==copyRun)return;
+    const range=document.createRange(),selection=window.getSelection();
+    range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
+    put("copyNote",say("Command selected. Use Ctrl+C or ⌘C.","命令已选中。按 Ctrl+C 或 ⌘C 复制。"));
+  }
+}
+function renderChecks(){
+  const line=([status,key],i)=>{
+    const file=key?assets[key][1]:"";
+    const ordinal=say("File ","文件 ")+(i+1)+" · ";
+    const states={
+      empty:say("Select one to four scripts.","每次请选择一到四个脚本。"),
+      pending:say("Checking on this device…","正在本机校验…"),
+      api:say("SHA-256 is unavailable here. Use a local checksum tool and compare with the list below.","此处无法使用 SHA-256。请用本地工具计算后与下方清单对照。"),
+      size:say("Size differs from every listed script. Check the extracted file.","大小与所有已列脚本均不相符。请先解压再选择脚本。"),
+      duplicate:say("Repeated copy of "+file+". Check the other scripts separately.",file+" 被重复选择，请另行校验其余脚本。"),
+      wrong:say("No checksum matches. Check the release and file version.","校验值均不匹配。请核对发行页和版本。"),
+      error:say("Could not read or check this file. Try again.","无法读取或校验此文件，请重试。"),
+      renamed:say("The bytes match "+file+" but its filename differs. Check the name before running commands.","内容匹配 "+file+"，但文件名不同。运行命令前请核对名称。"),
+      match:say(file+" matches the release bytes.",file+" 与发行文件完全一致。")
+    };
+    return node("li",(["empty","pending","api"].includes(status)?"":ordinal)+states[status],status==="match"||status==="pending"?"":"warn");
+  };
+  $("checks").replaceChildren(...checks.map(line));
+}
+async function examine(file){
+  if(!tools.some(key=>assets[key][2]===file.size))return ["size"];
+  try{
+    const raw=await file.arrayBuffer();
+    if(raw.byteLength!==file.size)return ["error"];
+    const hash=await crypto.subtle.digest("SHA-256",raw);
+    const digest=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+    const key=tools.find(k=>assets[k][3]===digest);
+    if(!key)return ["wrong"];
+    return [assets[key][1]===file.name?"match":"renamed",key];
+  }catch{return ["error"]}
+}
+async function verify(files){
+  const run=++generation;
+  if(!files.length||files.length>tools.length)checks=[["empty"]];
+  else if(!globalThis.crypto?.subtle)checks=[["api"]];
+  else {
+    checks=[["pending"]];renderChecks();
+    const next=await Promise.all(Array.from(files,examine));
+    if(run!==generation)return;
+    const seen=new Set();
+    checks=next.map(([status,key])=>{
+      if(key&&seen.has(key))return ["duplicate",key];
+      if(key)seen.add(key);
+      return [status,key];
+    });
+  }
+  renderChecks();
+}
+$("lang").addEventListener("click",()=>{zh=!zh;render();bookmark()});
+$("python").addEventListener("change",changeCommand);
+$("copy").addEventListener("click",copy);
+$("pick").addEventListener("click",()=>$("files").click());
+$("files").addEventListener("change",e=>{verify(e.target.files);e.target.value=""});
+for(const event of ["dragover","drop"])window.addEventListener(event,e=>e.preventDefault());
+const area=$("checkArea");
+area.addEventListener("dragover",()=>area.classList.add("over"));
+area.addEventListener("dragleave",()=>area.classList.remove("over"));
+area.addEventListener("drop",e=>{area.classList.remove("over");verify(e.dataTransfer.files)});
+for(const id of ["verifyLink","jump"])$(id).addEventListener("click",e=>{
+  e.preventDefault();area.focus({preventScroll:true});area.scrollIntoView({block:"start"});
+});
+window.addEventListener("hashchange",display);
+display();
+</script>
+</body>
+</html>

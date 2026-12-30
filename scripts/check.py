@@ -15,6 +15,7 @@ def stages():
     yield ROOT, [sys.executable, "-B", "scripts/demos.py", "--check"]
     yield ROOT, [node, "scripts/cards.cjs", "--check"]
     yield ROOT, [sys.executable, "-B", "scripts/portable/build.py", "--check"]
+    yield ROOT, [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/commands"]
     yield ROOT, [node, "--test", "tools.test.cjs", "portable.test.cjs"]
     for folder in sorted((ROOT / "projects").iterdir()):
         if not folder.is_dir() or folder.name.startswith("."):

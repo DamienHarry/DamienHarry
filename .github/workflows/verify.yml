@@ -2,9 +2,9 @@ name: Verify index and citation checker
 on:
   push:
     branches: [main]
-    paths: [tools.html, tools.test.cjs, 'projects/duet-evidence/**', .github/workflows/verify.yml]
+    paths: [README.md, README.zh-CN.md, tools.html, commands.html, tools.test.cjs, 'scripts/commands/**', 'projects/duet-evidence/**', .github/workflows/verify.yml]
   pull_request:
-    paths: [tools.html, tools.test.cjs, 'projects/duet-evidence/**', .github/workflows/verify.yml]
+    paths: [README.md, README.zh-CN.md, tools.html, commands.html, tools.test.cjs, 'scripts/commands/**', 'projects/duet-evidence/**', .github/workflows/verify.yml]
   workflow_dispatch:
     inputs:
       tag:

@@ -41,6 +41,9 @@ def check(browser, engine, lang):
     page.on("pageerror", lambda err: problems.append(str(err)))
     page.goto(URL + "#all/cli/" + lang)
     expect(page.locator("html")).to_have_attribute("lang", lang)
+    guide = "https://damienharry.github.io/DamienHarry/commands.html#reader"
+    expect(page.locator("#commandGuide")).to_be_visible()
+    expect(page.locator("#commandGuide")).to_have_attribute("href", guide + ("-zh" if lang == "zh" else ""))
     cards = page.locator(".cli-card")
     expect(cards).to_have_count(len(SHIPPED))
     for width in (1280, 910, 768, 390, 320):
