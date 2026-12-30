@@ -4,10 +4,10 @@
 
 You have a base and two revisions, each with a valid booking schedule. A row-by-row merge accepts every edit. The merged schedule now promises Pine at 14:00 twice.
 
-| Version | Requests that depend on one another | Independent request |
-| --- | --- | --- |
-| A | B2 moves to 14:00, B1 takes its 10:00, B5 takes B1’s 09:00 | B4’s lead becomes Lee |
-| B | B4 moves to 14:00, B3 takes its 12:00 | B2’s program becomes Clay |
+| Version | Changes |
+| --- | --- |
+| A | B2 moves to 14:00. B1 takes its 10:00 and B5 takes B1’s 09:00. Separately, B4’s lead becomes Lee. |
+| B | B4 moves to 14:00 and B3 takes its 12:00. Separately, B2’s program becomes Clay. |
 
 There are seven distinct requests. You can keep at most one 14:00 move. Giving it to B2 preserves three moves and both text edits. Giving it to B4 preserves two moves and both text edits. B6 can use **Cove** at 14:00 throughout. The rule is unique on the **pair** of columns.
 
