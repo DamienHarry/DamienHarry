@@ -478,7 +478,7 @@ const collection=[
   ["code","omitmap","OmitMap","Dropping either tool saves one package. Dropping both saves ten. Trace shared npm dependencies.","单独移除一个模块少装 1 个包，一起移除却能少装 10 个。追踪共享依赖和开发依赖转入。","npm package-lock.json package lock lockfile node_modules npm-shrinkwrap json dependencies owners bundle file size promote installs cli github actions dev optional peer workspace lockfiles 锁文件 可达 组合移除 依赖关系 依赖分析 共享依赖 包大小 开发依赖 保护","demo"],
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Did both clues appear on one path? Search a ChatGPT ZIP or JSON. Compare branches and save a masked excerpt.","两个地名出自同一次回答吗？搜索 ChatGPT ZIP 或 JSON，找出最短片段或并排核对分支，保存遮盖后的摘录。","conversation history chat archive json zip streaming markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.0.0"],
-  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect timing drift, merge two subtitle tracks, and export short clips for review.","估算偏移和时间比例，合并双语字幕，单独导出闪现时段的复核清单。","srt webvtt vtt align merge automatic sync subtitles drift fps 24 25 review clips cutline 字幕合并 时间轴 校速 漂移 闪现 校准 中英","v1.0.0"],
+  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.0.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
   ["ai","duet-evidence","Duet Evidence","Check highlights against a new edition. Spot changed numbers and repeated quotes before moving annotations.","对比两版原文，核对数值和重复引文，重新定位标注。","deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
@@ -572,6 +572,10 @@ const formats={
   nbtax:["ipynb-diff-desk","notebook-output-cleaner"],
   nbstats:["json-pointer-diff","ipynb-diff-desk"],
   otio:["cutline-conform"],
+  weavebike:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
+  weavethanks:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
+  weavelake:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
+  weavepairs:["bilingual-subtitle-weaver","json-pointer-diff"],
   srt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor","cutline-conform"],
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   ics:["review-calendar-ics","rehearsal-delta"],
@@ -608,6 +612,9 @@ const formats={
 const extensions=new Set("csv xlsx tsv har png ipynb otio srt vtt ics patch lcov diff json webm mp4 ogv sse txt jsonld html md".split(" "));
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  const subtitles=/^(bike|thanks|lake)-(?:en(?: \(\d+\))?\.srt|zh(?: \(\d+\))?\.vtt)$/.exec(base);
+  if(subtitles)return "weave"+subtitles[1];
+  if(/^subtitle-pairs(?: \(\d+\))?\.json$/.test(base))return "weavepairs";
   const example=/^(fare-saved|fare-fresh|points|tax)(?: \(\d+\))?\.ipynb$/.exec(base);
   if(example)return {"fare-saved":"nbmissing","fare-fresh":"nbfresh",points:"nbpoints",tax:"nbtax"}[example[1]];
   if(/^notebook-order(?: \(\d+\))?\.json$/.test(base))return "nbstats";
@@ -684,6 +691,15 @@ function search(text,section="all",kind="any"){
   return found;
 }
 function demoTarget(p,types,zh,query="") {
+  if(p.slug==="bilingual-subtitle-weaver"){
+    const q=normalize(query);
+    const task=types.includes("weavethanks")?"thanks":types.includes("weavelake")?"joined":
+      types.includes("weavebike")||types.includes("weavepairs")?"cards":
+      /(?:thanks|repeated dialogue|两句谢谢)/.test(q)?"thanks":
+      /(?:anki|flashcard|study card|pairs|bike|制卡|试背|卡片|借自行车|配对)/.test(q)?"cards":"";
+    if(task)return p.live+"#"+task+(zh?"-zh":"");
+    return /(?:drift|漂移)/.test(q)?p.live+"#drift":p.live;
+  }
   if(p.slug==="ipynb-diff-desk"){
     const q=normalize(query);
     const task=types.includes("nbmissing")?"order":types.includes("nbfresh")?"fresh":
@@ -712,6 +728,8 @@ let zh=/^zh/i.test(navigator.language);
 let {section,kind}=readFilter(location.hash);
 const label=(en,cn)=>zh?cn:en;
 const formatNames={
+  weavebike:["Subtitles · bike","字幕 · 借自行车"],weavethanks:["Subtitles · thanks","字幕 · 两句谢谢"],
+  weavelake:["Subtitles · lake","字幕 · 湖边"],weavepairs:["Subtitle pairs","字幕配对记录"],
   nbmissing:["IPYNB · missing step","IPYNB · 缺失步骤"],nbfresh:["IPYNB · fresh run","IPYNB · 从头运行"],
   nbpoints:["IPYNB · two histories","IPYNB · 两种过程"],nbtax:["IPYNB · out of order","IPYNB · 顺序颠倒"],
   nbstats:["Run order counts","执行顺序统计"],

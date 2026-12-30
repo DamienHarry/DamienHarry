@@ -60,9 +60,11 @@
 
 ### 7. 中英文字幕分句不同，怎样合并？
 
-[打开双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/) · [源码与对齐方法](https://github.com/DamienHarry/bilingual-subtitle-weaver#中文说明)
+[打开双语字幕工具](https://damienharry.github.io/bilingual-subtitle-weaver/) · [源码与对齐方法](https://github.com/DamienHarry/bilingual-subtitle-weaver#chinese-guide)
 
 重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。检查合并后的六个区间，同一句中文字幕会跨越两句英文。还可以[试用漂移示例](https://damienharry.github.io/bilingual-subtitle-weaver/#drift)，对比 3 个和 48 个边界对齐时的双语占比。
+
+[用五秒钟的借车对话做 Anki 卡片](https://damienharry.github.io/bilingual-subtitle-weaver/#cards-zh)。虽然双语全程同屏，“Sure.” 分到前句或后句都能得到同样的重叠分数。移动 1 毫秒，领先的分组就会反转。锁定 A2+A3/B2，再试背整句回答。
 
 ### 8. Jupyter 代码没改，输出为什么变了？
 

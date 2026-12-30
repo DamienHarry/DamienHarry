@@ -317,6 +317,16 @@ def main():
                 tool.locator("#applyShift").click()
                 tool.locator("#jumpLast").click()
                 assert tool.locator("#segmentNum").inner_text()=="#24 / 24"
+                tool.locator("#cardJump").click()
+                tool.locator("#caseBike").click()
+                assert tool.locator("#getAnki").is_disabled()
+                tool.locator("#laterOne").click()
+                assert "2 ms" in tool.locator("#cardStats").inner_text()
+                tool.locator("#equalSplit").click()
+                tool.locator('[data-group="A2+A3/B2"]').click()
+                assert tool.locator("#getAnki").is_enabled()
+                tool.locator("#showAnswer").click()
+                assert "六点" in tool.locator("#backText").inner_text()
             if name=="close-price-lab":
                 assert tool.locator("#possible").inner_text()=="25.06%"
                 tool.locator("#below").click()

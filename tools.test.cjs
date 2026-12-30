@@ -463,3 +463,28 @@ test("notebook history searches and public examples link to the relevant state",
   assert.equal(classify("private-points.ipynb"),"ipynb");
   assert.equal(classify("secret.nbpoints"),null);
 });
+
+test("subtitle review routes use only public example names and task words",()=>{
+  const app=catalog.find(p=>p.slug==="bilingual-subtitle-weaver");
+  for(const [file,key,route,query] of [
+    ["BIKE-en.srt","weavebike","cards","Anki cards"],
+    ["bike-zh (2).vtt","weavebike","cards","字幕 制卡"],
+    ["thanks-en.srt","weavethanks","thanks","两句谢谢"],
+    ["lake-zh.vtt","weavelake","joined","webvtt 合并"],
+    ["subtitle-pairs (4).json","weavepairs","cards","字幕配对"]
+  ]){
+    const summary=inspectNames([{name:"private/"+file,get text(){throw Error("read subtitles");}}]);
+    assert.equal(summary.types.join(","),key);
+    assert.doesNotMatch(JSON.stringify(summary),/private|\.srt|\.vtt/);
+    assert.equal(rankFormats(catalog,summary.types)[0].id,app.id);
+    assert.equal(ids(query)[0],app.id,query);
+    assert.equal(demoTarget(app,summary.types,true),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,summary.types,false),app.live+"#"+route);
+  }
+  assert.equal(demoTarget(app,[],true,"Ａｎｋｉ 卡片"),app.live+"#cards-zh");
+  assert.equal(demoTarget(app,[],false,"timing drift"),app.live+"#drift");
+  assert.equal(demoTarget(app,["srt","vtt"],true),app.live);
+  assert.equal(classify("private-bike-en.srt"),"srt");
+  assert.equal(classify("bike-en.vtt"),"vtt");
+  assert.equal(classify("private-subtitle-pairs.json"),"json");
+});

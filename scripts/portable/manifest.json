@@ -12,8 +12,8 @@
     "project": "https://github.com/DamienHarry/article-heading-map"
   },
   "bilingual-subtitle-weaver": {
-    "bytes": 68294,
-    "html_sha256": "fc1207c93d7d2a9231981690b53f6b2c888eadefb2b6b10a0402b0235afd9902",
+    "bytes": 132080,
+    "html_sha256": "b6706e86ffa0ec1afe7443613ee5bc94f2261f6185f44c0a83dc35ac546f61a4",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/bilingual-subtitle-weaver"
   },
