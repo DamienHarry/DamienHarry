@@ -125,6 +125,16 @@ def main():
                 tool.locator("#r-reset").click()
                 tool.locator("#r-cost-5").fill("16")
                 assert tool.locator("#r-variant option").count()==2
+                tool.locator("#r-reset").click()
+                tool.locator("#w-switch").click()
+                tool.locator("#w-adjust").wait_for()
+                assert "48" in tool.locator("#r-summary").inner_text()
+                tool.locator("#w-adjust").click()
+                assert "38" in tool.locator("#r-summary").inner_text()
+                tool.locator("#w-lock-2").click()
+                assert "48" in tool.locator("#r-summary").inner_text()
+                tool.locator("#w-adjust").click()
+                assert "挪用 6" in tool.locator("#r-summary").inner_text()
             if name=="chat-export-branch-reader":
                 tool.locator("#tryZip").click()
                 tool.locator("#tryPhrase").click()

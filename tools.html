@@ -487,7 +487,7 @@ const collection=[
   ["code","csv-markdown-workbench","CSV Markdown Workbench","Filter public rows and columns, then check a README table for changes and manual edits.","筛选 CSV 或 TSV 的公开行列，检查 README 表格变化和手动改动。","csv tsv md markdown table readme sync ci published columns filter rules 转换 表格 同步 核对 发布规则 公开列 筛选","demo"],
   ["ai","llm-stream-inspector","LLM Stream Inspector","Spot a missing final event in SSE or HAR. Replay a split emoji using synthetic chunks.","检查 SSE 或 HAR 中未派发的结束标记，用合成数据复现分块乱码。","sse server-sent events streaming chat HAR UTF-8 EventSource 流式响应 大模型 乱码","demo"],
   ["study","review-calendar-ics","Review Calendar","Fit spaced reviews around daily limits and days off. See why a schedule cannot fit.","多科复习排期，找出挤在哪几天。导入休息日，导出全天日历。","ics iCal calendar json study dates schedule planner spaced repetition 复习计划 日程 每日上限 学习日","demo"],
-  ["research","fieldatlas","FieldAtlas","Plan two labs in 38 minutes with a shared model. Trace missing prerequisites and cycles in Markdown.","从 Markdown 笔记追溯先修课和循环。两次实验共用一套模型，准备时间从 48 分钟缩到 38 分钟。","physics concepts graph atlas notebook study planner alternatives routes markdown 知识图谱 先修 学习规划 实验","demo"],
+  ["research","fieldatlas","FieldAtlas","Fit 38 minutes of study into four short breaks. Lock a break or move a minute and compare what fits.","把 38 分钟的课排进四段空档。挪 1 分钟少学 10 分钟，锁定第二段再试一次。","physics concepts graph atlas notebook study planner alternatives routes markdown cycles prerequisites short breaks study windows locked break lock window study cap move a minute deadline two labs 知识图谱 先修 学习规划 实验 分段学习 碎片时间 锁定时段 锁住 挪一分钟 挪 1 分钟 截止时段 连续学习","demo"],
   ["media","cutline-conform","Cutline Conform","Move SRT captions with an OpenTimelineIO edit or a CSV keep list. Review repeated shots.","用 OTIO 工程或保留清单重排字幕，核对重复镜头和多机位切换。","otio opentimelineio subrip srt csv edit subtitles video 剪辑 字幕 时间轴 切点"],
   ["code","notebook-output-cleaner","Notebook Output Cleaner","Clear Jupyter outputs from the staged Git copy. Keep later edits and results in your working file.","只清理 Git 暂存区的 Jupyter 笔记本，本地的后续修改和运行结果照常保留。","python ipynb clear clean notebook git staged index execution timing widget state preserve CLI 清除 输出 运行结果 计时 小组件 暂存区 清理 提交"],
   ["media","cueharbor","CueHarbor","Convert legacy Chinese subtitles, select a role and export the time spans to keep.","转换旧编码中文字幕，按行当筛选并导出要保留的剪辑区间。","encoding vtt speaker captions subtitles 转码 字幕","demo"],
@@ -589,6 +589,7 @@ const formats={
   playwright:["suite-delta","json-pointer-diff"],
   junit:["suite-delta"],
   build:["buildslip","json-pointer-diff"],
+  atlaswindows:["json-pointer-diff","fieldatlas"],
   draftreport:["json-pointer-diff","papertrail-bridge"],
   csljson:["papertrail-bridge","json-pointer-diff"],
   bibliography:["papertrail-bridge"],
@@ -615,6 +616,7 @@ const formats={
 const extensions=new Set("csv xlsx tsv har png ipynb otio srt vtt ics patch lcov diff json webm mp4 ogv sse txt jsonld html md".split(" "));
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^fieldatlas-windows(?: \(\d+\))?\.json$/.test(base))return "atlaswindows";
   if(/^draft-(?:pairings|counts)(?: \(\d+\))?\.json$/.test(base))return "draftreport";
   if(/^duet-omissions(?: \(\d+\))?\.json$/.test(base))return "duetcounts";
   if(/^(?:readings-zh|phrase-zh|multi-zh)(?: \(\d+\))?\.txt$/.test(base))return "duetgaps";
@@ -697,6 +699,15 @@ function search(text,section="all",kind="any"){
   return found;
 }
 function demoTarget(p,types,zh,query="") {
+  if(p.slug==="fieldatlas"){
+    const q=normalize(query);
+    const task=/(?:locked break|lock window|lock a break|锁定时段|锁住)/.test(q)?"locked":
+      /(?:move a minute|挪一分钟|挪 1 分钟)/.test(q)?"minute":
+      /(?:deadline|截止时段)/.test(q)?"early":
+      /(?:two labs|连续学习)/.test(q)?"route":
+      types.includes("atlaswindows")||/(?:fieldatlas|short breaks|study windows|study cap|分段学习|碎片时间|空档)/.test(q)?"windows":"";
+    return task?p.live+"#"+task+(zh?"-zh":""):p.live;
+  }
   if(p.slug==="papertrail-bridge"){
     const q=normalize(query);
     const task=/(?:repeated paragraphs|重复段落)/.test(q)?"copies":
@@ -764,6 +775,7 @@ const formatNames={
   csljson:["Bibliography or manuscript JSON","文献或稿件 JSON"],bibliography:["BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"],
   npmlock:["npm lockfile","npm 锁文件"],npmsummary:["OmitMap counts","OmitMap 统计"],
   shelf:["Source Shelf JSON","阅读笔记或复核文件"],sessionplan:["Trading session plan","交易日期计划"],
+  atlaswindows:["Study window report","分段学习报告"],
   weeklyplan:["Weekly meeting plan","每周日程设置"],studyplan:["Study dates or plan","学习日或复习计划"],
   journal:["Journal backup","学习日志备份"],harpack:["HAR archive or trace","HAR 压缩包或追踪"],
   jsonld:["Web Annotation","网页标注"],splitcase:["SSE case","SSE 复现样例"],

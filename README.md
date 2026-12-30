@@ -73,7 +73,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 | Project | What to try |
 | --- | --- |
-| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | [Fit two labs into 40 minutes](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route). The fastest individual plans take 48 minutes. A shared model takes 38. |
+| [FieldAtlas](https://github.com/DamienHarry/fieldatlas) | [Move one minute to save ten](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#windows). [Lock the second break](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#locked) and it takes six minutes of transfers to fit the same lessons. |
 | [Study Session Ledger](https://github.com/DamienHarry/study-session-ledger) | [Try the sample journal](https://damienharry.github.io/study-session-ledger/#review) and export one date per subject without notes. |
 | [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | [Why do nine reviews fail to fit in twelve slots?](https://damienharry.github.io/review-calendar-ics/#balance) Compare two ways to resolve the conflict. |
 | [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Save a reading list on MDN, Wikipedia or the Python docs. [Check a moved section](https://damienharry.github.io/article-heading-map/#moved). |

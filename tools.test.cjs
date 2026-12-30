@@ -524,3 +524,23 @@ test("draft questions open the relevant example without treating reports as manu
   assert.equal(demoTarget(app,["csljson"],true),app.live);
   assert.equal(rankFormats(catalog,s.types)[0].id,"json-pointer-diff");
 });
+
+test("field notes, fixed breaks and study dates lead to different tools",()=>{
+  const app=catalog.find(p=>p.slug==="fieldatlas");
+  for(const [query,route] of [["分段学习","windows"],["study windows","windows"],["碎片时间","windows"],
+    ["locked break","locked"],["锁定时段","locked"],["截止时段","early"],["挪一分钟","minute"],
+    ["move a minute","minute"],["two labs","route"],["连续学习","route"]]){
+    assert.equal(ids(query)[0],app.id,query);
+    assert.equal(demoTarget(app,[],true,query),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,[],false,query),app.live+"#"+route);
+  }
+  const info=inspectNames([{name:"private/FIELDATLAS-WINDOWS (3).json",get text(){throw Error("no body");}}]);
+  assert.doesNotMatch(JSON.stringify(info),/private|FIELDATLAS/);
+  assert.equal(info.types.join(","),"atlaswindows");
+  assert.equal(classify("fieldatlas-windows.md"),"md");
+  assert.equal(classify("study-dates.json"),"studyplan");
+  assert.equal(demoTarget(app,info.types,true),app.live+"#windows-zh");
+  assert.equal(demoTarget(app,["md"],false),app.live);
+  assert.equal(rankFormats(catalog,info.types)[0].id,"json-pointer-diff");
+  assert.equal(rankFormats(catalog,["studyplan"])[0].id,"review-calendar-ics");
+});

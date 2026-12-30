@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-SaSC5SAJ5HVCg79H21qaNOWXR2sZWu8G2/9kjz+++5w='; script-src 'sha256-yxBn/Nz+DqfYydTQFO3zfrlDpG/wYXccUS+wJQlfYYU=' 'sha256-Bp4/I5adsnp8BeoaqQlZbzZAJaXKQWjvSwTIq0H7WXU='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Map Markdown notes. Plan multiple study goals with shared prerequisites, alternative routes and a time budget. Works offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-S18YKaLZ+4G8SdY0DGecDwMMBWUu81G3//6Zgbnx6cM='; script-src 'sha256-FITxYLWy0BvQUX1Q33VVSnftHZ2w7H/hLwRBu/3KwLA=' 'sha256-IXpj0Ab5hvQcsoDi4hLp220bLLSdFP/FtYojkNJys5I='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Map Markdown notes. Fit study goals into short breaks with shared prerequisites, deadlines and time transfers. Works offline.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2220%22%20fill%3D%22%23123d35%22%2F%3E%3Cpath%20d%3D%22M14%208h12m-6%200v24m-6%200h12M20%2012c-14%200-14%2016%200%2016s14-16%200-16Z%22%20stroke%3D%22%23fffef4%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
 <title>FieldAtlas · Study planner for Markdown</title>
 <style>
@@ -158,6 +158,462 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
   .r-track{display:none}
   .r-step{break-inside:avoid}
 }
+#w-switch {
+  font-weight: 700;
+}
+.w-heading,
+.w-buttons,
+.w-action,
+.w-download,
+.w-goal,
+.w-line,
+.w-legend,
+.w-legend > span,
+.w-shift {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.w-heading,
+.w-goal,
+.w-line,
+.w-shift {
+  justify-content: space-between;
+}
+.w-download {
+  gap: 7px;
+}
+#atlas-route #w-label {
+  font-size: 0.94rem;
+  margin: 0;
+}
+#w-capacity {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+#w-windows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 9px;
+}
+#w-windows label {
+  display: block;
+  color: var(--sub);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 4px;
+}
+#atlas-route #w-windows input {
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 6px 1px;
+  background: #f2f6eb;
+}
+#atlas-route .w-buttons button {
+  font-size: 0.78rem;
+  min-height: 34px;
+  padding: 5px 10px;
+}
+#w-settings .r-time {
+  margin: 14px 0 7px;
+}
+#w-settings .r-time input {
+  margin-left: auto;
+}
+#atlas-route #w-help {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  margin: 0 0 11px;
+}
+#w-dates {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+.w-goal label {
+  font-size: 0.86rem;
+  flex: 1 1 112px;
+}
+#atlas-route .w-goal select {
+  max-width: 100%;
+  font-size: 0.83rem;
+}
+#atlas-route.using-windows .r-intro {
+  padding: clamp(19px, 2.15vw, 32px) 0;
+}
+#atlas-route.using-windows .r-intro h1 {
+  font-size: clamp(2.15rem, 4.05vw, 3.6rem);
+}
+#atlas-route.using-windows .r-intro h1:lang(zh) {
+  font-size: clamp(1.7rem, 3.5vw, 3.2rem);
+}
+#atlas-route.using-windows .r-labs {
+  width: 21%;
+}
+#atlas-route .w-score {
+  margin: 6px 0 16px;
+}
+#atlas-route .w-score strong {
+  font-size: clamp(3.2rem, 5.4vw, 4.7rem);
+}
+.w-transfers {
+  margin: -4px 0 16px;
+  list-style: none;
+  font-size: 0.88rem;
+  padding: 0;
+  color: #c9edbf;
+}
+.w-plan {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 15px;
+}
+.w-plan > li {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+}
+.w-plan > li > div {
+  min-width: 0;
+}
+.w-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  width: 28px;
+  background: #2c554a;
+  border-radius: 6px;
+  font:
+    600 0.78rem/1 ui-monospace,
+    monospace;
+  color: #d9eae2;
+}
+.w-line {
+  font-size: 0.9rem;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.w-line > span:first-child {
+  font-weight: 650;
+  flex: 1 1 170px;
+}
+.w-used {
+  font-size: 0.8rem;
+  color: #e6efe3;
+}
+.w-track {
+  height: 11px;
+  margin-top: 6px;
+  position: relative;
+}
+.w-full {
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #45685b;
+}
+.w-full span {
+  display: block;
+  flex: none;
+}
+.w-full span + span {
+  border-left: 2px solid var(--pine);
+}
+.w-finish {
+  background: var(--accent);
+}
+.w-study {
+  background: var(--mint);
+}
+.w-free {
+  background: #45685b;
+  outline: 1px solid #87a799;
+}
+.w-mark {
+  position: absolute;
+  inset-block: -3px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #264639;
+}
+.w-byline,
+.w-shift {
+  color: #fbdcb8;
+  font-size: 0.77rem;
+  margin-top: 7px;
+}
+.w-shift b {
+  font-weight: 600;
+}
+.w-legend {
+  margin-top: 16px;
+  gap: 6px 15px;
+  color: #d4e7d9;
+  font-size: 0.78rem;
+}
+.w-legend span {
+  gap: 6px;
+}
+.w-legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+.w-offer {
+  border-top: 1px solid #55786b;
+  padding-top: 13px;
+  margin-top: 15px;
+}
+.w-offer b {
+  font-size: 1rem;
+}
+#atlas-route .w-offer p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+#atlas-route #w-tools details {
+  margin-top: 13px;
+  border-color: #55786b;
+}
+#atlas-route #w-tools summary {
+  color: #d9edd1;
+  padding-bottom: 0;
+}
+#atlas-route .w-action:not(:has(> button:not([hidden]))) {
+  display: none;
+}
+.w-action {
+  margin-top: 12px;
+}
+#atlas-route .w-action button {
+  font-size: 0.83rem;
+  padding: 8px 12px;
+  background: transparent;
+  color: #fff;
+  border-color: #94b2a3;
+}
+#atlas-route .w-action #w-adjust {
+  color: var(--pine);
+  background: var(--mint);
+  border-color: var(--mint);
+}
+#atlas-route .w-action button:hover {
+  color: var(--ink);
+  background: #f5f3ea;
+}
+#atlas-route .w-action #w-adjust:hover {
+  background: #e1f5d7;
+}
+#atlas-route #w-reasons p {
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+#w-reasons ol {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+#w-reasons li {
+  background: #21493f;
+  border-radius: 7px;
+  padding: 10px 13px;
+  font-size: 0.83rem;
+}
+#w-reasons li b {
+  color: #d9edcb;
+}
+#w-reasons li div {
+  margin-top: 4px;
+}
+@media (max-width: 950px) {
+  #atlas-route .w-buttons button {
+    font-size: 0.76rem;
+  }
+  .w-goal label {
+    flex-basis: 94px;
+  }
+  #atlas-route #w-windows label {
+    font-size: 0.69rem;
+  }
+  .w-legend {
+    gap: 7px 12px;
+  }
+}
+@media (max-width: 840px) {
+  .using-windows .r-grid {
+    grid-template-areas: "score" "edit" "steps";
+  }
+  #atlas-route #w-windows label {
+    font-size: 0.78rem;
+  }
+  .using-windows .r-editor .r-split {
+    scroll-margin-top: 20px;
+  }
+}
+@media (max-width: 615px) {
+  #atlas-route.using-windows .r-intro h1 {
+    font-size: clamp(1.99rem, 8.2vw, 2.63rem);
+  }
+  #atlas-route.using-windows .r-intro h1:lang(zh) {
+    font-size: clamp(1.57rem, 6vw, 2.2rem);
+  }
+  .w-plan {
+    gap: 12px;
+  }
+  .w-plan > li {
+    grid-template-columns: 24px 1fr;
+    gap: 8px;
+  }
+  .w-number {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+  .w-line {
+    font-size: 0.81rem;
+  }
+  .w-line > span:first-child {
+    flex: 1 1 114px;
+  }
+  .w-used {
+    font-size: 0.73rem;
+  }
+  #atlas-route #w-windows label {
+    font-size: 0.69rem;
+  }
+  .w-legend {
+    font-size: 0.73rem;
+  }
+  .w-heading {
+    gap: 4px;
+  }
+  #atlas-route #w-label {
+    font-size: 0.87rem;
+  }
+  #atlas-route .w-action button {
+    padding: 7px 8px;
+    font-size: 0.77rem;
+  }
+  #atlas-route .w-download button {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 435px) {
+  .r-mast {
+    align-items: center;
+  }
+  .r-mast nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .w-action {
+    gap: 5px;
+  }
+  .w-score .r-status {
+    gap: 4px;
+  }
+  #atlas-route .w-score .r-status span {
+    font-size: 0.74rem;
+    padding: 4px 6px;
+  }
+  .w-download {
+    gap: 5px;
+  }
+  #atlas-route .w-buttons button {
+    padding: 6px;
+    font-size: 0.72rem;
+  }
+  #w-windows {
+    gap: 4px;
+  }
+}
+@media print {
+  .w-action,
+  #w-switch,
+  .w-download,
+  #w-details {
+    display: none !important;
+  }
+  .w-plan li {
+    break-inside: avoid;
+  }
+}
+
+.w-bound {
+  padding: 12px 14px;
+  background: #21493f;
+  margin-top: 12px;
+  border-left: 3px solid #fcb884;
+  border-radius: 6px;
+}
+#atlas-route #w-reasons .w-bound p {
+  margin-top: 6px;
+}
+
+.w-day {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.w-day label {
+  flex: 1 1 130px;
+  font-weight: 700;
+}
+.w-day label span {
+  font-weight: 400;
+  display: block;
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+#w-studied:not(:empty) {
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+
+#atlas-route #w-windows .w-lock {
+  /* Swap the foreground and background together, including rapid toggles. */
+  transition: none;
+  width: 100%;
+  margin-top: 4px;
+  min-height: 29px;
+  padding: 3px 1px;
+  font-size: 0.73rem;
+  background: transparent;
+  border: 1px dashed #667e72;
+  color: var(--pine);
+}
+#atlas-route #w-windows .w-lock[aria-pressed="true"] {
+  color: white;
+  border: 1px solid var(--teal);
+  background: var(--teal);
+}
+#atlas-route #w-windows .w-lock:hover {
+  border-style: solid;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 350px) {
+  #w-windows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 </style>
 </head>
 <body>
@@ -172,6 +628,7 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
 <p>Turn linked Markdown notes into a concept map. See what a topic depends on and find the missing notes before they interrupt your next study session.</p>
 <div class="actions map-actions">
   <a class="open-planner" href="#route">Plan two labs <span aria-hidden="true">→</span></a>
+  <a class="window-link" href="#windows">Fit short breaks</a>
   <a class="planner-zh" href="#route-zh" lang="zh-Hans">中文学习规划</a>
 </div>
 </section>
@@ -205,7 +662,7 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
   <a href="#r-result" class="jump" id="r-jump" data-zh="跳至规划结果">Skip to route</a>
   <header class="r-mast">
     <span class="r-logo"><span aria-hidden="true">Φ</span> FieldAtlas</span>
-    <nav><a href="#notebook" lang="en" id="r-map">Notebook map</a><a id="r-lang" href="#route-zh" lang="zh-Hans">中文</a></nav>
+    <nav><a id="w-switch" href="#windows">Fit study windows</a><a href="#notebook" lang="en" id="r-map">Notebook map</a><a id="r-lang" href="#route-zh" lang="zh-Hans">中文</a></nav>
   </header>
   <main>
     <section class="r-intro" aria-labelledby="r-title">
@@ -231,6 +688,29 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
           <h2 id="r-notes-title" tabindex="-1" data-zh="学习笔记">Notebook</h2>
           <button id="r-demo" data-zh="重载示例">Reset example</button>
         </div>
+        <section id="w-settings" hidden aria-labelledby="w-label">
+  <div class="w-heading">
+    <h3 id="w-label" data-zh="每段空档有多少分钟？">Minutes in each window</h3>
+    <span id="w-capacity"></span>
+  </div>
+  <div id="w-windows"></div>
+  <div class="w-buttons">
+    <button id="w-more" type="button" data-zh="＋ 增加时段">+ Add window</button>
+    <button id="w-less" type="button" data-zh="移除末段">Remove last</button>
+  </div>
+  <div class="r-time">
+    <label for="w-move" data-zh="最多可挪用">Allow transfers up to</label>
+    <input id="w-move" type="text" inputmode="numeric" size="5" maxlength="5" autocomplete="off" value="0" aria-describedby="w-help">
+    <span data-zh="分钟">min</span>
+  </div>
+  <p id="w-help" data-zh="锁定后该段时长不变，不能挪进或挪出时间。每节课不能拆开，先修课可在同一时段先学。">Keep each lesson whole. Prerequisites can come first in the same window. Locked windows cannot gain or give up minutes.</p>
+  <details id="w-deadlines">
+    <summary><span data-zh="设置目标截止时段">Set goal deadlines</span> <span id="w-count"></span></summary>
+    <div id="w-dates"></div>
+    <p data-zh="按结束时刻计算。如需先完成单摆实验，可设为时段 2。">Finish by the end of the selected window. To do the pendulum experiment first, set it to window 2.</p>
+  </details>
+</section>
+
         <details id="r-input">
           <summary data-zh="导入或编辑 Markdown">Import or edit Markdown</summary>
           <p data-zh="一个一级标题表示一节课。导入会替换此草稿，可选择最多 256 个 UTF-8 文件，总计 2 MB。应用草稿会清空原来的选择和学习记录。">Use a # heading for each topic. Import replaces the draft with up to 256 UTF-8 files, 2 MB total. Applying a draft clears selections and completion marks.</p>
@@ -252,7 +732,7 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
 @needs Basics</pre>
         </details>
         <div class="r-time">
-          <label for="r-budget" data-zh="时间上限">Time budget</label>
+          <label id="r-budget-label" for="r-budget" data-zh="时间上限">Time budget</label>
           <input id="r-budget" type="text" pattern="[0-9]*" inputmode="numeric" value="40" size="5" maxlength="8">
           <span data-zh="分钟">min</span>
         </div>
@@ -283,11 +763,23 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
         </div>
         <div id="r-summary" role="status" aria-atomic="true"></div>
         <div id="r-bars"></div>
+        <div id="w-tools" hidden>
+          <div id="w-offer" class="w-offer"></div>
+          <div class="w-action">
+            <button id="w-adjust"></button>
+            <button id="w-early"></button>
+          </div>
+          <details id="w-details">
+            <summary data-zh="为什么这是最少的调整？">Why is this the smallest change?</summary>
+            <div id="w-reasons"></div>
+          </details>
+        </div>
       </section>
       <section id="r-walk" class="r-card" aria-labelledby="r-h-steps">
         <div class="r-split">
           <h2 id="r-h-steps" tabindex="-1" data-zh="学习顺序">Study order</h2>
-          <button id="r-save" data-zh="下载清单 ↓">Get checklist ↓</button>
+          <div class="w-download"><button id="w-json" hidden data-zh="导出编号方案">Save IDs</button>
+          <button id="r-save" data-zh="下载清单 ↓">Get checklist ↓</button></div>
         </div>
         <div id="r-variants"></div>
         <p id="r-plan-hint"></p>
@@ -300,9 +792,11 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
         <details id="r-baseline"><summary data-zh="如果分开准备呢？">What if I study separately?</summary><div id="r-compare"></div></details>
         <details id="r-calendar">
           <summary data-zh="完成后安排复习">After studying · Schedule reviews</summary>
-          <p data-zh="勾选同一天确实学过的步骤，填入学习日。每次最多导出 24 项。更改路线条件或切换方案会清空勾选。">Mark up to 24 steps you actually studied on the same day. Enter that date. Changing the plan or switching routes clears the marks.</p>
+          <p id="r-oneday" data-zh="勾选同一天确实学过的步骤，填入学习日。每次最多导出 24 项。更改路线条件或切换方案会清空勾选。">Mark up to 24 steps you actually studied on the same day. Enter that date. Changing the plan or switching routes clears the marks.</p>
+          <p id="w-manydays" hidden data-zh="勾选实际学过的步骤，最多 24 项。可以给每个时段填不同日期，留空时使用统一日期。更改安排会清空勾选和日期。">Mark up to 24 steps you studied. Enter dates by window or use the shared date for blanks. Editing the plan clears marks and dates.</p>
+          <div id="w-studied"></div>
           <div class="actions">
-            <label for="r-date" data-zh="学习日">Study date</label>
+            <label id="r-date-label" for="r-date" data-zh="学习日">Study date</label>
             <input type="date" id="r-date" min="0001-01-01" max="9999-12-23">
             <button class="primary" id="r-roster" data-zh="下载学习记录">Save dates</button>
           </div>
@@ -803,15 +1297,30 @@ const StudyRoutes = (() => {
   }
 
   function roster(size,positions,studied) {
+    return rosterForSteps(size,positions,()=>studied);
+  }
+
+  function rosterForSteps(size,positions,dateFor) {
     if (!integer(size,1,LIMIT.notes) || !Array.isArray(positions) ||
         !integer(positions.length,1,24) || positions.length!==new Set(positions).size ||
         positions.some(i=>!integer(i,0,size-1))) stop('completed');
+    const topics=sorted(positions).map(i=>{
+      const studied=dateFor(i);
+      checkDate(studied);
+      return {topic:'Step '+String(i+1).padStart(2,'0'),studied};
+    });
+    // The default calendar spans first+1 through last+8 (at most 366 days).
+    const dates=topics.map(t=>Date.parse(t.studied+'T00:00:00Z'));
+    if (Math.max(...dates)-Math.min(...dates)>358*86400000) stop('span');
+    return {format:'study-dates/1',topics};
+  }
+
+  function checkDate(studied) {
+    if (typeof studied!=='string') stop('date');
     const ms=Date.parse(studied+'T00:00:00Z');
-    if (typeof studied!=='string' || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(studied) ||
+    if (!/^(?!0000)\d{4}-\d\d-\d\d$/.test(studied) ||
         !Number.isFinite(ms) || new Date(ms).toISOString().slice(0,10)!==studied ||
         ms>Date.parse('9999-12-23T00:00:00Z')) stop('date');
-    const topics=sorted(positions).map(i=>({topic:'Step '+String(i+1).padStart(2,'0'),studied}));
-    return {format:'study-dates/1',topics};
   }
 
   function checklist(model,plan,variant=0,zh=false) {
@@ -829,9 +1338,443 @@ const StudyRoutes = (() => {
       tr(' min',' 分钟')+(row.goal?tr(' · goal',' · 目标'):''));
     return lines.join('\n')+'\n';
   }
-  return {plan,steps,roster,checklist,LIMIT};
+  return {plan,prepare,steps,roster,rosterForSteps,checklist,LIMIT};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=StudyRoutes;
+"use strict";
+
+// Free time is often several short breaks. Each topic must finish in one
+// break. Within a break, prerequisite steps can precede their consumers.
+const StudySegments = ((Routes) => {
+  const LIMIT = Object.freeze({
+    windows: 16,
+    topics: 30,
+    day: 1440,
+    labels: 180000,
+    work: 4500000,
+  });
+  const stop = (code) => {
+    throw Object.assign(Error(code), { code });
+  };
+  const integer = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+  const sum = (values) => values.reduce((a, b) => a + b, 0);
+
+  function setup(model, options) {
+    const graph = Routes.prepare(model, options);
+    const { windows, due = [], move = 0, locked = [] } = options;
+    if (
+      !Array.isArray(windows) ||
+      !windows.length ||
+      windows.length > LIMIT.windows ||
+      !Array.from(windows).every((x) => integer(x, LIMIT.day))
+    )
+      stop("windows");
+    if (!integer(move, LIMIT.day * LIMIT.windows)) stop("move");
+    if (
+      !Array.isArray(locked) ||
+      locked.length > windows.length ||
+      !Array.from(locked).every((i) => integer(i, windows.length) && i > 0) ||
+      new Set(locked).size !== locked.length
+    )
+      stop("locked");
+    if (!Array.isArray(due) || due.length > options.goals.length) stop("due");
+    const deadlines = new Map();
+    for (const pair of due) {
+      if (!Array.isArray(pair) || pair.length !== 2) stop("due");
+      const [id, end] = pair;
+      if (!options.goals.includes(id) || deadlines.has(id) || !integer(end, windows.length) || !end)
+        stop("due");
+      deadlines.set(id, end);
+    }
+    if (graph.status === "blocked") return graph;
+    const { goals, learned, gates, minutes, budget } = graph;
+    // prepare() resolved known and excluded topics and discarded unreachable
+    // alternatives. Nothing outside this closure can help an optimal route.
+    const live = new Set(goals.filter((i) => !learned.has(i)));
+    for (const i of live) {
+      const { must, any } = gates[i];
+      for (const x of must) live.add(x);
+      for (const group of any) for (const x of group) live.add(x);
+      if (live.size > LIMIT.topics) stop("scope");
+    }
+    const ids = [...live].sort((a, b) => a - b);
+    const bits = new Map(ids.map((id, i) => [id, 1 << i]));
+    const mask = (arr) => arr.reduce((s, id) => s | (bits.get(id) || 0), 0);
+    const rows = ids.map((id) => ({
+      id,
+      bit: bits.get(id),
+      minutes: minutes[id],
+      must: mask(gates[id].must),
+      any: [...new Set(gates[id].any.map(mask))],
+    }));
+    const required = windows.map((_, i) =>
+      mask(goals.filter((id) => (deadlines.get(id) ?? windows.length) <= i + 1)),
+    );
+    return {
+      goals,
+      known: [...learned].sort((a, b) => a - b),
+      goalMask: mask(goals),
+      rows,
+      required,
+      windows: [...windows],
+      capacity: sum(windows),
+      locked: [...locked].sort((a, b) => a - b),
+      budget,
+      due: [...deadlines].sort(([a], [b]) => a - b),
+      move,
+    };
+  }
+
+  // For identical completed sets in the same window, a smaller load leaves
+  // more room for every continuation. A smaller deficit needs no more
+  // transfers, and less study in flexible windows needs no more new time.
+  // Remember both. Spare time in a locked window cannot pay another bill.
+  function search(graph) {
+    const { windows, rows, goalMask, required } = graph;
+    const flexible = windows.map((_, i) => !graph.locked.includes(i + 1));
+    const movableCapacity = sum(windows.filter((_, i) => flexible[i]));
+    let labels = 0,
+      work = 0;
+    function charge(n = 1) {
+      if ((work += n) > LIMIT.work) stop("complexity");
+    }
+    const done = new Map();
+    function put(layer, mask, i, load, total, deficit, flex, tail) {
+      charge();
+      if ((mask & goalMask) === goalMask) {
+        // At equal study time, a larger deficit may still need fewer extra
+        // minutes if more of the work fits inside the fixed windows.
+        const shortage = Math.max(0, flex - movableCapacity);
+        const list = done.get(total) || [];
+        charge(list.length * 2);
+        if (list.some((p) => p.deficit <= deficit && p.shortage <= shortage)) return;
+        const best = list.filter((p) => p.deficit < deficit || p.shortage < shortage);
+        best.push({ total, deficit, shortage, tail });
+        done.set(total, best);
+        return;
+      }
+      if (!layer.has(mask)) layer.set(mask, new Array(windows.length));
+      const bins = layer.get(mask);
+      const candidates = bins[i] || (bins[i] = []);
+      charge(candidates.length * 2);
+      for (const p of candidates)
+        if (p.load <= load && p.deficit <= deficit && p.flex <= flex) return;
+      if (++labels > LIMIT.labels) stop("complexity");
+      let keep = 0;
+      for (const p of candidates)
+        if (p.load < load || p.deficit < deficit || p.flex < flex) candidates[keep++] = p;
+      candidates.length = keep;
+      candidates.push({ load, total, deficit, flex, tail });
+    }
+    let layer = new Map();
+    put(layer, 0, 0, 0, 0, 0, 0, null);
+    while (layer.size) {
+      const next = new Map();
+      for (const [mask, bins] of layer) {
+        charge(rows.length);
+        const ready = rows.filter((row) => {
+          if (row.bit & mask || (row.must & mask) !== row.must) return false;
+          charge(row.any.length);
+          return row.any.every((group) => group & mask);
+        });
+        for (let i = 0; i < windows.length; i++) {
+          if (!bins[i]) continue;
+          for (const p of bins[i]) {
+            // Advancing a window keeps this layer and closes its capacity.
+            if (i + 1 < windows.length && (mask & required[i]) === required[i])
+              put(layer, mask, i + 1, 0, p.total, p.deficit, p.flex, p.tail);
+            const available = Math.max(0, windows[i] - p.load);
+            charge(ready.length);
+            for (const row of ready) {
+              const load = p.load + row.minutes;
+              if (load > (flexible[i] ? LIMIT.day : windows[i])) continue;
+              const more = Math.max(0, row.minutes - available);
+              const flex = p.flex + (flexible[i] ? row.minutes : 0);
+              put(next, mask | row.bit, i, load, p.total + row.minutes, p.deficit + more, flex, {
+                id: row.id,
+                window: i,
+                minutes: row.minutes,
+                prev: p.tail,
+              });
+            }
+          }
+        }
+      }
+      layer = next;
+    }
+    // Increasing any of these three costs can never help the objective.
+    // Sorting also settles ties in added minutes by duration, then by moves.
+    const frontier = [];
+    const ordered = [...done.values()]
+      .flat()
+      .sort((a, b) => a.total - b.total || a.deficit - b.deficit || a.shortage - b.shortage);
+    for (const candidate of ordered) {
+      const { tail, total, deficit, shortage } = candidate;
+      charge(frontier.length);
+      if (frontier.some((q) => q.deficit <= deficit && q.shortage <= shortage)) continue;
+      const blocks = windows.map(() => []);
+      for (let step = tail; step; step = step.prev)
+        blocks[step.window].push([step.id, step.minutes]);
+      for (const block of blocks) block.reverse();
+      const used = blocks.map((block) => sum(block.map(([, time]) => time)));
+      frontier.push({ total, deficit, shortage, toMove: deficit - shortage, blocks, used });
+    }
+    return { frontier, labels };
+  }
+
+  // A minute of unused capacity may pay for one minute of deficit elsewhere.
+  // Construct an actual transfer plan. No donor or recipient is double-counted.
+  function allocation(windows, point, move, locked = []) {
+    const remaining = windows.map((w, i) =>
+      locked.includes(i + 1) ? 0 : Math.max(0, w - point.used[i]),
+    );
+    const transfer = [],
+      extra = windows.map(() => 0),
+      adjusted = windows.slice();
+    let left = move,
+      donor = 0;
+    for (let i = 0; i < windows.length; i++) {
+      let gap = Math.max(0, point.used[i] - windows[i]);
+      while (left && gap) {
+        while (donor < remaining.length && !remaining[donor]) donor++;
+        if (donor >= remaining.length) break;
+        const amount = Math.min(gap, left, remaining[donor]);
+        remaining[donor] -= amount;
+        adjusted[donor] -= amount;
+        adjusted[i] += amount;
+        left -= amount;
+        gap -= amount;
+        transfer.push({ from: donor + 1, to: i + 1, minutes: amount });
+      }
+      extra[i] = gap;
+      adjusted[i] += gap;
+    }
+    return { transfer, extra, adjusted, moved: move - left, added: sum(extra) };
+  }
+
+  function choose(result, move) {
+    if (result.status !== "ok" || !integer(move, LIMIT.day * LIMIT.windows)) stop("move");
+    const { budget, windows, frontier } = result;
+    let best = null;
+    for (const [index, p] of frontier.entries()) {
+      const over = budget === null ? 0 : Math.max(0, p.total - budget);
+      const added = Math.max(p.shortage, p.deficit - move);
+      if (!best || over < best.over || (over === best.over && added < best.added))
+        best = { index, total: p.total, over, added };
+    }
+    const repair = allocation(windows, frontier[best.index], move, result.locked);
+    return { ...result, move, ...best, ...repair, fits: best.over === 0 && repair.added === 0 };
+  }
+
+  // Explain some failures without enumerating orders. Count only available
+  // minutes, concatenating the windows. Ignore competition for time while
+  // deriving optimistic prerequisite finish times for this *one* topic set.
+  function pressure(graph, point) {
+    if (!point.deficit) return null;
+    const ordered = new Set(point.blocks.flatMap((b) => b.map(([id]) => id)));
+    const tasks = graph.rows.filter((row) => ordered.has(row.id));
+    const ends = new Map(tasks.map((row) => [row.id, 0]));
+    const due = new Map(graph.due);
+    let total = 0;
+    const stops = graph.windows.map((w) => (total += w));
+    const when = (id) => stops[(due.get(id) || stops.length) - 1];
+    const complete = (ready, duration) => {
+      let start = 0;
+      for (const end of stops) {
+        const finish = Math.max(ready, start) + duration;
+        if (finish <= end) return finish;
+        start = end;
+      }
+      return Infinity;
+    };
+    const parentEnd = (group, any) => {
+      let best = any ? Infinity : 0;
+      for (const x of tasks) {
+        if (!(group & x.bit)) continue;
+        const at = ends.get(x.id);
+        best = any ? Math.min(best, at) : Math.max(best, at);
+      }
+      return best;
+    };
+    const release = (t) =>
+      t.any.reduce((v, g) => Math.max(v, parentEnd(g, true)), parentEnd(t.must, false));
+    for (let pass = 0; pass < tasks.length; pass++) {
+      let stable = true;
+      for (const task of tasks) {
+        const start = release(task),
+          finish = complete(start, task.minutes);
+        if (finish > when(task.id))
+          return {
+            kind: "window",
+            id: task.id,
+            minutes: task.minutes,
+            from: start,
+            until: when(task.id),
+            earliestFinish: Number.isFinite(finish) ? finish : null,
+          };
+        if (finish > ends.get(task.id)) {
+          ends.set(task.id, finish);
+          stable = false;
+        }
+      }
+      if (stable) break;
+    }
+    let best = null;
+    const intervals = tasks.map((t) => ({
+      id: t.id,
+      minutes: t.minutes,
+      from: release(t),
+      until: when(t.id),
+    }));
+    for (const from of new Set([0, ...intervals.map((x) => x.from)])) {
+      for (const until of new Set(intervals.map((x) => x.until))) {
+        if (until <= from) continue;
+        const inside = intervals.filter((t) => t.from >= from && t.until <= until);
+        const needed = sum(inside.map((t) => t.minutes)),
+          available = until - from;
+        if (needed <= available || (best && needed - available <= best.needed - best.available))
+          continue;
+        best = { kind: "crowded", from, until, needed, available, topics: inside.map((t) => t.id) };
+      }
+    }
+    return best;
+  }
+
+  function plan(model, options = {}) {
+    try {
+      const graph = setup(model, options);
+      if (graph.status === "blocked") return graph;
+      const { goals, known, windows, budget, due, capacity, move, locked } = graph;
+      const { frontier, labels } = search(graph);
+      if (!frontier.length) return { status: "blocked", code: locked.length ? "fixed" : "day" };
+      return choose(
+        {
+          status: "ok",
+          format: "fieldatlas-windows/1",
+          goals,
+          known,
+          windows,
+          locked,
+          budget,
+          due,
+          capacity,
+          frontier,
+          labels,
+          pressure: pressure(graph, frontier[0]),
+        },
+        move,
+      );
+    } catch (e) {
+      if (!e.code) throw e;
+      return {
+        status: ["complexity", "scope"].includes(e.code) ? "limit" : "invalid",
+        code: e.code,
+      };
+    }
+  }
+  function itinerary(model, report) {
+    if (report.status !== "ok") stop("result");
+    const point = report.frontier[report.index];
+    const order = point.blocks.flatMap((block) => block.map(([id]) => id));
+    const minutes = model.notes.map((note) => note.minutes);
+    for (const block of point.blocks) for (const [id, amount] of block) minutes[id] = amount;
+    return {
+      status: "ok",
+      goals: report.goals,
+      known: report.known,
+      routes: [order],
+      common: order,
+      total: point.total,
+      count: 1,
+      minutes,
+      slots: point.blocks.flatMap((block, i) => block.map(() => i + 1)),
+    };
+  }
+
+  // Days are indexed by window, including empty windows. Only checked steps
+  // become records. Never infer a study date from the proposed schedule.
+  function roster(course, positions, fallback, days = []) {
+    if (!Array.isArray(course?.slots) || !Array.isArray(days)) stop("completed");
+    return Routes.rosterForSteps(course.slots.length, positions, (i) => {
+      const slot = course.slots[i];
+      if (!integer(slot, LIMIT.windows) || !slot) stop("completed");
+      const day = days[slot - 1];
+      return day == null || day === "" ? fallback : day;
+    });
+  }
+
+  function checklist(model, report, zh = false) {
+    const tr = (en, cn) => (zh ? cn : en);
+    const course = itinerary(model, report);
+    const raw = Routes.checklist(model, course, 0, zh).split("\n");
+    const lines = [
+      tr("# Study windows", "# 分段学习清单"),
+      "",
+      report.fits
+        ? tr("Fits the selected limits.", "符合所选限制。")
+        : tr("Proposal only. Adjust the limits before using it.", "调整建议，尚未满足现有条件。"),
+      tr("Study minutes · ", "学习分钟数 · ") + report.total,
+      tr("Moved minutes · ", "挪动分钟数 · ") + report.moved,
+      tr("Extra minutes needed · ", "还需增加分钟数 · ") + report.added,
+    ];
+    if (report.budget !== null)
+      lines.push(
+        tr("Study limit · ", "学习上限 · ") +
+          report.budget +
+          tr(" min. Over by ", " 分钟。超出 ") +
+          report.over +
+          tr(" min.", " 分钟。"),
+      );
+    for (const x of report.transfer)
+      lines.push(
+        tr("Move ", "挪动 ") +
+          x.minutes +
+          tr(" min · window ", " 分钟 · 时段 ") +
+          x.from +
+          " → " +
+          x.to,
+      );
+    const known = raw.find((line) => line.startsWith(zh ? "已掌握" : "Assumed known"));
+    if (known) lines.push("", known);
+    const tasks = raw.filter((line) => line.startsWith("- [ ]"));
+    const point = report.frontier[report.index];
+    let j = 0;
+    for (const [i, block] of point.blocks.entries()) {
+      lines.push(
+        "",
+        tr("## Window ", "## 时段 ") +
+          (i + 1) +
+          " · " +
+          report.windows[i] +
+          " → " +
+          report.adjusted[i] +
+          tr(" min", " 分钟") +
+          (report.locked.includes(i + 1) ? tr(" · locked", " · 已锁定") : ""),
+        "",
+      );
+      if (report.extra[i])
+        lines.push(
+          tr("Add ", "需增加 ") +
+            report.extra[i] +
+            tr(" min before using this window.", " 分钟才可按此执行。"),
+          "",
+        );
+      for (const _ of block) lines.push(tasks[j++]);
+      if (!block.length) lines.push(tr("Free", "留空"));
+      const by = report.due.filter(([, end]) => end === i + 1);
+      if (by.length)
+        lines.push(
+          "",
+          tr("Due by the end of this window · notes ", "本时段结束前需完成 · 笔记 ") +
+            by.map(([id]) => id + 1).join(", "),
+        );
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  return { plan, choose, allocation, itinerary, checklist, roster, LIMIT };
+})(typeof module !== "undefined" && module.exports ? require("./routes.cjs") : StudyRoutes);
+if (typeof module !== "undefined" && module.exports) module.exports = StudySegments;
 // CORE_END
 const demo = `# Harmonic oscillator
 Prerequisites: [[Newton's second law]], [[Differential equations]]
@@ -1134,6 +2077,626 @@ el('source').value=demo;build(demoTitle);
   let zh=false, source='', book, example=false, originalGoals=[], chosen, uses, costs;
   let stepPage=0, page=0, route=0, completed=new Set(), ticket=0, reading=false, dirty=false;
   let lastError=null, lastLang='', loaded=false;
+  // Inserted in the planner closure by build.cjs. Both views use the same
+// notebook, role assignments and step checklist. Their budgets are separate.
+let workspace = "route",
+  windowed = false,
+  normalBudget = "",
+  windowBudget = "",
+  schedule = null;
+let lengths = ["14", "13", "16", "10"];
+const deadlines = new Map();
+const locked = new Set();
+const actualDates = new Map();
+
+function displayStudyDates() {
+  const area = el("w-studied");
+  area.replaceChildren();
+  const slots = new Map();
+  for (const pos of [...completed].sort((a, b) => a - b)) {
+    const i = chosen.slots[pos];
+    if (!slots.has(i)) slots.set(i, []);
+    slots.get(i).push(String(pos + 1).padStart(2, "0"));
+  }
+  for (const i of actualDates.keys()) if (!slots.has(i)) actualDates.delete(i);
+  for (const [i, steps] of slots) {
+    const row = node("div", undefined, "w-day");
+    const label = node("label", lang("Window ", "时段 ") + i);
+    const group = steps.length === 1 ? lang("Step ", "步骤 ") : lang("Steps ", "步骤 ");
+    label.append(node("span", group + steps.join(" · ")));
+    const input = node("input");
+    input.id = label.htmlFor = "w-day-" + i;
+    input.type = "date";
+    input.min = el("r-date").min;
+    input.max = el("r-date").max;
+    input.value = actualDates.get(i) || "";
+    input.oninput = () => {
+      actualDates.set(i, input.value);
+      countMarked();
+    };
+    row.append(label, input);
+    area.append(row);
+  }
+}
+
+function enterWorkspace(target) {
+  if (windowed) windowBudget = el("r-budget").value;
+  else normalBudget = el("r-budget").value;
+  workspace = target;
+  windowed = workspace !== "route";
+  el("r-budget").value = windowed ? windowBudget : normalBudget;
+  if (target === "minute" || target === "locked") el("w-move").value = "1";
+  if (target === "locked" && example && lengths.length >= 2) locked.add(2);
+  if (target === "early" && example && uses[0] === "goal" && lengths.length >= 2) {
+    deadlines.set(0, 2);
+    el("w-deadlines").open = true;
+  }
+}
+
+function windowText() {
+  el("w-switch").href = (windowed ? "#route" : "#windows") + lang("", "-zh");
+  el("w-switch").textContent = windowed
+    ? lang("One session", "连续学习")
+    : lang("Fit short breaks", "分段学习");
+  el("w-settings").hidden = !windowed;
+  el("r-oneday").hidden = windowed;
+  el("w-manydays").hidden = !windowed;
+  root.classList.toggle("using-windows", windowed);
+  if (!windowed) return;
+  document.title = lang("FieldAtlas · Study windows", "FieldAtlas · 分段学习");
+  el("r-date-label").textContent = lang("Shared date", "统一日期");
+  el("r-best").textContent = lang("Your study windows", "分段安排");
+  el("r-budget-label").textContent = lang("Study cap (optional)", "学习上限（选填）");
+  el("r-edit").textContent = lang("Edit windows ↓", "调整空档 ↓");
+}
+function refreshWindowTitle() {
+  const exact =
+    example &&
+    lengths.join(",") === "14,13,16,10" &&
+    uses.join(",") === "goal,goal,open,open,open,open" &&
+    costs.join(",") === "8,10,14,16,14,6" &&
+    deadlines.size === 0 &&
+    !el("r-budget").value.trim() &&
+    !dirty &&
+    !reading &&
+    Number.isInteger(val(el("w-move").value)) &&
+    val(el("w-move").value) <= StudySegments.LIMIT.day * StudySegments.LIMIT.windows;
+  if (exact && locked.size === 1 && locked.has(2)) {
+    el("r-title").textContent = lang(
+      "Lock one break. Move six minutes.",
+      "第二段不动，就得挪 6 分钟。",
+    );
+    el("r-sub").textContent = lang(
+      "The second break must stay at 13 minutes. Can the 38-minute route still fit? Try unlocking it.",
+      "第二段只有 13 分钟，无法挪用。还能排下 38 分钟的路线吗？试试解锁第二段。",
+    );
+    return;
+  }
+  const simple = exact && !locked.size;
+  el("r-title").textContent = simple
+    ? lang("Move one minute. Save ten.", "挪 1 分钟，少学 10 分钟。")
+    : lang("Fit whole lessons into short breaks.", "把整节课排进空档。");
+  el("r-sub").textContent = simple
+    ? lang(
+        "53 free minutes in four windows. Can you fit a 38-minute route without splitting a lesson?",
+        "四段空档共 53 分钟。每节课都要连续完成，38 分钟的路线能排下吗？",
+      )
+    : lang(
+        "Choose study windows in order. Compare unused time with extra minutes you actually need.",
+        "按顺序填写每段空档，区分可挪用的时间和还要增加的时间。",
+      );
+}
+
+function resetWindows() {
+  deadlines.clear();
+  locked.clear();
+  if (example && workspace === "locked") locked.add(2);
+  const early = example && workspace === "early";
+  if (early) deadlines.set(0, 2);
+  el("w-deadlines").open = early;
+  el("w-details").open = false;
+  lengths = example ? ["14", "13", "16", "10"] : ["25", "25", "25"];
+  el("w-move").value = example && ["minute", "locked"].includes(workspace) ? "1" : "0";
+  syncWindows();
+}
+
+function validLength(raw) {
+  const n = val(raw);
+  return Number.isInteger(n) && n <= StudySegments.LIMIT.day;
+}
+
+function readCapacity() {
+  const valid = lengths.every(validLength);
+  el("w-capacity").textContent = valid ? m(lengths.reduce((s, v) => s + val(v), 0)) : "—";
+  el("w-move").setAttribute(
+    "aria-invalid",
+    String(!(val(el("w-move").value) <= StudySegments.LIMIT.day * StudySegments.LIMIT.windows)),
+  );
+}
+
+function syncDeadlines() {
+  const dates = el("w-dates"),
+    goals = byRole("goal");
+  dates.replaceChildren();
+  el("w-count").textContent = deadlines.size ? " · " + deadlines.size : "";
+  if (!goals.length || goals.length > StudyRoutes.LIMIT.goals)
+    dates.append(node("p", explain("goals")));
+  else
+    for (const id of goals) {
+      const row = node("div", undefined, "w-goal");
+      const label = node("label", nameAt(id)),
+        select = node("select");
+      label.htmlFor = select.id = "w-by-" + id;
+      select.add(new Option(lang("No deadline", "不限"), ""));
+      for (let i = 1; i <= lengths.length; i++)
+        select.add(new Option(lang("Window ", "时段 ") + i, String(i)));
+      select.value = String(deadlines.get(id) || "");
+      select.onchange = () => {
+        if (select.value) deadlines.set(id, Number(select.value));
+        else deadlines.delete(id);
+        el("w-count").textContent = deadlines.size ? " · " + deadlines.size : "";
+        updateRemoval();
+        run();
+      };
+      row.append(label, select);
+      dates.append(row);
+    }
+  updateRemoval();
+}
+function updateRemoval() {
+  const due = [...deadlines.values()].includes(lengths.length);
+  const pinned = due || locked.has(lengths.length);
+  el("w-less").disabled = lengths.length === 1 || pinned;
+  el("w-less").textContent = due
+    ? lang("Last window has a deadline", "末段有截止目标")
+    : pinned
+      ? lang("Last window locked", "末段已锁定")
+      : lang("Remove last", "移除末段");
+}
+function syncWindows() {
+  const inputs = el("w-windows");
+  inputs.replaceChildren();
+  lengths.forEach((raw, i) => {
+    const field = node("div"),
+      label = node("label", lang("Window ", "时段 ") + (i + 1)),
+      box = node("input");
+    box.id = label.htmlFor = "w-time-" + (i + 1);
+    box.type = "text";
+    box.autocomplete = "off";
+    box.inputMode = "numeric";
+    box.maxLength = 4;
+    box.value = raw;
+    box.setAttribute("aria-invalid", String(!validLength(raw)));
+    box.oninput = () => {
+      lengths[i] = box.value;
+      box.setAttribute("aria-invalid", String(!validLength(box.value)));
+      readCapacity();
+      run();
+    };
+    const lock = node("button", undefined, "w-lock");
+    lock.type = "button";
+    lock.id = "w-lock-" + (i + 1);
+    lock.setAttribute("aria-describedby", "w-help");
+    lock.setAttribute("aria-label", lang("Lock window ", "锁定时段 ") + (i + 1));
+    const buttonText = () => {
+      const on = locked.has(i + 1);
+      lock.textContent = (on ? "✓ " : "") + lang("Lock", "锁定");
+      lock.setAttribute("aria-pressed", String(on));
+    };
+    buttonText();
+    lock.onclick = () => {
+      if (locked.has(i + 1)) locked.delete(i + 1);
+      else locked.add(i + 1);
+      buttonText();
+      updateRemoval();
+      run();
+    };
+    field.append(label, box, lock);
+    inputs.append(field);
+  });
+  el("w-more").disabled = lengths.length >= StudySegments.LIMIT.windows;
+  readCapacity();
+  syncDeadlines();
+}
+function timeOptions(opts) {
+  return {
+    ...opts,
+    windows: lengths.map(val),
+    move: val(el("w-move").value),
+    due: [...deadlines],
+    locked: [...locked],
+  };
+}
+function windowPlan(opts) {
+  schedule = StudySegments.plan(book, timeOptions(opts));
+  if (schedule.status !== "ok") return schedule;
+  return StudySegments.itinerary(book, schedule);
+}
+function windowImpact(opts) {
+  const alt = StudySegments.plan(book, timeOptions(opts));
+  if (alt.status !== "ok") return explain(alt.code || alt.status);
+  const order = StudySegments.itinerary(book, alt).routes[0];
+  return (
+    lang("Study ", "学习 ") +
+    m(alt.total) +
+    lang(" · moved ", " · 挪用 ") +
+    m(alt.moved) +
+    lang(" · extra ", " · 另需 ") +
+    m(alt.added) +
+    (alt.over ? lang(" · over cap ", " · 超学习上限 ") + m(alt.over) : "") +
+    " · " +
+    list(order)
+  );
+}
+function showBlocks(result) {
+  const point = result.frontier[result.index],
+    bars = el("r-bars");
+  const max = Math.max(1, ...result.windows, ...result.adjusted);
+  const rows = node("ol", undefined, "w-plan");
+  point.blocks.forEach((block, i) => {
+    const before = result.windows[i],
+      after = result.adjusted[i],
+      used = point.used[i];
+    const item = node("li"),
+      number = node("span", String(i + 1).padStart(2, "0"), "w-number");
+    const detail = node("div"),
+      line = node("div", undefined, "w-line");
+    const text =
+      (locked.has(i + 1) ? lang("Locked · ", "锁定 · ") : "") +
+      (block.length ? list(block.map(([id]) => id)) : lang("Free", "留空"));
+    line.append(node("span", text), node("span", used + " / " + m(after), "w-used"));
+    const track = node("div", undefined, "w-track");
+    track.setAttribute("aria-hidden", "true");
+    const full = node("div", undefined, "w-full");
+    full.style.width = (100 * after) / max + "%";
+    for (const [id, time] of block) {
+      const part = node("span", undefined, result.goals.includes(id) ? "w-finish" : "w-study");
+      part.style.width = (100 * time) / after + "%";
+      full.append(part);
+    }
+    track.append(full);
+    if (before !== after) {
+      const mark = node("span", undefined, "w-mark");
+      mark.style.left = "calc(" + (100 * before) / max + "% - 1px)";
+      track.append(mark);
+    }
+    detail.append(line, track);
+    if (before !== after) {
+      const delta = node("div", undefined, "w-shift");
+      delta.append(node("span", lang("Length · ", "时长 · ") + before + " → " + m(after)));
+      if (result.extra[i]) delta.append(node("b", lang("Needs ", "另需 ") + m(result.extra[i])));
+      detail.append(delta);
+    }
+    const by = result.due.filter(([, s]) => s === i + 1).map(([id]) => id);
+    if (by.length)
+      detail.append(node("div", lang("Due here · ", "截止目标 · ") + list(by), "w-byline"));
+    item.append(number, detail);
+    rows.append(item);
+  });
+  const legend = node("div", undefined, "w-legend");
+  for (const [cls, text] of [
+    ["w-study", lang("Preparation", "准备")],
+    ["w-finish", lang("Goal", "目标")],
+    ["w-free", lang("Unused", "空闲")],
+  ]) {
+    const label = node("span", text);
+    label.prepend(node("i", undefined, cls));
+    legend.append(label);
+  }
+  if (result.added || result.moved)
+    legend.append(node("span", lang("White mark · original limit", "白线 · 原空档长度")));
+  bars.append(rows, legend);
+}
+function windowScore() {
+  const r = schedule;
+  const flexible = StudySegments.choose(r, StudySegments.LIMIT.day * StudySegments.LIMIT.windows);
+  const fast = r.frontier[flexible.index];
+  const fixed = StudySegments.choose(r, 0);
+  const title = node("div", undefined, "r-score w-score"),
+    duration = node("span"),
+    flags = node("span", undefined, "r-status");
+  duration.append(node("strong", String(r.total)), lang(" min", " 分钟"));
+  const chip = (label, alert = false) =>
+    flags.append(node("span", label, alert ? "r-over" : "r-gain"));
+  if (r.fits) chip(lang("Fits", "排得下"));
+  if (r.over) chip(lang("Over study cap by ", "超学习上限 ") + m(r.over), true);
+  if (r.moved) chip(lang("Moved ", "挪用 ") + m(r.moved));
+  if (r.added) chip(lang("Add ", "另需 ") + m(r.added), true);
+  if (fixed.total > r.total) chip(lang("Save ", "节省 ") + m(fixed.total - r.total));
+  title.append(duration, flags);
+  const status = node("div", undefined, "w-status");
+  status.append(title);
+  if (r.transfer.length) {
+    const lines = node("ul", undefined, "w-transfers");
+    for (const { from, to, minutes } of r.transfer)
+      lines.append(
+        node(
+          "li",
+          lang("Window ", "时段 ") +
+            from +
+            " → " +
+            lang("window ", "时段 ") +
+            to +
+            " · " +
+            m(minutes),
+        ),
+      );
+    status.append(lines);
+  }
+  el("r-summary").replaceChildren(status);
+  showBlocks(r);
+  const offer = el("w-offer");
+  offer.replaceChildren();
+  const required = fast.toMove,
+    shifted = r.move > 0;
+  if (!r.fits) {
+    offer.append(node("b", lang("Proposal only", "仅为调整建议")));
+    const note = r.over
+      ? lang(
+          "The fastest route already exceeds the study cap. Increase it or narrow the goals.",
+          "最快方案也超出学习上限。请调高上限或减少目标。",
+        )
+      : r.locked.length && r.frontier[r.index].shortage > 0
+        ? lang(
+            "Even unlimited transfers cannot fill these gaps in this plan. Locked minutes stay in their original windows.",
+            "这条方案即使不限挪用量，也还需增加时间。锁定时段里的空余时间不能挪走。",
+          )
+        : r.total > r.capacity
+          ? lang(
+              "The selected plan needs more time than the original windows contain. Moving minutes alone cannot make this plan fit.",
+              "选中的方案超出了原有空档总时长。仅靠挪动无法让这条路线排下。",
+            )
+          : lang(
+              "There is enough time in total, but the allowed transfers are too small.",
+              "总时长足够，但目前允许挪用的时间不够。",
+            );
+    offer.append(node("p", note));
+  } else if (fast.total < r.total) {
+    offer.append(
+      node(
+        "b",
+        lang("Why not the ", "为什么 ") + m(fast.total) + lang(" route?", " 的路线排不下？"),
+      ),
+    );
+    const group = fast.used
+      .map((v, i) =>
+        v > r.windows[i]
+          ? lang(
+              "window " + (i + 1) + " from " + r.windows[i] + " to " + v + " min",
+              "第 " + (i + 1) + " 段从 " + r.windows[i] + " 调到 " + v + " 分钟",
+            )
+          : null,
+      )
+      .filter(Boolean);
+    offer.append(
+      node(
+        "p",
+        lang("A shortest plan needs at least ", "最短路线至少要挪 ") +
+          m(required) +
+          lang(" moved. Extend ", "。例如把") +
+          group.join(lang(", ", "、")) +
+          lang(".", "。"),
+      ),
+    );
+  } else if (fixed.total > r.total || fixed.added > r.added) {
+    offer.append(
+      node(
+        "b",
+        lang("The total free time stayed at ", "空档总时长仍为 ") + m(r.capacity) + lang(".", "。"),
+      ),
+    );
+    offer.append(
+      node(
+        "p",
+        fixed.added
+          ? lang(
+              "With fixed windows, the best proposal needs ",
+              "固定时段时，最优建议还需额外增加 ",
+            ) +
+              m(fixed.added) +
+              lang(".", "。")
+          : lang("The fixed plan takes ", "固定时段需学习 ") +
+              m(fixed.total) +
+              lang(". This route takes ", "。现在只需 ") +
+              m(r.total) +
+              lang(".", "。"),
+      ),
+    );
+  } else {
+    offer.append(node("b", lang("Shortest route fits.", "最短路线排得下。")));
+    offer.append(
+      node(
+        "p",
+        lang("Free minutes after studying · ", "学完还剩 ") +
+          m(r.capacity - r.total) +
+          lang(".", "。"),
+      ),
+    );
+  }
+  const adjust = el("w-adjust");
+  adjust.hidden = !required && !shifted;
+  const increase = r.move < required;
+  adjust.textContent = increase
+    ? lang("Allow ", "允许挪用 ") + m(required)
+    : lang("Restore fixed windows", "恢复固定空档");
+  adjust.onclick = () => {
+    const v = increase ? required : 0;
+    el("w-move").value = String(v);
+    readCapacity();
+    run();
+    if (adjust.hidden || el("w-tools").hidden) focus("r-result");
+    else adjust.focus({ preventScroll: true });
+  };
+  const early = el("w-early");
+  early.hidden = !(example && uses[0] === "goal" && lengths.length >= 2);
+  early.textContent =
+    deadlines.get(0) === 2
+      ? lang("Remove lab deadline", "取消单摆期限")
+      : lang("Pendulum by window 2", "前两段做完单摆");
+  el("w-tools").hidden = false;
+  const why = el("w-reasons");
+  why.replaceChildren();
+  why.append(
+    node(
+      "p",
+      lang(
+        "Each row is a possible route. A deficit counts minutes over the original limit in each window. Only unlocked windows can cover gaps elsewhere.",
+        "每行是一种安排。先把每段超出原空档的分钟数相加。其他未锁定时段的空余时间可以挪来补足。",
+      ),
+    ),
+  );
+  if (r.pressure) {
+    const evidence = node("div", undefined, "w-bound");
+    evidence.append(
+      node("b", lang("The shortest route in the original windows", "最短路线放回原空档")),
+    );
+    const proof = r.pressure;
+    if (proof.kind === "crowded") {
+      const names = proof.topics.map(nameAt).join(lang(", ", "、"));
+      evidence.append(
+        node(
+          "p",
+          lang(
+            names +
+              " need " +
+              proof.needed +
+              " minutes. Even without other competition, they must fit between study minutes " +
+              proof.from +
+              " and " +
+              proof.until +
+              ". Only " +
+              proof.available +
+              " minutes are available there.",
+            "「" +
+              names +
+              "」合计需要 " +
+              proof.needed +
+              " 分钟。即使不考虑其他课程争用时间，也只能安排在累计可用时间的第 " +
+              proof.from +
+              " 至 " +
+              proof.until +
+              " 分钟之间，只剩 " +
+              proof.available +
+              " 分钟。",
+          ),
+        ),
+      );
+    } else {
+      const name = nameAt(proof.id);
+      evidence.append(
+        node(
+          "p",
+          lang(
+            name +
+              " needs " +
+              proof.minutes +
+              " uninterrupted minutes. Prerequisites push the earliest possible start to at least minute " +
+              proof.from +
+              ". No single opening then fits before minute " +
+              proof.until +
+              ".",
+            "「" +
+              name +
+              "」需要连续 " +
+              proof.minutes +
+              " 分钟。按累计可用时间算，最早也要等到第 " +
+              proof.from +
+              " 分钟才能开始，无法在第 " +
+              proof.until +
+              " 分钟前找到足够长的连续空档。",
+          ),
+        ),
+      );
+    }
+    evidence.append(
+      node(
+        "p",
+        lang(
+          "Times count free minutes only. Moving a window can bring a prerequisite forward, so these gaps may shrink when you shift even one minute.",
+          "这里只累计空档内的分钟数。即使只挪一分钟，也可能让整节先修课提前完成，改变后续空档。",
+        ),
+      ),
+    );
+    why.prepend(evidence);
+  }
+  const points = node("ol");
+  for (const [idx, point] of r.frontier.entries()) {
+    const row = node("li");
+    const fix = StudySegments.allocation(r.windows, point, r.move, r.locked);
+    const label = m(point.total) + (idx === r.index ? lang(" · selected", " · 当前") : "");
+    row.append(
+      node("b", label),
+      node("div", list(point.blocks.flatMap((block) => block.map(([id]) => id)))),
+      node("div", lang("Used by window · ", "依次用时 · ") + point.used.join(" / ")),
+      node(
+        "div",
+        lang("Deficit ", "总缺口 ") +
+          m(point.deficit) +
+          lang(" · moved ", " · 挪用 ") +
+          m(fix.moved) +
+          lang(" · extra ", " · 另需 ") +
+          m(fix.added),
+      ),
+    );
+    points.append(row);
+  }
+  why.append(
+    points,
+    node(
+      "p",
+      lang(
+        "Plans first minimize the time over your study cap, then extra minutes, then study time. Transfers are limited by your allowance. Check actual availability before changing a calendar.",
+        "先尽量不超学习上限，再尽量少加时间，最后选学习时间更短的方案。挪用量受设置限制，实际日历还要自行核对。",
+      ),
+    ),
+  );
+  why.append(
+    node(
+      "p",
+      lang(
+        "The JSON download contains numbered topics, estimates, choices and schedules. It omits note titles and text.",
+        "编号方案 JSON 包括课题编号、用时、选择和各段安排，不含笔记标题和正文。",
+      ),
+    ),
+  );
+}
+el("w-more").onclick = () => {
+  if (lengths.length < StudySegments.LIMIT.windows) {
+    lengths.push("25");
+    syncWindows();
+    run();
+    el("w-time-" + lengths.length).focus();
+  }
+};
+el("w-less").onclick = () => {
+  if (
+    lengths.length <= 1 ||
+    locked.has(lengths.length) ||
+    [...deadlines.values()].includes(lengths.length)
+  )
+    return;
+  lengths.pop();
+  syncWindows();
+  run();
+  el("w-time-" + lengths.length).focus();
+};
+el("w-move").oninput = () => {
+  readCapacity();
+  run();
+};
+el("w-early").onclick = () => {
+  if (deadlines.get(0) === 2) deadlines.delete(0);
+  else deadlines.set(0, 2);
+  el("w-deadlines").open = deadlines.size > 0;
+  syncDeadlines();
+  run();
+  el("w-early").focus({ preventScroll: true });
+};
+el("w-json").onclick = () => {
+  if (windowed && schedule?.status === "ok")
+    save("fieldatlas-windows.json", JSON.stringify(schedule, null, 2) + "\n", "application/json");
+};
+
   function focus(id) {
     const element=el(id);
     element.focus({preventScroll:true});
@@ -1143,19 +2706,21 @@ el('source').value=demo;build(demoTitle);
     document.documentElement.lang=lang('en','zh-Hans');
     document.title=lang('FieldAtlas · Plan shared prerequisites','FieldAtlas · 多目标学习规划');
     for (const [e,en] of bilingual) e.textContent=lang(en,e.dataset.zh);
-    el('r-lang').href=lang('#route-zh','#route');
+    el('r-lang').href='#'+workspace+lang('-zh','');
     el('r-lang').textContent=lang('中文','English');
     el('r-lang').lang=lang('zh-Hans','en');
     el('r-map').textContent=lang('Notebook map','笔记地图 EN');
     el('r-map').lang=document.documentElement.lang;
-    if (!example) {
+    windowText();
+    if (!example&&!windowed) {
       el('r-title').textContent=lang('Plan your study session.','安排一次学习。');
       el('r-sub').textContent=lang('Combine goals, share preparation and check your time budget.',
         '合并多个学习目标，找出可以共用的先修课，再看时间够不够。');
     }
   }
   function display() {
-    const active=['#route','#route-zh'].includes(location.hash);
+    const target=location.hash.slice(1).replace(/-zh$/,'');
+    const active=['route','windows','early','minute','locked'].includes(target);
     map.hidden=active;
     root.hidden=!active;
     if (!active) {
@@ -1164,15 +2729,17 @@ el('source').value=demo;build(demoTitle);
       if (loaded) {drawLines(); if (location.hash==='#notebook') window.scrollTo(0,0);}
       return;
     }
-    zh=location.hash==='#route-zh';
+    zh=location.hash.endsWith('-zh');
+    const changing=workspace!==target;
+    if(changing)enterWorkspace(target);
     if (!loaded) loadBook(demos[sampleName()],[0,1],true);
-    else if (lastLang!==sampleName()) {
+    else if (lastLang!==sampleName()||changing) {
       // Translate built-in names without losing a selection, estimate or mark.
       if (example && !dirty && !reading) {
         el('r-source').value=source=demos[sampleName()];
         book=parseNotebook(source);
       }
-      changeText(); showFileMessage(); renderItems(); run(false);
+      changeText(); showFileMessage(); renderItems(); syncWindows(); run(changing);
     }
     lastLang=sampleName();
     window.scrollTo(0,0);
@@ -1184,7 +2751,9 @@ el('source').value=demo;build(demoTitle);
     originalGoals=goals.filter(i=>i>=0&&i<book.notes.length);
     el('r-source').value=raw;
     el('r-input').open=false;
-    el('r-budget').value=isExample?'40':'';
+    normalBudget=isExample?'40':'';
+    windowBudget='';
+    el('r-budget').value=windowed?windowBudget:normalBudget;
     el('r-calendar').open=false;
     el('r-baseline').open=false;
     if (!root.hidden) changeText();
@@ -1193,6 +2762,7 @@ el('source').value=demo;build(demoTitle);
   function reset() {
     uses=book.notes.map(n=>originalGoals.includes(n.id)?'goal':'open');
     costs=book.notes.map(n=>String(n.minutes));
+    resetWindows();
     el('r-find').value=''; page=0;
     renderItems(); run();
   }
@@ -1226,7 +2796,11 @@ el('source').value=demo;build(demoTitle);
       const labels=[['open','Option','可选'],['goal','Goal','目标'],['known','Known','已掌握'],['avoid','Skip','跳过']];
       for (const [value,en,cn] of labels) select.add(new Option(lang(en,cn),value));
       select.value=row.dataset.use=uses[id];
-      select.addEventListener('change',()=>{uses[id]=row.dataset.use=select.value;run();});
+      select.addEventListener('change',()=>{
+        uses[id]=row.dataset.use=select.value;
+        if(select.value!=='goal')deadlines.delete(id);
+        syncDeadlines();run();
+      });
       row.append(name,time,select); box.append(row);
     }
   }
@@ -1238,6 +2812,13 @@ el('source').value=demo;build(demoTitle);
   }
   function explain(code) {
     const errors={
+      windows:['Use 1–16 windows, each with 0–1,440 whole minutes.','请提供 1 至 16 个时段，每段为 0 至 1,440 的整数分钟。'],
+      move:['Use 0–23,040 whole minutes for transfers.','可挪用时间为 0 至 23,040 的整数分钟。'],
+      due:['Set a valid deadline for each goal, or leave it open.','请选择有效的目标截止时段，或不设截止时间。'],
+      locked:['Choose distinct windows to lock.','请选择不重复的时段进行锁定。'],
+      fixed:['No schedule can honor every lock, deadline and the 1,440-minute window limit. Unlock a window, add time or adjust a deadline.','无法同时满足锁定时长、截止时段和每段 1,440 分钟的要求。请解锁时段、增加空档或修改期限。'],
+      day:['No order can meet these deadlines within the 1,440-minute limit per window. Add windows or adjust a deadline.','即使每段扩至 1,440 分钟也排不下。请增加时段或改变目标期限。'],
+      scope:['More than 30 relevant topics. Try a smaller set of goals or mark prior knowledge.','相关课题超过 30 个。请减少目标，或标记已掌握的课。'],
       size:['Try at most 10,000 notes and 50,000 dependency links.','请减少至 10,000 篇笔记、50,000 条先修链接以内。'],
       goals:['Choose between 1 and 8 goals.','请选择 1 至 8 个目标。'],
       selection:['Check the selected topics.','请核对所选笔记。'],
@@ -1249,6 +2830,7 @@ el('source').value=demo;build(demoTitle);
       dirty:['Apply the draft or undo your edits to see a fresh plan.','请应用草稿或撤销修改，再查看路线。'],
       reading:['Reading files locally…','正在本地读取文件…'],
       blocked:['No study order reaches every goal.','当前条件下无法依次完成所有目标。'],
+      span:['Study dates must be within 358 days of each other. Export smaller groups.','每次导出的学习日相隔不能超过 358 天。请分批勾选。'],
       date:['Use a real study date through 9999-12-23.','请填写有效学习日期，最晚到 9999-12-23。'],
       completed:['Mark 1–24 completed steps.','请勾选 1 至 24 个已完成步骤。']
     };
@@ -1256,7 +2838,7 @@ el('source').value=demo;build(demoTitle);
   }
   function problem(e) {
     const ul=node('ul',undefined,'r-fail');
-    if (e.status==='blocked') {
+    if (e.status==='blocked'&&e.reasons) {
       for (const row of e.reasons.slice(0,24)) {
         const more=row.avoid?lang('skipped','已跳过'):row.options.slice(0,8).map(l=>{
           if (l.to!==null) return nameAt(l.to);
@@ -1331,6 +2913,7 @@ el('source').value=demo;build(demoTitle);
   function impact(step) {
     const opts=settings();
     opts.avoid.push(step.id);
+    if(windowed)return windowImpact(opts);
     const other=StudyRoutes.plan(book,opts);
     if (other.status!=='ok') return explain(other.code||other.status);
     const penalty=other.total-chosen.total;
@@ -1384,7 +2967,9 @@ el('source').value=demo;build(demoTitle);
       titleNode.title=title(i);
       if (step.goal) titleNode.append(node('span',lang('Goal','目标'),'r-badge'));
       if (r.count>1 && !step.common) titleNode.append(node('span',lang('Varies','可替换'),'r-badge r-alt'));
-      top.append(titleNode,node('span',m(step.minutes)+' · '+step.from+'–'+step.until,'r-dur'));
+      const start=windowed?lang('Window ','时段 ')+r.slots[pos]+' · ':'';
+      const clock=windowed?'':' · '+step.from+'–'+step.until;
+      top.append(titleNode,node('span',start+m(step.minutes)+clock,'r-dur'));
       body.append(top);
       if (step.needs.length) {
         const witnesses=step.needs.slice(0,40).map(id=>nameAt(id)+(uses[id]==='known'?lang(' (known)','（已掌握）'):''));
@@ -1434,6 +3019,8 @@ el('source').value=demo;build(demoTitle);
   }
   function clearMarks() {
     completed.clear(); stepPage=0;
+    actualDates.clear();
+    el('w-studied').replaceChildren();
     el('r-date').value='';
   }
   function run(clear=true) {
@@ -1445,11 +3032,21 @@ el('source').value=demo;build(demoTitle);
       byRole('avoid').length+lang(' skipped',' 篇跳过')];
     el('r-advice').textContent=info.join(' · ')+lang('. Time changes here leave your Markdown untouched.',
       '。在这里修改时间不会改动原文。');
-    const r=chosen=(reading||dirty)?{status:'invalid',code:reading?'reading':'dirty'}:StudyRoutes.plan(book,opts);
+    el('w-tools').hidden=true;
+    el('r-baseline').hidden=windowed;
+    el('w-json').hidden=!windowed;
+    if(windowed)refreshWindowTitle();
+    schedule=null;
+    const r=chosen=(reading||dirty)?{status:'invalid',code:reading?'reading':'dirty'}:
+      windowed?windowPlan(opts):StudyRoutes.plan(book,opts);
     el('r-bars').replaceChildren(); el('r-steps').replaceChildren(); el('r-compare').replaceChildren();
     el('r-walk').hidden=r.status!=='ok';
     if (r.status!=='ok') { problem(r);return; }
     if (route>=r.routes.length) {route=0;clearMarks();}
+    if(windowed){
+      el('r-variants').replaceChildren();
+      windowScore();renderSteps();return;
+    }
     score(r);
     const variants=el('r-variants');
     variants.replaceChildren();
@@ -1472,16 +3069,29 @@ el('source').value=demo;build(demoTitle);
     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   }
   function showMarked() {
+    if (windowed) displayStudyDates();
+    countMarked();
+  }
+  function countMarked() {
     el('r-marked').textContent=completed.size+lang(' completed',' 步已完成');
   }
   el('r-save').onclick=()=>{
-    if (chosen.status==='ok') save('fieldatlas-plan.md',StudyRoutes.checklist(book,chosen,route,zh),'text/markdown;charset=utf-8');
+    if(chosen.status!=='ok')return;
+    if(windowed)save('fieldatlas-windows.md',StudySegments.checklist(book,schedule,zh),'text/markdown;charset=utf-8');
+    else save('fieldatlas-plan.md',StudyRoutes.checklist(book,chosen,route,zh),'text/markdown;charset=utf-8');
   };
-  el('r-date').oninput=showMarked;
+  el('r-date').oninput=countMarked;
   el('r-roster').onclick=()=>{
     if (chosen.status!=='ok') return;
     try {
-      const entry=StudyRoutes.roster(chosen.routes[route].length,[...completed],el('r-date').value);
+      if (windowed && [...el('w-studied').querySelectorAll('input')].some(e=>!e.validity.valid)) {
+        el('r-marked').textContent=explain('date');
+        return;
+      }
+      const fallback=el('r-date').value;
+      const entry=windowed?StudySegments.roster(chosen,[...completed],fallback,
+        lengths.map((_,i)=>actualDates.get(i+1))):
+        StudyRoutes.roster(chosen.routes[route].length,[...completed],fallback);
       save('study-dates.json',JSON.stringify(entry,null,2)+'\n','application/json');
       showMarked();
     } catch (err) { el('r-marked').textContent=explain(err.code); }

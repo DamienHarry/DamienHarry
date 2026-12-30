@@ -194,7 +194,7 @@ Vercel AI SDK 的模拟模型发出了两条编号。点「行 15 … 17」和�
 
 - **第 8 行怎样改变判断**　[打开拉伸曲线](https://damienharry.github.io/DamienHarry/demos/yieldtrace/#branches-zh)。含第 8 行的两条路径都超过 330 MPa。缺少这一行时只有 315.94 MPa。再看 [Strain Ledger 的实测例子](https://github.com/DamienHarry/strain-ledger/blob/main/README.zh-CN.md)，核对应变回退次数与未纳入的读数为什么不同。
 
-- **共学一节课，能省几分钟**　[两次实验只有 40 分钟](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route-zh)。分开准备共需 48 分钟，改学一套共用模型只需 38 分钟。学完后，把勾选的步骤和日期交给[复习日历](https://damienharry.github.io/review-calendar-ics/#balance)。
+- **四段空档怎么排**　[挪一分钟能少学十分钟](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#windows-zh)。[锁定第二段](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#locked-zh)，同一条 38 分钟的路线就要挪 6 分钟。学完后，把勾选的步骤和各段实际学习日交给[复习日历](https://damienharry.github.io/review-calendar-ics/#balance)。
 
 - **从笔记到计划**　[试用四条学习日志](https://damienharry.github.io/study-session-ledger/#review)，每科只导出最近一次学习日期，默认省略原科目名、笔记和时长。再到多科排期点「导入 JSON」。
 
