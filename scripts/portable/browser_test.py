@@ -352,6 +352,15 @@ def main():
                 assert tool.locator("#check-icu").get_attribute("data-state")=="over"
                 tool.locator("#icu-fixed").click()
                 assert tool.locator("#track i.passed").count()==2
+                tool.locator("#tryWording").click()
+                assert tool.locator(".wordingGraph .proofCounts strong").all_text_contents()==["3","0","3"]
+                assert tool.locator("#check-wording").get_attribute("data-state")=="over"
+                tool.locator("#wording-reviewed").click()
+                assert tool.locator(".wordingGraph .proofCounts strong").all_text_contents()==["3","3","0"]
+                assert tool.locator("#track i.passed").count()==1
+                tool.locator("#wording-scope").click()
+                tool.locator("#input-wording").fill("384")
+                assert tool.locator("#track i.review").count()==1
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-qJwpuWiD39G5DVd48n+XSXD3eUKXMQGxa7uf21p1ONQ='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-0keRb9pHN5udmXBLH5dZwKjO5gCqe49GbcIKQx0+1jw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
 <title>BuildSlip · Local CI report review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
@@ -436,6 +436,15 @@ padding:11px 5px;border-radius:9px;text-align:center;align-self:stretch;justify-
  .proofCounts .wideCount strong{font-size:clamp(12px,4vw,21px)}
  .proofCounts>div{padding:6px 2px;font-size:12px;overflow-wrap:anywhere}
  .proofGraph p.proofHint{font-size:13px}
+}
+
+.wordCoverage{gap:8px;flex-wrap:wrap;color:#315555;margin:10px 0 13px}
+.wordCoverage strong{color:#164e40;font:640 18px/1.25 var(--mono)}
+.wordingGraph .wordScope{color:#924318;font-size:14px;font-weight:670;margin-top:10px}
+@media(max-width:638px){
+ .wordingGraph .proofCases{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wordCoverage{font-size:13px}
+ .wordCoverage strong{font-size:15px}
 }</style>
 </head>
 <body>
@@ -455,6 +464,7 @@ padding:11px 5px;border-radius:9px;text-align:center;align-self:stretch;justify-
   <symbol id="i-performance" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4zm8-5 5-6M6 12h1m5-6v1m6 5h1"/><circle cx="12" cy="14" r="1.4"/></symbol>
   <symbol id="i-patch" viewBox="0 0 24 24"><path d="M4 4v6m-3-3h6m4 0h10M3 15h4m4 0h10m-10 5h6"/></symbol>
   <symbol id="i-merge" viewBox="0 0 24 24"><path d="M3 5h5c7 0 2 14 9 14h4m-4-4 4 4-4 4M3 19h4c7 0 3-14 10-14h4m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-wording" viewBox="0 0 24 24"><path d="M3 5h18v12H9l-5 4v-4H3zM7 9h10m-10 4h7"/></symbol>
   <symbol id="i-icu" viewBox="0 0 24 24"><path d="M3 5h11M8 2v3m3 0C10 11 7 14 3 16m2-8 6 6m-1 7 5-13 5 13m-8-4h6"/></symbol>
   <symbol id="i-reach" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M5 8v5q0 5 4 5h6M5 8h10"/></symbol>
   <symbol id="i-lag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
@@ -526,7 +536,7 @@ padding:11px 5px;border-radius:9px;text-align:center;align-self:stretch;justify-
     <button id="formats" data-t="formats"></button>
   </section>
   <footer class="spread">
-    <div class="flex"><button id="example" class="plain" data-t="demo"></button><button id="tryNpm" class="plain" data-t="tryNpm" hidden></button><button id="tryLag" class="plain" data-t="tryLag" hidden></button><button id="tryMerge" class="plain" data-t="tryMerge" hidden></button><button id="tryIcu" class="plain" data-t="tryIcu" hidden></button><button class="plain" id="clear" data-t="clear"></button></div>
+    <div class="flex"><button id="example" class="plain" data-t="demo"></button><button id="tryNpm" class="plain" data-t="tryNpm" hidden></button><button id="tryLag" class="plain" data-t="tryLag" hidden></button><button id="tryMerge" class="plain" data-t="tryMerge" hidden></button><button id="tryIcu" class="plain" data-t="tryIcu" hidden></button><button id="tryWording" class="plain" data-t="tryWording" hidden></button><button class="plain" id="clear" data-t="clear"></button></div>
     <div class="flex"><span data-t="privacy"></span><a href="https://github.com/DamienHarry/buildslip" target="_blank" rel="noreferrer noopener">GitHub ↗</a></div>
   </footer>
 </main>
@@ -679,9 +689,9 @@ SOFTWARE.
 "use strict";
 const SlipInput=(()=>{
   const maxBytes=12*1024*1024;
-  const maxFiles=11;
+  const maxFiles=12;
   const messages={
-    size:["Use up to eleven reports, 12 MiB each. A limits file may be up to 64 KiB.","最多十一份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
+    size:["Use up to twelve reports, 12 MiB each. A limits file may be up to 64 KiB.","最多十二份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
     mapSize:["Local line map is too large. Export patch counts instead.","本地逐行明细过大，请改用新增行统计。"],
     patchInput:["Check the unified Git patch, coverage report and path prefix.","请核对 Git 差异、覆盖率报告和路径前缀。"],
     file:["Choose readable local files.","请选择可读的本地文件。"],
@@ -729,7 +739,7 @@ const SlipInput=(()=>{
       // Match the independent Python verifier's integer tokens. Strings
       // (including escapes in the format name) are skipped below.
       if(integerProof&&(c==="."||c==="e"||c==="E"))throw new SlipError("proof");
-      if(counts&&(c==="."||(c==="e"||c==="E")&&/[0-9]/.test(text[i-1])))throw new SlipError("invalid");
+      if(counts&&(c==="-"||c==="."||(c==="e"||c==="E")&&/[0-9]/.test(text[i-1])))throw new SlipError("invalid");
       if(c==="{"||c==="["){
         need(stack.length<100,"depth");
         stack.push(c==="["?null:new Set());
@@ -742,7 +752,7 @@ const SlipInput=(()=>{
         if(text[i+1]!==":")continue;
         need(++count<=500_000&&end-start<=65536,"depth");
         const key=JSON.parse(text.slice(start,end)),keys=stack.at(-1);
-        if(limits&&stack.length===1&&["maxMissedBranches","minReachableBranches"].includes(key)){
+        if(limits&&stack.length===1&&["maxMissedBranches","minReachableBranches","maxUnseenMessages"].includes(key)){
           // Preserve the integer token even when JSON.parse rounds a decimal.
           const token=/:\s*[0-9]+\s*[,}]/y;
           token.lastIndex=i+1;need(token.test(text),"policy");
@@ -759,7 +769,7 @@ const SlipInput=(()=>{
       text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
       value=JSON.parse(text);
     }catch{throw new SlipError("json");}
-    uniqueKeys(text,value?.format==="rowtrail-assignment/1",value?.format==="pluraldeck-counts/1",policy);
+    uniqueKeys(text,value?.format==="rowtrail-assignment/1",["pluraldeck-counts/1","pluraldeck-delta/1"].includes(value?.format),policy);
     return value;
   }
 
@@ -1103,6 +1113,60 @@ const SlipInput=(()=>{
       facts:{languages,messages,saved,covered,reachable,branches,domain,parent,excluded,
         keep:append.added,keepMin:append.lower-saved,compact:compact.cases,compactMin:compact.lower}};
   }
+  // Check aggregate identities only. Verifying the rendered text itself
+  // requires both original catalogs. Do not retain exact input volumes.
+  function wording(v){
+    exact(v,"format different scopeChanged before after states messages tests plan");
+    const {before,after,states:s,messages:m,tests:t,plan:p}=v;
+    const cap=5001n**12n;
+    function volume(value,max=cap){
+      need(typeof value==="string"&&/^(?:0|[1-9][0-9]{0,47})$/.test(value));
+      const n=BigInt(value);
+      need(n<=max);return n;
+    }
+    for(const side of [before,after]){
+      exact(side,"states covered reachable saved");
+      const n=volume(side.states);
+      need(n>0n&&integer(side.saved,512)&&BigInt(side.saved)<=n&&
+        integer(side.reachable,384)&&integer(side.covered,side.reachable)&&
+        (side.covered>0)===(side.saved>0&&side.reachable>0));
+      if(BigInt(side.saved)===n)need(side.covered===side.reachable);
+    }
+    exact(s,"shared onlyBefore onlyAfter affected groups");
+    const both=volume(s.shared),old=volume(s.onlyBefore),now=volume(s.onlyAfter),diff=volume(s.affected);
+    need(both+old===volume(before.states)&&both+now===volume(after.states)&&diff<=both&&
+      integer(s.groups,50000)&&s.groups>0&&BigInt(s.groups)<=both+old+now&&
+      s.groups>=[old,now,diff,both-diff].filter(Boolean).length);
+    exact(m,"shared removed added changed unseen occurrences");
+    const {shared,removed,added,changed,unseen}=m;
+    need(integers(m,"shared removed added changed unseen",384)&&unseen<=changed&&changed<=shared&&
+      shared+removed>0&&shared+added>0&&shared+removed<=384&&shared+added<=384);
+    const scoped=!!(old||now||removed||added);
+    need(v.scopeChanged===scoped&&v.different===(scoped||changed>0)&&(changed>0)===(diff>0n));
+    const occurrences=volume(m.occurrences,cap*384n);
+    need(occurrences>=diff&&occurrences>=BigInt(changed)&&occurrences<=diff*BigInt(changed));
+    exact(t,"shared showing");
+    const seen=changed-unseen;
+    need(integer(t.shared,after.saved)&&integer(t.showing,t.shared)&&
+      BigInt(t.shared)<=both&&BigInt(after.saved-t.shared)<=now&&
+      BigInt(t.showing)<=diff&&BigInt(t.shared-t.showing)<=both-diff&&
+      (t.showing>0)===(seen>0));
+    exact(p,"add lower minimal widest");
+    const {add,lower,minimal,widest}=p;
+    const untested=diff-BigInt(t.showing);
+    need(integers(p,"add lower widest",unseen)&&lower<=add&&minimal===(lower===add)&&
+      BigInt(add)<=untested&&add<=s.groups&&
+      (unseen===0||widest>0&&lower>=Math.ceil(unseen/widest)&&lower<=1+unseen-widest));
+    // An input in the saved suite can show only already-seen changes.
+    // Other inputs expose at most 'widest' of the hidden messages.
+    need(occurrences<=diff*BigInt(seen)+untested*BigInt(widest)&&
+      occurrences>=BigInt(Math.max(seen,t.showing)+unseen)&&
+      BigInt(s.groups)>=BigInt(lower)+BigInt([old,now,both-diff,t.showing].filter(Boolean).length));
+    return {kind:"wording",value:unseen,reasons:scoped?["wordingScope"]:[],
+      facts:{messages:shared,changed,seen,tests:t.shared,showing:t.showing,add,lower,
+        beforeCovered:before.covered,beforeReachable:before.reachable,afterCovered:after.covered,
+        afterReachable:after.reachable,inputsAdded:!!now,inputsRemoved:!!old,added,removed}};
+  }
   function project(v){
     need(object(v),"unknown");
     if(typeof v.schema==="string"&&v.schema.startsWith("lagproof.")){
@@ -1115,6 +1179,7 @@ const SlipInput=(()=>{
     }
     if(has(v,"format")){
       if(typeof v.format==="string"&&v.format.startsWith("pluraldeck")){
+        if(v.format==="pluraldeck-delta/1")return wording(v);
         need(v.format==="pluraldeck-counts/1","icuDetails");
         return localization(v);
       }
@@ -1168,7 +1233,8 @@ const BuildSlip=(function(input){
     lag:{key:"maxUnreproducibleRows",source:"LagProof",max:100000},
     merge:{key:"maxHeldEdits",source:"RowTrail",max:100000},
     icu:{key:"maxMissedBranches",source:"PluralDeck",max:384},
-    reach:{key:"minReachableBranches",source:"PluralDeck",max:384,min:true,integer:true}
+    reach:{key:"minReachableBranches",source:"PluralDeck",max:384,min:true,integer:true},
+    wording:{key:"maxUnseenMessages",source:"PluralDeck",max:384}
   };
   const kinds=Object.freeze(Object.keys(metrics));
   for(const m of Object.values(metrics))Object.freeze(m);
@@ -1228,6 +1294,7 @@ const BuildSlip=(function(input){
       const minimum=!!metrics[kind].min;
       const reasons=signal?.reasons.slice()||[];
       let margin=limit===null||value===null?null:Math.round((minimum?value-limit:limit-value)*100)/100;
+      if(kind==="wording"&&reasons.length)margin=null;
       if(kind==="patch"&&signal){
         const {low,high}=signal.facts;
         if(!reasons.length&&limit!==null&&limit>low&&limit<=high)reasons.push("interval");
@@ -1261,6 +1328,9 @@ const SlipReport=(function(core){
     patch:["Patch coverage","新增行覆盖率"],
     icu:["Missed ICU branches","漏测的文案分支"],
     reach:["Reachable branches","可达文案分支"],
+    wording:["Unseen text changes","未测出的文案变化"],
+    wordingScope:["Inputs or message identities changed. Compare the scope in PluralDeck.",
+      "输入或语言和键名的组合有变化。请在 PluralDeck 核对范围。"],
     merge:["Minimum held edits","最少暂缓改动"],
     incompatible:["Resolve conflicting choices in the source review.","请回到原始复核中解除冲突的指定。"],
     lag:["Best replay misses","最少未复现笔数"],
@@ -1324,6 +1394,13 @@ const SlipReport=(function(core){
         case "rows":return zh?fmt(f.changed)+" 行修改，"+fmt(f.added)+" 行新增，"+fmt(f.removed)+" 行删除":
           fmt(f.changed)+" edited, "+fmt(f.added)+" added, "+fmt(f.removed)+" removed";
         case "performance":return zh?"Lighthouse 性能类别，满分 100":"Lighthouse performance out of 100";
+        case "wording":{
+          const add=f.add===f.lower?fmt(f.add):fmt(f.lower)+"–"+fmt(f.add);
+          return zh?fmt(f.messages)+" 条共同文案中有 "+fmt(f.changed)+" 条变化，已有用例能看到 "+
+            fmt(f.seen)+" 条。建议补测 "+add+" 条":
+            fmt(f.changed)+" of "+fmt(f.messages)+" messages changed. Current tests reveal "+
+            fmt(f.seen)+". Suggested additions "+add;
+        }
         case "icu":{
           const bound=(low,high)=>low===high?fmt(high):fmt(low)+"–"+fmt(high);
           const keep=bound(f.keepMin,f.keep),compact=bound(f.compactMin,f.compact);
@@ -1379,14 +1456,14 @@ const SlipReport=(function(core){
     function explanation(row){
       const notes=[facts(row),...row.reasons.map(t)];
       const f=row.facts;
-      if(f.junitBefore||f.possibleMoves||["patch","npm","lag","merge"].includes(row.kind)&&row.reasons.length)notes[0]+=zh?"。":".";
+      if(f.junitBefore||f.possibleMoves||["patch","npm","lag","merge","wording"].includes(row.kind)&&row.reasons.length)notes[0]+=zh?"。":".";
       if(f.junitBefore){
         notes.push((zh?"JUnit XML 文件数 ":"JUnit XML files ")+fmt(f.junitBefore)+" → "+fmt(f.junitCurrent)+
           (zh?"，报告可能省略重试。":". Retries may be omitted."));
       }
       if(f.possibleMoves)notes.push(zh?"同名移动候选 "+fmt(f.possibleMoves)+" 对，仍按原标识计数。":
         "Possible moves · "+fmt(f.possibleMoves)+". Strict counts still apply.");
-      return notes.join(zh&&(f.junitBefore||f.possibleMoves||row.kind==="npm"||row.kind==="lag"||row.kind==="merge")?"":" ");
+      return notes.join(zh&&(f.junitBefore||f.possibleMoves||row.kind==="npm"||row.kind==="lag"||row.kind==="merge"||row.kind==="wording")?"":" ");
     }
     const headers=["metric","reading","limit","margin","status","detail"].map(t);
     const cells=row=>[metric(row),observed(row),rule(row),delta(row),t(row.state),explanation(row)];
@@ -1865,6 +1942,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=PatchCover;
 const sample={"files":[{"format":"suite-delta/1","before":{"total":22,"pass":18,"flaky":1,"unexpected":0,"known":1,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"current":{"total":26,"pass":21,"flaky":1,"unexpected":0,"known":2,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"matched":21,"added":5,"removed":1,"retained":14,"lost":4,"gained":7,"ambiguous":{"groups":0,"before":0,"current":0,"beforePass":0,"currentPass":0},"projectsChanged":false,"states":["pass","flaky","unexpected","known","skip","unclear","absent"],"matrix":[[14,1,0,1,1,0,1],[1,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,1,0,0,0],[1,0,0,0,1,0,0],[0,0,0,0,0,0,0],[5,0,0,0,0,0,0]],"guard":"lost","cautions":[]},{"format":"har-silhouette-compare/1","unit":"ms","baseline":{"requests":15,"skipped":0,"span":2410,"peak":6,"idle":80,"alone":785,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":480,"soloWait":480,"soloOther":305,"soloUncertain":0},"current":{"requests":15,"skipped":0,"span":2840,"peak":6,"idle":280,"alone":1015,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":710,"soloWait":710,"soloOther":305,"soloUncertain":0},"delta":{"requests":0,"skipped":0,"span":430,"peak":0,"idle":200,"alone":230,"overlap":0,"errors":0,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":0,"p95Wait":230,"soloWait":230,"soloOther":0,"soloUncertain":0},"status":{"baseline":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"current":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"delta":{"unknown":0,"1xx":0,"2xx":0,"3xx":0,"4xx":0,"5xx":0}},"resources":[{"kind":"document","baseline":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"script","baseline":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"style","baseline":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"current":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"image","baseline":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"current":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"font","baseline":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"data","baseline":{"requests":3,"measuredWaits":3,"p95Wait":480,"errors":0},"current":{"requests":3,"measuredWaits":3,"p95Wait":710,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":230,"errors":0}},{"kind":"media","baseline":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"current":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0}},{"kind":"other","baseline":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}}]},{"format":"maskpair-counts/1","width":880,"height":540,"threshold":0.1,"includeAA":false,"rectangles":1,"hidden":15088,"visible":460112,"changed":540,"fraction":0.0011736272907466008,"regions":2},{"format":"rowtrail-counts/1","before":12,"after":13,"same":7,"changed":4,"added":2,"removed":1,"changedCells":7,"addedColumns":0,"removedColumns":0,"unresolvedGroups":0,"unresolvedBefore":0,"unresolvedAfter":0},{"lighthouseVersion":"13.9.1","requestedUrl":"https://example.invalid/fictional-store","categories":{"performance":{"id":"performance","score":0.93}}},{"total":{"lines":{"total":300,"covered":280,"skipped":0,"pct":93.33},"statements":{"total":344,"covered":320,"skipped":0,"pct":93.02},"functions":{"total":20,"covered":18,"skipped":0,"pct":90},"branches":{"total":67,"covered":58,"skipped":0,"pct":86.56}}}],"limits":{"format":"buildslip-limits/1","maxLostTests":0,"maxSpanIncreaseMs":250,"maxChangedPixels":600,"maxChangedRows":10,"minPerformance":90,"minLineCoverage":90}};
 const mergeSample={"cases":{"booking":{"format":"rowtrail-assignment/1","width":9,"units":[[[0,0],[1,1]],[[2,0],[0,1]],[[3,0],[3,1]],[[4,0],[5,1]],[[2,0],[4,1]],[[6,0],[6,1]],[[1,0],[7,1]],[[8,0]]],"status":"optimal","choice":[0,0,0,1,1,0,0,0],"loss":2,"prices":[1,0,2,0,1,0,0,0,0]},"pinned":{"format":"rowtrail-assignment/1","width":9,"units":[[[0,0],[1,1]],[[2,0],[0,1]],[[3,0],[3,1]],[[4,0],[5,1]],[[2,0]],[[6,0],[6,1]],[[1,0],[7,1]],[[8,0]]],"status":"optimal","choice":[1,1,0,0,0,0,1,0],"loss":3,"prices":[2,1,3,0,0,0,0,0,0]},"blocked":{"format":"rowtrail-assignment/1","width":9,"units":[[[0,0],[1,1]],[[2,0]],[[3,0],[3,1]],[[4,0],[5,1]],[[2,0]],[[6,0],[6,1]],[[1,0],[7,1]],[[8,0]]],"status":"blocked","shortage":{"units":[4,1],"slots":[2]}},"desk":{"format":"rowtrail-assignment/1","width":13,"units":[[[0,0]],[[1,0],[1,1]],[[2,1],[2,1],[2,2]],[[3,1],[4,1],[4,2]],[[5,0]],[[6,0],[6,1]],[[7,0],[8,1]],[[9,1],[10,1],[11,2]],[[4,0],[12,1]]],"status":"optimal","choice":[0,0,0,0,0,0,0,0,0],"loss":3,"prices":[0,0,0,0,0,0,0,0,0,0,0,0,0]}},"limits":{"format":"buildslip-limits/1","maxHeldEdits":2}};
 const icuSample={"cases":{"original":{"format":"pluraldeck-counts/1","languages":3,"messages":3,"variables":3,"combinations":"96","permitted":"96","groups":12,"patterns":12,"branches":36,"reachable":33,"outside":{"domain":3,"parent":0,"excluded":0},"saved":6,"pinned":0,"covered":32,"missed":1,"plans":{"append":{"cases":7,"kept":6,"added":1,"lower":7,"minimal":true,"reuseProven":true},"compact":{"cases":6,"kept":5,"added":1,"lower":6,"minimal":true,"reuseProven":true}}},"narrow":{"format":"pluraldeck-counts/1","languages":3,"messages":3,"variables":3,"combinations":"96","permitted":"84","groups":32,"patterns":10,"branches":36,"reachable":32,"outside":{"domain":3,"parent":0,"excluded":1},"saved":6,"pinned":0,"covered":32,"missed":0,"plans":{"append":{"cases":6,"kept":6,"added":0,"lower":6,"minimal":true,"reuseProven":true},"compact":{"cases":5,"kept":5,"added":0,"lower":5,"minimal":true,"reuseProven":true}}},"fixed":{"format":"pluraldeck-counts/1","languages":3,"messages":3,"variables":3,"combinations":"96","permitted":"96","groups":12,"patterns":12,"branches":36,"reachable":33,"outside":{"domain":3,"parent":0,"excluded":0},"saved":6,"pinned":0,"covered":33,"missed":0,"plans":{"append":{"cases":6,"kept":6,"added":0,"lower":6,"minimal":true,"reuseProven":true},"compact":{"cases":6,"kept":6,"added":0,"lower":6,"minimal":true,"reuseProven":true}}}},"limits":{"format":"buildslip-limits/1","maxMissedBranches":0,"minReachableBranches":33}};
+const wordingSample={"cases":{"original":{"format":"pluraldeck-delta/1","different":true,"scopeChanged":false,"before":{"states":"8","covered":18,"reachable":18,"saved":2},"after":{"states":"8","covered":18,"reachable":18,"saved":2},"states":{"shared":"8","onlyBefore":"0","onlyAfter":"0","affected":"6","groups":8},"messages":{"shared":9,"removed":0,"added":0,"changed":3,"unseen":3,"occurrences":"12"},"tests":{"shared":2,"showing":0},"plan":{"add":2,"lower":2,"minimal":true,"widest":2}},"reviewed":{"format":"pluraldeck-delta/1","different":true,"scopeChanged":false,"before":{"states":"8","covered":18,"reachable":18,"saved":2},"after":{"states":"8","covered":18,"reachable":18,"saved":4},"states":{"shared":"8","onlyBefore":"0","onlyAfter":"0","affected":"6","groups":8},"messages":{"shared":9,"removed":0,"added":0,"changed":3,"unseen":0,"occurrences":"12"},"tests":{"shared":4,"showing":2},"plan":{"add":0,"lower":0,"minimal":true,"widest":0}},"fixed":{"format":"pluraldeck-delta/1","different":false,"scopeChanged":false,"before":{"states":"8","covered":18,"reachable":18,"saved":2},"after":{"states":"8","covered":18,"reachable":18,"saved":2},"states":{"shared":"8","onlyBefore":"0","onlyAfter":"0","affected":"0","groups":8},"messages":{"shared":9,"removed":0,"added":0,"changed":0,"unseen":0,"occurrences":"0"},"tests":{"shared":2,"showing":0},"plan":{"add":0,"lower":0,"minimal":true,"widest":0}},"scope":{"format":"pluraldeck-delta/1","different":true,"scopeChanged":true,"before":{"states":"96","covered":32,"reachable":33,"saved":6},"after":{"states":"84","covered":32,"reachable":32,"saved":6},"states":{"shared":"84","onlyBefore":"12","onlyAfter":"0","affected":"0","groups":32},"messages":{"shared":9,"removed":0,"added":0,"changed":0,"unseen":0,"occurrences":"0"},"tests":{"shared":6,"showing":0},"plan":{"add":0,"lower":0,"minimal":true,"widest":0}}},"limits":{"format":"buildslip-limits/1","maxUnseenMessages":0}};
 const npmSample={"report":{"schema":"omitmap.counts.v1","lockfileVersion":3,"target":"all","scope":"root","includeDev":false,"omitOptional":false,"ignorePeers":false,"locked":21,"direct":5,"reachable":{"count":19},"notes":{"platformSkipped":0,"absentOptional":0,"optionalPeers":0,"omittedOptional":0,"ignoredPeers":0,"conditional":0,"bundled":0,"linked":0,"overlapping":0},"comparison":{"before":19,"after":19,"lockedBefore":21,"lockedAfter":21,"entered":2,"promoted":2,"left":2,"retained":17,"changed":0,"redirected":1},"gate":null,"removal":{"kept":0,"selected":2,"gone":{"count":10},"solo":{"count":2},"joint":{"count":8},"held":{"count":1},"other":{"count":8},"remaining":{"count":9}},"best":{"metric":"count","capped":false,"rows":[{"removals":1,"count":4,"joint":0},{"removals":2,"count":10,"joint":8},{"removals":3,"count":14,"joint":8},{"removals":4,"count":16,"joint":8}]}},"limits":{"format":"buildslip-limits/1","maxNpmArrivals":0}};
 const lagSample={"report":{"schema":"lagproof.counts.v1","mode":"revision","decimal":true,"gridMs":60000,"delayMs":0,"events":6,"revisions":12,"saved":{"matched":4,"individuallyPossible":6,"maximumMatched":5,"bestWindows":2,"common":false,"conflictRows":2},"hindsight":{"missingAtReplay":0,"missingAtBoth":0,"lateFirstMatch":0,"valueChanged":2,"revisionOnly":2,"stable":false}},"limits":{"format":"buildslip-limits/1","maxUnreproducibleRows":0}};
 const patchSample={"diff":"diff --git a/app/delivery.py b/app/delivery.py\nindex cb10795..253e5d7 100644\n--- a/app/delivery.py\n+++ b/app/delivery.py\n@@ -2,3 +2,13 @@ def fee(weight, express=False, island=False):\n     if weight \u003c 0:\n         raise ValueError(\"negative weight\")\n-    return 4\n+    cost = 4\n+    if express:\n+        cost += 3\n+    else:\n+        cost += 1\n+    if island:\n+        cost += 6\n+    # Heavy parcels need a second label.\n+    if weight > 20:\n+        cost += 2\n+    return cost\n","report":"{\n  \"meta\": {\n    \"format\": 3,\n    \"version\": \"7.18.1\",\n    \"branch_coverage\": true,\n    \"show_contexts\": true\n  },\n  \"files\": {\n    \"app/delivery.py\": {\n      \"executed_lines\": [\n        1,\n        2,\n        3,\n        4,\n        5,\n        6,\n        8,\n        9,\n        12,\n        14\n      ],\n      \"summary\": {\n        \"covered_lines\": 10,\n        \"num_statements\": 12,\n        \"percent_covered\": 80.0,\n        \"percent_covered_display\": \"80\",\n        \"missing_lines\": 2,\n        \"excluded_lines\": 0,\n        \"percent_statements_covered\": 83.33333333333333,\n        \"percent_statements_covered_display\": \"83\",\n        \"num_branches\": 8,\n        \"num_partial_branches\": 2,\n        \"covered_branches\": 6,\n        \"missing_branches\": 2,\n        \"percent_branches_covered\": 75.0,\n        \"percent_branches_covered_display\": \"75\"\n      },\n      \"missing_lines\": [\n        10,\n        13\n      ],\n      \"excluded_lines\": [],\n      \"contexts\": {\n        \"1\": [\n          \"\"\n        ],\n        \"2\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\",\n          \"tests/test_fee.py::test_negative|run\"\n        ],\n        \"4\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"5\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"8\": [\n          \"tests/test_fee.py::test_economy|run\"\n        ],\n        \"9\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"12\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"14\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"6\": [\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"3\": [\n          \"tests/test_fee.py::test_negative|run\"\n        ]\n      },\n      \"executed_branches\": [\n        [\n          2,\n          3\n        ],\n        [\n          2,\n          4\n        ],\n        [\n          5,\n          6\n        ],\n        [\n          5,\n          8\n        ],\n        [\n          9,\n          12\n        ],\n        [\n          12,\n          14\n        ]\n      ],\n      \"missing_branches\": [\n        [\n          9,\n          10\n        ],\n        [\n          12,\n          13\n        ]\n      ]\n    }\n  },\n  \"totals\": {\n    \"covered_lines\": 10,\n    \"num_statements\": 12,\n    \"percent_covered\": 80.0,\n    \"percent_covered_display\": \"80\",\n    \"missing_lines\": 2,\n    \"excluded_lines\": 0,\n    \"percent_statements_covered\": 83.33333333333333,\n    \"percent_statements_covered_display\": \"83\",\n    \"num_branches\": 8,\n    \"num_partial_branches\": 2,\n    \"covered_branches\": 6,\n    \"missing_branches\": 2,\n    \"percent_branches_covered\": 75.0,\n    \"percent_branches_covered_display\": \"75\"\n  }\n}"};
@@ -1873,6 +1951,22 @@ const core=BuildSlip,src=SlipInput;
 const pristine="<!doctype html>\n"+document.documentElement.outerHTML+"\n";
 const words={
   tryIcu:["Test translations","检查多语言"],
+  tryWording:["Compare wording","对比文案"],
+  wordingHeading:["Both versions cover 18 / 18","两版都覆盖了 18 / 18"],
+  wordingSub:["Two saved tests miss three crossed switches. Add two mixed settings, then fix the labels.",
+    "两条已有用例漏掉三个接错的开关。先补两条混合设置，再修正文案。"],
+  wordingScopeTitle:["Where did 12 inputs go?","12 种输入去哪了？"],
+  wordingScopeSub:["A library screen loses 12 settings. The remaining 84 look identical. The two versions now cover different inputs.",
+    "取书页少了 12 种设置。其余 84 种的文字都没变，两版对比范围已经不同。"],
+  wordoriginal:["Saved tests","原用例"],wordreviewed:["Add 2 tests","补 2 条"],wordfixed:["Fix labels","修正文案"],wordscope:["Library scope","取书范围"],
+  wordHintoriginal:["All email and all SMS look identical in both versions. Six of eight mixed or uniform settings change text.",
+    "全部邮件或全部短信时文字都相同。八种设置中，六种混合设置的文字有变化。"],
+  wordHintreviewed:["Every change now has a test. The same six settings still produce different text. Check the wording before approving.",
+    "每处变化都能测到了。仍有六种设置显示不同文字。请在通过审查前核对译文。"],
+  wordHintfixed:["All eight settings now give the same text in both versions.",
+    "八种设置的文字现在都一致。"],
+  wordHintscope:["Try changing the limit. A higher allowance cannot recover missing inputs. Review the two projects in PluralDeck.",
+    "试着放宽阈值。调高上限也找不回消失的输入，还要在 PluralDeck 核对两版项目。"],
   icuHeading:["Can 32 / 32 fail?","32 / 32 也会失败？"],
   icuSub:["Narrowing the scope gives six unchanged tests a perfect score. Try editing one case.",
     "缩小范围后，同样六条用例也能全部覆盖。再试试只改一个输入。"],
@@ -1932,8 +2026,8 @@ const words={
   copy:["Copy Markdown","复制 Markdown"],copied:["Copied","复制成功"],preview:["Preview & export","预览与导出"],
   safe:["Numbers and fixed labels only. Review before sharing.","只保留数值与固定标签，分享前请复核。"],
   privacy:["No uploads or saved inputs.","不上传或保存输入。"],
-  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to eleven JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
-    "一起拖入最多十一份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
+  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to twelve JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
+    "一起拖入最多十二份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
   formats:["Supported reports","支持的格式"],demo:["Load example","载入示例"],clear:["Clear","清空"],close:["Close","关闭"],
   maximum:["Maximum","上限"],minimum:["Minimum","下限"],invalid:["Check the limits","请核对阈值"],
   invalidTip:["Use a whole number from 0 to ","请输入整数，范围为 0 至 "],
@@ -1960,6 +2054,7 @@ const words={
   exampleMode:["Sample limits","示例规则"],sourceGuide:["Report formats","报告格式"]
 };
 const helpFormats={
+  wording:["PluralDeck version counts for changes unseen by saved cases","PluralDeck 版本对比统计用于检查用例没有发现的变化"],
   icu:["PluralDeck Counts checks both missed branches and the size of the reachable set","一份 PluralDeck 统计同时核对遗漏数量和可达分支总数"],
   merge:["RowTrail numerical proof from a three-way merge","RowTrail 三方合并导出的数值证明"],
   lag:["LagProof counts with saved versions or values","LagProof 带已保存版本或数值的统计 JSON"],
@@ -1973,6 +2068,8 @@ const helpFormats={
   coverage:["Istanbul / nyc coverage-summary.json","Istanbul / nyc 的 coverage-summary.json"]
 };
 const formulas={
+  wording:["A change counts once per locale and key. A passing check means the number unseen fits the limit. Review intent and actual text in PluralDeck.",
+    "每种语言的每个键单独统计。达标只说明用例未发现的变化数在限额内。请到 PluralDeck 核对实际文字和修改意图。"],
   icu:["Uses saved or replayed inputs before any suggested edits. Review the actual language and message in PluralDeck.",
     "按当前用例计算，未采用的建议不计入覆盖。请在 PluralDeck 核对具体语言和文案。"],
   reach:["Set a minimum from a trusted run. An unchanged size can hide different branches. Check the domain, messages and locale list in PluralDeck.",
@@ -1999,7 +2096,7 @@ const formulas={
   coverage:["Covered lines divided by total lines. The percentage is rounded down to two decimals.",
     "已覆盖行数除以总行数，百分数向下取两位小数。"]
 };
-let zh=["#icu-zh","#npm-zh","#lag-zh","#merge-zh"].includes(location.hash)||/^zh/i.test(navigator.language),r=SlipReport.make(zh);
+let zh=["#wording-zh","#icu-zh","#npm-zh","#lag-zh","#merge-zh"].includes(location.hash)||/^zh/i.test(navigator.language),r=SlipReport.make(zh);
 const t=k=>words[k]?words[k][+zh]:r.t(k);
 let reports={},limits={},saved={},editing={},demo=false,changed=false,data=null,loading=false;
 let generation=0,revision=0,copyReset;
@@ -2030,7 +2127,11 @@ function translate(){
   for(const node of all("[data-aria]")){
     node.title=t(node.dataset.aria);node.setAttribute("aria-label",node.title);
   }
-  if(demo&&reports.icu){
+  if(demo&&reports.wording){
+    const scope=wordingCase==="scope";
+    document.querySelector('[data-t=headline]').textContent=t(scope?"wordingScopeTitle":"wordingHeading");
+    document.querySelector('[data-t=sub]').textContent=t(scope?"wordingScopeSub":"wordingSub");
+  }else if(demo&&reports.icu){
     document.querySelector('[data-t=headline]').textContent=t("icuHeading");
     document.querySelector('[data-t=sub]').textContent=t("icuSub");
   }else if(demo&&reports.merge){
@@ -2215,6 +2316,46 @@ function mergeGraph(f){
   if(demo)chart.append(el("p","proofHint",t("basis"+proofCase)));
   return chart;
 }
+let wordingCase="original";
+function wordingGraph(f){
+  const chart=el("div","proofGraph wordingGraph");
+  if(demo){
+    const options=el("div","flex proofCases");
+    for(const key of Object.keys(wordingSample.cases)){
+      const node=button("word"+key,"wording-"+key,()=>{
+        if(loading||!demo||!reports.wording||wordingCase===key)return;
+        wordingCase=key;
+        reports=src.group([src.project(wordingSample.cases[key])]);
+        notice();translate();refresh();
+        $("wording-"+key).focus({preventScroll:true});
+      });
+      node.setAttribute("aria-pressed",String(wordingCase===key));
+      node.disabled=loading;
+      options.append(node);
+    }
+    chart.append(options);
+  }
+  const coverage=(n,all)=>all?r.fmt(n)+"/"+r.fmt(all):"—";
+  const head=el("div","spread wordCoverage");
+  head.append(el("span",null,zh?"分支覆盖":"Branch coverage"),
+    el("strong",null,coverage(f.beforeCovered,f.beforeReachable)+" → "+coverage(f.afterCovered,f.afterReachable)));
+  const row=el("div","proofCounts");
+  const cell=(n,label)=>{
+    const node=el("div");node.append(el("strong",null,r.fmt(n)),el("span",null,label));return node;
+  };
+  row.append(cell(f.changed,zh?"有变化":"Changed"),el("span","proofOp","−"),
+    cell(f.seen,zh?"已测出":"Revealed"),el("span","proofOp","="),
+    cell(f.changed-f.seen,zh?"未测出":"Unseen"));
+  chart.append(head,row);
+  const list=[];
+  if(f.inputsRemoved)list.push(zh?"输入减少":"Inputs removed");
+  if(f.inputsAdded)list.push(zh?"输入新增":"Inputs added");
+  if(f.removed)list.push((zh?"移除文案 ":"Messages removed ")+r.fmt(f.removed));
+  if(f.added)list.push((zh?"新增文案 ":"Messages added ")+r.fmt(f.added));
+  if(list.length)chart.append(el("p","wordScope",list.join(" · ")));
+  if(demo)chart.append(el("p","proofHint",t("wordHint"+wordingCase)));
+  return chart;
+}
 let translationCase="narrow";
 function translationGraph(f){
   const chart=el("div","proofGraph icuGraph");
@@ -2268,10 +2409,11 @@ function updateCard(row,invalid){
   if(row.kind==="npm"&&row.facts.baseline!==undefined){
     tip.prepend(npmGraph(row.facts));
   }
+  if(row.kind==="wording"&&row.facts.changed!==undefined)tip.prepend(wordingGraph(row.facts));
   if(row.kind==="icu"&&row.facts.branches!==undefined)tip.prepend(translationGraph(row.facts));
   if(row.kind==="lag"&&row.facts.best!==undefined)tip.prepend(lagGraph(row.facts));
   if(row.kind==="merge"&&row.facts.decisions!==undefined)tip.prepend(mergeGraph(row.facts));
-  if((row.reasons.length||["npm","lag","merge","icu"].includes(row.kind)&&demo)&&tip.hidden&&!tip.dataset.seen){
+  if((row.reasons.length||["npm","lag","merge","icu","wording"].includes(row.kind)&&demo)&&tip.hidden&&!tip.dataset.seen){
     tip.dataset.seen="1";tip.hidden=false;
     panel.querySelector(".more").setAttribute("aria-expanded","true");
   }
@@ -2291,7 +2433,8 @@ function refresh(){
   $("open").disabled=$("loadLimits").disabled=$("inspectPatch").disabled=loading;
   $("clear").disabled=empty&&!loading;
   $("stage").hidden=empty;$("empty").hidden=!empty;
-  $("sample").hidden=!demo;$("example").hidden=demo&&!changed&&!reports.patch&&!reports.npm&&!reports.lag&&!reports.merge&&!reports.icu;
+  $("sample").hidden=!demo;$("example").hidden=demo&&!changed&&!reports.patch&&!reports.npm&&!reports.lag&&!reports.merge&&!reports.icu&&!reports.wording;
+  $("tryWording").hidden=loading||!!reports.wording||!demo&&!empty;
   $("tryIcu").hidden=loading||!!reports.icu||!demo&&!empty;
   $("tryMerge").hidden=loading||!!reports.merge||!demo&&!empty;
   $("tryLag").hidden=loading||!!reports.lag||!demo&&!empty;
@@ -2338,6 +2481,10 @@ function loadDemo(){
   setRun(src.group(sample.files.map(src.project)),core.limits(sample.limits),true);
 }
 
+function loadWordingDemo(){
+  generation++;wordingCase="original";
+  setRun(src.group([src.project(wordingSample.cases.original)]),core.limits(wordingSample.limits),true);
+}
 function loadIcuDemo(){
   generation++;translationCase="narrow";
   setRun(src.group([src.project(icuSample.cases.narrow)]),core.limits(icuSample.limits),true);
@@ -2443,6 +2590,11 @@ $("lang").onclick=()=>{
   if(loading)notice(t("loadingLabel"));
 };
 $("example").onclick=loadDemo;
+$("tryWording").onclick=()=>{
+  if(loading||(!demo&&(Object.keys(reports).length||Object.keys(limits).length)))return;
+  loadWordingDemo();
+  const label=$("check-wording").querySelector(".more");label.focus();label.scrollIntoView({block:"center"});
+};
 $("tryIcu").onclick=()=>{
   if(loading||(!demo&&(Object.keys(reports).length||Object.keys(limits).length)))return;
   loadIcuDemo();
@@ -2495,6 +2647,7 @@ document.addEventListener("drop",event=>{
 });
 if(["#npm","#npm-zh"].includes(location.hash))loadNpmDemo();
 else if(["#merge","#merge-zh"].includes(location.hash))loadMergeDemo();
+else if(["#wording","#wording-zh"].includes(location.hash))loadWordingDemo();
 else if(["#icu","#icu-zh"].includes(location.hash))loadIcuDemo();
 else if(["#lag","#lag-zh"].includes(location.hash))loadLagDemo();
 else loadDemo();

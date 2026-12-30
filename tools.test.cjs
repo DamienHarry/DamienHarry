@@ -395,7 +395,9 @@ test("ICU projects and replay fixtures open in PluralDeck, counts route to Build
     pluralfixtures:["pluraldeck-compact-fixtures.json","pluraldeck-saved-fixtures.json","locker.expected.json",
       "ＰｌｕｒａｌＤｅｃｋ－ＡＰＰＥＮＤ－ＦＩＸＴＵＲＥＳ．ＪＳＯＮ"],
     pluralcounts:["locker.counts.json","pluraldeck-counts.json","pluraldeck-counts (3).JSON",
-      "pluraldeck-original.json","pluraldeck-fixed.json","pluraldeck-narrow.json"]
+      "pluraldeck-original.json","pluraldeck-fixed.json","pluraldeck-narrow.json",
+      "pluraldeck-delta.json","alerts.delta.json","PluralDeck-delta (2).JSON","wording-original.json",
+      "wording-reviewed.json","wording-fixed.json","wording-scope.json"]
   };
   for(const [kind,files] of Object.entries(entries)){
     const info=inspectNames(files.map(name=>({name,get size(){throw Error("metadata read");}})));
@@ -408,6 +410,6 @@ test("ICU projects and replay fixtures open in PluralDeck, counts route to Build
     assert.equal(classify(key),"json");
   for(const q of ["ＩＣＵ","i18n","ICU MessageFormat","FormatJS","波兰语","复数","本地化","多语言","通知偏好","compare versions"])
     assert.equal(ids(q)[0],"pluraldeck",q);
-  for(const q of ["pluraldeck-counts","minReachableBranches","maxMissedBranches"])assert.equal(ids(q)[0],"buildslip");
+  for(const q of ["pluraldeck-counts","minReachableBranches","maxMissedBranches","maxUnseenMessages","pluraldeck-delta","对比文案"])assert.equal(ids(q)[0],"buildslip");
   assert.ok(html.includes('id="art-pluraldeck"'));
 });
