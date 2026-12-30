@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from zipfile import ZipFile
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = "https://toolbox.test/"
@@ -37,6 +37,10 @@ def main():
         page = context.new_page()
         page.set_default_timeout(10000)
         page.goto(PAGE)
+        assert page.locator("html").get_attribute("lang") == "en"
+        page.locator("#lang").click()
+        assert page.url.endswith("#zh")
+        assert page.locator("html").get_attribute("lang") == "zh-CN"
         get = page.locator
 
         def check_zip(expected):
@@ -49,6 +53,13 @@ def main():
                 assert set(z.namelist()) == {k+".html" for k in expected} | {
                     "index.html", "licenses.txt", "sha256sums.txt"}
                 assert b"<script" not in z.read("index.html")
+                for tag in [b'lang="zh-CN"', b'lang="en"', b'href="#en"', b'href="#zh"']:
+                    assert tag in z.read("index.html")
+                for slug, key in [("json-pointer-diff", "drift"), ("cueharbor", "padding")]:
+                    if slug in expected:
+                        for locale in ("en", "zh"):
+                            link = f'{slug}.html#{key}-{locale}"'.encode()
+                            assert link in z.read("index.html")
                 if "streamloom" in expected:
                     link=b"streamloom.html#sdk-zh" if get("html").get_attribute("lang")=="zh-CN" else b"streamloom.html#sdk"
                     assert link+b'"' in z.read("index.html")
@@ -179,7 +190,23 @@ def main():
                 tool.locator("#shiftResult").wait_for()
                 assert tool.locator("#shiftVector").inner_text()=="x +6 · y +4 px"
                 assert tool.locator("#alignedGrid .on").count()==6
+            if name=="cueharbor":
+                assert tool.url.endswith("#padding-en")
+                assert "1.400" in tool.locator("#extra").inner_text()
+                tool.locator("#avoid").check()
+                assert "4.700" in tool.locator("#cutsInfo").inner_text()
+                assert "0.200" in tool.locator("#inside").inner_text()
+                tool.locator("#lang").click()
+                assert "留白" in tool.locator("#result").inner_text() or "重叠" in tool.locator("#result").inner_text()
             if name=="json-pointer-diff":
+                assert tool.url.endswith("#drift-en")
+                assert tool.locator("#story .place").all_text_contents()==["HILL","PARK","HILL"]
+                tool.locator("#check-fields").click()
+                tool.locator("#trip-preview summary").click()
+                expect(tool.locator("#preview-body")).to_contain_text("/stops/0/id")
+                tool.locator("#collision-demo").click()
+                assert tool.locator("#refuse").is_visible() and tool.locator("#save-replay").is_disabled()
+                tool.locator("#try-c").click()
                 assert tool.locator("#rows tr").count()==5
                 tool.locator("#positional").click()
                 assert tool.locator("#rows tr").count()==12

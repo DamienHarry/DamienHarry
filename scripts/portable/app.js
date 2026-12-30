@@ -18,7 +18,7 @@
      "M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15l3 3 5-5"]
   ].map(([en,cn,ids,path])=>({en,cn,ids:ids.split(" "),path}));
   const chosen = new Set(presets[0].ids);
-  let zh = /^zh\b/i.test(navigator.language), only = false, zipUrl = "";
+  let zh = location.hash==="#zh", only = false, zipUrl = "";
   const t = (en,cn) => zh ? cn : en;
   const count = n => zh ? n+" 款" : n+(n===1?" tool":" tools");
   const size = n => n<1024 ? n+" B" : (n/1024).toFixed(1)+" KiB";
@@ -136,6 +136,7 @@
     document.documentElement.lang=zh?"zh-CN":"en";
     document.title=t("Offline toolbox","离线工具箱")+" · DamienHarry";
     $("lang").textContent=t("中文","English");
+    $("lang").lang=t("zh-CN","en");
     $("skip").textContent=t("Find a tool","搜索工具");
     $("eyebrow").textContent=t("Offline collection · "+count(list.length),"离线工具箱 · "+count(list.length)+"工具");
     $("title").textContent=t("Pack the tools you need","带走你需要的工具");
@@ -156,18 +157,18 @@
     $("licenseTitle").textContent=t("About this copy and its licenses","关于离线副本和开源许可");
     $("local").textContent=t("This page already contains each tool. Opening a sample and building the archive make no network requests. GitHub and source links require a connection. Some studies use browser storage. Keep independent backups. Inspect even masked screenshots and timing reports before you share them.",
       "所有工具均已内置。试用与生成 ZIP 无需联网，GitHub 和源码链接需要联网。部分学习工具使用浏览器存储，请另做备份。分享前请检查打码图片和时序报告。");
-    $("foot").textContent=t("DamienHarry · External links marked ↗ need a connection.","DamienHarry · 带 ↗ 的外链需要联网。");
-    $("back").textContent=t("Back to top ↑","回到顶部 ↑");
+    $("foot").textContent=t("DamienHarry · Source links need a connection.","DamienHarry · 源码链接需要联网。");
+    $("back").textContent=t("Back to top","回到顶部");
     for (const {p,b,title,n} of groups) {
       title.textContent=t(p.en,p.cn);n.textContent=count(p.ids.length);
       b.title=t("Replace selection with ","改选为 ")+p.ids.map(id=>list.find(q=>q.id===id).name).join(", ");
     }
     for (const {p,open,code,desc} of rows){
       desc.textContent=t(p.en,p.zh);
-      if(p.id==="streamloom")open.hash=t("sdk","sdk-zh");
-      open.textContent=t("Try tool →","试用工具 →");
+      open.hash=PortableZip.demo(p.id,zh);
+      open.textContent=t("Try tool","试用工具");
       open.setAttribute("aria-label",open.textContent+" "+p.name+t(" (new tab)","（新标签页）"));
-      code.textContent=t("Source ↗","源码 ↗");
+      code.textContent=t("Source","源码");
       code.setAttribute("aria-label",code.textContent+" "+p.name+" · GitHub");
     }
     refresh();
@@ -180,10 +181,21 @@
     refresh();
   });
   $("clear").addEventListener("click",()=>{chosen.clear();only=false;refresh();$("query").focus()});
-  $("lang").addEventListener("click",()=>{zh=!zh;translate()});
+  $("lang").addEventListener("click",()=>{
+    zh=!zh; translate();
+    location.hash=t("en","zh");
+  });
+  window.addEventListener("hashchange",()=>{
+    if(location.hash==="#zh"||location.hash==="#en"||!location.hash){
+      const next=location.hash==="#zh";
+      if(next!==zh){zh=next;translate();}
+    }
+  });
   $("notice").textContent=["DamienHarry",source.directory,...Object.entries(source.licenses).flatMap(([key,body])=>
     [list.filter(p=>p.license===key).map(p=>p.name).join(", "),body]),
-    "RowTrail and SuiteDelta include saxes 6.0.0 and xmlchars 2.2.0. Their full notices are in each HTML file.",
+    "RowTrail, LagProof and SuiteDelta include saxes 6.0.0 and xmlchars 2.2.0. Their full notices are in each HTML file.",
+    "Heading Bridge includes Markdown and HTML parsers, heading utilities and their notices.",
+    "PluralDeck includes FormatJS packages, fast-memoize and intl-messageformat. The full notices are in pluraldeck.html.",
     "MaskPair includes pixelmatch 8.0.0 under ISC. See maskpair.html for the full notice."].join("\n\n");
   document.addEventListener("keydown",e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;

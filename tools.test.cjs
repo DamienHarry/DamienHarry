@@ -8,8 +8,8 @@ const vm=require("node:vm");
 const html=readFileSync(join(__dirname,"tools.html"),"utf8");
 const core=html.split('<script id="catalog">')[1].split("</script>")[0];
 new vm.Script(html.split("<script>")[1].split("</script>")[0]);
-const {catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget}=vm.runInNewContext(
-  core+";({catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget})"
+const {catalog,categories,readFilter,languageFromHash,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget}=vm.runInNewContext(
+  core+";({catalog,categories,readFilter,languageFromHash,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget})"
 );
 const ids=(...args)=>Array.from(search(...args),entry=>entry.id);
 test("catalog entries are unique and usable in both languages",()=>{
@@ -565,4 +565,54 @@ test("ChatGPT export questions open an example without using a filename or searc
   }
   assert.equal(classify("private-branch-follow.json"),"json");
   assert.equal(demoTarget(app,["chat"],true),app.live);
+});
+
+test("language bookmarks are explicit, bounded and compatible with earlier categories",()=>{
+  for(const lang of ["en","zh"]){
+    assert.equal(languageFromHash("#"+lang),lang);
+    for(const section of Object.keys(categories))for(const kind of ["any","offline","browser"]){
+      const hash="#"+section+"/"+kind+"/"+lang;
+      assert.equal(languageFromHash(hash),lang);
+      assert.deepEqual(Object.values(readFilter(hash)),[section,kind]);
+    }
+  }
+  for (const hash of ["", "#media/browser","#private/any/zh","#zh/private", "#code/offline/zh/data","#all/offline/private","#__proto__/any/en"])
+    assert.equal(languageFromHash(hash),null);
+});
+test("release links lead to tested versions of the three HTML tools",()=>{
+  const releases=catalog.filter(p=>p.release);
+  assert.equal(releases.length,3);
+  for(const p of releases){
+    assert.equal(p.version,"v1.1.0");
+    assert.equal(p.release,p.repo+"/releases/tag/v1.1.0");
+  }
+});
+test("reach a guarded edit, a conflict or rehearsal padding from an English or Chinese clue",()=>{
+  for (const [slug,task,terms] of [
+    ["json-pointer-diff","drift",["wrong record","same old value","newer file","改错记录","旧值相同","三份文件"]],
+    ["json-pointer-diff","collision",["JSON conflict","补丁冲突"]],
+    ["json-pointer-diff","stops",["reorder array","调序"]],
+    ["cueharbor","padding",["rehearsal clips","ferry","末班渡船","留白"]],
+    ["cueharbor","duet",["opera","戏曲","行当"]]
+  ]){
+    const app=catalog.find(p=>p.slug===slug);
+    for (const query of terms){
+      assert.ok(ids(query).includes(slug),query);
+      for(const lang of ["zh","en"])assert.equal(demoTarget(app,[],lang==="zh",query),app.live+"#"+task+"-"+lang);
+    }
+  }
+  for (const [name,key,slug,task] of [
+    ["replay-patch.json","replay","json-pointer-diff","drift"],
+    ["replay-copy (1).JSON","replay","json-pointer-diff","drift"],
+    ["LAST-FERRY (4).VTT","ferry","cueharbor","padding"],
+    ["cueharbor-keep.csv","cuecuts","cueharbor","padding"]
+  ]) {
+    const type=classify(name);
+    assert.equal(type,key);
+    const app=rankFormats(search("","all","offline"),[type])[0];
+    assert.equal(app.slug,slug);
+    assert.equal(demoTarget(app,[type],false),app.live+"#"+task+"-en");
+  }
+  assert.equal(classify("private-replay-summary.json"),"json");
+  assert.equal(classify("private-last-ferry.vtt"),"vtt");
 });

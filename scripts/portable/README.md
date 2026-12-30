@@ -1,8 +1,8 @@
 # Build your offline toolbox
 
-[Open the picker](https://damienharry.github.io/DamienHarry/offline.html) · [Standalone page](../../offline.html) · [Source and license checksums](manifest.json)
+[Open in English](https://damienharry.github.io/DamienHarry/offline.html#en) · [中文打包页面](https://damienharry.github.io/DamienHarry/offline.html#zh) · [Standalone page](../../offline.html) · [Source and license checksums](manifest.json)
 
-Prepare tools for a class, a build review or a long journey. Choose a set, adjust the checkboxes and download a ZIP. Extract the entire folder and open `index.html`. Use **Selected only** to check the contents before exporting. The ZIP has a static index, the original HTML pages, license notices and a SHA-256 list for the tools. It has no installer. The bundled examples are synthetic.
+Prepare tools for a class, a build review or a long journey. Choose a set, adjust the checkboxes and download a ZIP. Extract the entire folder and open `index.html`. Use **Selected only** to check the contents before exporting. The ZIP has a bilingual static index, the original HTML pages, license notices and a SHA-256 list for the tools. Select **中文** or **English** in the extracted directory to change language without repacking. The directory works without JavaScript. The interactive apps require JavaScript. It has no installer. The bundled examples are synthetic.
 
 The picker holds the tool files in memory. It never receives what you import into a tool. It does not send searches or selections to a server. Launch links open original HTML bytes in a new tab without an opener. Source links go to GitHub. Saving notes depends on the browser and the way it scopes storage for local files. Keep a backup and use the same extracted file to reopen saved notes. Review screenshots, reports and text before sharing them.
 
@@ -34,4 +34,4 @@ Install Python Playwright and its browser engines. Run `python3 scripts/portable
 
 ## 中文使用
 
-勾选想带走的工具，也可以选择一组预设后增减。点击「只看已选」复核，再下载 ZIP。先解压，再打开 `index.html`。文件夹里包含原版工具、来源与许可，以及逐个工具的 SHA-256 校验清单。生成压缩包时不会加入你在其他页面导入的资料。需要长期保留笔记时请使用固定路径并另做备份。
+勾选想带走的工具，也可以选择一组预设后增减。点击「只看已选」复核，再下载 ZIP。先解压，再打开 `index.html`。中英文目录可随时切换，无需重新打包。文件夹里包含原版工具、来源与许可，以及逐个工具的 SHA-256 校验清单。生成压缩包时不会加入你在其他页面导入的资料。需要长期保留笔记时请使用固定路径并另做备份。

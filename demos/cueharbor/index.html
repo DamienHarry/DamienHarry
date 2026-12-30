@@ -1,41 +1,140 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jVTVcDyamAl4kR4UDUhyfQ1C63ZmH1sW43Rqf8XiRnY=' 'sha256-Dtl8lvCrHhmJUClQp2IvAsjTxjMhhoImJESmW3XxONI='; style-src 'sha256-AbWeW1XK8SzkSxLbG7WloF5YI9+rS8Oaac9EpCHsH4c='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>曲笺 CueHarbor｜戏曲字幕转码台</title>
-<style>:root {color-scheme:light dark; --bg:#f6efe4; --paper:#fffaf2; --ink:#27241e; --muted:#67584e; --accent:#872d29; --line:#d8c8b6}
-@media (prefers-color-scheme:dark) {
-  :root {--bg:#1c1817; --paper:#27201e; --ink:#fff1df; --muted:#d6beaa; --accent:#ffb7a6; --line:#665045}
+<meta name="description" content="Turn subtitles into rehearsal clips by role. Compare padding choices and download a keep list with retimed SRT. Runs locally in English or Chinese.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KRX6EDnmYqQLm+0NYrkxNP/EwRKZQXsgqwLS7fthM8s=' 'sha256-hZvzvBoY3pLjv4ecDu9ljjeNq0oAd0E0FOegAH38+cA='; style-src 'sha256-GuALnAqZ2iYFMuDQGkPLBwnn+g5BJBCypy36RgnE2D4='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CueHarbor · Rehearsal clips from subtitles</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2042%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2242%22%20height%3D%2242%22%20rx%3D%2210%22%20fill%3D%22%23912f2c%22%2F%3E%3Cg%20stroke%3D%22%23fffdfa%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M10%2013h15m-9%208h16M10%2029h15%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M30%2010v6M11%2018v6m19%202v6%22%20stroke-width%3D%222.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>:root {
+  color-scheme:light;
+  --bg:#f6f0e7;--paper:#fffdfa;--ink:#29231f;--muted:#69594d;
+  --accent:#912f2c;--line:#dfd3c4;--rule:#9d8774;--shade:#f5eee3;
+  --teal:#136253;--mint:#e3f3e9;--amber:#965409;--note:#fbf0db;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC","PingFang SC","Microsoft YaHei",monospace;
 }
-* {box-sizing:border-box}
-body {margin:0; background:var(--bg); color:var(--ink); font:1rem/1.55 system-ui,sans-serif}
-main {width:min(48rem,100% - 2rem); margin:2.5rem auto 3rem}
-header {border-top:.26rem solid var(--accent); margin-bottom:1.4rem; padding-top:1.2rem}
-h1,h2,p {margin:0 0 .6rem}
-h1 {font-size:clamp(1.8rem,6vw,3rem); line-height:1.2}
-h2 {font-size:1.2rem}
-.mark {color:var(--accent); font-weight:750; letter-spacing:.14em}
-.panel {background:var(--paper); border:1px solid var(--line); border-radius:1rem; margin:1rem 0; padding:clamp(1rem,4vw,1.55rem)}
-label {display:grid; gap:.28rem; margin:.45rem 0}
-input,select,button {font:inherit; max-width:100%}
-input,select {min-width:0; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:.5rem; padding:.45rem}
-button {padding:.45rem .8rem; border-radius:.5rem; border:1px solid var(--accent); background:var(--accent); color:var(--paper); font-weight:650}
-button.quiet {background:transparent; color:var(--accent)}
-button:disabled {opacity:.54}
-.actions {display:flex; flex-wrap:wrap; gap:.5rem; align-items:end}
-#status {margin:.85rem 0 0; overflow-wrap:anywhere}
-.note {color:var(--muted); font-size:.9rem; margin-top:.6rem}
-pre {white-space:pre-wrap; overflow-wrap:anywhere; padding:.9rem; background:var(--bg); border-radius:.55rem; max-height:19rem; overflow:auto}
-button:not(:disabled){cursor:pointer}
-.actions label{min-width:0;flex:1 1 10.5rem}
-.actions input{width:100%}
-a{color:var(--accent)}
+@media(prefers-color-scheme:dark){
+  :root {
+    color-scheme:dark;
+    --bg:#191615;--paper:#262220;--ink:#fff4e8;--muted:#d7c3b4;
+    --accent:#ffac9e;--line:#53453e;--rule:#a18a7b;--shade:#382f2b;
+    --teal:#97e3c8;--mint:#193c33;--amber:#ffcf83;--note:#482f19;
+  }
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{width:min(1140px,100% - 52px);margin:0 auto 36px}
+header{padding:22px 0}
+header .row{border-bottom:1px solid var(--line);padding-bottom:17px}
+.row,.actions,.identity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.identity{color:var(--accent);font-size:25px;letter-spacing:-.04em}
+.identity span{font-size:19px;letter-spacing:.02em;padding-left:5px}
+h1,h2,p,pre{margin:0}
+h1{font:600 clamp(30px,3.6vw,44px)/1.15 Georgia,"Noto Serif",serif;letter-spacing:-.04em;margin:20px 0 8px}
+:lang(zh-CN) h1{font-family:inherit;letter-spacing:.01em;font-size:clamp(26px,3vw,38px)}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.024em}
+header p,footer,.note,#status,#cutsInfo,.axis{color:var(--muted)}
+.desk{display:grid;grid-template-columns:minmax(310px,1fr) minmax(0,1.92fr);align-items:start;gap:20px}
+.stack{display:grid;gap:18px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 6px #46311805}
+label{display:grid;font-weight:600;gap:5px;font-size:14px;margin:14px 0}
+input,select,button{font:inherit;max-width:100%}
+input,select{font-weight:400;width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:9px}
+input[type=file]{padding:7px}
+input::file-selector-button{font:inherit;margin-right:7px;border:none;background:var(--shade);color:var(--ink);padding:4px 7px;border-radius:5px;cursor:pointer}
+select{min-height:42px}
+button{font-size:14px;padding:9px 14px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:var(--paper);font-weight:650;cursor:pointer}
+button.quiet{background:var(--paper);color:var(--accent)}
+button.bare{background:transparent;color:var(--accent);padding:3px 6px;border-color:transparent}
+button:hover:not(:disabled){text-decoration:underline;text-underline-offset:.25em}
+button:disabled,select:disabled{opacity:.6;cursor:default}
+button[aria-pressed=true]{color:var(--paper);background:var(--accent)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pair label{margin:2px 0}
+.check{display:flex;align-items:center;gap:9px}
+.check input{display:block;width:19px;height:19px;flex:none;accent-color:var(--accent);margin:0}
+#status,.note,footer,#cutsInfo,summary{font-size:14px}
+#status,.note{margin-top:11px}
+#status.error{color:var(--accent)}
+.flag{display:inline-block;color:var(--teal);background:var(--mint);font-size:13px;font-weight:650;padding:5px 10px;border-radius:6px}
+#cutsInfo{margin-top:8px;font-variant-numeric:tabular-nums}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:9px}
+.numbers>div{background:var(--shade);border-radius:10px;padding:12px 14px}
+.numbers>div:first-child{background:var(--mint)}
+.numbers>div:nth-child(2){background:var(--note)}
+.numbers strong{display:block;font-size:clamp(20px,2.2vw,29px);letter-spacing:-.035em;line-height:1.22;font-variant-numeric:tabular-nums}
+#extra{color:var(--teal)}#inside{color:var(--amber)}
+.numbers span{font-weight:550;display:block;margin-top:5px;font-size:13px}
+.track{display:grid;grid-template-columns:114px 1fr;gap:13px;font-size:13px;font-weight:580;align-items:center;margin-top:9px}
+.track svg{width:100%;height:19px;fill:var(--accent);display:block;border-radius:3px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%),var(--shade)}
+.track.foreign svg{fill:var(--amber)}
+#full-row svg,#trimmed-row svg{fill:var(--rule)}
+.track.active{color:var(--teal);font-weight:750}
+#full-row.active svg,#trimmed-row.active svg{fill:var(--teal)}
+.axis{font:12px var(--mono);margin-top:5px}
+.axis .row{gap:3px}
+.takeaway{font-weight:610;margin-top:15px}
+.downloads{margin-top:18px}
+summary{font-weight:630;cursor:pointer;color:var(--accent);margin-top:16px}
+pre{white-space:pre-wrap;font:14px/1.6 var(--mono);background:var(--shade);border-radius:9px;max-height:240px;overflow:auto;padding:14px;margin-top:13px}
+a{color:var(--accent);text-underline-offset:3px}
+footer{display:grid;gap:7px;margin-top:19px}
+footer .actions{margin-top:4px;gap:18px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-@media(max-width:500px){main{width:calc(100% - 1.2rem);margin-top:1rem}.actions button{min-height:44px}}
+@media(max-width:1000px){
+  main{width:calc(100% - 32px)}
+  .desk,.stack{gap:14px}.panel{padding:17px}
+  .track{grid-template-columns:100px 1fr;gap:8px}
+  .numbers>div{padding:12px}
+}
+#jump{display:none}
+@media(max-width:805px){
+  #jump{display:inline-block;margin-top:6px;padding:3px 0;min-height:34px}
+  #import-title+.actions{gap:4px}
+  #import-title+.actions button{min-height:35px;padding:4px}
+  main{max-width:650px}
+  .desk{grid-template-columns:1fr}
+  header{padding:16px 0}
+  header .row{gap:13px}
+  #import{display:grid;gap:12px}
+  #import label{margin:0}
+  #import button{justify-self:start}
+  .numbers span{font-size:13px}
+  button{min-height:41px}
+  #status{margin-top:9px}
+}
+@media(max-width:500px){
+  main{width:calc(100% - 24px)}
+  .identity{font-size:21px}.identity svg{width:32px;height:32px}
+  h1{font-size:clamp(23px,7.05vw,30px);margin-top:16px}header p{font-size:14px}
+  .actions{gap:7px}header .actions{width:100%}
+  .actions button{flex:auto}
+  .panel{padding:15px}
+  .track{grid-template-columns:88px 1fr;font-size:12px}
+  .track.axis{font-size:11px}
+  .numbers{gap:5px}
+  .numbers>div{padding:10px 8px}
+  .numbers span{font-size:12px}
+  .numbers strong{font-size:18px}
+  .axis{font-size:11px}
+  button{padding:9px 11px}
+  input,select{font-size:16px}
+  h2{font-size:18px}
+}
+@media(max-width:350px){
+  .track{grid-template-columns:77px 1fr}
+  .numbers strong{font-size:16px}
+  header .actions button{font-size:13px;padding:8px}
+}
+@media(forced-colors:active){
+  .track svg{fill:CanvasText!important;border:1px solid CanvasText}
+  .track.active{outline:2px solid Highlight}
+}
 </style>
 
 
@@ -43,48 +142,112 @@ a{color:var(--accent)}
 <body>
 <main>
   <header>
-    <p class="mark">CUEHARBOR · 曲笺</p>
-    <h1>戏曲字幕转码台</h1>
-    <p>转码旧字幕，按行当筛选，保留同场对白。全程在本机处理，不上传文件。</p>
-  </header>
-  <section class="panel" aria-labelledby="import-title">
-    <h2 id="import-title">1. 导入字幕</h2>
-    <form id="import">
-      <label>字幕文件（最大 6 MB）<input id="file" type="file" accept=".srt,.vtt"></label>
-      <label>读取方式<select id="encoding">
-        <option value="">自动识别 UTF-8 / 带 BOM 的 UTF-16 SRT</option>
-        <option value="gb18030">旧字幕 SRT · GB18030 / GBK</option>
-        <option value="big5">旧字幕 SRT · Big5</option>
-      </select></label>
-      <div class="actions">
-        <button type="submit">读取文件</button>
-        <button type="button" class="quiet" id="sample">试用虚构对白</button>
-        <button type="button" class="quiet" id="clear">清空</button>
+    <div class="row">
+      <div class="identity">
+        <svg aria-hidden="true" width="39" height="39" viewBox="0 0 42 42" fill="none">
+          <rect width="42" height="42" rx="10" fill="currentColor"/>
+          <g stroke="var(--paper)" stroke-linecap="round" stroke-width="3.4">
+            <path d="M10 13h15m-9 8h16M10 29h15"/>
+            <path d="M30 10v6M11 18v6m19 2v6" stroke-width="2.1"/>
+          </g>
+        </svg>
+        <strong>CueHarbor <span lang="zh-CN">曲笺</span></strong>
       </div>
-    </form>
-    <p id="status" role="status">请选择文件，或先试用示例。</p>
-  </section>
-  <section class="panel" aria-labelledby="export-title">
-    <h2 id="export-title">2. 筛选并导出</h2>
-    <div class="actions">
-      <label>行当<select id="role" disabled><option value="">全部字幕</option></select></label>
-      <button id="export" disabled>下载 UTF-8 SRT</button>
+      <div class="actions">
+        <button type="button" class="quiet" id="ferry" data-zh="试试末班渡船">Last ferry</button>
+        <button type="button" class="quiet" id="sample" data-zh="试试戏曲对白">Opera duet</button>
+        <button type="button" class="quiet" id="lang" lang="zh-CN">中文</button>
+      </div>
     </div>
-    <p class="note">筛中一位行当时，保留整条字幕，不拆分同一时间段的其他对白。预览最多 25 条，下载包含所有匹配条目。</p>
-    <pre id="preview" tabindex="0" aria-label="字幕预览">尚无字幕。</pre>
-  </section>
-  <section class="panel" aria-labelledby="clip-title">
-    <h2 id="clip-title">3. 导出排练片段</h2>
-    <p>按当前行当生成剪辑区间。可在唱词前后留白，重叠或相接的片段会合并。</p>
-    <div class="actions">
-      <label>提前（毫秒）<input id="lead" type="number" min="0" max="60000" step="1" value="0"></label>
-      <label>延后（毫秒）<input id="tail" type="number" min="0" max="60000" step="1" value="0"></label>
-      <button id="cuts" disabled>下载剪辑 CSV</button>
+    <h1 data-zh="按角色剪出排练片段">Rehearsal clips by role</h1>
+    <p data-zh="按字幕时间找出留白里带入的其他台词。制作剪辑清单，配上重新计时的字幕。文件只在本机处理。">Find other lines inside the padding. Export a cut list and matching subtitles. Files stay on this device.</p>
+    <button type="button" class="bare" id="jump" hidden data-zh="查看排练时间轴 ↓">See timeline ↓</button>
+  </header>
+
+  <div class="desk">
+    <div class="stack">
+      <section class="panel" aria-labelledby="import-title">
+        <div class="row">
+          <h2 id="import-title" data-zh="字幕文件">Subtitles</h2>
+          <div class="actions">
+            <button type="button" class="bare" id="toggle-import" aria-controls="import" aria-expanded="true" hidden></button>
+            <button type="button" class="bare" id="clear" data-zh="清空">Clear</button>
+          </div>
+        </div>
+        <form id="import">
+          <label><span data-zh="SRT 或 WebVTT · 最大 6 MB">SRT or WebVTT · up to 6 MB</span><input id="file" type="file" accept=".srt,.vtt"></label>
+          <label><span data-zh="读取方式">Encoding</span><select id="encoding">
+            <option value="" data-zh="UTF-8 或带 BOM 的 UTF-16 SRT">UTF-8 or UTF-16 SRT with BOM</option>
+            <option value="gb18030" data-zh="旧字幕 SRT · GB18030 / GBK">Legacy SRT · GB18030 / GBK</option>
+            <option value="big5" data-zh="旧字幕 SRT · Big5">Legacy SRT · Big5</option>
+          </select></label>
+          <button type="submit" data-zh="读取文件">Load subtitles</button>
+        </form>
+        <p id="status" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="export-title">
+        <h2 id="export-title" data-zh="选择角色和留白">Role and padding</h2>
+        <label><span data-zh="角色或行当">Speaker or role</span><select id="role" disabled><option value="">All subtitles</option></select></label>
+        <div class="pair">
+          <label><span data-zh="提前（毫秒）">Before (ms)</span><input id="lead" type="number" min="0" max="60000" step="1" value="0"></label>
+          <label><span data-zh="延后（毫秒）">After (ms)</span><input id="tail" type="number" min="0" max="60000" step="1" value="0"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="avoid"><span data-zh="留白遇到其他字幕就停止">Stop padding at other cues</span></label>
+        <p class="note" data-zh="只要有一句属于选中的角色，整条字幕都会保留，包括同条中的其他对白。">Choosing one speaker keeps the entire cue, including any reply within it.</p>
+      </section>
     </div>
-    <p id="cutsInfo" role="status" class="note">导入后即可预览片段。</p>
-    <pre id="cutsPreview" hidden tabindex="0" aria-label="剪辑区间预览"></pre>
-    <p class="note">CSV 只有起止毫秒数，可配合 <a href="https://github.com/DamienHarry/cutline-conform" rel="noreferrer">Cutline Conform</a> 重排字幕。延后时间可能超过片尾，请核对媒体时长。本工具不会剪辑音视频。</p>
-  </section>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="clip-title">
+        <div class="row">
+          <h2 id="clip-title" tabindex="-1" data-zh="排练时间轴">Rehearsal timeline</h2>
+          <span id="choice" class="flag" hidden></span>
+        </div>
+        <p id="cutsInfo" role="status"></p>
+        <div id="analysis" hidden>
+          <div class="numbers">
+            <div><strong id="extra"></strong><span data-zh="留白带入的重叠">Overlap in padding</span></div>
+            <div><strong id="inside"></strong><span data-zh="所选时段内的重叠">Overlap during lines</span></div>
+            <div><strong id="together"></strong><span data-zh="多人同条字幕">Shared cues</span></div>
+          </div>
+          <div id="chart" role="img">
+            <div class="track"><span data-zh="所选时段">Selected</span><svg aria-hidden="true" viewBox="0 0 1000 20" preserveAspectRatio="none"><path id="core"></path></svg></div>
+            <div class="track foreign"><span data-zh="其他字幕">Other cues</span><svg aria-hidden="true" viewBox="0 0 1000 20" preserveAspectRatio="none"><path id="other"></path></svg></div>
+            <div class="track" id="full-row"><span data-zh="完整留白">Full padding</span><svg aria-hidden="true" viewBox="0 0 1000 20" preserveAspectRatio="none"><path id="full"></path></svg></div>
+            <div class="track" id="trimmed-row"><span data-zh="缩短留白">Limited padding</span><svg aria-hidden="true" viewBox="0 0 1000 20" preserveAspectRatio="none"><path id="trimmed"></path></svg></div>
+            <div class="track axis"><span data-zh="原时间轴">Source time</span><div class="row"><span>0</span><span id="mid"></span><span id="end"></span></div></div>
+          </div>
+          <p class="takeaway" id="result"></p>
+          <p id="scope" class="note"></p>
+        </div>
+        <div class="actions downloads">
+          <button id="cuts" disabled data-zh="剪辑清单 CSV">Keep list CSV</button>
+          <button id="retimed" disabled data-zh="剪辑后 SRT">Retimed SRT</button>
+          <button class="quiet" id="audit" disabled data-zh="对比统计 JSON">Compare both (JSON)</button>
+        </div>
+        <details id="seeCuts">
+          <summary data-zh="查看起止时间与剪辑后字幕">Preview cuts and retimed subtitles</summary>
+          <pre id="cutsPreview" hidden tabindex="0"></pre>
+          <pre id="newPreview" hidden tabindex="0"></pre>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="original-title">
+        <div class="row">
+          <h2 id="original-title" data-zh="原始时间的字幕">Original timing</h2>
+          <button id="export" class="quiet" disabled data-zh="原时间 UTF-8 SRT">Original UTF-8 SRT</button>
+        </div>
+        <pre id="preview" tabindex="0"></pre>
+        <p class="note" data-zh="每个预览最多显示 25 条，导出包含所有匹配条目。">Each preview shows up to 25 entries. Downloads include every matching entry.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p data-zh="这里只检查字幕区间。工具不会听取、读取或剪辑音视频。请核对片尾时刻，另用同一张清单剪辑媒体。">Timing is based on subtitle intervals. The app cannot hear or cut the recording. Check the final end time, then use the same keep list to edit your media separately.</p>
+    <p data-zh="CSV 仅含起止毫秒数，统计仅含计数和时长。二者仍可能透露排练节奏。SRT 包含对白。">The CSV contains start and end times in milliseconds. The audit contains counts and durations. Both can reveal timing patterns. SRT includes dialogue.</p>
+    <div class="actions"><a href="https://github.com/DamienHarry/cueharbor" rel="noreferrer" data-zh="源码和用法">Source and guide</a>
+    <a href="https://github.com/DamienHarry/cutline-conform" rel="noreferrer">Cutline Conform</a></div>
+  </footer>
 </main>
 <script>'use strict';
 
@@ -137,6 +300,8 @@ function toSrt(cues) {
 
 const MAX_CUES = 5000;
 const SAMPLE = 'WEBVTT\n\n00:00.500 --> 00:03.000\n<v 旦>听风</v>\n<v 生>应一声</v>\n\n00:03.200 --> 00:05.000\n<v 旦>再唱一遍</v>\n';
+
+const FERRY = "WEBVTT\n\n00:00.300 --> 00:00.800\n<v Chorus>House lights.</v>\n\n00:01.000 --> 00:02.000\n<v Mara>Has the ferry left?</v>\n\n00:02.200 --> 00:02.900\n<v Theo>Only the first one.</v>\n\n00:03.000 --> 00:04.200\n<v Mara>Then we have time.</v><v Theo>Wait.</v>\n\n00:04.000 --> 00:04.600\n<v Chorus>Last call!</v>\n\n00:05.700 --> 00:06.500\n<v Mara>Here is my ticket.</v>\n";
 
 function millis(stamp, vtt) {
   const m = (vtt ? /^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})$/
@@ -238,6 +403,10 @@ function rehearsalCuts(cues, lead=0, tail=0) {
       throw Error('Invalid source interval.');
     return {start:Math.max(0,start-lead),end:end+tail};
   }).sort((a,b)=>a.start-b.start||a.end-b.end);
+  return union(intervals);
+}
+// Every caller passes freshly allocated, sorted half-open intervals.
+function union(intervals) {
   const merged=[];
   for(const span of intervals){
     const prev=merged.at(-1);
@@ -249,91 +418,341 @@ function rehearsalCuts(cues, lead=0, tail=0) {
 function cutsCsv(spans) {
   return 'in_ms,out_ms\n'+spans.map(s=>s.start+','+s.end+'\n').join('');
 }
-const CueHarbor = {readCaptions, selectRole, toSrt, rehearsalCuts, cutsCsv, SAMPLE, MAX_BYTES};
+function duration(spans) {
+  return spans.reduce((total, span) => total + (span.end - span.start), 0);
+}
+
+// Count time once even when several speakers have simultaneous cues.
+function intersectionMs(a, b) {
+  let i=0, j=0, sum=0;
+  while (i<a.length && j<b.length) {
+    const left=a[i], right=b[j];
+    sum+=Math.max(0,Math.min(left.end,right.end)-Math.max(left.start,right.start));
+    if (left.end<=right.end) i++;
+    if (right.end<=left.end) j++;
+  }
+  return sum;
+}
+
+// Padding stays connected to a selected cue. Stop at the first excluded
+// interval on each side. A cue touching the edge from inside the selection
+// cannot obstruct padding on the outside. The two edges therefore need
+// different strict inequalities. All three lists have increasing endpoints.
+function planRehearsal(cues, role, lead=0, tail=0) {
+  if (!Array.isArray(cues) || !cues.length || cues.length>MAX_CUES)
+    throw Error('Choose 1 to 5000 cues.');
+  const selected=[], excluded=[];
+  let shared=0;
+  for (const cue of cues) {
+    if (!Array.isArray(cue.roles)) throw Error('Missing cue roles.');
+    if (role===undefined || cue.roles.includes(role)) {
+      selected.push(cue);
+      if (cue.roles.length>1) shared++;
+    } else excluded.push(cue);
+  }
+  if (!selected.length) throw Error('No cues matched that role.');
+  const full=rehearsalCuts(selected,lead,tail);
+  const core=rehearsalCuts(selected);
+  const other=excluded.length ? rehearsalCuts(excluded) : [];
+  let left=0, right=0;
+  const trimmed=union(core.map(({start,end})=>{
+    while (left<other.length && other[left].start<start) left++;
+    while (right<other.length && other[right].end<=end) right++;
+    const from=Math.max(0,start-Number(lead));
+    const to=end+Number(tail);
+    return {
+      start:left ? Math.min(start,Math.max(from,other[left-1].end)) : from,
+      end:right<other.length ? Math.max(end,Math.min(to,other[right].start)) : to
+    };
+  }));
+  const fixed=intersectionMs(core,other);
+  const extra=intersectionMs(full,other)-fixed;
+  const stats={
+    format:'cueharbor-padding/1', cues:cues.length, selected:selected.length, shared,
+    fullClips:full.length, trimmedClips:trimmed.length,
+    selectedMs:duration(core), fullMs:duration(full), trimmedMs:duration(trimmed),
+    paddingOverlapMs:extra, coreOverlapMs:fixed
+  };
+  return {full,trimmed,core,other,stats};
+}
+
+// Match the output of an edit list with no repeats, no gaps on the target
+// timeline and every selected subtitle fully covered. Refuse partial inputs.
+function retime(cues, clips) {
+  if (!Array.isArray(clips) || !clips.length || clips.length>MAX_CUES ||
+      !Array.isArray(cues) || !cues.length || cues.length>MAX_CUES)
+    throw Error('Expected cues and chronological clips.');
+  let previous=0;
+  for (const {start,end} of clips) {
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+        start<previous || end<=start) throw Error('Invalid or overlapping clips.');
+    previous=end;
+  }
+  let index=0, cursor=0;
+  // Like Cutline Conform, break start-time ties by end, then input order.
+  return cues.slice().sort((a,b)=>a.start-b.start||a.end-b.end).map(cue=>{
+    const {start,end}=cue;
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start<0 || end<=start)
+      throw Error('Invalid source interval.');
+    while (index<clips.length && clips[index].end<=start) {
+      cursor+=clips[index].end-clips[index].start;
+      index++;
+    }
+    const clip=clips[index];
+    if (!clip || start<clip.start || end>clip.end) throw Error('A selected cue is outside the clips.');
+    return {...cue,start:cursor+(start-clip.start),end:cursor+(end-clip.start)};
+  });
+}
+
+const CueHarbor = {readCaptions, selectRole, toSrt, rehearsalCuts, cutsCsv,
+  planRehearsal, retime, SAMPLE, FERRY, MAX_BYTES};
 if (typeof module !== 'undefined') module.exports = CueHarbor;
 </script><script>'use strict';
 const el = id => document.getElementById(id);
-const file = el('file'), encoding = el('encoding'), roles = el('role'), download = el('export');
-let current = null, filename = '', ticket = 0;
-const show = message => { el('status').textContent = message; };
+const file=el('file'), encoding=el('encoding'), roles=el('role');
+const labels=Array.from(document.querySelectorAll('[data-zh]'),node=>[node,node.textContent]);
+let zh=/-zh$|^#zh$/.test(location.hash);
+const t=(en,cn)=>zh ? cn : en;
+const seconds=ms=>(ms/1000).toFixed(3)+t(' s',' 秒');
+let current=null, filename='', ticket=0, demo='', notice=null;
+const isReading=()=>notice?.type==='loading';
+
+function show(next) {
+  notice=next;
+  const status=el('status');
+  status.classList.toggle('error',notice?.type==='error');
+  if (notice) {
+    status.textContent=t(notice.en,notice.cn)+(notice.type==='error' && current ?
+      t(' Still showing ',' 仍保留 ')+filename+t('.','。') : '');
+  } else if (current) {
+    const n=CueHarbor.selectRole(current.cues,roles.value||undefined).length;
+    status.textContent=filename+' · '+current.encoding.toUpperCase()+' · '+n+' / '+current.cues.length+t(' cues',' 条字幕');
+  } else status.textContent=t('Choose a file or try a sample.','选择文件或试用示例。');
+}
+function translatedError(message) {
+  const cue=message.match(/^Cue (\d+): (.*)$/);
+  if (cue) return '第 '+cue[1]+' 条字幕。'+translatedError(cue[2]);
+  if (message.startsWith('WebVTT requires')) return 'WebVTT 必须使用 UTF-8，请取消旧编码选项。';
+  if (message.startsWith('Subtitle bytes could not')) return '无法按所选编码读取。旧版 SRT 可尝试 GB18030 或 Big5。';
+  if (message.includes('blank line')) return '请用空行分隔字幕、文件头和注释。';
+  if (message.includes('timestamp') || message.includes('Timestamp')) return '请检查时间戳格式和范围。';
+  if (message.includes('voice label')) return '请检查 WebVTT 声音标签。';
+  if (message.includes('WEBVTT header')) return '未找到 WEBVTT 文件头。';
+  if (message.includes('1,500,000')) return '解码后超过 150 万个 UTF-16 单元。';
+  if (message.includes('NUL')) return '包含空字符，请检查编码。';
+  if (message.includes('5000 roles')) return '行当标签最多 5000 个。';
+  if (message.includes('5000 cues')) return '最多可读取 5000 条字幕。';
+  if (message.includes('after start')) return '结束时间必须晚于开始时间。';
+  if (message.includes('empty')) return '字幕内容为空。';
+  if (message.includes('No timed')) return '找不到带时间的字幕。';
+  return '请检查文件格式和编码。';
+}
+function importPanel(open) {
+  el('import').hidden=!open;
+  const btn=el('toggle-import');
+  btn.hidden=!current;
+  btn.setAttribute('aria-expanded',String(open));
+  btn.textContent=open?t('Hide input','折叠输入'):t('Open file','导入文件');
+}
+el('toggle-import').addEventListener('click',()=>importPanel(el('import').hidden));
+el('jump').addEventListener('click',()=>{el('clip-title').focus();el('clip-title').scrollIntoView({block:'start'});});
 function render() {
-  const matching = CueHarbor.selectRole(current.cues, roles.value || undefined);
-  el('preview').textContent = matching.length ? CueHarbor.toSrt(matching.slice(0, 25)) : '没有匹配的字幕。';
-  download.disabled = !matching.length;
+  importPanel(!current || !el('import').hidden);
+  const matching=current ? CueHarbor.selectRole(current.cues,roles.value||undefined) : [];
+  el('preview').textContent=matching.length ? CueHarbor.toSrt(matching.slice(0,25)) :
+    t('No subtitles loaded.','尚无字幕。');
+  el('export').disabled=!matching.length || isReading();
+  el('avoid').disabled=!roles.value || !current;
   showCuts();
-  show(filename + ' · ' + current.encoding.toUpperCase() + ' · ' + matching.length + ' / ' + current.cues.length + ' 条');
+  show(notice);
 }
-function showCuts(){
-  el('cuts').disabled=true;
-  el('cutsPreview').hidden=true;el('cutsPreview').textContent='';
-  if(!current){el('cutsInfo').textContent='导入后即可预览片段。';return;}
-  try{
-    const selected=CueHarbor.selectRole(current.cues, roles.value||undefined);
-    const clips=CueHarbor.rehearsalCuts(selected,el('lead').value,el('tail').value);
-    const length=clips.reduce((total,cue)=>total+cue.end-cue.start,0);
-    el('cutsInfo').textContent=clips.length+' 段 · 共 '+(length/1000).toFixed(3)+' 秒'+
-      (clips.length>25?' · 仅预览前 25 段':'');
-    el('cutsPreview').textContent=CueHarbor.cutsCsv(clips.slice(0,25));
-    el('cutsPreview').hidden=false;el('cuts').disabled=false;
-    return clips;
-  }catch{el('cutsInfo').textContent='请输入 0 到 60000 之间的整数毫秒，并检查时间范围。';}
+
+function plot(plan,limited) {
+  const end=Math.max(plan.full.at(-1).end,plan.other.at(-1)?.end||0);
+  for (const group of ['core','other','full','trimmed']) {
+    const path=plan[group].map(cue=>{
+      const a=cue.start/end*1000, b=cue.end/end*1000;
+      return 'M'+a+' 0H'+b+'V20H'+a+'Z';
+    }).join('');
+    el(group).setAttribute('d',path);
+  }
+  el('mid').textContent=seconds(end/2);
+  el('end').textContent=seconds(end);
+  el('full-row').classList.toggle('active',!limited);
+  el('trimmed-row').classList.toggle('active',limited);
+  const s=plan.stats;
+  el('chart').setAttribute('aria-label',t(
+    'Selected lines span '+seconds(s.selectedMs)+'. Full padding gives '+seconds(s.fullMs)+
+    '. Limited padding gives '+seconds(s.trimmedMs)+'.',
+    '所选台词共 '+seconds(s.selectedMs)+'，完整留白共 '+seconds(s.fullMs)+'，缩短留白共 '+seconds(s.trimmedMs)+'。'));
 }
-function saveText(text,type,name){
+function hideCuts() {
+  el('jump').hidden=true;
+  for (const id of ['cuts','retimed','audit']) el(id).disabled=true;
+  for (const id of ['choice','analysis','seeCuts','cutsPreview','newPreview']) el(id).hidden=true;
+  for (const id of ['cutsPreview','newPreview','choice','extra','inside','together','result','scope','mid','end'])
+    el(id).textContent='';
+  for (const id of ['core','other','full','trimmed']) el(id).setAttribute('d','');
+  el('chart').setAttribute('aria-label',t('No timing data','暂无时间数据'));
+}
+function showCuts() {
+  hideCuts();
+  if (!current || isReading()) {
+    el('cutsInfo').textContent=isReading() ? t('Reading…','正在读取…') :
+      t('Load a subtitle file to plan clips.','导入字幕后即可选择排练片段。');
+    return;
+  }
+  let plan;
+  const role=roles.value||undefined, limited=!!role && el('avoid').checked;
+  try {
+    plan=CueHarbor.planRehearsal(current.cues,role,el('lead').value,el('tail').value);
+  } catch {
+    el('cutsInfo').textContent=t('Use whole milliseconds from 0 to 60,000 and check the time range.',
+      '请输入 0 到 60000 之间的整数毫秒，并检查时间范围。');
+    return;
+  }
+
+  const s=plan.stats, clips=limited ? plan.trimmed : plan.full;
+  const track=CueHarbor.retime(CueHarbor.selectRole(current.cues,role),clips);
+  const length=limited ? s.trimmedMs : s.fullMs;
+  el('choice').textContent=limited ? t('Limited padding','缩短留白') : t('Full padding','完整留白');
+  el('cutsInfo').textContent=clips.length+t(clips.length===1?' clip':' clips',' 段')+' · '+
+    seconds(length)+t(' after joining','（合并后）')+' · '+s.selected+t(s.selected===1?' cue':' cues',' 条字幕');
+  el('extra').textContent=seconds(limited ? 0 : s.paddingOverlapMs);
+  el('inside').textContent=seconds(s.coreOverlapMs);
+  el('together').textContent=String(s.shared);
+  plot(plan,limited);
+  el('result').textContent=!role ?
+    t('Choose a speaker to compare padding against other cues.','选择角色后即可对比留白中带入的其他字幕。') :
+    !s.paddingOverlapMs ?
+    t('The requested padding reaches no other cues.','所设留白没有碰到其他字幕。') :
+    limited ?
+    t('Avoiding '+seconds(s.paddingOverlapMs)+' of overlap shortens the cut by '+seconds(s.fullMs-s.trimmedMs)+'.',
+      '避开 '+seconds(s.paddingOverlapMs)+' 的重叠后，剪辑时长共减少 '+seconds(s.fullMs-s.trimmedMs)+'。') :
+    t('Limit padding to avoid '+seconds(s.paddingOverlapMs)+' of overlap. The cut will be '+seconds(s.trimmedMs)+' long.',
+      '缩短留白可避开 '+seconds(s.paddingOverlapMs)+' 的重叠。剪辑后共 '+seconds(s.trimmedMs)+'。');
+  el('scope').textContent=(s.coreOverlapMs ?
+    t('Another cue overlaps a selected line for '+seconds(s.coreOverlapMs)+'. That time stays.',
+      '其他字幕与所选台词重叠 '+seconds(s.coreOverlapMs)+'。这段时间会保留。') :
+    t('All selected lines stay intact.','完整保留所选时段。'))+' '+
+    (s.paddingOverlapMs ?
+      t('Limited padding stops at the nearest other cue, even if a quiet gap follows.',
+        '缩短留白时，只延伸到最近的其他字幕边界，不会越过它保留后面的空档。') :
+      t('Always check the actual recording.','请核对实际录音。'));
+  el('cutsPreview').textContent=CueHarbor.cutsCsv(clips.slice(0,25));
+  el('newPreview').textContent=CueHarbor.toSrt(track.slice(0,25));
+  for (const id of ['choice','analysis','seeCuts','cutsPreview','newPreview']) el(id).hidden=false;
+  el('jump').hidden=false;
+  for (const id of ['cuts','retimed','audit']) el(id).disabled=false;
+  return {clips,track,stats:s};
+}
+
+function translate() {
+  document.documentElement.lang=zh?'zh-CN':'en';
+  document.title=t('CueHarbor · Rehearsal clips from subtitles','曲笺 CueHarbor · 按角色剪出排练片段');
+  for (const [node,en] of labels) node.textContent=t(en,node.dataset.zh);
+  el('lang').textContent=t('中文','English');
+  el('lang').lang=t('zh-CN','en');
+  roles.options[0].textContent=t('All subtitles','全部字幕');
+  for (const [id,en,cn] of [['preview','Original timing','原时间字幕'],['cutsPreview','Keep list','剪辑清单'],
+      ['newPreview','Retimed subtitles','剪辑后字幕']]) el(id).setAttribute('aria-label',t(en,cn));
+  render();
+}
+function saveText(text,type,name) {
   const url=URL.createObjectURL(new Blob([text],{type}));
   const link=document.createElement('a');
   link.href=url;link.download=name;link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setTimeout(()=>URL.revokeObjectURL(url),8000);
 }
-for(const id of ['lead','tail'])el(id).addEventListener('input',showCuts);
-el('cuts').addEventListener('click',()=>{
-  const clips=showCuts();
-  if(clips)saveText(CueHarbor.cutsCsv(clips),'text/csv;charset=utf-8','cueharbor-keep.csv');
+for (const id of ['lead','tail']) el(id).addEventListener('input',showCuts);
+el('avoid').addEventListener('change',showCuts);
+el('lang').addEventListener('click',()=>{zh=!zh;translate();});
+roles.addEventListener('change',render);
+const base=()=>filename.replace(/\.[^.]*$/, '')||'cueharbor';
+for (const id of ['cuts','retimed','audit']) el(id).addEventListener('click',()=>{
+  const result=showCuts();
+  if (!result) return;
+  if (id==='cuts') saveText(CueHarbor.cutsCsv(result.clips),'text/csv;charset=utf-8','cueharbor-keep.csv');
+  if (id==='retimed') saveText(CueHarbor.toSrt(result.track),'application/x-subrip;charset=utf-8',base()+'.retimed.srt');
+  if (id==='audit') saveText(JSON.stringify(result.stats)+'\n','application/json','cueharbor-padding.json');
 });
+el('export').addEventListener('click',()=>{
+  if (!current || isReading()) return;
+  const srt=CueHarbor.toSrt(CueHarbor.selectRole(current.cues,roles.value||undefined));
+  saveText(srt,'application/x-subrip;charset=utf-8',base()+'.utf8.srt');
+});
+function preset(name) {
+  for (const id of ['ferry','sample']) el(id).setAttribute('aria-pressed',String(name===id));
+  demo=name;
+}
+function defaults() {
+  el('lead').value=el('tail').value='0';
+  el('avoid').checked=false;el('seeCuts').open=false;
+}
 el('clear').addEventListener('click',()=>{
   ticket++;current=null;filename='';file.value='';encoding.value='';
-  el('lead').value=el('tail').value='0';
-  const initial=document.createDocumentFragment();
-  initial.append(new Option('全部字幕',''));roles.replaceChildren(initial);
-  roles.disabled=download.disabled=true;
-  el('preview').textContent='尚无字幕。';show('已清空。');showCuts();
+  defaults();preset('');
+  const frag=document.createDocumentFragment();
+  frag.append(new Option(t('All subtitles','全部字幕'),''));
+  roles.replaceChildren(frag);
+  roles.disabled=true;
+  notice={type:'cleared',en:'Cleared.',cn:'已清空。'};
+  render();
 });
-function loadCaptions(bytes, name, options) {
-  const next = CueHarbor.readCaptions(bytes, options);
-  const allRoles = [...new Set(next.cues.flatMap(c => c.roles))];
-  if (allRoles.length > 5000) throw Error('行当标签过多，最多可显示 5000 个。');
-  const compare = new Intl.Collator('zh');
-  const optionsFragment = document.createDocumentFragment();
-  optionsFragment.append(new Option('全部字幕', ''));
-  for (const role of allRoles.sort(compare.compare)) optionsFragment.append(new Option(role, role));
+function loadCaptions(bytes,name,options,example='') {
+  const next=CueHarbor.readCaptions(bytes,options);
+  const allRoles=[...new Set(next.cues.flatMap(c=>c.roles))];
+  if (allRoles.length>5000) throw Error('Expected no more than 5000 roles.');
+  const collator=new Intl.Collator('zh');
+  const optionsFragment=document.createDocumentFragment();
+  optionsFragment.append(new Option(t('All subtitles','全部字幕'),''));
+  for (const role of allRoles.sort(collator.compare)) optionsFragment.append(new Option(role,role));
   roles.replaceChildren(optionsFragment);
-  roles.disabled = false;
-  current = next;
-  filename = name;
+  roles.disabled=false;
+  if (example || demo) defaults();
+  if (example==='ferry') {
+    roles.value='Mara';
+    el('lead').value='500';el('tail').value='700';
+  }
+  preset(example);current=next;filename=name;notice=null;
+  if (example) importPanel(example!=='ferry' || !window.matchMedia('(max-width:805px)').matches);
   render();
 }
-el('sample').addEventListener('click', () => {
-  ++ticket;
-  loadCaptions(new TextEncoder().encode(CueHarbor.SAMPLE), '虚构唱词.vtt', {format:'vtt'});
-});
-el('import').addEventListener('submit', async event => {
+function sample(isFerry) {
+  ++ticket;file.value='';encoding.value='';
+  loadCaptions(new TextEncoder().encode(isFerry?CueHarbor.FERRY:CueHarbor.SAMPLE),
+    isFerry?'last-ferry.vtt':'rehearsal.vtt',{format:'vtt'},isFerry?'ferry':'sample');
+}
+el('sample').addEventListener('click',()=>sample(false));
+el('ferry').addEventListener('click',()=>sample(true));
+function cancelPending() {
+  ticket++;
+  if (isReading()) {notice=null;render();}
+}
+file.addEventListener('change',cancelPending);
+encoding.addEventListener('change',cancelPending);
+el('import').addEventListener('submit',async event=>{
   event.preventDefault();
-  const key = ++ticket;
-  const selected = file.files[0];
-  if (!selected) return show('请先选择字幕文件。');
-  if (selected.size > CueHarbor.MAX_BYTES) return show('文件超过 6 MB；未替换已加载的字幕。');
-  const options = {format: /\.vtt$/i.test(selected.name) ? 'vtt' : 'srt', legacy: encoding.value || undefined};
-  show('正在读取 ' + selected.name + '…');
+  const key=++ticket, selected=file.files[0];
+  if (!selected || selected.size>CueHarbor.MAX_BYTES) {
+    notice=selected ? {type:'error',en:'The file exceeds 6 MB.',cn:'文件超过 6 MB。'} :
+      {type:'error',en:'Choose a file first.',cn:'请先选择字幕文件。'};
+    render();return;
+  }
+  const options={format:/\.vtt$/i.test(selected.name)?'vtt':'srt',legacy:encoding.value||undefined};
+  notice={type:'loading',en:'Reading subtitles…',cn:'正在读取字幕…'};
+  render();
   try {
-    const bytes = new Uint8Array(await selected.arrayBuffer());
-    if (key === ticket) loadCaptions(bytes, selected.name, options);
+    const bytes=new Uint8Array(await selected.arrayBuffer());
+    if (key===ticket) loadCaptions(bytes,selected.name,options);
   } catch (error) {
-    if (key === ticket) show('读取失败：' + error.message + (current ? '；仍保留 ' + filename + '。' : ''));
+    if (key!==ticket) return;
+    notice={type:'error',en:'Could not load subtitles. '+error.message,cn:'读取失败。'+translatedError(error.message)};
+    render();
   }
 });
-roles.addEventListener('change', render);
-download.addEventListener('click', () => {
-  const srt = CueHarbor.toSrt(CueHarbor.selectRole(current.cues, roles.value || undefined));
-  saveText(srt,'application/x-subrip;charset=utf-8',(filename.replace(/\.[^.]*$/, '')||'cueharbor')+'.utf8.srt');
-});
+translate();
+if (/^#(?:padding|ferry)(?:-(?:en|zh))?$/.test(location.hash)) sample(true);
+else if (/^#duet(?:-(?:en|zh))?$/.test(location.hash)) sample(false);
 </script></body>
 </html>

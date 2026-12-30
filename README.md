@@ -1,8 +1,10 @@
 # DamienHarry
 
-I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
+I build offline tools for comparing data, reviewing code and editing subtitles. Try a built-in example before opening your own files.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [32 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html#en) · [32 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser/en) · [Build a ZIP](https://damienharry.github.io/DamienHarry/offline.html#en) · [中文指南](./README.zh-CN.md)
+
+**Start with a file**　[ChatGPT export](https://damienharry.github.io/chat-export-branch-reader/#rewind) · [Jupyter notebook](https://damienharry.github.io/ipynb-diff-desk/#order) · [Subtitles](https://damienharry.github.io/bilingual-subtitle-weaver/#cards) · [JSON patch](https://damienharry.github.io/json-pointer-diff/#drift-en)
 
 | [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
@@ -18,7 +20,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Check the booking proof](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge) without loading the workbook. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 31 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html#en)** · Choose from 31 apps. Extract the ZIP and open `index.html`. Switch between English and Chinese in the local directory. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Quick experiments
 
@@ -65,7 +67,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | Project | What to try |
 | --- | --- |
 | [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector) | Inspect SSE framing and UTF-8 splits. [Try three HAR responses](https://damienharry.github.io/llm-stream-inspector/#har) |
-| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | Follow records by ID and export a JSON Patch or its inverse. [See why 12 differences need only 5 steps](https://damienharry.github.io/json-pointer-diff/#stops). |
+| [JSON Pointer Diff](https://github.com/DamienHarry/json-pointer-diff) | [The old value matches, but the record changed.](https://damienharry.github.io/json-pointer-diff/#drift-en) Check a patch on a newer file by ID or [compare two files](https://damienharry.github.io/json-pointer-diff/#stops-en). |
 | [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner) | [Clean the staged Git version](https://github.com/DamienHarry/notebook-output-cleaner#clean-only-the-staged-version). Keep local outputs and later edits on disk. |
 | [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) | Publish selected CSV rows and columns. [Check a README for manual edits](https://damienharry.github.io/csv-markdown-workbench/) |
 
@@ -90,7 +92,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Find out why [11 drops in measured strain](https://github.com/DamienHarry/strain-ledger#check-how-far-the-reversals-reach) put 16 readings outside the longest increasing sequence. |
 | [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
 | [Session Lens](https://github.com/DamienHarry/session-lens) | Request one missing price or two. The best pair skips the best single date. Export a plan for CloseCast and Close Price Lab. |
-| [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Select a role and export subtitle cuts](https://damienharry.github.io/DamienHarry/demos/cueharbor/). |
+| [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Avoid 1.4 seconds of overlapping cues](https://damienharry.github.io/DamienHarry/demos/cueharbor/#padding-en) and keep the shared reply. Export a cut list and retimed SRT. |
 | [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | [Move 3 of 38 meetings across daylight saving changes](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/) and keep rehearsal dates fixed. |
 
 ### Community fork
@@ -119,13 +121,15 @@ Both answers cite `S1`. Only one cites `S2`. The Kimi sample cites `S3`, which i
 </details>
 
 <details>
-<summary>Original standalone HTML releases · 早期离线版</summary>
+<summary>Download a single HTML file · 单文件离线版</summary>
 
-The following v1.0.0 snapshots predate the latest review, comparison and timing features. Use [the current HTML downloads](https://damienharry.github.io/DamienHarry/tools.html#all/offline) for the latest builds.
+Save a file and open it locally. Each release includes its license and SHA-256 checksums.
 
-- [Chat Export Branch Reader v1.0.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.0.0/chat-export-branch-reader.html)
-- [Bilingual Subtitle Weaver v1.0.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.0.0/bilingual-subtitle-weaver.html)
-- [Notebook Diff Desk v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)
+- [Chat Export Branch Reader v1.1.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.1.0/chat-export-branch-reader.html) · [Compare two exports](https://github.com/DamienHarry/chat-export-branch-reader/releases/tag/v1.1.0)
+- [Bilingual Subtitle Weaver v1.1.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.1.0/bilingual-subtitle-weaver.html) · [Make Anki cards](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/tag/v1.1.0)
+- [Notebook Diff Desk v1.1.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html) · [Review execution order](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.1.0)
+
+[Browse all single-file downloads](https://damienharry.github.io/DamienHarry/tools.html#all/offline/en)
 
 </details>
 

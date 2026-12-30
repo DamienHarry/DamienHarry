@@ -1,10 +1,12 @@
 # DamienHarry 的开源工具
 
-[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html) · [English](README.md)
+[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
 
-在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
+在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类、使用方式和语言。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 31 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html#zh)　从 31 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用，可离线切换中英文目录。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+
+**直接下载 v1.1.0**　[对话分支阅读器](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.1.0/chat-export-branch-reader.html) · [双语字幕与制卡](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.1.0/bilingual-subtitle-weaver.html) · [笔记本对比](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
 
 ## 先用示例试一遍
 
@@ -86,7 +88,9 @@
 
 ### 10. 接口记录换了顺序，哪些字段真的变了？
 
-[打开 JSON 站点示例](https://damienharry.github.io/json-pointer-diff/#stops) · [源码与指南](https://github.com/DamienHarry/json-pointer-diff)
+[三份文件核对](https://damienharry.github.io/json-pointer-diff/#drift-zh) · [同一字段冲突](https://damienharry.github.io/json-pointer-diff/#collision-zh) · [两份文件对比](https://damienharry.github.io/json-pointer-diff/#stops-zh) · [源码与指南](https://github.com/DamienHarry/json-pointer-diff)
+
+你要把 HILL 的站台从 3 改成 5，旧位置的值仍是 3，站点却已经换成了 PARK。按编号跟到新位置，站台改对了，同事更新的时刻 08:03 也保留下来。点「返回两份对比」试试另一组数据。
 
 点「按位置」，会看到 12 处差异。再点「按编号」，只剩 5 步。选中 HILL，它从第 3 站移到了第 1 站，站台和时间也改了。可导出正向、撤销补丁，或只分享不含原始值的统计。
 
@@ -205,7 +209,7 @@ Vercel AI SDK 的模拟模型发出了两条编号。点「行 15 … 17」和�
 - **模型调用**　[打开 HAR 示例](https://damienharry.github.io/llm-stream-inspector/#har)，选 #3，再点「查看响应」。把这份合成 SSE 保存到本机，交给 [StreamLoom](https://damienharry.github.io/DamienHarry/demos/streamloom/) 查看两次交错调用的 4 个参数片段。真实 SSE 可能含隐私信息。
 - **研究复核**　从 [Source Shelf](projects/source-shelf-browser) 勾选摘录，交给 [Deep Brain Research](projects/deep-brain-research) 离线复核保存的回答。用 [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) 转换两份研究草稿，再由 [Duet Evidence](projects/duet-evidence) 核对引用编号和直接引文。引用一致也可能得出错误结论，需要回到证据本身核实。
 - **笔记本提交**　[Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/blob/main/README.zh-CN.md) 可以只清理 Git 暂存区的笔记本，本地实验和图表保留在工作文件里。
-- **旧字幕整理**　[曲笺](https://damienharry.github.io/DamienHarry/demos/cueharbor/) 转换旧编码字幕，也能导出角色的剪辑区间，交给 [Cutline Conform](https://github.com/DamienHarry/cutline-conform) 重算时间轴。[单轨偏移工具](https://damienharry.github.io/subtitle-offset-studio/) 可校准时间，双语字幕工具再合并两条轨道。
+- **旧字幕整理**　[曲笺](https://damienharry.github.io/DamienHarry/demos/cueharbor/#padding-zh) 能转换旧编码字幕。试着缩短留白，避开 1.4 秒其他字幕，同时保留同场对白。导出剪辑清单和新字幕后，还可以用 [Cutline Conform](https://github.com/DamienHarry/cutline-conform) 交叉核对。[单轨偏移工具](https://damienharry.github.io/subtitle-offset-studio/) 可校准时间，双语字幕工具再合并两条轨道。
 - **理科学习**　[物理笔记图谱](projects/physics-notebook-atlas/README.zh-CN.md) 导出先修清单，[Phase Loom](https://damienharry.github.io/phase-loom/) 观察数值计算的能量误差，[合金系线核算](projects/alloy-tie-line-audit/README.zh-CN.md) 复核质量和读数区间。
 - **社区分支**　[星衡](https://github.com/DamienHarry/antigravity-family-pulse) 基于 [xy-tuoren/agy-family](https://github.com/xy-tuoren/agy-family)。[手机演示](https://damienharry.github.io/antigravity-family-pulse/)使用虚构数据。
 

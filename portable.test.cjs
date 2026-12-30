@@ -117,3 +117,48 @@ test("a PluralDeck-only ZIP retains all four runtime notices and the pickup scre
   assert.match(files[2][1],/FormatJS ICU.*BSD-3-Clause.*pluraldeck\.html/);
   assert.doesNotMatch(files[2][1],/RowTrail|MaskPair|pixelmatch/);
 });
+
+test("each portable index has two languages and only local links for the chosen examples",()=>{
+  const selected=data.apps.filter(p=>["cueharbor","streamloom","json-pointer-diff"].includes(p.id));
+  assert.equal(selected.length,3);
+  for (const zh of [true,false]){
+    const html=zip.landing(selected,zh);
+    assert.match(html,/href="#en"/);assert.match(html,/href="#zh"/);
+    assert.doesNotMatch(html,/<script|https?:\/\//i);
+    assert.match(html,/<html lang="(en|zh-CN)">/);
+    assert.ok(html.indexOf(zh?'id="zh"':'id="en"')>html.indexOf(zh?'id="en"':'id="zh"'));
+    for (const lang of ["zh","en"]){
+      assert.ok(html.includes('json-pointer-diff.html#drift-'+lang+'"'));
+      assert.ok(html.includes('cueharbor.html#padding-'+lang+'"'));
+    }
+    assert.ok(html.includes('streamloom.html#sdk-zh"') && html.includes('streamloom.html#sdk"'));
+    assert.equal((html.match(/<li class=/g)||[]).length,2*selected.length);
+  }
+  for (const id of ["../cue","X","a<","index.html","https://invalid.example"])
+    assert.throws(()=>zip.landing([{...selected[0],id}],false));
+});
+
+test("static category filters count only the apps in the exported ZIP",()=>{
+  const sections=new Set(data.apps.map(p=>p.section));
+  assert.equal(sections.size,6);
+  const html=zip.landing(data.apps,false);
+  assert.equal((html.match(/<fieldset>/g)||[]).length,2);
+  for(const lang of ["en","zh"]) {
+    const radio='name="group-'+lang+'" type="radio" value="';
+    assert.ok(html.includes(radio+'all" checked><span>'+(lang==="en"?"All":"全部")+' · '+data.apps.length+'</span>'));
+    for (const id of sections) {
+      const count=data.apps.filter(p=>p.section===id).length;
+      const row=html.split(radio+id+'"><span>');
+      assert.equal(row.length,2,id);
+      assert.ok(row[1].split("</span>")[0].endsWith(" · "+count));
+      assert.ok(html.includes('input[value="'+id+'"]:checked) li:not(.'+id+'){display:none}'));
+    }
+  }
+  const media=data.apps.filter(p=>p.section==="media");
+  assert.ok(media.length>=2);
+  assert.doesNotMatch(zip.landing(media,true),/<fieldset>|<input /);
+  const subset=zip.landing([media[0],data.apps.find(p=>p.section==="code")],false);
+  assert.match(subset,/Media · 1</);assert.match(subset,/开发工具 · 1</);
+  assert.doesNotMatch(subset,/value="study"/);
+  assert.doesNotMatch(zip.landing([{...media[0],section:'"><script>bad()</script>'}],false),/<script|bad\(\)/);
+});

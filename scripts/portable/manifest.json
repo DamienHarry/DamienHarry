@@ -42,8 +42,8 @@
     "project": "https://github.com/DamienHarry/csv-markdown-workbench"
   },
   "cueharbor": {
-    "bytes": 17564,
-    "html_sha256": "2c91f9ae3cfd78f150961b3d99147ed925bb38a36a0aa22c63a1beeaa56bc9a2",
+    "bytes": 40729,
+    "html_sha256": "9f87f29f4c0d357fa0570d7c5bedee639c3a0c4317578a99a4d8eea10d8e1cc2",
     "license_sha256": "f17b2defddfe353afc18f23118bfb009b582ae334aa11c956c495b86e3a0b832",
     "project": "https://github.com/DamienHarry/cueharbor"
   },
@@ -78,8 +78,8 @@
     "project": "https://github.com/DamienHarry/ipynb-diff-desk"
   },
   "json-pointer-diff": {
-    "bytes": 50282,
-    "html_sha256": "26d18a7c2b05c0bbdbaa10c4bfeeb551015cce480647c4fe9a2f60efdffbf809",
+    "bytes": 89551,
+    "html_sha256": "cb456a32edab8d0d1b89c7b360690af8828c81b755c822ab58e80302eb7c2d0b",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/json-pointer-diff"
   },
