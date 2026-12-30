@@ -14,7 +14,7 @@
 - [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) 和 [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 联合[核对排班](https://damienharry.github.io/DamienHarry/commands.html#both-zh)，查看为什么两笔预约都优先时无法通过。
 - [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) 找出文件大小没变、暂存内容却已不同的笔记本。
 
-**下载单文件**　[对话分支阅读器 v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.1.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.1.0/bilingual-subtitle-weaver.html) · [笔记本对比 v1.1.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
+**下载单文件**　[对话分支阅读器 v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.2.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/bilingual-subtitle-weaver.html) · [修订 Anki 卡片](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/updates.html) · [笔记本对比 v1.1.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
 
 ## 先用示例试一遍
 
@@ -81,6 +81,8 @@
 重置计时，再估算偏移。确认提前 450 毫秒，设置 80 毫秒吸附。检查合并后的六个区间，同一句中文字幕会跨越两句英文。还可以[试用漂移示例](https://damienharry.github.io/bilingual-subtitle-weaver/#drift)，对比 3 个和 48 个边界对齐时的双语占比。
 
 [用五秒钟的借车对话做 Anki 卡片](https://damienharry.github.io/bilingual-subtitle-weaver/#cards-zh)。虽然双语全程同屏，“Sure.” 分到前句或后句都能得到同样的重叠分数。移动 1 毫秒，领先的分组就会反转。锁定 A2+A3/B2，再试背整句回答。
+
+[修订已经学过的卡片](https://damienharry.github.io/bilingual-subtitle-weaver/updates.html#zh)。两次都说了“谢谢”，只改第 13 秒的正面，保留第 17 秒的个人笔记。先备份，再用 Anki 的最新导出[核对修订和导入结果](https://github.com/DamienHarry/bilingual-subtitle-weaver/blob/main/docs/updates.md#chinese-updates)。
 
 ### 8. Jupyter 代码没改，输出为什么变了？
 

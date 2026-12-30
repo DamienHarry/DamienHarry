@@ -99,6 +99,21 @@ def check(browser, engine, lang):
     expect(report).to_have_count(1)
     expected = "https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html" + ("#en" if zh else "#zh")
     expect(report).to_have_attribute("href", expected)
+    page.locator("#q").fill("Anki GUID" if zh else "修订学习卡")
+    base = "https://damienharry.github.io/bilingual-subtitle-weaver/"
+    dest = base + "updates.html"
+    for cue in ("query", "file"):
+        if cue == "file":
+            page.locator("#q").fill("")
+            page.set_input_files("#names", {"name": "study-baseline (2).tsv",
+                "mimeType": "text/tab-separated-values", "buffer": b"PRIVATE_DECK_MARKER"})
+        expect(page.locator("article")).to_have_count(1)
+        expect(report).to_have_attribute("href", dest + ("#en" if zh else "#zh"))
+        expect(page.locator("article a[download]")).to_have_attribute("href", dest)
+        expect(page.locator("article a[download]")).to_have_attribute("download", "updates.html")
+        expect(page.locator("article .companion")).to_have_attribute("href", base + ("#cards" if zh else "#cards-zh"))
+        assert "PRIVATE_DECK_MARKER" not in page.content() and "study-baseline (2)" not in page.url
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     ctx.close()
     assert not problems, problems
     print(engine, lang, "passed")

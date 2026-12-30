@@ -506,7 +506,7 @@ const collection=[
   ["code","omitmap","OmitMap","Dropping either tool saves one package. Dropping both saves ten. Trace shared npm dependencies.","单独移除一个模块少装 1 个包，一起移除却能少装 10 个。追踪共享依赖和开发依赖转入。","npm package-lock.json package lock lockfile node_modules npm-shrinkwrap json dependencies owners bundle file size promote installs cli github actions dev optional peer workspace lockfiles 锁文件 可达 组合移除 依赖关系 依赖分析 共享依赖 包大小 开发依赖 保护","demo"],
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare ChatGPT and Claude account exports. Find an old reply on another branch or follow a line through edits.","对比 ChatGPT 和 Claude 账号导出。在另一条分支上找回旧回复，追踪被改写的句子。","conversation history chat archive json zip streaming anthropic chat_messages claude export account backup 混合导出 账号导出 compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.2.0"],
-  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.1.0"],
+  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.2.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.1.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
   ["ai","duet-evidence","Duet Evidence","Restore omitted words, find repeated quotes and check highlights after an edit.","找回引文省略的内容，核对两版原文里的数值和重复引文，重新定位标注。","ellipsis ellipses gaps abridged two gaps two readings omissions missing words restore quotes 删节 省略号 两处匹配 两处省略 断章取义 更换电机 deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
@@ -609,8 +609,10 @@ function prepare(row,position){
   const report=slug==="deep-brain-research"?"https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html":"";
   const cli=cliFor(slug,repo);
   const extra=cli?"CLI terminal command line 命令行 "+cli.file+" "+cli.engine:"";
-  const index=normalize([slug,name,en,cn,terms,extra,...categories[section]].join(" "));
-  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,report,index,version,keyword:normalize(terms).split(" ")[0]};
+  const updates=slug==="bilingual-subtitle-weaver"&&live?live+"updates.html":"";
+  const notes=updates?"update Anki cards review flashcard corrections correct a card guid study baseline edited notes card edits 修订学习卡 修改卡片 保留个人笔记 复习记录 修订 Anki 卡片":"";
+  const index=normalize([slug,name,en,cn,terms,extra,notes,...categories[section]].join(" "));
+  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,report,updates,index,version,keyword:normalize(terms).split(" ")[0]};
 }
 function normalize(value) {
   return String(value).normalize("NFKC").toLowerCase().replace(/[-_./\s]+/g," ").trim();
@@ -645,6 +647,7 @@ const formats={
   nbtax:["ipynb-diff-desk","notebook-output-cleaner"],
   nbstats:["json-pointer-diff","ipynb-diff-desk"],
   otio:["cutline-conform"],
+  weaveupdate:["bilingual-subtitle-weaver"],
   weavebike:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   weavethanks:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   weavelake:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
@@ -702,6 +705,7 @@ function classify(name){
   if(/^(?:readings-zh|phrase-zh|multi-zh)(?: \(\d+\))?\.txt$/.test(base))return "duetgaps";
   const subtitles=/^(bike|thanks|lake)-(?:en(?: \(\d+\))?\.srt|zh(?: \(\d+\))?\.vtt)$/.exec(base);
   if(subtitles)return "weave"+subtitles[1];
+  if(/^study-(?:baseline|cards|stable)(?: \(\d+\))?\.tsv$/.test(base))return "weaveupdate";
   if(/^subtitle-pairs(?: \(\d+\))?\.json$/.test(base))return "weavepairs";
   const example=/^(fare-saved|fare-fresh|points|tax)(?: \(\d+\))?\.ipynb$/.exec(base);
   if(example)return {"fare-saved":"nbmissing","fare-fresh":"nbfresh",points:"nbpoints",tax:"nbtax"}[example[1]];
@@ -825,6 +829,8 @@ function demoTarget(p,types,zh,query="") {
   }
   if(p.slug==="bilingual-subtitle-weaver"){
     const q=normalize(query);
+    if(types.includes("weaveupdate")||/(?:\b(?:baseline|guid|edits?|edited|update|correct|corrections?)\b|修订|修改|复习记录|个人笔记)/.test(q))
+      return p.updates+(zh?"#zh":"#en");
     const task=types.includes("weavethanks")?"thanks":types.includes("weavelake")?"joined":
       types.includes("weavebike")||types.includes("weavepairs")?"cards":
       /(?:thanks|repeated dialogue|两句谢谢)/.test(q)?"thanks":
@@ -867,6 +873,7 @@ const label=(en,cn)=>zh?cn:en;
 const formatNames={
   replay:["JSON replay","JSON 补丁核对"],ferry:["Rehearsal scene","排练对白"],cuecuts:["Keep list (ms)","毫秒剪辑清单"],
   duetgaps:["Abridged quote","省略引文"],duetcounts:["Omission counts","引文省略统计"],
+  weaveupdate:["Weaver study TSV","Weaver 学习卡表格"],
   weavebike:["Subtitles · bike","字幕 · 借自行车"],weavethanks:["Subtitles · thanks","字幕 · 两句谢谢"],
   weavelake:["Subtitles · lake","字幕 · 湖边"],weavepairs:["Subtitle pairs","字幕配对记录"],
   nbmissing:["IPYNB · missing step","IPYNB · 缺失步骤"],nbfresh:["IPYNB · fresh run","IPYNB · 从头运行"],
@@ -1000,19 +1007,26 @@ function card(p){
   const h2=el("h2");
   const title=el("a",null,p.name);title.href=p.repo;h2.append(title);
   const links=el("div","actions");
-  if(p.live)links.append(link(demo,label("Try demo","试用"),p,"go"));
+  const correcting=!!p.updates&&demo.startsWith(p.updates+"#");
+  if(p.live)links.append(link(demo,correcting?label("Review corrections","核对修订"):label("Try demo","试用"),p,"go"));
   if(p.file){
     const title=label("↓ HTML","↓ 下载");
-    const download=link(p.file,title,p);
-    download.download=p.slug+".html";
+    const download=link(correcting?p.updates:p.file,title,p);
+    download.download=correcting?"updates.html":p.slug+".html";
     links.append(download);
+  }
+  if(p.updates){
+    const target=correcting?p.live+label("#cards","#cards-zh"):p.updates+label("#en","#zh");
+    links.append(link(target,correcting?label("Make cards","制作卡片"):label("Correct cards","修订卡片"),p,"companion"));
   }
   if(p.release)links.append(link(p.release,p.version,p,"version"));
   if(p.cli)links.append(link(p.cli.notes,label("CLI","命令行"),p,"cli-notes"));
   if(p.report)links.append(link(p.report+label("#en","#zh"),label("Example report","查看示例报告"),p,"go"));
   if(!p.live&&!p.cli&&!p.report)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
   links.append(link(p.repo,label("Source","源码"),p));
-  outer.append(info,h2,el("p",null,zh?p.cn:p.en),links);return outer;
+  const desc=correcting?label("Review subtitle corrections with an Anki export. Check existing notes before updating the cards you study.",
+    "用两版学习卡和 Anki 笔记核对修订。更新已学卡片，保留个人修改。"):zh?p.cn:p.en;
+  outer.append(info,h2,el("p",null,desc),links);return outer;
 }
 function draw(){
   const types=routing?.types||[];

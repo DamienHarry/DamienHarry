@@ -581,11 +581,35 @@ test("language bookmarks are explicit, bounded and compatible with earlier categ
   for (const hash of ["", "#media/browser","#private/any/zh","#zh/private", "#code/offline/zh/data","#all/offline/private","#__proto__/any/en"])
     assert.equal(languageFromHash(hash),null);
 });
+test("Anki correction links and hints never open a supplied filename",()=>{
+  const app=catalog.find(x=>x.slug==="bilingual-subtitle-weaver");
+  assert.equal(catalog.filter(x=>x.updates).length,1);
+  assert.equal(app.updates,app.live+"updates.html");
+  for(const query of ["update Anki cards","study baseline","Anki GUID","card edits","flashcard corrections","修订学习卡","修改卡片","复习记录"]){
+    assert.equal(ids(query)[0],app.id,query);
+    for (const cn of [true,false])assert.equal(demoTarget(app,[],cn,query),app.updates+(cn?"#zh":"#en"));
+  }
+  for(const name of ["study-cards.tsv","STUDY-baseline (3).TSV","study-stable.tsv"]){
+    const summary=inspectNames([{name:"sensitive/"+name,get text(){throw Error("File read");}}]);
+    assert.equal(summary.types.join(","),"weaveupdate");
+    assert.doesNotMatch(JSON.stringify(summary),/sensitive|\.tsv|study-/);
+    assert.equal(rankFormats(catalog,summary.types)[0].id,app.id);
+    assert.equal(demoTarget(app,summary.types,false),app.updates+"#en");
+  }
+  assert.equal(classify("my-study-cards.tsv"),"tsv");
+  assert.equal(classify("anki-corrections.txt"),"txt");
+  assert.equal(demoTarget(app,[],false,"Anki cards"),app.live+"#cards");
+  for(const file of ["README.md","README.zh-CN.md"]){
+    const guide=readFileSync(join(__dirname,file),"utf8");
+    assert.ok(guide.includes("]("+app.repo+"/releases/download/"+app.version+"/updates.html)"));
+    assert.ok(guide.includes("]("+app.updates+(file==="README.md"?"#en":"#zh")+")"));
+  }
+});
 test("release links lead to tested versions of the three HTML tools",()=>{
   const releases=catalog.filter(p=>p.release);
   assert.equal(releases.length,3);
   for(const p of releases){
-    assert.equal(p.version,p.slug==="chat-export-branch-reader"?"v1.2.0":"v1.1.0");
+    assert.equal(p.version,p.slug==="ipynb-diff-desk"?"v1.1.0":"v1.2.0");
     assert.equal(p.release,p.repo+"/releases/tag/"+p.version);
   }
 });
