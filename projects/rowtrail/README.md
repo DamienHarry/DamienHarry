@@ -2,7 +2,9 @@
 
 **Compare or merge Excel sheets and CSVs by key.** Two people move different bookings. Both schedules work. Merge them and the same studio is booked twice.
 
-[Try the double booking](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge) · [Download the workbook](./examples/merge/studio.xlsx) · [Merge guide](./docs/merge.md) · [中文说明](./README.zh-CN.md)
+[Single-file CLI](#try-the-merge-in-one-file) · [Try the double booking](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge) · [Download the workbook](./examples/merge/studio.xlsx) · [Merge guide](./docs/merge.md) · [中文说明](./README.zh-CN.md)
+
+**Download v0.1.0**　[rowtrail.cjs](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) · [Offline HTML](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.html) · [Release notes and SHA-256](https://github.com/DamienHarry/rowtrail/releases/tag/v0.1.0)
 
 [![Two revisions want Pine at 14:00. Keeping B2 holds two edits. Keeping B4 holds three.](./docs/merge-en.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge)
 
@@ -15,6 +17,30 @@ node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/ri
 ```
 
 The browser and Node CLI solve the same assignment locally. Review the held edits before exporting. A unique combination is one rule, such as studio **and** hour. Other business rules still need your judgment.
+
+## Try the merge in one file
+
+Download the bundled [rowtrail.cjs](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) for Node.js 22 or 24. Check the [SHA-256 digest](https://github.com/DamienHarry/rowtrail/releases/tag/v0.1.0), then open a terminal in the download folder. The script with the same name in the source tree needs the rest of the checkout.
+
+The three example schedules are included in the CLI. No spreadsheet, package install or account is needed.
+
+```sh
+node rowtrail.cjs --merge --example --probe 5
+```
+
+Read `before.held` (2) and `after.held` (3). The extra hold is the cost of giving B4 the room. Run with `--keep 5` to make that choice, or with `--keep 2 --keep 5` to see why both cannot take the same slot. The exercise prints results without writing any files.
+
+With [buildslip.cjs](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) in the same directory you can send the numerical proof straight into a build check.
+
+```sh
+node rowtrail.cjs --merge --example --format proof | node buildslip.cjs --stdin --max-held 2 --check
+```
+
+The example passes. Insert `--keep 5` immediately after `--example` and the check exits 1. Names and cell values stay out of the pipe. The proof describes assignments and can reveal relationships. Review it before sharing.
+
+For real inputs, replace `--example` with `base.csv a.csv b.csv --key booking --unique studio --unique hour`. Run `node rowtrail.cjs --merge --help` for sheet, lock and export options. Anywhere the source guide uses `node merge.cjs`, the single-file equivalent is `node rowtrail.cjs --merge`.
+
+To reproduce the CLI, run `node build-cli.cjs --out standalone.cjs` in a trusted source checkout. Check an existing file with `node build-cli.cjs --check standalone.cjs`. The check compares all bytes without executing the download. Match the checkout to the file's release tag.
 
 ## Compare two versions
 

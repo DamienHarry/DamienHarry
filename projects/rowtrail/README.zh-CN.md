@@ -2,7 +2,9 @@
 
 **两个人没有改过同一格，为什么工作室还是被订了两次？** 他们从同一份排班表出发，分别调整了两场预约。两份表各自都合法，合并后却同时占用了 Pine 的 14 点。
 
-[试算两场预约](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge-zh) · [下载三张工作表](./examples/merge/studio.xlsx) · [合并指南](./docs/merge.zh-CN.md) · [English](./README.md)
+[单文件命令行](#单文件命令行) · [试算两场预约](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge-zh) · [下载三张工作表](./examples/merge/studio.xlsx) · [合并指南](./docs/merge.zh-CN.md) · [English](./README.md)
+
+**下载 v0.1.0**　[rowtrail.cjs](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) · [离线网页版](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.html) · [发行说明与 SHA-256](https://github.com/DamienHarry/rowtrail/releases/tag/v0.1.0)
 
 [![给 B2 留下 14 点只需暂缓两项，改给 B4 则需暂缓三项。](docs/merge-zh-CN.png)](https://damienharry.github.io/DamienHarry/projects/rowtrail/#merge-zh)
 
@@ -15,6 +17,30 @@ node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/ri
 ```
 
 浏览器和命令行共用同一套本地算法。选定的多列组成一个整体，例如房间与时段。其余业务约束需自行复核。导出前请检查暂缓项。
+
+## 单文件命令行
+
+用 Node.js 22 或 24 运行发行页的 [rowtrail.cjs](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs)。核对 [SHA-256](https://github.com/DamienHarry/rowtrail/releases/tag/v0.1.0) 后，在下载目录打开终端。源码树中的同名脚本依赖同一仓库的其他文件，需完整检出。
+
+示例的三份排班表已内置，无需安装依赖或准备文件。
+
+```sh
+node rowtrail.cjs --merge --example --probe 5
+```
+
+观察 `before.held` 和 `after.held`，给 B4 留下场地，最少要暂缓的改动从 2 项变成 3 项。改用 `--keep 5` 就能确认这一选择，改用 `--keep 2 --keep 5` 可以看到为什么无法同时满足。示例只打印结果，不写入文件。
+
+把 [buildslip.cjs](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 放在同一目录，即可将数值证明直接交给构建检查。
+
+```sh
+node rowtrail.cjs --merge --example --format proof | node buildslip.cjs --stdin --max-held 2 --check --zh
+```
+
+默认检查通过，在 `--example` 后加 `--keep 5` 则超出上限，退出码为 1。证明不含姓名与单元格值，仍可能透露分配关系。分享之前请检查。
+
+换用自己的文件时，把 `--example` 换成 `base.csv a.csv b.csv --key booking --unique studio --unique hour`。运行 `node rowtrail.cjs --merge --help` 查看工作表、锁定与导出选项。源码指南中的 `node merge.cjs` 可统一写成 `node rowtrail.cjs --merge`。
+
+在可信源码目录运行 `node build-cli.cjs --out standalone.cjs` 生成独立文件。用相同版本源码运行 `node build-cli.cjs --check standalone.cjs` 可核对已有文件，无需执行它。
 
 ## 两份表格怎么比
 

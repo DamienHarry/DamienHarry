@@ -9,6 +9,10 @@ const isBook=path=>/\.xlsx$/i.test(path);
 const tablesOut=new Set(["csv","xlsx","table"]);
 const usage=`Usage: node merge.cjs BASE A B --key NAME [--unique NAME] [options]
        node merge.cjs BASE A B --replay decisions.json [options]
+       node rowtrail.cjs --merge --example [--keep 5] --format proof
+
+  --example         Use three sample schedules. No input or output paths.
+                    Try --keep, --hold, --probe, --check and counts, proof or review.
 
   --key NAME        Row identity. Repeat for a composite key.
   --unique NAME     Columns that must be unique together. Repeat for a tuple.
@@ -46,7 +50,7 @@ function parse(argv){
     const repeat=["key","unique","keep","hold"].includes(key);
     ensure(repeat||!seen.has(key),"Repeated option.");
     seen.add(key);
-    if(["accept","check"].includes(key)){opts[key]=true;continue;}
+    if(["accept","check","example"].includes(key)){opts[key]=true;continue;}
     ensure(repeat||["probe","replay","format","delimiter","sheet-base","sheet-a","sheet-b","escapes","output"].includes(key),
       "Unknown option. Use --help.");
     let value=argv[++i];
@@ -57,6 +61,14 @@ function parse(argv){
     }
     if(repeat)opts[key==="key"?"keys":key].push(value);
     else opts[key]=value;
+  }
+  if(opts.example){
+    ensure(!opts.files.length&&[...seen].every(k=>["example","keep","hold","probe","check","format"].includes(k))&&
+      ["counts","proof","review"].includes(opts.format),"Use --example only with sample options. See --help.");
+    ensure(!opts.probe||!seen.has("format"),"Use --probe without --format.");
+    opts.keys=["booking"];
+    opts.unique=["studio","hour"];
+    return opts;
   }
   ensure(opts.files.length===3,"Expected three input files. Use --help.");
   ensure(opts.replay?!opts.keys.length&&!opts.unique.length&&!opts.keep.length&&!opts.hold.length:opts.keys.length,
@@ -115,10 +127,13 @@ async function render(opts,tables,m,p){
   if(opts.format==="plan")return io.decisions(tables,m,p);
   return merge[opts.format](m,p);
 }
-async function main(argv){
-  if(argv.length===1&&argv[0]==="--help"){console.log(usage);return;}
+async function main(argv,combined){
+  if(argv.length===1&&argv[0]==="--help"){
+    console.log(combined?usage.replaceAll("node merge.cjs","node rowtrail.cjs --merge"):usage);
+    return;
+  }
   const opts=parse(argv);
-  const tables=await load(opts);
+  const tables=opts.example?require("./src/booking.cjs").map(text=>rt.parse(text,"comma")):await load(opts);
   let m,p;
   if(opts.replay){
     ({m,p}=await io.replay(tables,rt.decode(read(opts.replay,4*1024*1024))));
@@ -138,7 +153,11 @@ function message(e){
   return e instanceof Usage||e instanceof rt.DataError||e instanceof merge.MergeError||
     e instanceof require("./src/workbook.js").BookError?e.message:"Unable to read or process the files.";
 }
-if(require.main===module)main(process.argv.slice(2)).catch(e=>{
-  console.error("RowTrail · "+message(e));
-  process.exitCode=2;
-});
+function start(argv,combined=false){
+  return main(argv,combined).catch(e=>{
+    console.error("RowTrail · "+message(e));
+    process.exitCode=2;
+  });
+}
+if(require.main===module)start(process.argv.slice(2));
+module.exports={start};

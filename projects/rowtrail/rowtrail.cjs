@@ -9,6 +9,8 @@ const usage = `Usage: node rowtrail.cjs BEFORE AFTER --key NAME [options]
        node rowtrail.cjs BEFORE AFTER --suggest
        node rowtrail.cjs --list-sheets BOOK.xlsx
        node rowtrail.cjs --replay CASE.json [--format TYPE] [--check]
+       node rowtrail.cjs --merge BASE A B --key NAME [options]
+       node rowtrail.cjs --merge --example --format proof
 
   --key NAME          Match by this column. Repeat for composite keys.
   --ignore NAME       Omit this shared value column. Repeatable.
@@ -26,6 +28,7 @@ const usage = `Usage: node rowtrail.cjs BEFORE AFTER --key NAME [options]
                       No source text or mapping is included.
   --suggest           Print candidate column names and sampled matching counts.
   --check             Exit 1 for changes or unresolved keys. Errors exit 2.
+  --merge             Use the 3-way CLI. Put this first. See --merge --help.
   --help              Show this help.
 
 Text inputs use UTF-8. XLSX reads stored values including hidden rows and columns.
@@ -129,7 +132,9 @@ function finish(o,tables,rules,replayed) {
     o.format==="details" ? JSON.stringify(rt.detail(result)) : JSON.stringify(rt.summary(result),null,2);
   return {text,exit:o.check && rt.different(result)?1:0};
 }
-if (require.main===module) {
+if (require.main===module && process.argv[2]==="--merge") {
+  require("./merge.cjs").start(process.argv.slice(3),true);
+} else if (require.main===module) {
   Promise.resolve().then(()=>run(process.argv.slice(2))).then(result=>{
     if(result.note)console.error("RowTrail · "+result.note);
     process.stdout.write(result.text+"\n");
