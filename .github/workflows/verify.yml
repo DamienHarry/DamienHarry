@@ -10,7 +10,6 @@ on:
       tag:
         description: 'Attach the directory to an existing tool-finder-vX.Y.Z release'
         required: true
-        default: tool-finder-v1.0.0
         type: string
 
 permissions:

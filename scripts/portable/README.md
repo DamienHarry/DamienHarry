@@ -6,6 +6,27 @@ Prepare tools for a class, a build review or a long journey. Choose a set, adjus
 
 The picker holds the tool files in memory. It never receives what you import into a tool. It does not send searches or selections to a server. Launch links open original HTML bytes in a new tab without an opener. Source links go to GitHub. Saving notes depends on the browser and the way it scopes storage for local files. Keep a backup and use the same extracted file to reopen saved notes. Review screenshots, reports and text before sharing them.
 
+## Rebuild or check a ZIP
+
+Run the packer from a trusted checkout with Node.js 22 or later. Use the same revision as the browser page or release you want to check. The packer uses the HTML, licenses and manifest in this checkout. It works offline and needs no package install.
+
+```sh
+node scripts/portable/pack.cjs --list
+node scripts/portable/pack.cjs --out DamienHarry-Tools.zip
+node scripts/portable/pack.cjs --check DamienHarry-Tools.zip
+```
+
+If you already have a ZIP, skip the `--out` command. The packer never replaces a file. A successful check compares all bytes of the ZIP, including its directory, without extracting anything. It verifies a match to your checkout. It cannot establish whether the checkout itself is trustworthy.
+
+To take only the three subtitle tools with a Chinese index, use the IDs in the first column of `--list`. The ZIP follows catalog order regardless of argument order. You can still switch languages after extracting it.
+
+```sh
+node scripts/portable/pack.cjs --out subtitles.zip --lang zh cueharbor subtitle-offset-studio bilingual-subtitle-weaver
+node scripts/portable/pack.cjs --check subtitles.zip --lang zh cueharbor subtitle-offset-studio bilingual-subtitle-weaver
+```
+
+The exit code is 0 on success, 1 for a different ZIP and 2 for a file or input error. A different revision, an extra tool, a different starting language or recompressing the archive can all change its bytes.
+
 ## Check a checkout
 
 Use Python 3.12 and Node.js 22 or later. The core checks need no package installation.
@@ -35,3 +56,5 @@ Install Python Playwright and its browser engines. Run `python3 scripts/portable
 ## 中文使用
 
 勾选想带走的工具，也可以选择一组预设后增减。点击「只看已选」复核，再下载 ZIP。先解压，再打开 `index.html`。中英文目录可随时切换，无需重新打包。文件夹里包含原版工具、来源与许可，以及逐个工具的 SHA-256 校验清单。生成压缩包时不会加入你在其他页面导入的资料。需要长期保留笔记时请使用固定路径并另做备份。
+
+使用与下载版本一致且可信的源码，在仓库根目录运行 `node scripts/portable/pack.cjs --check DamienHarry-Tools.zip`，无需解压即可核对整个文件。用 `--out` 生成新的压缩包，已有文件不会被覆盖。默认打包全部工具，目录先显示英文。使用 `--lang zh` 生成中文入口，命令末尾可列出需要的工具编号。核对时请使用相同的语言和工具列表。

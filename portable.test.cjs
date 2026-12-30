@@ -162,3 +162,53 @@ test("static category filters count only the apps in the exported ZIP",()=>{
   assert.doesNotMatch(subset,/value="study"/);
   assert.doesNotMatch(zip.landing([{...media[0],section:'"><script>bad()</script>'}],false),/<script|bad\(\)/);
 });
+
+function runPack(...args) {
+  const p=spawnSync(process.execPath,[join(__dirname,"scripts/portable/pack.cjs"),...args],
+    {timeout:15000,encoding:"utf8"});
+  assert.ifError(p.error);
+  return p;
+}
+
+test("the CLI lists IDs with localized descriptions and rejects ambiguous selections",()=>{
+  for (const locale of ["en","zh"]) {
+    const p=runPack("--list","--lang",locale);
+    assert.equal(p.status,0,p.stderr);
+    assert.deepEqual(p.stdout.trimEnd().split(/\r?\n/),
+      data.apps.map(app=>[app.id,app.name,app[locale]].join("\t")));
+  }
+  for (const args of [
+    [],["--out"],["--list","--check","bad.zip"],["--lang","fr","--list"],
+    ["--list","--lang","zh","--lang","en"],["--out","bad.txt"],
+    ["--out","bad.zip","rowtrail","rowtrail"],["--out","bad.zip","bogus-tool"],
+    ["--out","bad.zip","--unexpected"],["--list","cueharbor"]
+  ]) {
+    const p=runPack(...args);
+    assert.equal(p.status,2,String(args));assert.ok(p.stderr);
+  }
+});
+
+test("the CLI reproduces the browser ZIP and fails closed on an existing or changed file",async t=>{
+  const {mkdtempSync,rmSync,writeFileSync}=require("node:fs");
+  const dir=mkdtempSync(join(require("node:os").tmpdir(),"portable-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const [lang,ids] of [["en",[]],["zh",["cueharbor","rowtrail"]]]) {
+    const file=join(dir,"test bundle "+lang+".zip");
+    const args=["--lang",lang,...ids];
+    const built=runPack("--out",file,...args);
+    assert.equal(built.status,0,built.stderr);
+    const chosen=data.apps.filter(p=>!ids.length||ids.includes(p.id));
+    const expected=Buffer.from(await zip.archive(zip.makeFiles(chosen,data,lang==="zh")).arrayBuffer());
+    assert.deepEqual(readFileSync(file),expected);
+    assert.ok(built.stdout.includes(digest(expected)));
+    assert.equal(runPack("--check",file,...args).status,0);
+    assert.equal(runPack("--check",file,"--lang",lang==="en"?"zh":"en",...ids).status,1);
+    expected[3]^=1;
+    writeFileSync(file,expected);
+    assert.equal(runPack("--check",file,...args).status,1);
+    assert.equal(runPack("--out",file,...args).status,2);
+    assert.deepEqual(readFileSync(file),expected);
+    writeFileSync(file,"short");
+    assert.equal(runPack("--check",file,...args).status,1);
+  }
+});
