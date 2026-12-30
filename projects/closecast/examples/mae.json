@@ -1,0 +1,99 @@
+{
+  "schema": "closecast.sensitivity.v1",
+  "window": 2,
+  "capBps": 3600,
+  "planned": 5,
+  "before": 2,
+  "restored": 3,
+  "after": 5,
+  "remainingGaps": 0,
+  "status": "sensitive",
+  "priorWinners": [
+    "window_drift"
+  ],
+  "alwaysAmongBest": [],
+  "everAmongBest": [
+    "last_close",
+    "window_mean",
+    "window_drift"
+  ],
+  "regionCount": 5,
+  "date": "2026-12-24",
+  "feasible": [
+    "1325/17",
+    "3536/25"
+  ],
+  "restoredTargets": [
+    "2026-12-24",
+    "2026-12-28",
+    "2026-12-29"
+  ],
+  "priorMAE": {
+    "last_close": "2/1",
+    "window_mean": "3/1",
+    "window_drift": "0/1"
+  },
+  "regions": [
+    {
+      "from": "1325/17",
+      "to": "102/1",
+      "includeFrom": true,
+      "includeTo": false,
+      "winners": [
+        "last_close"
+      ]
+    },
+    {
+      "from": "102/1",
+      "to": "102/1",
+      "includeFrom": true,
+      "includeTo": true,
+      "winners": [
+        "last_close",
+        "window_drift"
+      ]
+    },
+    {
+      "from": "102/1",
+      "to": "108/1",
+      "includeFrom": false,
+      "includeTo": false,
+      "winners": [
+        "window_drift"
+      ]
+    },
+    {
+      "from": "108/1",
+      "to": "108/1",
+      "includeFrom": true,
+      "includeTo": true,
+      "winners": [
+        "last_close",
+        "window_mean",
+        "window_drift"
+      ]
+    },
+    {
+      "from": "108/1",
+      "to": "3536/25",
+      "includeFrom": false,
+      "includeTo": true,
+      "winners": [
+        "window_mean"
+      ]
+    }
+  ],
+  "trial": {
+    "close": "108/1",
+    "mae": {
+      "last_close": "12/5",
+      "window_mean": "12/5",
+      "window_drift": "12/5"
+    },
+    "winners": [
+      "last_close",
+      "window_mean",
+      "window_drift"
+    ]
+  }
+}

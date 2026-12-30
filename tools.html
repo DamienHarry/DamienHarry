@@ -347,6 +347,26 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-close-price-lab">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#103e35"/>
+  <path d="M18 33h276M18 62h276M18 91h276" stroke="#355950" stroke-width="1"/>
+  <rect width="34" height="92" rx="6" x="139" y="11" fill="#28534a"/>
+  <g fill="none" stroke-linecap="round" stroke-width="2.5">
+    <path d="M21 45l45-5 45-5M201 30l45-5 45-5" stroke="#91e5bf"/>
+    <path d="M111 35l45 0 45-5" stroke="#a6dcff" stroke-dasharray="1 5"/>
+    <path d="M111 35l45 58 45-63" stroke="#ffb477" stroke-dasharray="6 5"/>
+  </g>
+  <g fill="#a6f1d2">
+    <circle cx="21" cy="45" r="4"/><circle cx="66" cy="40" r="4"/><circle cx="111" cy="35" r="4"/>
+    <circle cx="201" cy="30" r="4"/><circle cx="246" cy="25" r="4"/><circle cx="291" cy="20" r="4"/>
+  </g>
+  <circle cx="156" cy="93" r="4" fill="#ffb477"/>
+  <g font-family="monospace" font-size="13" font-weight="bold">
+    <text x="90" y="22" fill="#deffef">104</text><text x="185" y="95" fill="#ffc391">−25.06%</text>
+  </g>
+</svg>
+</template>
 <template id="art-rehearsal-delta">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#202749"/>
@@ -421,9 +441,9 @@ const collection=[
   ["research","canopy-census","Canopy Census","Compare species lists and find which changes in counts or proportions explain the difference.","比较物种组成，定位数量和占比发生变化的物种。","ecology diversity species 生态学 多样性"],
   ["study","article-heading-map","Article Heading Map","Save a reading list on MDN, Wikipedia or the Python docs. Check moved links by parent heading.","在 MDN、维基百科和 Python 文档里按上级标题跳转，导出阅读清单，改版后复核失效链接。","userscript outline reading list recheck headings wiki toc browser tampermonkey mdn markdown anchors 导航 阅读 清单 链接 锚点 脚本","demo"],
   ["ai","streamloom","StreamLoom","Reassemble tool calls and jump from any argument fragment to the event that supplied it.","从工具调用的参数片段跳回原始事件行，排查截断或冲突。","llm sse streaming event tool calls 模型 流式响应","demo"],
-  ["data","close-price-lab","Close Price Lab","Inspect historical drawdowns, moving averages and returns from CSV.","用 CSV 检查历史回撤、移动平均值和持有期收益。","csv prices close price data 时间序列 历史价格","demo"],
-  ["data","session-lens","Session Lens","See which forecast windows are affected by missing sessions. Export a date plan.","找出因缺少交易日而受影响的预测窗口，导出日期计划。","trading sessions price data 交易日 缺口"],
-  ["data","closecast","CloseCast","Compare three price baselines on the same eligible trading dates.","在同一组数据完整的交易日上比较三种价格基线。","time series forecasts error price 时间序列 预测误差"],
+  ["data","close-price-lab","Close Price Lab","Can a missing close hide a 25% drawdown? See both paths and test one recovered price.","收盘价少一行，能藏住 25% 的回撤吗？对照两条路径，试填缺失日的价格。","csv prices close price data session plan drawdown bounds missing dates moving averages holding returns 时间序列 历史价格 回撤 缺口 交易日 单日上限 收益 均线","demo"],
+  ["data","session-lens","Session Lens","Choose which missing dates restore the most complete test windows. Export a date plan.","预算只够找回两天的价格，哪两天能恢复最多评分窗口？可导出日期计划。","trading sessions price data 交易日 缺口"],
+  ["data","closecast","CloseCast","Which missing price changes the best baseline? Find exact ties at 102 and 108.","找回一条价格，三种基线都可能领先。查看 102 和 108 两处分界点。","time series forecasts error price MAE sensitivity baseline session-lens.plan.json 交易日 时间序列 预测误差 排名"],
   ["study","source-shelf-browser","Source Shelf Browser","Find a real quote attached to the wrong experiment. Compare original notes and export reviewed references.","原话引对了，实验组却写错了。对照本机笔记追溯出处，导出选中的参考文献。","research read browser bookmarks citations quotes Zotero CSL JSON Pandoc 书签 阅读 摘录 引语 参考文献 对照文件","demo"],
   ["ai","papertrail-bridge","PaperTrail Bridge","All keys still resolve, yet five citations changed papers. Restore a CSL bibliography and check notices.","引用键都在，5 处引文却换了出处。复原文献库，检查更正和撤稿记录。","citations references bibliography zotero csl json doi llm evidence papers review pandoc bibtex biblatex notice updates 手稿 文献库 论文 引用键 参考文献 草稿 互审","demo"],
   ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
@@ -486,6 +506,7 @@ const formats={
   srt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor","cutline-conform"],
   vtt:["bilingual-subtitle-weaver","subtitle-offset-studio","cueharbor"],
   ics:["review-calendar-ics","rehearsal-delta"],
+  sessionplan:["close-price-lab","closecast","json-pointer-diff"],
   weeklyplan:["rehearsal-delta","json-pointer-diff"],
   studyplan:["review-calendar-ics","json-pointer-diff"],
   journal:["study-session-ledger","json-pointer-diff"],
@@ -529,6 +550,7 @@ function classify(name){
   if(/^(?:.*[._-])?(?:lcov|current|coverage)\.info$/.test(base))return "lcov";
   if(/^(?:.*[._-])?coverage-final\.json$/.test(base))return "build";
   if(/^(?:.*[._-])?(?:coverage-summary|lighthouse(?:[._-][a-z0-9._-]+)?)\.json$/.test(base))return "build";
+  if(/^(?:session[-_.]lens(?:[-_.]plan)?|sessions[-_.]plan|session[-_.]plan|trading[-_.]plan)(?: \(\d+\))?\.json$/.test(base))return "sessionplan";
   if(/^(?:weekly-settings|weekly-plan|weekly-review|local-changes)(?: \(\d+\))?\.json$/.test(base))return "weeklyplan";
   if(/^(?:study-dates|review-plan)(?: \(\d+\))?\.json$/.test(base))return "studyplan";
   if(/^(?:source-shelf\.backup|(?:keep-private\.)?return-map|duet-report|research-review)(?: \(\d+\))?\.json$/.test(base))return "shelf";
@@ -540,7 +562,7 @@ function classify(name){
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
   if(key==="htm")return "html";
-  if(key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="weeklyplan"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="sessionplan"||key==="weeklyplan"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -647,7 +669,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="weeklyplan"?label("Weekly meeting plan","每周日程设置"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="sessionplan"?label("Trading session plan","交易日期计划"):key==="weeklyplan"?label("Weekly meeting plan","每周日程设置"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

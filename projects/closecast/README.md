@@ -1,8 +1,65 @@
 # CloseCast
 
-Can a trailing trend beat simply reusing yesterday’s close? Score three one-session baselines on the same rolling observations. 用同一组历史交易日比较三种价格基线，逐行核对每次预测可以看到的数据。
+**One missing price. Three different winners.** See exactly when a data gap can change which forecast has the lowest mean absolute error.
 
-## Try it
+[中文说明](README.zh-CN.md) · [Inspect the exact ties](examples/mae.json) · [Explore the same gap in a browser](https://damienharry.github.io/close-price-lab/)
+
+![With the unknown close between 99 and 111, the previous close wins below 102, drift wins from 102 to 108, and the trailing mean wins above 108. Two methods tie at 102 and all three tie at 108.](docs/mae.svg)
+
+## Which forecast wins if one close is recovered?
+
+In the fictional example, December 24 was a shortened session. Its missing price
+leaves just **2 of 5** targets eligible. Drift has zero error on those two.
+Suppose the price can move at most 36% per session and the missing record is
+recovered. All three methods can win on the same five targets.
+
+```sh
+python sensitivity.py examples/missing-early-close.csv --plan examples/plan.json --cap 36 --at 108
+```
+
+| Recovered close in the feasible range | Lowest MAE on five targets |
+| --- | --- |
+| Below 102 | Last close |
+| Exactly 102 | Last close and drift |
+| Between 102 and 108, exclusive | Drift |
+| Exactly 108 | All three tie at 2.4 |
+| Above 108 | Trailing mean |
+
+The feasible interval runs from 1325/17 to 3536/25. The chart zooms in on
+99–111. At a close of 78, last close has MAE 12, the mean has 12.4 and drift
+has 21.6. At 105, drift wins with 0.4. This is a sensitivity test. It assigns
+no probability to any missing value.
+
+```sh
+python sensitivity.py examples/missing-early-close.csv --plan examples/plan.json --cap 36 --svg --focus 99 111 > mae.svg
+python sensitivity.py examples/missing-early-close.csv --plan examples/plan.json --cap 36 --counts
+```
+
+### Read the sensitivity report
+
+- Use exactly two columns, `date,close`. The plan must list every in-range CSV date. The simplest way to make one is [Session Lens](https://github.com/DamienHarry/session-lens). For several gaps, specify one with `--date YYYY-MM-DD`. Every other missing day still excludes the windows it affects.
+- `--cap` is a hypothetical two-sided percentage limit per step, from 0 to 99 in increments of 0.01. The feasible prices agree with [Close Price Lab](https://github.com/DamienHarry/close-price-lab). A future observation restricts the hypothetical price range. Every prediction still uses only its preceding window.
+- `--at` checks one proposed price. The default JSON includes private dates and price ratios. Each piece of `regions` uses explicit endpoint flags, including for a tie at a single point. `priorMAE` refers to the original eligible targets. `trial.mae` scores the new target set. Do not compare errors across those sets as if the targets were identical.
+- `--counts` omits dates, prices and scores. `everAmongBest` lists models that can win or tie. `alwaysAmongBest` lists models that win or tie throughout. `--check` returns 0 for the same set of winners throughout the feasible range, 1 for changing winners or no targets, and 2 for input errors.
+- `--svg` writes a standalone chart. `--focus LOW HIGH` changes only the visible price interval. Read the JSON for exact boundaries. A chart needs a nonzero span and at least one target.
+- The sensitivity command accepts up to 16,000 scheduled days, 16,000 price rows, 96 consecutive missing dates and a 5 MB CSV. Use positive decimal prices from 10⁻¹² through 10¹² with at most 12 effective decimal places.
+
+### Exact crossings without sampling a grid
+
+Write the recovered price as $x$. Every affected prediction error is affine
+in $x$ before its absolute value is taken. The three MAE curves are therefore
+piecewise linear. Walk through the zeros of those errors, updating each
+model's total and slope. Between zeros, compute all pairwise crossings. Compare
+the winners at every cut and inside each open interval, then merge adjacent
+pieces only when the winning sets agree.
+
+The scan uses exact fractions. At most `window + 1` targets can be restored
+by one price. After parsing, the scan takes `O(n + k log(k + 1))` arithmetic
+operations for `n` scheduled dates and `k` restored targets. This decimal-based
+check preserves ties that could disappear in a floating-point approximation.
+The original scoring command below retains its binary64 interface.
+
+## Score the observed history
 
 Python 3.9+ and the standard library. Run from this project directory.
 
@@ -43,7 +100,7 @@ price values or prove that an exchange calendar is correct.
 
 Use UTF-8 CSV with date,close (ISO dates in strictly increasing order). Use a consistent adjustment basis for splits and corporate actions. Without a date plan each row is one observation. Prices must fit a positive finite binary64 value. The sliding mean keeps an exact sum of those binary values so a large observation cannot distort the mean after it leaves the window. The window is fixed in advance. Predictors are the previous close, trailing arithmetic mean and one step of drift from the window endpoints. Each trial records the last training date, prediction and observed price. The final row of the report forecasts the next observation without assigning a calendar date. MAE and RMSE use identical test dates and price units. No live feed, transaction costs or return claims. Choosing the best window on this same series adds selection bias.
 
-Reference: [Forecasting: Principles and Practice, time series cross-validation](https://otexts.com/fpp3/tscv.html).
+[Forecasting — Principles and Practice, time series cross-validation](https://otexts.com/fpp3/tscv.html).
 
 ## Contributing
 

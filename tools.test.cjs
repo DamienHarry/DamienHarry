@@ -300,3 +300,17 @@ test("bibliographies and Pandoc document names lead to the key review without re
   assert.equal(classify("custom.csl"),null);
   for(const term of ["引用键","biblatex","doi","撤稿"])assert.ok(ids(term).includes("papertrail-bridge"));
 });
+
+test("recognize an explicit Session Lens handoff and keep generic plans generic",()=>{
+  for(const filename of ["session-lens.plan.json","SESSION-PLAN (3).JSON","trading_plan.json","C:\\quotes\\sessions-plan.json"]){
+    const id=classify(filename);
+    assert.equal(id,"sessionplan");
+    const match=(where)=>Array.from(rankFormats(search("","all",where),[id]),p=>p.id);
+    assert.deepEqual(match("any"),["close-price-lab","closecast","json-pointer-diff"]);
+    assert.deepEqual(match("offline"),["close-price-lab","json-pointer-diff"]);
+  }
+  assert.equal(classify("x.sessionplan"),null);
+  assert.equal(classify("plan.json"),"json");
+  assert.equal(classify("close-proof.json"),"json");
+  for(const term of ["drawdown","回撤","收盘价","单日上限"])assert.equal(ids(term)[0],"close-price-lab");
+});

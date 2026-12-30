@@ -219,6 +219,14 @@ def main():
                 tool.locator("#applyShift").click()
                 tool.locator("#jumpLast").click()
                 assert tool.locator("#segmentNum").inner_text()=="#24 / 24"
+            if name=="close-price-lab":
+                assert tool.locator("#possible").inner_text()=="25.06%"
+                tool.locator("#below").click()
+                assert tool.locator("#possible").inner_text()=="24.9959%"
+                tool.locator("#middle").click()
+                assert tool.locator("#bands li").count()==5
+                tool.locator("#found").fill("100")
+                assert tool.locator("#decision").get_attribute("data-result")=="possible"
             if name=="rehearsal-delta":
                 assert "38" in tool.locator("#title").inner_text()
                 assert tool.locator("tbody tr:last-child .shifted").count()==3

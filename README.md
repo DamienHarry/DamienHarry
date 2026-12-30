@@ -41,7 +41,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
 | [YieldTrace](https://github.com/DamienHarry/yieldtrace) | [Plot a proof stress and locate its measurement bracket](./projects/yieldtrace/docs/example.svg). |
 | [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | [The trial changed to 18 ms. Why does a search still find 15 ms?](https://damienharry.github.io/DamienHarry/demos/duet-evidence/) Check quotes across editions. |
-| [CloseCast](https://github.com/DamienHarry/closecast) | Score three one-session price forecasts with chronological, inspectable prediction errors. |
+| [CloseCast](https://github.com/DamienHarry/closecast) | [One missing close, three possible winners.](./projects/closecast/docs/mae.svg) Check the two ties at 102 and 108. |
 | [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
 | [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Follow a camera through an OpenTimelineIO or CSV edit. Audit every trimmed or repeated subtitle. |
 
@@ -75,7 +75,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Review Calendar](https://github.com/DamienHarry/review-calendar-ics) | [Why do nine reviews fail to fit in twelve slots?](https://damienharry.github.io/review-calendar-ics/#balance) Compare two ways to resolve the conflict. |
 | [Article Heading Map](https://github.com/DamienHarry/article-heading-map) | Save a reading list on MDN, Wikipedia or the Python docs. [Check a moved section](https://damienharry.github.io/article-heading-map/#moved). |
 | [Subtitle Offset Studio](https://github.com/DamienHarry/subtitle-offset-studio) | [Find a cut](https://damienharry.github.io/subtitle-offset-studio/#cuts) from two subtitle versions, preview the translation or [correct drift](https://damienharry.github.io/subtitle-offset-studio/). |
-| [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | Inspect historical drawdown, moving averages and holding-period returns from CSV. [Explore sample prices](https://damienharry.github.io/close-price-lab/) |
+| [Close Price Lab](https://github.com/DamienHarry/close-price-lab) | [Can a missing close hide a 25% drawdown?](https://damienharry.github.io/close-price-lab/) [Try 94, 95 and 100 for Wednesday](https://damienharry.github.io/close-price-lab/#wednesday) to see which price settles it. |
 
 ### Additional offline tools
 
@@ -86,7 +86,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
 | [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |
 | [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
-| [Session Lens](https://github.com/DamienHarry/session-lens) | Check trading-session coverage and rolling windows in price data. |
+| [Session Lens](https://github.com/DamienHarry/session-lens) | Request one missing price or two. The best pair skips the best single date. Export a plan for CloseCast and Close Price Lab. |
 | [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Select a role and export subtitle cuts](https://damienharry.github.io/DamienHarry/demos/cueharbor/). |
 | [Rehearsal Delta](https://github.com/DamienHarry/rehearsal-delta) | [Move 3 of 38 meetings across daylight saving changes](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/) and keep rehearsal dates fixed. |
 

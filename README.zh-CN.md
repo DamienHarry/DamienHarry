@@ -8,7 +8,7 @@
 
 ## 先用示例试一遍
 
-以下二十款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下二十一款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -142,7 +142,15 @@
 
 纽约、伦敦和加德满都每周一开会。从 3 月 15 日连续改到 11 月 1 日，会移动 34 场。允许分两段，只用改 3 场。选 6 月 7 日并锁定原时刻，看看只调一段时哪周会重新出现冲突。可保存独立的预览日历。
 
+### 21. 少一个收盘价，能藏住 25% 的回撤吗？
+
+[试用 Close Price Lab](https://damienharry.github.io/close-price-lab/#zh) · [查周三的价格](https://damienharry.github.io/close-price-lab/#wednesday-zh) · [中文指南和复算方法](https://github.com/DamienHarry/close-price-lab/blob/main/README.zh-CN.md)
+
+虚构样本从 100 涨到 110，缺失日的价格决定中间是否出现过 25% 的回撤。把单日限制从 ±35.89% 调到 ±35.90%，结论从「可排除」变成「可能达到」。再试填周三的 94、95 和 100，观察哪些价格能消除疑问。
+
 ## 可以组合使用的项目
+
+- **核查历史价格**　[Session Lens](https://github.com/DamienHarry/session-lens/blob/main/README.zh-CN.md) 查找缺口，计算先补哪几条价格能恢复最多评分窗口。把日期计划交给 [CloseCast](projects/closecast/README.zh-CN.md)，看看[三种方法在什么价格会并列](projects/closecast/docs/mae.svg)。再用 [Close Price Lab](https://github.com/DamienHarry/close-price-lab) 对照可能的回撤。
 
 - **文档核对**　用 [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) 核对公开表格，用 [Duet Evidence](https://github.com/DamienHarry/duet-evidence) 复核引文，最后用 [Heading Bridge](https://github.com/DamienHarry/heading-bridge) 检查发布页面的章节链接。
 

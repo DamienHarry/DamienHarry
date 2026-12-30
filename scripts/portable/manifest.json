@@ -30,8 +30,8 @@
     "project": "https://github.com/DamienHarry/chat-export-branch-reader"
   },
   "close-price-lab": {
-    "bytes": 13518,
-    "html_sha256": "b10f9d693d58a36f2297864fa2cbdf27272fda6c33dade505b77cd3ea5b2850d",
+    "bytes": 114995,
+    "html_sha256": "9ed9902d883fb2f935b8e228f06994dac3aaf5fb5da7066e07547dcb3792d693",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/close-price-lab"
   },

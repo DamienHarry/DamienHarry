@@ -20,12 +20,15 @@ def iso(day):
     return date.fromisoformat(day)
 
 
-def load_prices(path):
+def load_prices(path, *, parse_decimal=None, two_columns=False):
+    """Validate the complete ordered file before using a calendar or window."""
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
         header = next(reader, [])
         if len(set(header)) != len(header) or not {"date", "close"}.issubset(header):
             raise ValueError("CSV requires unique headers including date,close")
+        if two_columns and len(header) != 2:
+            raise ValueError("use just date and close, with one adjustment basis")
         day_index, close_index = header.index("date"), header.index("close")
         rows = []
         for row in reader:
@@ -44,7 +47,7 @@ def load_prices(path):
                 raise ValueError(f"price must be positive and finite on line {number}")
             if rows and day <= rows[-1][0]:
                 raise ValueError(f"dates must strictly increase on line {number}")
-            rows.append((day, price))
+            rows.append((day, price if parse_decimal is None else parse_decimal(text)))
     return rows
 
 
