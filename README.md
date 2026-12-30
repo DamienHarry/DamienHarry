@@ -2,7 +2,7 @@
 
 I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [29 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [30 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
 | [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
@@ -18,10 +18,11 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 28 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 29 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
-## Six quick experiments
+## Quick experiments
 
+- **How can equal totals hide two price changes?** [Replay six rates](https://damienharry.github.io/DamienHarry/demos/lagproof/) in [LagProof](https://github.com/DamienHarry/lagproof). Both totals are 108, but the saved rates need incompatible refresh times. [Try three invoices](https://damienharry.github.io/DamienHarry/demos/lagproof/#values) that agree in pairs and never together.
 - **Which npm dependencies leave together?** In [OmitMap](https://damienharry.github.io/DamienHarry/demos/omitmap/), each exporter alone accounts for one installation path. Leaving out both removes ten. [See a swap with zero net growth](https://damienharry.github.io/DamienHarry/demos/buildslip/#npm) · [Source](https://github.com/DamienHarry/omitmap).
 - **Find the working link that opens the wrong chapter.** [Try Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/). One link lands on line 16 or 20 depending on the renderer. [Swap two addresses](https://damienharry.github.io/DamienHarry/demos/heading-bridge/#swap) and catch the change in the saved HTML. [Source](https://github.com/DamienHarry/heading-bridge).
 - **Find a regenerated answer.** [Try a ZIP](https://damienharry.github.io/chat-export-branch-reader/) in [Chat Export Branch Reader](https://github.com/DamienHarry/chat-export-branch-reader). Search for `Lantern Bay`, compare both routes and choose **Excerpt** to hide place names in just the last exchange.
@@ -29,7 +30,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 - **Spot a failing cell whose code never changed.** [Open saved outputs](https://damienharry.github.io/ipynb-diff-desk/#outputs) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Select **New errors**. Then [spot a one-digit edit in a cleaned copy](https://damienharry.github.io/ipynb-diff-desk/#clean).
 - **Find the missing last event.** [Open a three-event stream](https://damienharry.github.io/llm-stream-inspector/) in [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector). Two events can dispatch. See why the last one is still pending.
 
-以上十一款工具均有中英文界面。可保存为离线版，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+以上十二款工具均有中英文界面。可保存为离线版，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
 
 <details>
 <summary>Browse the full project list · 查看更多项目</summary>

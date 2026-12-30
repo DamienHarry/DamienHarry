@@ -29,7 +29,7 @@ test("every standalone download appears once, with its exact source, size and li
     assert.equal(digest(raw),p.sha256);
     assert.equal(digest(license),p.license);
     assert.match(license,/^MIT License[\s\S]*Copyright/);
-    if(p.id==="rowtrail")assert.match(Buffer.from(raw).toString("utf8"),/saxes 6\.0\.0[\s\S]+ISC License[\s\S]+xmlchars 2\.2\.0[\s\S]+Louis-Dominique Dubeau/);
+    if(["rowtrail","lagproof"].includes(p.id))assert.match(Buffer.from(raw).toString("utf8"),/saxes 6\.0\.0[\s\S]+ISC License[\s\S]+xmlchars 2\.2\.0[\s\S]+Louis-Dominique Dubeau/);
     if(p.id==="heading-bridge"){
       const text=Buffer.from(raw).toString("utf8");
       for(const notice of ["Dan Flettre","Ivan Nikulin","Marijn Haverbeke","Felix Böhm"])assert.ok(text.includes(notice));
@@ -65,7 +65,8 @@ test("the writer rejects paths, duplicate names, device names and oversized arch
 });
 
 test("a selected ZIP contains only the chosen tools, their licenses, hashes and a static index",()=>{
-  const chosen=[data.apps[0],data.apps[2]];
+  const chosen=["rowtrail","maskpair"].map(id=>data.apps.find(app=>app.id===id));
+  assert.ok(chosen.every(Boolean));
   const files=zip.makeFiles(chosen,data,true);
   assert.deepEqual(files.map(([n])=>n),["index.html",chosen[0].id+".html",chosen[1].id+".html","licenses.txt","sha256sums.txt"]);
   assert.match(files[0][1],/我的离线工具/);
@@ -92,4 +93,14 @@ test("Python's independent ZIP reader checks every byte and CRC in the full expo
   const proc=spawnSync(process.env.PYTHON||(process.platform==="win32"?"python":"python3"),["-I","-c",code],{input:bytes,timeout:15000});
   assert.equal(proc.status,0,String(proc.stderr||proc.error));
   assert.deepEqual(JSON.parse(proc.stdout),Object.fromEntries(files.map(([n,f])=>[n,digest(f)])));
+});
+
+test("LagProof can travel by itself with both XML notices and no other program",()=>{
+  const single=data.apps.filter(p=>p.id==="lagproof");
+  assert.equal(single.length,1);
+  const files=zip.makeFiles(single,data,false);
+  assert.deepEqual(files.map(([name])=>name),["index.html","lagproof.html","licenses.txt","sha256sums.txt"]);
+  assert.match(files[0][1],/LagProof/);
+  assert.match(files[2][1],/saxes 6\.0\.0.*xmlchars 2\.2\.0.*lagproof\.html/);
+  assert.doesNotMatch(files[2][1],/RowTrail|MaskPair|pixelmatch/);
 });

@@ -24,6 +24,11 @@
     "html_sha256": "69400ffa366a8c68ada6ffe170c4fe5c1b90ed1c73cc162c74ca8977b2b1df58",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   },
+  "lagproof": {
+    "source": "https://github.com/DamienHarry/lagproof",
+    "html_sha256": "fd846fc3a25fc028d46dfdc690532a8a20829c56d1c3825bf8af4a8bb1a13bae",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
+  },
   "papertrail-bridge": {
     "source": "https://github.com/DamienHarry/papertrail-bridge",
     "html_sha256": "662b336fc2a6c19e67014b42055f06f157aceb4eeaddd0adb03597ffb5b2b0ee",

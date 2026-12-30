@@ -14,6 +14,7 @@ ASSETS = {
     "fieldatlas": [],
     "heading-bridge": [],
     "omitmap": [],
+    "lagproof": [],
     "papertrail-bridge": [],
     "rehearsal-delta": [],
     "maskpair": [],
@@ -62,7 +63,7 @@ def check(name, raw):
         code = re.search('<script id="runtime">(.*?)</script>', raw, re.S)
         if not code or content_hash(code[1]) not in raw.split("<title>")[0]:
             raise ValueError(f"{name} script digest mismatch")
-    if name=="suite-delta":
+    if name in ("suite-delta","lagproof"):
         if not all(t in raw for t in ("saxes 6.0.0","xmlchars 2.2.0","Isaac Z. Schlueter and Contributors")):
             raise ValueError("Keep the XML parser notices in the app")
     if name=="maskpair":
@@ -73,7 +74,7 @@ def check(name, raw):
                      "Marijn Haverbeke", "Dan Flettre", "Felix Böhm", "Ivan Nikulin"):
             if text not in raw:
                 raise ValueError("Keep the Markdown and HTML parser notices in the app")
-    if ASSETS[name] or name in ("duet-evidence", "heading-bridge", "omitmap", "papertrail-bridge", "rehearsal-delta"):
+    if ASSETS[name] or name in ("duet-evidence", "heading-bridge", "omitmap", "lagproof", "papertrail-bridge", "rehearsal-delta"):
         for tag in ("style", "script"):
             blocks = re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S)
             if not blocks:

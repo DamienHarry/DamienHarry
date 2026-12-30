@@ -83,7 +83,7 @@ def build(sources):
             raise ValueError(f"{slug} is not self-contained")
         if not license_file.startswith(b"MIT License") or b"Copyright" not in license_file:
             raise ValueError(f"Review the license for {slug}")
-        if slug in ("rowtrail","suite-delta") and not ("saxes 6.0.0" in page and "xmlchars 2.2.0" in page and
+        if slug in ("rowtrail","suite-delta","lagproof") and not ("saxes 6.0.0" in page and "xmlchars 2.2.0" in page and
                                         "Isaac Z. Schlueter and Contributors" in page):
             raise ValueError("Missing XML reader notices")
         if slug == "maskpair" and not ("pixelmatch 8.0.0" in page and "Mapbox" in page):

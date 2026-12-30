@@ -326,6 +326,23 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-lagproof">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#1a2240"/>
+  <path stroke="#3b4566" d="M78 27V99M127 27V99M176 27V99M225 27V99M274 27V99M16 54H295M16 82H295"/>
+  <g font-family="monospace" font-size="11" fill="#cbd6f5">
+    <text x="75" y="17">0</text><text x="121" y="17">1h</text><text x="170" y="17">2h</text>
+    <text x="219" y="17">3h</text><text x="268" y="17">4h</text>
+  </g>
+  <g font-family="monospace" font-size="11" fill="#fff">
+    <text x="20" y="45">Q-104</text><text x="20" y="73">Q-218</text><text x="20" y="99">Q-307</text>
+  </g>
+  <g stroke="#80eacc" stroke-width="9"><path d="M78 41H176M225 69H289M127 95H289"/></g>
+  <path d="M176 34v14M285 63l6 6-6 6M285 89l6 6-6 6" stroke="#c1fff1" stroke-width="2.5" fill="none"/>
+  <path d="M127 27V103" stroke="#ffd173" stroke-width="2"/>
+  <circle cx="127" cy="28" r="5" fill="#ffd173" stroke="#1a2240" stroke-width="2"/>
+</svg>
+</template>
 <template id="art-omitmap">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#202343"/>
@@ -416,6 +433,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 const collection=[
   // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
   ["code","@rowtrail","RowTrail","Compare two Excel tabs or CSVs by key, even after a sort. Set duplicate IDs aside.","按主键对比 Excel 工作表或 CSV。排序后仍能定位改动，重复编号单独列出。","csv tsv xlsx excel workbook worksheet sheets 工作簿 工作表 diff spreadsheet comparison rows keys merge join replay structural case 表格对比 数据差异 对账 主键 复合键 排序 结构复现 样例","demo"],
+  ["code","lagproof","LagProof","Both totals are 108. Replay saved prices to find two quotes that rule out a shared delay.","两次合计都是 108。回放报价时能看到的价格，用两笔订单排除统一刷新延迟。","asof time temporal join bitemporal point in time revision backfill data leakage lag replay sql rates csv tsv xlsx excel workbook timeline pricing order quote delay available_at effective_at 历史回放 时间穿越 时间关联 时态连接 延迟 报价 运费 发票 生效时间 数据泄漏 补录 修订 时间戳","demo"],
   ["code","@har-silhouette","HAR Silhouette","Compare HAR files or Playwright traces. Split idle, solo and parallel time while keeping URLs private.","对比 HAR 和 Playwright 追踪包，拆分空闲、单请求和并行时间。导出时省略网址、请求头与正文。","har network har.gz gzip har.zip playwright trace zip trace.network 追踪包 追踪文件 waterfall performance browser timing chrome devtools baseline compare p95 性能 网络 瀑布图 请求 报告 隐私 对比 基准 等待","demo"],
   ["code","maskpair","MaskPair","Mask both screenshots, check for small shifts and share a grid of changed areas.","同步遮挡两张截图。检查整体位移之后，定位运费和总价等局部差异。","png screenshot difference diff pixel visual testing masks redact before after change map grid alignment layout shift flattened export 截图对比 平移 位移检查 隐私 遮挡 位置图 网格 截图对比 遮挡 像素 视觉差异","demo"],
   ["code","suite-delta","SuiteDelta","Compare Playwright or JUnit runs. Find lost tests, replay CI shards and verify test lists.","对比 Playwright JSON 或 JUnit XML，找出消失或重试的测试。规划 CI 分片，回放耗时并核对清单。","playwright json junit xml pytest jest vitest gtest surefire java test report flaky skip expected failed ci github actions comparison diff shards sharding split timing parallel test-list 测试报告 自动化测试 回归 重试 跳过 单测 分片 并行 耗时 清单","demo"],
@@ -477,7 +495,7 @@ function prepare(row,position){
   const independent=["rowtrail","har-silhouette"].includes(slug);
   const repo="https://github.com/DamienHarry/"+(embedded&&!independent?"DamienHarry/tree/main/projects/":"")+slug;
   if(embedded && version && version!=="demo")throw Error("Invalid bundled release");
-  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge","rehearsal-delta"].includes(slug);
+  const inGallery=["fieldatlas","streamloom","cueharbor","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","lagproof","papertrail-bridge","rehearsal-delta"].includes(slug);
   const path=embedded||slug==="source-shelf-browser"?"DamienHarry/projects/":inGallery?"DamienHarry/demos/":"";
   const live=version?"https://damienharry.github.io/"+path+slug+"/":"";
   const release=live&&version!=="demo"?repo+"/releases/tag/"+version:"";
@@ -494,9 +512,10 @@ const catalog=collection.map(prepare);
 
 // Only these public type labels are retained. Never store user filenames.
 const formats={
-  csv:["@rowtrail","csv-markdown-workbench","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform","subtitle-offset-studio","@transect-diversity","@close-to-close-audit"],
-  xlsx:["@rowtrail"],
-  tsv:["@rowtrail","csv-markdown-workbench"],
+  csv:["@rowtrail","csv-markdown-workbench","lagproof","close-price-lab","session-lens","closecast","canopy-census","strain-ledger","yieldtrace","cutline-conform","subtitle-offset-studio","@transect-diversity","@close-to-close-audit"],
+  xlsx:["@rowtrail","lagproof"],
+  tsv:["@rowtrail","csv-markdown-workbench","lagproof"],
+  lagdata:["lagproof","@rowtrail"],
   har:["@har-silhouette","llm-stream-inspector"],
   harpack:["@har-silhouette"],
   splitcase:["llm-stream-inspector"],
@@ -535,6 +554,8 @@ const formats={
 };
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^(?:lagproof[._-](?:shipping|events|history|values|changes|compatible)|shipping)(?: \(\d+\))?\.xlsx$/.test(base))return "lagdata";
+  if(/^(?:lagproof[._-](?:events|history|values|changes|compatible)|rates[._-]history|quote[._-]events)(?: \(\d+\))?\.(?:csv|tsv)$/.test(base))return "lagdata";
   if(/\.(?:bib|bibtex|biblatex)$/.test(base))return "bibliography";
   if(/(?:\.csl\.json|\.csljson)$/.test(base)||/^(?:references|bibliography|relinked|manuscript|saved-csl|notices-before|notices-after)(?: \(\d+\))?\.json$/.test(base))return "csljson";
   if(/^(?:package-lock|npm-shrinkwrap)(?:[._-][a-z0-9][a-z0-9._-]*)?(?: \(\d+\))?\.json$/.test(base))return "npmlock";
@@ -562,7 +583,7 @@ function classify(name){
   if(key==="webvtt")return "vtt";
   if(key==="markdown")return "md";
   if(key==="htm")return "html";
-  if(key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="sessionplan"||key==="weeklyplan"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
+  if(key==="lagdata"||key==="bibliography"||key==="npmlock"||key==="npmsummary"||key==="shelf"||key==="sessionplan"||key==="weeklyplan"||key==="studyplan"||key==="journal"||key==="harpack"||key==="splitcase"||key==="chat"||key==="chatzip"||key==="playwright"||key==="junit"||key==="build"||!Object.hasOwn(formats,key))return null;
   return key;
 }
 function inspectNames(files){
@@ -669,7 +690,7 @@ function draw(){
   for(const b of $("formats").children)b.setAttribute("aria-pressed",String(types.includes(b.dataset.type)));
   $("fileState").hidden=!routing;
   if(routing){
-    const selected=types.map(key=>key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="sessionplan"?label("Trading session plan","交易日期计划"):key==="weeklyplan"?label("Weekly meeting plan","每周日程设置"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
+    const selected=types.map(key=>key==="lagdata"?label("Historical rates table","历史费率表"):key==="csljson"?label("Bibliography or manuscript JSON","文献或稿件 JSON"):key==="bibliography"?label("BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"):key==="npmlock"?label("npm lockfile","npm 锁文件"):key==="npmsummary"?label("OmitMap counts","OmitMap 统计"):key==="shelf"?label("Source Shelf JSON","阅读笔记或复核文件"):key==="sessionplan"?label("Trading session plan","交易日期计划"):key==="weeklyplan"?label("Weekly meeting plan","每周日程设置"):key==="studyplan"?label("Study dates or plan","学习日或复习计划"):key==="journal"?label("Journal backup","学习日志备份"):key==="harpack"?label("HAR archive or trace","HAR 压缩包或追踪"):key==="jsonld"?label("Web Annotation","网页标注"):key==="splitcase"?label("SSE case","SSE 复现样例"):key==="chatzip"?label("Chat ZIP","对话 ZIP"):key==="chat"?label("Chat JSON","对话 JSON"):key==="playwright"?"Playwright JSON":key==="junit"?"JUnit XML":key==="build"?label("Build JSON","构建报告 JSON"):key==="patch"||key==="diff"?"Git diff":key.toUpperCase());
     const details=[selected.length?selected.join(" + "):label("Unknown file type","未识别文件类型")];
     if(routing.unknown)details.push(label(routing.unknown+" unrecognized","未识别 "+routing.unknown+" 个"));
     if(routing.extra)details.push(label("First 64 only","仅识别前 64 个文件"));

@@ -53,7 +53,7 @@ def main():
                     rec = apps[k]
                     assert z.read(k+".html") == b64decode(rec["data"])
                     assert payload["licenses"][rec["license"]].encode() in z.read("licenses.txt")
-                    if k in ("rowtrail","suite-delta"):
+                    if k in ("rowtrail","suite-delta","lagproof"):
                         assert b"xmlchars 2.2.0" in z.read("licenses.txt")
                         assert b"saxes 6.0.0" in z.read(k+".html")
                     assert (rec["sha256"]+"  "+k+".html").encode() in z.read("sha256sums.txt")
@@ -141,6 +141,16 @@ def main():
                 tool.locator("#compareTracks").click()
                 tool.locator("#comparison").wait_for()
                 assert tool.locator("#delta").inner_text()=="+430 ms"
+            if name=="lagproof":
+                assert tool.locator("#live strong").inner_text()=="4 / 6"
+                tool.locator("#demo-values").click()
+                assert tool.locator(".case-row").count()==3
+                tool.locator(".case-row").nth(1).click()
+                assert tool.locator("#delay").input_value()=="120"
+                assert tool.locator("#live strong").inner_text()=="2 / 3"
+                tool.locator("#demo-aligned").click()
+                tool.locator("#proof .choices button").first.click()
+                assert tool.locator("#live strong").inner_text()=="6 / 6"
             if name=="rowtrail":
                 tool.locator("#example").click()
                 tool.locator("#content .choice").nth(2).click()

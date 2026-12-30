@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","papertrail-bridge","rehearsal-delta"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","lagproof","papertrail-bridge","rehearsal-delta"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -131,8 +131,8 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.equal(recommend(["txt","md"])[0],"duet-evidence");
   assert.equal(ids("重复引文")[0],"duet-evidence");
   assert.equal(ids("README CSV")[0],"csv-markdown-workbench");
-  assert.deepEqual(recommend([classify("库存.XLSX")]),["@rowtrail"]);
-  assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail"]);
+  assert.deepEqual(recommend([classify("库存.XLSX")]),["@rowtrail","lagproof"]);
+  assert.deepEqual(ids("．ＸＬＳＸ"),["@rowtrail","lagproof"]);
   assert.equal(classify("report.xlsm"),null);
   assert.deepEqual(recommend(["har"]),["@har-silhouette","llm-stream-inspector"]);
   assert.deepEqual(recommend([classify("streams.har.json")],"","ai"),["llm-stream-inspector"]);
@@ -189,7 +189,7 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.ok(recommend(["csv"],"signal").includes("@close-to-close-audit"));
   assert.ok(recommend(["json"],"标签").includes("@cc-switch-inventory"));
   assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
-  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","close-price-lab","subtitle-offset-studio"]);
+  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","lagproof","close-price-lab","subtitle-offset-studio"]);
   assert.deepEqual(recommend(["csv"],"","media","offline"),["subtitle-offset-studio"]);
   assert.equal(classify("two-cameras.OTIO"),"otio");
   assert.equal(classify("two-cameras.otioz"),null);
@@ -313,4 +313,21 @@ test("recognize an explicit Session Lens handoff and keep generic plans generic"
   assert.equal(classify("plan.json"),"json");
   assert.equal(classify("close-proof.json"),"json");
   for(const term of ["drawdown","回撤","收盘价","单日上限"])assert.equal(ids(term)[0],"close-price-lab");
+});
+
+test("historical replay and ordinary spreadsheet comparison remain separate recommendations",()=>{
+  for(const raw of ["C:\\Data\\lagproof-shipping.xlsx","shipping.xlsx","LAGPROOF-EVENTS (3).CSV","rates-history.tsv","quote.events.csv","lagproof-changes.csv"]){
+    const file={name:raw,get text(){throw Error("no table reads");}};
+    const info=inspectNames([file]);
+    assert.deepEqual(Array.from(info.types),["lagdata"]);
+    assert.deepEqual(rankFormats(search("","code","offline"),info.types).map(p=>p.id).join(","),"lagproof,@rowtrail");
+    assert.ok(!JSON.stringify(info).includes(raw));
+  }
+  assert.equal(classify("file.lagdata"),null);
+  assert.equal(classify("history.csv"),"csv");
+  assert.equal(classify("shipping.xlsx.bak"),null);
+  for(const query of ["asof","point in time","补录","历史回放","运费","available_at"])assert.equal(ids(query)[0],"lagproof");
+  const app=catalog.find(x=>x.id==="lagproof");
+  assert.equal(app.live,"https://damienharry.github.io/DamienHarry/demos/lagproof/");
+  assert.ok(html.includes('id="art-lagproof"'));
 });
