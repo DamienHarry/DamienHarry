@@ -94,6 +94,11 @@ def check(browser, engine, lang):
         expect(page.locator("article")).to_have_count(count)
         expect(page.locator("#commandLinks")).to_be_hidden()
         expect(pair).to_be_hidden()
+    page.locator("#q").fill("shared sources" if zh else "共同引用")
+    report = page.locator("article .go")
+    expect(report).to_have_count(1)
+    expected = "https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html" + ("#en" if zh else "#zh")
+    expect(report).to_have_attribute("href", expected)
     ctx.close()
     assert not problems, problems
     print(engine, lang, "passed")

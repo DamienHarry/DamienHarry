@@ -708,3 +708,20 @@ test("the independent script checker pins the same downloads and local commands 
     assert.deepEqual(scene.values[2],["exit",String(bookingExample(i,false).exit)]);
   }
 });
+
+test("the Python research tool links to a bilingual report with fictional inputs",()=>{
+  const reports=catalog.filter(p=>p.report);
+  assert.equal(reports.length,1);
+  const app=reports[0];
+  assert.equal(app.id,"deep-brain-research");
+  assert.equal(app.file,"");
+  assert.equal(app.cli,null);
+  const file="projects/deep-brain-research/examples/overlap.html";
+  assert.equal(app.report,"https://damienharry.github.io/DamienHarry/"+file);
+  const report=readFileSync(join(__dirname,file),"utf8");
+  const data=JSON.parse(report.split('<script type="application/json" id="snapshot">')[1].split("</script>")[0]);
+  assert.equal(data.teaching,true);
+  assert.equal(data.first,1);
+  assert.deepEqual(data.losses[1],[1,3]);
+  for(const term of ["shared sources","DOI overlap","共同引用","来源重叠"])assert.ok(ids(term).includes(app.id));
+});

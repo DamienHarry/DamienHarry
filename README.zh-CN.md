@@ -217,6 +217,7 @@ Vercel AI SDK 的模拟模型发出了两条编号。点「行 15 … 17」和�
 - **从笔记到计划**　[试用四条学习日志](https://damienharry.github.io/study-session-ledger/#review)，每科只导出最近一次学习日期，默认省略原科目名、笔记和时长。再到多科排期点「导入 JSON」。
 
 - **模型调用**　[打开 HAR 示例](https://damienharry.github.io/llm-stream-inspector/#har)，选 #3，再点「查看响应」。把这份合成 SSE 保存到本机，交给 [StreamLoom](https://damienharry.github.io/DamienHarry/demos/streamloom/) 查看两次交错调用的 4 个参数片段。真实 SSE 可能含隐私信息。
+- **四个编号对应几篇文献**　[打开引用报告](https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html#zh)，点「显示最小组合」。两份草稿没有重复编号，但 S1 和 S4 对应同一个 DOI，移除这一行后双方各剩一个来源。
 - **研究复核**　从 [Source Shelf](projects/source-shelf-browser) 勾选摘录，交给 [Deep Brain Research](projects/deep-brain-research) 离线复核保存的回答。用 [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) 转换两份研究草稿，再由 [Duet Evidence](projects/duet-evidence) 核对引用编号和直接引文。引用一致也可能得出错误结论，需要回到证据本身核实。
 - **笔记本提交**　[Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/blob/main/README.zh-CN.md) 可以只清理 Git 暂存区的笔记本，本地实验和图表保留在工作文件里。
 - **旧字幕整理**　[曲笺](https://damienharry.github.io/DamienHarry/demos/cueharbor/#padding-zh) 能转换旧编码字幕。试着缩短留白，避开 1.4 秒其他字幕，同时保留同场对白。导出剪辑清单和新字幕后，还可以用 [Cutline Conform](https://github.com/DamienHarry/cutline-conform) 交叉核对。[单轨偏移工具](https://damienharry.github.io/subtitle-offset-studio/) 可校准时间，双语字幕工具再合并两条轨道。

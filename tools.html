@@ -535,7 +535,7 @@ const collection=[
   ["study","rehearsal-delta","Rehearsal Delta","Move 3 of 38 weekly meetings across clock changes. Pin revised rehearsals and preview the calendar.","夏令时切换，38 场周会只需移动 3 场。锁定排练日并导出预览日历。","calendar diff weekly ics meeting timezone time zone daylight saving DST shift RRULE rehearsal schedule 日程 比较 时区 跨时区 会议 调钟 夏令时 排期","demo"],
   ["ai","antigravity-family-pulse","Antigravity Family Pulse","Explore a simulated usage dashboard in a community fork of xy-tuoren/agy-family.","星衡手机看板演示，使用虚构数据。基于 xy-tuoren/agy-family 的社区分支。","quota dashboard preview family usage mobile simulator 星衡 家庭组 用量 看板","demo"],
   ["research","@physics-notebook-atlas","Physics Notebook Atlas","Map prerequisites across linked physics notes.","把互相链接的物理笔记整理成先修关系图。","physics graph notes markdown md 知识图谱 学习清单","demo"],
-  ["ai","deep-brain-research","Deep Brain Research","Inspect papers, preview the data a review would send and recheck saved answers offline.","审查文献，预览模型请求涉及的字段，离线重放已保存的回答。","research paper models citations llm 文献 大模型 引用"],
+  ["ai","deep-brain-research","Deep Brain Research","Find a shared source behind four different citation labels. Review DOI overlap offline or search Crossref.","在四个不同编号中找出共同引用。离线复核草稿的 DOI 重叠，也能检索 Crossref。","research paper models citations llm deepseek kimi shared sources doi overlap remove group sensitivity evidence review 文献 大模型 引用 共同引用 来源重叠"],
   ["media","@vscode-video-margins","Video Margins","Search timestamped notes in VS Code and merge backups after moving a recording.","在 VS Code 中搜索视频时间戳笔记，移动视频后可预览并合并备份。","vscode editor video notes webm mp4 ogv json vtt backup 注释 时间戳 视频 备份"],
   ["research","@matrix-witness","Matrix Witness","Solve exact linear systems and inspect certificates of inconsistency.","精确求解线性方程组，查看方程组无解的证明。","algebra matrix rational 线性代数 矩阵"],
   ["research","@alloy-tie-line-audit","Alloy Tie-Line Audit","Calculate phase fractions with bounds on diagram reading error.","从相图估算相分数和读图误差范围。","alloy materials lever rule 材料 杠杆定律 合金","demo"],
@@ -606,10 +606,11 @@ function prepare(row,position){
   // The release notes stay available, but the download is the current page.
   const file=slug==="phase-loom"?"https://damienharry.github.io/DamienHarry/demos/phase-loom/index.html":
     live&&slug!=="antigravity-family-pulse"?live+"index.html":"";
+  const report=slug==="deep-brain-research"?"https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html":"";
   const cli=cliFor(slug,repo);
   const extra=cli?"CLI terminal command line 命令行 "+cli.file+" "+cli.engine:"";
   const index=normalize([slug,name,en,cn,terms,extra,...categories[section]].join(" "));
-  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,index,version,keyword:normalize(terms).split(" ")[0]};
+  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,report,index,version,keyword:normalize(terms).split(" ")[0]};
 }
 function normalize(value) {
   return String(value).normalize("NFKC").toLowerCase().replace(/[-_./\s]+/g," ").trim();
@@ -1008,7 +1009,8 @@ function card(p){
   }
   if(p.release)links.append(link(p.release,p.version,p,"version"));
   if(p.cli)links.append(link(p.cli.notes,label("CLI","命令行"),p,"cli-notes"));
-  if(!p.live&&!p.cli)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
+  if(p.report)links.append(link(p.report+label("#en","#zh"),label("Example report","查看示例报告"),p,"go"));
+  if(!p.live&&!p.cli&&!p.report)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
   links.append(link(p.repo,label("Source","源码"),p));
   outer.append(info,h2,el("p",null,zh?p.cn:p.en),links);return outer;
 }
