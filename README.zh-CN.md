@@ -50,6 +50,8 @@
 
 另试[新增行覆盖率](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch)。四个运费测试全部通过，点「未覆盖」仍能看到第 10 和 13 行的附加费没有执行。调节最低要求，比较 60%、80% 和 90% 三种结果。
 
+[验证预约合并](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge-zh)。从「预约」切到「优先 B4」，暂缓数从 2 变成 3。再点「两场都要」，即使把阈值设为 100 也无法通过。两场都指定 14 点的同一间工作室，只有一个可用位置。
+
 ### 6. 两个地名都记得，怎么查它们是否出自同一个回答？
 
 [核对两个地名](https://damienharry.github.io/chat-export-branch-reader/#clues-zh) · [试试三条线索](https://damienharry.github.io/chat-export-branch-reader/#three-zh) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#chinese-guide)

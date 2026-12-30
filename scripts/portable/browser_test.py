@@ -316,6 +316,14 @@ def main():
                 assert tool.locator(".npmTrack .arriving").count()==2
                 tool.locator("#input-npm").fill("2")
                 assert tool.locator("#track i.passed").count()==1
+                tool.locator("#tryMerge").click()
+                assert tool.locator(".proofCounts strong").all_text_contents()==["0","2","2"]
+                tool.locator("#proof-pinned").click()
+                assert tool.locator("#track i.over").count()==1
+                tool.locator("#proof-blocked").click()
+                tool.locator("#input-merge").fill("100000")
+                assert tool.locator("#track i.review").count()==1
+                assert tool.locator(".proofCounts strong").all_text_contents()==["2","1","1"]
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()

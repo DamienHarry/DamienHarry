@@ -8,7 +8,7 @@
 
 点第 **5** 项的「试算」。保留 B4 的调时，B3 就能用腾出来的 12 点。B2 必须留在 10 点，于是 B1 只能留在 9 点，B5 也挪不过来。**暂缓数从 2 变成 3**，课程名和负责人的两处改动仍能保留。
 
-[换成并列方案](https://damienharry.github.io/DamienHarry/projects/rowtrail/#tie-zh) · [一边删除、一边修改](https://damienharry.github.io/DamienHarry/projects/rowtrail/#desks-zh) · [用 Python 核对最少暂缓数](./checks/proof.py)
+[换成并列方案](https://damienharry.github.io/DamienHarry/projects/rowtrail/#tie-zh) · [一边删除、一边修改](https://damienharry.github.io/DamienHarry/projects/rowtrail/#desks-zh) · [用 Python 核对最少暂缓数](./checks/proof.py) · [在 BuildSlip 复核四种情况](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge-zh)
 
 ```sh
 node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/right.csv --key booking --unique studio --unique hour --probe 5

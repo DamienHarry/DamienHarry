@@ -82,6 +82,17 @@ For a blocked problem, it recomputes the full union of available targets for the
 
 The [solver](../src/assignment.js) uses shortest augmenting paths with integer prices. Tight options on alternating cycles describe optimal alternatives. A spare node connects free targets and zero-price occupied targets so exchanges can finish on a different set of used targets. Strongly connected components are computed iteratively.
 
+### Allow a small number of held edits in CI
+
+RowTrail's own `--check` requires zero held edits. To accept up to two, export **Numerical proof** or pass `--format proof`, then check the result with [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge). With trusted sibling checkouts, run the following from this directory. Use an empty destination and keep generated proofs private.
+
+```sh
+node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/right.csv --key booking --unique studio --unique hour --format proof --output booking.proof.json
+node ../buildslip/buildslip.cjs booking.proof.json --limits ../buildslip/examples/merge-limits.json --check
+```
+
+The `maxHeldEdits` limit applies after the proof verifies. The default booking case passes at two. Repeating the first command with `--keep 5` and a fresh output path gives three and exceeds that limit. Requiring both `--keep 2 --keep 5` leaves no solution, even with a higher limit. A review, saved decisions or counts alone cannot stand in for a proof.
+
 ## Limits
 
 Each input allows 12 MiB, 256 columns and one million cells. Across the three inputs, the review allows 50,000 distinct keys, 100,000 proposals and 120,000 decisions. The solver stops after five million option visits during augmenting searches. An exhausted search yields an error. Keep connected groups together when splitting data. Large inputs can require hundreds of MiB.

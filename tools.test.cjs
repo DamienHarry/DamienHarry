@@ -348,6 +348,19 @@ test("recognize saved merge decisions using only the filename",()=>{
   for(const q of ["三方合并","double booking","唯一组合"])assert.equal(ids(q)[0],"@rowtrail");
 });
 
+test("route only the named numerical proofs to the verifier without reading them",()=>{
+  for(const name of ["studio.proof.json","RowTrail-Assignment.proof (3).JSON","C:\\Private\\booking.proof.json",
+                     "desk.proof.json","blocked.proof.json","pinned.proof.json"]){
+    const info=inspectNames([{name,get text(){throw Error("unexpected proof read");}}]);
+    assert.deepEqual(Array.from(info.types),["rowproof"]);
+    assert.equal(rankFormats(search("","code","offline"),info.types)[0].id,"buildslip");
+    assert.doesNotMatch(JSON.stringify(info),/booking|private|studio|assignment|json/i);
+  }
+  assert.equal(classify("sample.rowproof"),null);
+  assert.equal(classify("contract.proof.json"),"json");
+  for(const q of ["maxHeldEdits","数值证明","numerical proof"])assert.equal(ids(q)[0],"buildslip");
+});
+
 test("historical replay and ordinary spreadsheet comparison remain separate recommendations",()=>{
   for(const raw of ["C:\\Data\\lagproof-shipping.xlsx","shipping.xlsx","LAGPROOF-EVENTS (3).CSV","rates-history.tsv","quote.events.csv","lagproof-changes.csv"]){
     const file={name:raw,get text(){throw Error("no table reads");}};

@@ -84,6 +84,17 @@ python3 checks/proof.py examples/merge/blocked.proof.json
 
 [求解器](../src/assignment.js)使用整数价格和最短增广路。通过满足等式的交替环判断其他最优选项。一个辅助节点连接空闲位置和价格为零的已占位置，允许更换最终使用的位置集合。强连通分量用迭代方式计算。
 
+### 在持续集成中允许暂缓少量改动
+
+RowTrail 的 `--check` 要求没有暂缓项。如果允许最多两项，请导出「数值证明」或在命令行加 `--format proof`，再用 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge-zh) 验证。两个可信仓库放在同一父目录后，在本项目中运行下列命令。请使用尚不存在的输出文件，把生成的证明留在本机。
+
+```sh
+node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/right.csv --key booking --unique studio --unique hour --format proof --output booking.proof.json
+node ../buildslip/buildslip.cjs booking.proof.json --limits ../buildslip/examples/merge-limits.json --check --zh
+```
+
+验证证明后，才会按 `maxHeldEdits` 判定。默认预约示例暂缓两项，刚好达标。第一条命令加 `--keep 5`，换一个新文件名，就会得到暂缓三项的证明，超过上限。加 `--keep 2 --keep 5` 时无解，提高阈值也不能通过。明细、决定和计数文件都不能代替证明。
+
 ## 规模与限制
 
 每份输入上限为 12 MiB、256 列、100 万个单元格。三表合计最多 5 万个不同主键、10 万项改动、12 万组选择。增广搜索最多访问 500 万个选项，超限时停止并报错。大表可能使用数百 MiB 内存，拆分时注意保持所有互相关联的记录在同一组。

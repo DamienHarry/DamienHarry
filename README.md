@@ -16,7 +16,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 [![BuildSlip combines the four reports with Lighthouse and Istanbul. Four checks passed, test losses and load time exceeded their limits.](./assets/buildslip.svg)](https://damienharry.github.io/DamienHarry/demos/buildslip/)
 
-**[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
+**[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Check the booking proof](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge) without loading the workbook. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
 **[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 30 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 

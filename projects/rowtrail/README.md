@@ -8,7 +8,7 @@
 
 **Give B4 the room.** Choose **What if?** on edit **#5**. B4 can take 14:00 and free 12:00 for B3. Now B2 must stay at 10:00, so B1 stays at 09:00 and B5 cannot move there. Two other edits to the program and lead survive either choice.
 
-[Try a tie](https://damienharry.github.io/DamienHarry/projects/rowtrail/#tie) · [Review a deletion against an edit](https://damienharry.github.io/DamienHarry/projects/rowtrail/#desks) · [Check the minimum in Python](./checks/proof.py)
+[Try a tie](https://damienharry.github.io/DamienHarry/projects/rowtrail/#tie) · [Review a deletion against an edit](https://damienharry.github.io/DamienHarry/projects/rowtrail/#desks) · [Check the minimum in Python](./checks/proof.py) · [Verify all four cases in BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge)
 
 ```sh
 node merge.cjs examples/merge/base.csv examples/merge/left.csv examples/merge/right.csv --key booking --unique studio --unique hour --probe 5

@@ -18,8 +18,8 @@
     "project": "https://github.com/DamienHarry/bilingual-subtitle-weaver"
   },
   "buildslip": {
-    "bytes": 146687,
-    "html_sha256": "a3bfa7bc2f038f94b7c848f61ec1942b1e2ef4f120b789f53e65c50df673f0a5",
+    "bytes": 159006,
+    "html_sha256": "ba4ff2bd466f5977ac74dd89641279980ec555743d954019326a94eeef0679f9",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/buildslip"
   },
