@@ -154,6 +154,8 @@
 
 一笔涨 8，一笔降 8。`Q-104` 要在 2 小时内刷新，`Q-218` 至少要等 3 小时。把金线拖到 1 小时和 3 小时，看看是哪一笔对不上。再点「三张发票」，逐个略去一张。任意两张都能同时吻合，三张一起却不行。可从「导出」获取用代号和相对时间重放冲突的 SQL。
 
+点「导出 → 计数 JSON」把结果交给 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#lag-zh)。当前、最佳统一、逐笔自选三种延迟分别复现 4、5、6 笔。若要求所有报价按同一规则复现，至少差一笔。
+
 ## 可以组合使用的项目
 
 - **核查历史价格**　[Session Lens](https://github.com/DamienHarry/session-lens/blob/main/README.zh-CN.md) 查找缺口，计算先补哪几条价格能恢复最多评分窗口。把日期计划交给 [CloseCast](projects/closecast/README.zh-CN.md)，看看[三种方法在什么价格会并列](projects/closecast/docs/mae.svg)。再用 [Close Price Lab](https://github.com/DamienHarry/close-price-lab) 对照可能的回撤。

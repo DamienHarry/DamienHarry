@@ -4,7 +4,7 @@
   const source = JSON.parse($("payload").textContent);
   const list = source.apps;
   const presets = [
-    ["Review a build","构建审查","rowtrail har-silhouette maskpair suite-delta buildslip omitmap",
+    ["Review a build","构建审查","rowtrail har-silhouette maskpair suite-delta buildslip omitmap lagproof",
      "M9 4h6m-3 0v3M5 8h14v12H5zM2 11h3m-3 5h3m14-5h3m-3 5h3M9 12h6m-6 4h4"],
     ["Review data","数据审阅","rowtrail lagproof csv-markdown-workbench ipynb-diff-desk json-pointer-diff",
      "M3 4h18v16H3zM3 10h18m-12 0v10m6-10v10"],

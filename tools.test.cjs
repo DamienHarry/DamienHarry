@@ -323,6 +323,14 @@ test("historical replay and ordinary spreadsheet comparison remain separate reco
     assert.deepEqual(rankFormats(search("","code","offline"),info.types).map(p=>p.id).join(","),"lagproof,@rowtrail");
     assert.ok(!JSON.stringify(info).includes(raw));
   }
+  for(const raw of ["lagproof-counts.json","LAGPROOF-COUNTS (3).JSON","C:\\Private\\LagProof-Counts.json"]){
+    const info=inspectNames([{name:raw,get text(){throw Error("unexpected read");}}]);
+    assert.deepEqual(Array.from(info.types),["lagcounts"]);
+    assert.equal(rankFormats(search("","code","offline"),info.types)[0].id,"buildslip");
+    assert.doesNotMatch(JSON.stringify(info),/Private|json/);
+  }
+  assert.equal(classify("lagproof-report.json"),"json");
+  assert.equal(classify("file.lagcounts"),null);
   assert.equal(classify("file.lagdata"),null);
   assert.equal(classify("history.csv"),"csv");
   assert.equal(classify("shipping.xlsx.bak"),null);
