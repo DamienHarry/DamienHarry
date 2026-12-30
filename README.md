@@ -2,7 +2,7 @@
 
 I build offline tools for comparing data, reviewing code and editing subtitles. Try a built-in example before opening your own files.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html#en) · [32 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser/en) · [Build a ZIP](https://damienharry.github.io/DamienHarry/offline.html#en) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html#en) · [32 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser/en) · [**Download 31 apps**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip) · [Pick a few](https://damienharry.github.io/DamienHarry/offline.html#en) · [中文指南](./README.zh-CN.md)
 
 **Start with a file**　[ChatGPT export](https://damienharry.github.io/chat-export-branch-reader/#rewind) · [Jupyter notebook](https://damienharry.github.io/ipynb-diff-desk/#order) · [Subtitles](https://damienharry.github.io/bilingual-subtitle-weaver/#cards) · [JSON patch](https://damienharry.github.io/json-pointer-diff/#drift-en)
 
@@ -20,7 +20,7 @@ I build offline tools for comparing data, reviewing code and editing subtitles. 
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Check the booking proof](https://damienharry.github.io/DamienHarry/demos/buildslip/#merge) without loading the workbook. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html#en)** · Choose from 31 apps. Extract the ZIP and open `index.html`. Switch between English and Chinese in the local directory. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Get the offline toolbox](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.1.0/DamienHarry-Tools.zip)** · Download all 31 apps (4.2 MB) or [build a smaller ZIP](https://damienharry.github.io/DamienHarry/offline.html#en). Extract the entire folder and open `index.html` to browse by category in English or Chinese. [Release notes and checksums](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.1.0) · [Verify a download from source](./scripts/portable/README.md#rebuild-or-check-a-zip)
 
 ## Quick experiments
 
@@ -34,7 +34,7 @@ I build offline tools for comparing data, reviewing code and editing subtitles. 
 - **The total is still 200. Where did 20 go?** [Check a missing step](https://damienharry.github.io/ipynb-diff-desk/#order) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Select **Total only**, then add C5. Only one of three possible histories explains the fee. [Try two histories that leave identical files](https://damienharry.github.io/ipynb-diff-desk/#points).
 - **Find the missing last event.** [Open a three-event stream](https://damienharry.github.io/llm-stream-inspector/) in [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector). Two events can dispatch. See why the last one is still pending.
 
-以上十三款工具均有中英文界面。可保存为离线版，不会把导入的个人数据打包进去。工具目录支持按文件名匹配，匹配时无需读取文件正文。
+[中文目录](https://damienharry.github.io/DamienHarry/tools.html#zh)可以按文件名推荐工具，无需读取文件正文。[自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh)仅包含程序、示例、许可和校验清单。
 
 <details>
 <summary>Browse the full project list · 查看更多项目</summary>

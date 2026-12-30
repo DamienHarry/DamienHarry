@@ -212,3 +212,17 @@ test("the CLI reproduces the browser ZIP and fails closed on an existing or chan
     assert.equal(runPack("--check",file,...args).status,1);
   }
 });
+
+test("both profiles link to the same versioned toolbox and its verification guide",()=>{
+  const base="https://github.com/DamienHarry/DamienHarry/releases/";
+  for (const file of ["README.md","README.zh-CN.md"]) {
+    const text=read(file);
+    const tag=text.match(/\/releases\/tag\/(tool-finder-v\d+\.\d+\.\d+)\)/)?.[1];
+    assert.ok(tag,file);
+    const top=text.split("\n").filter(s=>s.trim()).slice(0,3).join("\n");
+    assert.ok(top.includes("]("+base+"download/"+tag+"/DamienHarry-Tools.zip)"));
+    assert.ok(top.includes(String(data.apps.length)));
+    assert.ok(text.includes("scripts/portable/README.md#"));
+    assert.ok(text.includes("]("+base+"tag/"+tag+")"));
+  }
+});

@@ -616,3 +616,13 @@ test("reach a guarded edit, a conflict or rehearsal padding from an English or C
   assert.equal(classify("private-replay-summary.json"),"json");
   assert.equal(classify("private-last-ferry.vtt"),"vtt");
 });
+
+test("both profile guides offer the same standalone releases as the catalog",()=>{
+  for(const file of ["README.md","README.zh-CN.md"]){
+    const guide=readFileSync(join(__dirname,file),"utf8");
+    for(const p of catalog.filter(app=>app.release)){
+      const url=p.repo+"/releases/download/"+p.version+"/"+p.slug+".html";
+      assert.ok(guide.includes("]("+url+")"),file+" missing "+p.slug);
+    }
+  }
+});
