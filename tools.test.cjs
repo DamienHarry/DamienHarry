@@ -55,6 +55,8 @@ test("only project or repository links are generated",()=>{
 test("the same examples can be found in Chinese, English and full-width input",()=>{
   assert.equal(ids("ChatGPT JSON")[0],"chat-export-branch-reader");
   assert.equal(ids("跨分支")[0],"chat-export-branch-reader");
+  assert.equal(ids("多线索")[0],"chat-export-branch-reader");
+  assert.equal(ids("same path")[0],"chat-export-branch-reader");
   assert.equal(ids("  .IpYnb  diff")[0],"ipynb-diff-desk");
   assert.equal(ids("Jupyter 对比")[0],"ipynb-diff-desk");
   assert.equal(ids("Jupyter 审阅清单")[0],"ipynb-diff-desk");

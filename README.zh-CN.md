@@ -48,11 +48,11 @@
 
 另试[新增行覆盖率](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch)。四个运费测试全部通过，点「未覆盖」仍能看到第 10 和 13 行的附加费没有执行。调节最低要求，比较 60%、80% 和 90% 三种结果。
 
-### 6. 只记得地名，怎么找回重新生成前的回答？
+### 6. 两个地名都记得，怎么查它们是否出自同一个回答？
 
-[打开对话分支阅读器](https://damienharry.github.io/chat-export-branch-reader/) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#中文说明)
+[核对两个地名](https://damienharry.github.io/chat-export-branch-reader/#clues-zh) · [试试三条线索](https://damienharry.github.io/chat-export-branch-reader/#three-zh) · [源码与支持的导出格式](https://github.com/DamienHarry/chat-export-branch-reader#chinese-guide)
 
-选「试用 ZIP 示例」，搜 `Lantern Bay`。三条对话中有一条命中。并排比较两种行程后，选「摘录」保留第 3、4 条，分两行填入 `Lantern Bay` 和 `Sea Cliffs`，核对两个地名都已隐藏再保存。
+点「并排比较」。`Pine Valley` 和 `Lantern Bay` 都出现在第 4 条消息，一个在山线，一个在海线。「返回线索」后试「提问和回答」，第 2 条路径的第 3 至 4 条就是最短片段。点「摘录命中消息」，可以隐藏地名后再保存。
 
 ### 7. 中英文字幕分句不同，怎样合并？
 

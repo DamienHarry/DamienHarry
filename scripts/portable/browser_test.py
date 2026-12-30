@@ -99,6 +99,15 @@ def main():
                 clip = tool.locator("#clipPreview").get_attribute("srcdoc")
                 assert clip.count("⟦…⟧")==2 and "Lantern Bay" not in clip and "mountains" not in clip
                 tool.locator("#clipClose").click()
+                tool.locator("#clues").click()
+                tool.locator("#clueCompare").click()
+                assert tool.locator("#selectionList mark").inner_text()=="Pine Valley"
+                assert tool.locator("#referenceList mark").inner_text()=="Lantern Bay"
+                tool.locator("#clueTrail .back").click()
+                tool.locator("#sameClues").click()
+                tool.locator("#clueClip").click()
+                assert tool.locator("#clipChecks input:checked").count()==2
+                tool.locator("#clipClose").click()
             if name=="maskpair":
                 tool.locator("#shift").click()
                 tool.locator("#tryShift").click()
