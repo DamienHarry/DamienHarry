@@ -40,6 +40,7 @@ I build offline tools for comparing data, reviewing code and editing subtitles. 
 - **Align subtitles.** [Try the drift demo](https://damienharry.github.io/bilingual-subtitle-weaver/#drift) in [Bilingual Subtitle Weaver](https://github.com/DamienHarry/bilingual-subtitle-weaver). A fixed shift matches 3 of 48 cue edges. A time scale correction matches all 48. [Try making two Anki cards](https://damienharry.github.io/bilingual-subtitle-weaver/#cards) and see why a 1 ms shift can put “Sure.” on the wrong side of a question.
 - **Correct a card you already study.** [Two replies say “Thanks!”](https://damienharry.github.io/bilingual-subtitle-weaver/updates.html#en) Change the one at 13 seconds and keep a personal edit at 17 seconds. [Check the import](https://github.com/DamienHarry/bilingual-subtitle-weaver/blob/main/docs/updates.md) before saving your next comparison file.
 - **The total is still 200. Where did 20 go?** [Check a missing step](https://damienharry.github.io/ipynb-diff-desk/#order) in [Notebook Diff Desk](https://github.com/DamienHarry/ipynb-diff-desk). Select **Total only**, then add C5. Only one of three possible histories explains the fee. [Try two histories that leave identical files](https://damienharry.github.io/ipynb-diff-desk/#points).
+- **Can both moves fit?** [Merge three versions](https://damienharry.github.io/ipynb-diff-desk/merge.html#loop) of a train report. No competing cell edits, but the order forms a loop. Choose **Prefer B** to keep the observation A added. [Read an active Git conflict](https://github.com/DamienHarry/ipynb-diff-desk/blob/main/docs/Merge.md#read-a-real-git-conflict).
 - **Find the missing last event.** [Open a three-event stream](https://damienharry.github.io/llm-stream-inspector/) in [LLM Stream Inspector](https://github.com/DamienHarry/llm-stream-inspector). Two events can dispatch. See why the last one is still pending.
 
 [中文目录](https://damienharry.github.io/DamienHarry/tools.html#zh)可以按文件名推荐工具，无需读取文件正文。[自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh)仅包含程序、示例、许可和校验清单。
@@ -135,7 +136,9 @@ Save a file and open it locally. Each release includes its license and SHA-256 c
 
 - [Chat Export Branch Reader v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [Compare ChatGPT and Claude exports](https://github.com/DamienHarry/chat-export-branch-reader/releases/tag/v1.2.0)
 - [Bilingual Subtitle Weaver v1.2.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/bilingual-subtitle-weaver.html) · [Review Anki corrections](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/updates.html) · [Release notes](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/tag/v1.2.0)
-- [Notebook Diff Desk v1.1.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html) · [Review execution order](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.1.0)
+- [Notebook Diff Desk v1.2.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/ipynb-diff-desk.html) · [Merge notebooks](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.html) · [Release notes](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.2.0)
+
+The Anki correction and notebook merge pages are separate downloads from the 31-app ZIP.
 
 [Browse all single-file downloads](https://damienharry.github.io/DamienHarry/tools.html#all/offline/en)
 

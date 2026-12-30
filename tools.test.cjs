@@ -605,11 +605,48 @@ test("Anki correction links and hints never open a supplied filename",()=>{
     assert.ok(guide.includes("]("+app.updates+(file==="README.md"?"#en":"#zh")+")"));
   }
 });
+test("open the matching merge example without changing existing run-order routes",()=>{
+  const app=catalog.find(x=>x.slug==="ipynb-diff-desk");
+  assert.equal(catalog.filter(x=>x.merge).length,1);
+  assert.equal(app.merge,app.live+"merge.html");
+  for(const [example,terms] of [
+    ["loop",["order loop","git conflict","merge notebooks","Jupyter three way merge","nbmerge.json","合并笔记本","笔记本 三方合并","顺序循环"]],
+    ["insert",["two insertions","同处插入"]],
+    ["edit",["edit or delete","修改与删除"]]
+  ]){
+    for(const query of terms){
+      assert.equal(ids(query)[0],app.id,query);
+      for(const zh of [true,false])assert.equal(demoTarget(app,[],zh,query),app.merge+"#"+example+(zh?"-zh":""));
+    }
+  }
+  for(const query of ["three way merge","三方合并"]){
+    assert.ok(ids(query).includes("@rowtrail"));
+    assert.ok(ids(query).includes(app.id));
+    assert.equal(demoTarget(app,[],false,query),app.merge+"#loop");
+  }
+  assert.equal(demoTarget(app,["ipynb"],false,"run order"),app.live+"#order");
+  for(const file of ["README.md","README.zh-CN.md"]){
+    const guide=readFileSync(join(__dirname,file),"utf8");
+    assert.ok(guide.includes("]("+app.repo+"/releases/download/"+app.version+"/merge.html)"));
+    assert.ok(guide.includes("]("+app.merge+(file==="README.md"?"#loop":"#loop-zh")+")"));
+  }
+});
+test("a merge bundle routes locally without opening it or retaining its name",()=>{
+  const app=catalog.find(x=>x.slug==="ipynb-diff-desk");
+  for(const name of ["private.nbmerge.json","private.NBMERGE (3).JSON"]){
+    const result=inspectNames([{name:"sensitive/"+name,get text(){throw Error("file read");}}]);
+    assert.equal(result.types.join(","),"nbmerge");
+    assert.doesNotMatch(JSON.stringify(result),/sensitive|private|json/);
+    assert.deepEqual(Array.from(rankFormats(catalog,result.types),p=>p.id),[app.id]);
+    assert.equal(demoTarget(app,result.types,true),app.merge+"#loop-zh");
+  }
+  for(const name of ["notebook-merge-report.json","nbmerge.json","other-nbmerge.json"])assert.equal(classify(name),"json");
+});
 test("release links lead to tested versions of the three HTML tools",()=>{
   const releases=catalog.filter(p=>p.release);
   assert.equal(releases.length,3);
   for(const p of releases){
-    assert.equal(p.version,p.slug==="ipynb-diff-desk"?"v1.1.0":"v1.2.0");
+    assert.equal(p.version,"v1.2.0");
     assert.equal(p.release,p.repo+"/releases/tag/"+p.version);
   }
 });

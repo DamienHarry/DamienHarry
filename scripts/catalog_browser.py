@@ -114,6 +114,27 @@ def check(browser, engine, lang):
         expect(page.locator("article .companion")).to_have_attribute("href", base + ("#cards" if zh else "#cards-zh"))
         assert "PRIVATE_DECK_MARKER" not in page.content() and "study-baseline (2)" not in page.url
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#clearFormats").click()
+    page.locator("#q").fill("order loop" if zh else "笔记本合并")
+    base = "https://damienharry.github.io/ipynb-diff-desk/"
+    dest = base + "merge.html"
+    for cue in ("query", "file"):
+        if cue == "file":
+            page.locator("#q").fill("")
+            page.set_input_files("#names", {"name": "PRIVATE.nbmerge (2).json",
+                "mimeType": "application/json", "buffer": b"STAGED_SOURCE"})
+        expect(page.locator("article")).to_have_count(1)
+        expect(report).to_have_attribute("href", dest + ("#loop" if zh else "#loop-zh"))
+        expect(report).to_have_text("Merge notebooks" if zh else "合并笔记本")
+        expect(page.locator("article a[download]")).to_have_attribute("href", dest)
+        expect(page.locator("article a[download]")).to_have_attribute("download", "merge.html")
+        expect(page.locator("article .companion")).to_have_attribute("href", base + ("#order" if zh else "#order-zh"))
+        for marker in ("PRIVATE", "STAGED_SOURCE"):
+            assert marker not in page.content() and marker not in page.url
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#clearFormats").click()
+    page.locator("#q").fill("run order")
+    expect(page.locator("article .companion")).to_have_attribute("href", dest + ("#loop" if zh else "#loop-zh"))
     ctx.close()
     assert not problems, problems
     print(engine, lang, "passed")

@@ -507,7 +507,7 @@ const collection=[
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
   ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare ChatGPT and Claude account exports. Find an old reply on another branch or follow a line through edits.","对比 ChatGPT 和 Claude 账号导出。在另一条分支上找回旧回复，追踪被改写的句子。","conversation history chat archive json zip streaming anthropic chat_messages claude export account backup 混合导出 账号导出 compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.2.0"],
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.2.0"],
-  ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.1.0"],
+  ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.2.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
   ["ai","duet-evidence","Duet Evidence","Restore omitted words, find repeated quotes and check highlights after an edit.","找回引文省略的内容，核对两版原文里的数值和重复引文，重新定位标注。","ellipsis ellipses gaps abridged two gaps two readings omissions missing words restore quotes 删节 省略号 两处匹配 两处省略 断章取义 更换电机 deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
   ["code","json-pointer-diff","JSON Pointer Diff","Compare JSON arrays by ID. Check whether a patch would hit the wrong record after a reorder. Export the patch and its inverse.","按编号对比 JSON 数组，核对旧值相同时补丁是否会改错记录。导出正向或撤销补丁。","compare diff path json-patch rfc6902 reorder array unique id wrong record same old value replay third file newer file conflict undo test id guarded edits by key 比较 数据差异 唯一编号 数组 路径 位置 三份文件 旧值相同 改错记录 补丁冲突 调序","demo"],
@@ -611,8 +611,10 @@ function prepare(row,position){
   const extra=cli?"CLI terminal command line 命令行 "+cli.file+" "+cli.engine:"";
   const updates=slug==="bilingual-subtitle-weaver"&&live?live+"updates.html":"";
   const notes=updates?"update Anki cards review flashcard corrections correct a card guid study baseline edited notes card edits 修订学习卡 修改卡片 保留个人笔记 复习记录 修订 Anki 卡片":"";
-  const index=normalize([slug,name,en,cn,terms,extra,notes,...categories[section]].join(" "));
-  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,report,updates,index,version,keyword:normalize(terms).split(" ")[0]};
+  const merge=slug==="ipynb-diff-desk"&&live?live+"merge.html":"";
+  const mergeTerms=merge?"merge notebooks Jupyter notebook order loop git conflict cell three way merge stages .nbmerge.json two insertions edit or delete 笔记本合并 合并笔记本 顺序循环 三方合并 同处插入 修改与删除 合并冲突":"";
+  const index=normalize([slug,name,en,cn,terms,extra,notes,mergeTerms,...categories[section]].join(" "));
+  return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,report,updates,merge,index,version,keyword:normalize(terms).split(" ")[0]};
 }
 function normalize(value) {
   return String(value).normalize("NFKC").toLowerCase().replace(/[-_./\s]+/g," ").trim();
@@ -640,6 +642,7 @@ const formats={
   harpack:["@har-silhouette"],
   splitcase:["llm-stream-inspector"],
   png:["maskpair"],
+  nbmerge:["ipynb-diff-desk"],
   ipynb:["ipynb-diff-desk","notebook-output-cleaner"],
   nbmissing:["ipynb-diff-desk","notebook-output-cleaner"],
   nbfresh:["ipynb-diff-desk","notebook-output-cleaner"],
@@ -709,6 +712,7 @@ function classify(name){
   if(/^subtitle-pairs(?: \(\d+\))?\.json$/.test(base))return "weavepairs";
   const example=/^(fare-saved|fare-fresh|points|tax)(?: \(\d+\))?\.ipynb$/.exec(base);
   if(example)return {"fare-saved":"nbmissing","fare-fresh":"nbfresh",points:"nbpoints",tax:"nbtax"}[example[1]];
+  if(/^.+\.nbmerge(?: \(\d+\))?\.json$/.test(base))return "nbmerge";
   if(/^notebook-order(?: \(\d+\))?\.json$/.test(base))return "nbstats";
   if(/^(?:sdk-(?:numbers|strings|defaults)|ui-message(?:-stream)?|vercel-ai(?:-sdk)?|ai-sdk(?:-ui)?)(?: \(\d+\))?\.sse$/.test(base))return "uistream";
   if(/^(?:interleaved|parcel-(?:chat|responses|messages|cut)|studio-(?:chat|messages)|tool-calls)(?: \(\d+\))?\.sse$/.test(base))return "toolstream";
@@ -840,6 +844,10 @@ function demoTarget(p,types,zh,query="") {
   }
   if(p.slug==="ipynb-diff-desk"){
     const q=normalize(query);
+    if(types.includes("nbmerge")||/merge|conflict|order loop|two insertions|edit or delete|合并|冲突|顺序循环|同处插入|修改与删除/.test(q)){
+      const example=/two insertions|同处插入/.test(q)?"insert":/edit or delete|修改与删除/.test(q)?"edit":"loop";
+      return p.merge+"#"+example+(zh?"-zh":"");
+    }
     const task=types.includes("nbmissing")?"order":types.includes("nbfresh")?"fresh":
       types.includes("nbpoints")?"points":types.includes("nbtax")?"tax":
       /(?:two histories|points|两种过程|积分)/.test(q)?"points":
@@ -876,6 +884,7 @@ const formatNames={
   weaveupdate:["Weaver study TSV","Weaver 学习卡表格"],
   weavebike:["Subtitles · bike","字幕 · 借自行车"],weavethanks:["Subtitles · thanks","字幕 · 两句谢谢"],
   weavelake:["Subtitles · lake","字幕 · 湖边"],weavepairs:["Subtitle pairs","字幕配对记录"],
+  nbmerge:["Notebook merge bundle","笔记本合并包"],
   nbmissing:["IPYNB · missing step","IPYNB · 缺失步骤"],nbfresh:["IPYNB · fresh run","IPYNB · 从头运行"],
   nbpoints:["IPYNB · two histories","IPYNB · 两种过程"],nbtax:["IPYNB · out of order","IPYNB · 顺序颠倒"],
   nbstats:["Run order counts","执行顺序统计"],
@@ -1008,23 +1017,31 @@ function card(p){
   const title=el("a",null,p.name);title.href=p.repo;h2.append(title);
   const links=el("div","actions");
   const correcting=!!p.updates&&demo.startsWith(p.updates+"#");
-  if(p.live)links.append(link(demo,correcting?label("Review corrections","核对修订"):label("Try demo","试用"),p,"go"));
+  const merging=!!p.merge&&demo.startsWith(p.merge+"#");
+  const action=merging?label("Merge notebooks","合并笔记本"):
+    correcting?label("Review corrections","核对修订"):label("Try demo","试用");
+  if(p.live)links.append(link(demo,action,p,"go"));
   if(p.file){
     const title=label("↓ HTML","↓ 下载");
-    const download=link(correcting?p.updates:p.file,title,p);
-    download.download=correcting?"updates.html":p.slug+".html";
+    const download=link(merging?p.merge:correcting?p.updates:p.file,title,p);
+    download.download=merging?"merge.html":correcting?"updates.html":p.slug+".html";
     links.append(download);
   }
   if(p.updates){
     const target=correcting?p.live+label("#cards","#cards-zh"):p.updates+label("#en","#zh");
     links.append(link(target,correcting?label("Make cards","制作卡片"):label("Correct cards","修订卡片"),p,"companion"));
   }
+  if(p.merge){
+    const target=merging?p.live+label("#order","#order-zh"):p.merge+label("#loop","#loop-zh");
+    links.append(link(target,merging?label("Review run order","检查运行顺序"):label("Merge notebooks","合并笔记本"),p,"companion"));
+  }
   if(p.release)links.append(link(p.release,p.version,p,"version"));
   if(p.cli)links.append(link(p.cli.notes,label("CLI","命令行"),p,"cli-notes"));
   if(p.report)links.append(link(p.report+label("#en","#zh"),label("Example report","查看示例报告"),p,"go"));
   if(!p.live&&!p.cli&&!p.report)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
   links.append(link(p.repo,label("Source","源码"),p));
-  const desc=correcting?label("Review subtitle corrections with an Anki export. Check existing notes before updating the cards you study.",
+  const desc=merging?label("See which cell moves conflict across two branches. Keep the edits you want and save a clean notebook without running it.",
+    "找出两个分支里互相冲突的单元格移动。选好要保留的修改，另存清理后的笔记本，全程不运行代码。"):correcting?label("Review subtitle corrections with an Anki export. Check existing notes before updating the cards you study.",
     "用两版学习卡和 Anki 笔记核对修订。更新已学卡片，保留个人修改。"):zh?p.cn:p.en;
   outer.append(info,h2,el("p",null,desc),links);return outer;
 }

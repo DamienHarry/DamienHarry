@@ -14,7 +14,9 @@
 - [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) 和 [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 联合[核对排班](https://damienharry.github.io/DamienHarry/commands.html#both-zh)，查看为什么两笔预约都优先时无法通过。
 - [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) 找出文件大小没变、暂存内容却已不同的笔记本。
 
-**下载单文件**　[对话分支阅读器 v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.2.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/bilingual-subtitle-weaver.html) · [修订 Anki 卡片](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/updates.html) · [笔记本对比 v1.1.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html)
+**下载单文件**　[对话分支阅读器 v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.2.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/bilingual-subtitle-weaver.html) · [修订 Anki 卡片](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/updates.html) · [笔记本对比 v1.2.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/ipynb-diff-desk.html) · [笔记本合并](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.html)
+
+修订 Anki 卡片和合并笔记本的两个页面需单独下载，31 款工具压缩包内提供的是制卡与对比工具。
 
 ## 先用示例试一遍
 
@@ -89,6 +91,8 @@
 [打开笔记本输出对比](https://damienharry.github.io/ipynb-diff-desk/#outputs) · [源码与审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明)
 
 [试试执行顺序](https://damienharry.github.io/ipynb-diff-desk/#order-zh)。总额都是 200，费用和余额却分别差了 20。点「只看总额」，再勾选 C5，观察能解释结果的过程如何从 3 种减少到 1 种。[积分案例](https://damienharry.github.io/ipynb-diff-desk/#points-zh)里，两种顺序生成完全相同的文件。初值改成 11 后，试算分别得到 62 和 64。
+
+[尝试合并三个版本的笔记本](https://damienharry.github.io/ipynb-diff-desk/merge.html#loop-zh)。两人没有改动同一个单元格，但顺序形成循环。选择「B 优先」，查看为何 A 增加的观测值仍然保留。[核对 Git 合并冲突](https://github.com/DamienHarry/ipynb-diff-desk/blob/main/docs/Merge.md#merge-cn)。
 
 在输出对比里选「新增错误」，跳到 A7 → B5。断言没有改，但后一个文件保存了报错。也可以搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。再[核对两份 1,369 字节的清理版](https://damienharry.github.io/ipynb-diff-desk/#clean)，找出被误改的校准系数。
 
