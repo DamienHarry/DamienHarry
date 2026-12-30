@@ -18,6 +18,8 @@ The offline toolbox preview always opens a temporary notebook, even when browser
 
 Select **双缝条纹间距**, then **Export study checklist**. The list includes 相干叠加 and 光程差 before the selected topic. A shared prerequisite appears only once. The Markdown checklist contains card titles only. Check these for sensitive information before sharing.
 
+For several goals at once, use **Export notes** and import that Markdown into [FieldAtlas](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route). Change durations there and compare the total with a time budget. Choose the notes file so the planner can read the `@needs` declarations.
+
 Each file can be up to 1 MiB of UTF-8 and 1,000,000 characters. Import validates a draft before replacing the current text. Editing clears stale diagrams until you build again. Saving is optional. If the browser copy changed in another tab, export your draft before reloading. **Forget saved copy** removes only this notebook's stored value after confirmation. The open draft stays in the tab. Pages on the same origin share browser storage. For sensitive notes, use a local copy and avoid saving in the browser.
 
 Run `node --test test.cjs` for parser, export and ordering checks including 200 generated graphs.

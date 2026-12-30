@@ -86,6 +86,16 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="fieldatlas":
+                tool.locator(".planner-zh").click()
+                tool.locator("#r-summary .r-score").wait_for()
+                assert "38" in tool.locator("#r-summary").inner_text()
+                assert "简谐振动模型" in tool.locator("#r-why").inner_text()
+                tool.locator("#r-use-4").select_option("avoid")
+                assert "超出 8" in tool.locator("#r-summary").inner_text()
+                tool.locator("#r-reset").click()
+                tool.locator("#r-cost-5").fill("16")
+                assert tool.locator("#r-variant option").count()==2
             if name=="chat-export-branch-reader":
                 tool.locator("#tryZip").click()
                 tool.locator("#tryPhrase").click()

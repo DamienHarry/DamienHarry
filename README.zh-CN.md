@@ -162,6 +162,8 @@
 
 - **文档核对**　用 [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) 核对公开表格，用 [Duet Evidence](https://github.com/DamienHarry/duet-evidence) 复核引文，最后用 [Heading Bridge](https://github.com/DamienHarry/heading-bridge) 检查发布页面的章节链接。
 
+- **共学一节课，能省几分钟**　[两次实验只有 40 分钟](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route-zh)。分开准备共需 48 分钟，改学一套共用模型只需 38 分钟。学完后，把勾选的步骤和日期交给[复习日历](https://damienharry.github.io/review-calendar-ics/#balance)。
+
 - **从笔记到计划**　[试用四条学习日志](https://damienharry.github.io/study-session-ledger/#review)，每科只导出最近一次学习日期，默认省略原科目名、笔记和时长。再到多科排期点「导入 JSON」。
 
 - **模型调用**　[打开 HAR 示例](https://damienharry.github.io/llm-stream-inspector/#har)，选 #3，再点「查看响应」。把这份合成 SSE 保存到本机，交给 [StreamLoom](https://damienharry.github.io/DamienHarry/demos/streamloom/) 查看两次交错调用的 4 个参数片段。真实 SSE 可能含隐私信息。

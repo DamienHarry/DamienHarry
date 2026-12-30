@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Map a Markdown notebook, see prerequisite paths, locate a cycle and find topics that depend on a concept. No uploads.">
-<title>FieldAtlas · Physics study mapper</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-SaSC5SAJ5HVCg79H21qaNOWXR2sZWu8G2/9kjz+++5w='; script-src 'sha256-yxBn/Nz+DqfYydTQFO3zfrlDpG/wYXccUS+wJQlfYYU=' 'sha256-Bp4/I5adsnp8BeoaqQlZbzZAJaXKQWjvSwTIq0H7WXU='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Map Markdown notes. Plan multiple study goals with shared prerequisites, alternative routes and a time budget. Works offline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2220%22%20fill%3D%22%23123d35%22%2F%3E%3Cpath%20d%3D%22M14%208h12m-6%200v24m-6%200h12M20%2012c-14%200-14%2016%200%2016s14-16%200-16Z%22%20stroke%3D%22%23fffef4%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
+<title>FieldAtlas · Study planner for Markdown</title>
 <style>
 :root{--paper:#f5f3ea;--white:#fdfbf4;--ink:#172b2b;--sub:#4e625a;--line:#d3d9ca;--teal:#075744;--pale:#e5efe2;--rust:#803c2c;--ochre:#fae9d4;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body{margin:0}.shell{max-width:1300px;padding:clamp(16px,3vw,42px);margin:auto}.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:15px}.brand,.kicker,.tag,.eyebrow,.count{font:700 .73rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}.brand{display:flex;gap:10px;align-items:center}.brandmark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff}.tag{color:var(--teal);background:var(--pale);border-radius:15px;padding:5px 9px}.intro{margin:30px 0 23px}.kicker,.eyebrow{color:var(--teal)}h1,h2,h3{line-height:1.1;margin:8px 0 12px}h1{font:normal clamp(2.6rem,6vw,5.8rem)/.96 Georgia,serif;letter-spacing:-.055em}h2{font:normal 1.6rem/1.14 Georgia,serif}h3{font-size:1rem}.intro p{max-width:62ch;color:var(--sub);line-height:1.55}.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:16px}.mapbox,.panel{border:1px solid var(--line);background:var(--white);border-radius:12px;min-width:0}.panel{padding:18px}.mapbox{overflow:hidden}.side{display:grid;gap:14px;align-content:start}label{font-size:.88rem;font-weight:650}textarea,input[type=search]{font:inherit;width:100%;padding:10px 11px;border:1px solid #a3b3a7;border-radius:7px;background:#fffdf8;color:var(--ink)}textarea{resize:vertical;min-height:184px;margin:6px 0 10px;font: .8rem/1.55 ui-monospace,monospace}button,.file{cursor:pointer;color:var(--teal);font:650 .84rem/1.25 system-ui;border:1px solid #849f90;background:var(--white);border-radius:7px;padding:8px 10px}button:hover,.file:hover{background:var(--pale)}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.primary:hover{background:#0b6a55}:focus-visible{outline:3px solid #a44518;outline-offset:3px}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.file-input{position:absolute;inline-size:1px;block-size:1px;opacity:0}.file-input:focus-visible+.file{outline:3px solid #a44518;outline-offset:3px}.hint,.small{font-size:.82rem;color:var(--sub);line-height:1.45}.hint code{overflow-wrap:anywhere}#status{margin:9px 0 0;color:var(--teal);font-size:.84rem}.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px}.maphead h2{margin:3px 0}.maphead button{white-space:nowrap}.stats{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);padding:0 18px 12px}.stats b{color:var(--ink)}
@@ -17,9 +18,150 @@
 @media(prefers-reduced-motion:no-preference){button{transition:background .14s ease}}
 details > summary{min-height:34px;padding:6px 0;cursor:pointer}
 details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
+/* Two independent workspaces share a notebook format. */
+[hidden]{display:none!important}
+.file-input{clip-path:inset(50%);pointer-events:none}
+.map-actions a,#atlas-route a{color:var(--teal);font-size:.9rem;font-weight:650;text-underline-offset:4px}
+.map-actions{gap:18px}
+.map-actions .open-planner{padding:.75rem 1rem;background:var(--teal);color:#fff;border-radius:8px;text-decoration:none}
+#plan-map{margin-top:10px}
+#atlas-route{max-width:1240px;margin:auto;padding:0 clamp(14px,4vw,52px);--edge:#c9d1c0;--pine:#123d35;--accent:#fcb884;--mint:#c4e7b0;--pad:clamp(16px,2.1vw,27px);line-height:1.5;overflow-wrap:anywhere}
+#atlas-route button,.r-editor label.file{border-color:#9baa99;border-radius:8px;min-height:38px;font-weight:600}
+#atlas-route button:disabled{color:#58685d;background:#f0f0e7;cursor:default}
+#atlas-route input:not(.file-input),#atlas-route select{border:1px solid #96a998;background:#fffef9;border-radius:6px;font:inherit;font-size:.9rem;color:var(--ink);padding:6px 7px;min-height:38px;min-width:0;max-width:100%}
+#atlas-route input[type=checkbox]{width:19px;min-height:19px;height:19px;accent-color:var(--teal);margin:0;cursor:pointer}
+#atlas-route input[aria-invalid=true]{border-color:#992f1c;box-shadow:0 0 0 1px #992f1c}
+#atlas-route input:not([type=search]){font-variant-numeric:tabular-nums;text-align:center}
+#atlas-route label{line-height:1.4}
+#atlas-route h2{font:600 clamp(1.2rem,2.2vw,1.45rem)/1.25 Georgia,serif;letter-spacing:-.028em;margin:0}
+#atlas-route:lang(zh) h2{font-family:inherit;letter-spacing:.015em;font-weight:700}
+#atlas-route h3{margin:.8em 0 .4em}
+#atlas-route p,#atlas-route pre{font-size:.88rem;line-height:1.6;color:var(--sub);margin:.65em 0}
+#atlas-route p:empty{margin:0}
+#atlas-route pre{background:#e8eee3;white-space:pre-wrap;overflow-wrap:anywhere;padding:.7em;border-radius:6px;font-size:.8rem}
+#atlas-route details{border-top:1px solid var(--line);font-size:.9rem}
+#atlas-route summary{font-weight:650;color:var(--teal);padding:12px 0}
+#atlas-route details[open] summary{padding-bottom:4px}
+#atlas-route .r-block{display:block;margin-top:.8em}
+.r-mast,.r-logo,.r-mast nav,.r-intro,.r-split,.r-time,.r-score,.r-status,.r-data,.r-row-top{display:flex;align-items:center;gap:12px}
+.r-split,.r-mast,.r-intro,.r-score,.r-data,.r-row-top{justify-content:space-between}
+.r-split,.r-score,.r-data,.r-row-top,.r-mast,.r-status{flex-wrap:wrap}
+.r-mast{padding:20px 0 17px;border-bottom:1px solid #a9b7a7}
+.r-mast nav{gap:22px;flex-wrap:wrap}
+.r-logo{font:700 1.28rem/1 Georgia,serif;letter-spacing:-.035em;gap:9px}
+.r-logo span{display:grid;place-items:center;background:var(--pine);color:#fffef4;border-radius:999px;font-weight:400;width:34px;height:34px;font-size:1.4rem}
+.r-cap,.r-smallcap{font:650 .74rem/1.5 ui-monospace,monospace;color:var(--teal);letter-spacing:.1em;text-transform:uppercase}
+.r-intro{padding:clamp(21px,3vw,36px) 0;gap:26px}
+.r-intro h1{font:normal clamp(2.15rem,4.45vw,3.85rem)/1.09 Georgia,serif;letter-spacing:-.054em;margin:6px 0}
+.r-intro h1:lang(zh){font:700 clamp(1.83rem,3.8vw,3.25rem)/1.2 system-ui;letter-spacing:-.025em}
+#atlas-route #r-sub{font-size:1rem;margin:9px 0 0;max-width:66ch}
+.r-labs{width:24%;height:auto;color:#19483d;flex:none}
+.r-grid{display:grid;grid-template-columns:minmax(330px,39fr) minmax(0,61fr);gap:18px;align-items:start;grid-template-areas:"edit score" "edit steps";grid-template-rows:auto 1fr}
+.r-card,.r-out{min-width:0;padding:var(--pad);border:1px solid var(--edge);background:#fffef8;border-radius:16px}
+.r-out{grid-area:score;background:var(--pine);color:#fdfbf4;border-color:var(--pine);font-variant-numeric:tabular-nums}
+.r-editor{grid-area:edit}
+#r-walk{grid-area:steps}
+#atlas-route .r-out h2{font:700 .81rem/1.45 system-ui;text-transform:uppercase;letter-spacing:.105em;color:#ceecdc}
+#atlas-route .r-out p{color:#e6efe3;margin:14px 0 0}
+#atlas-route .r-out:focus-visible{outline:3px solid #a44518}
+#atlas-route .r-out :focus-visible{outline-color:#ffcf8b}
+#atlas-route #r-edit,#r-go{display:none}
+.r-score{margin:8px 0 19px;align-items:center;gap:8px;font-weight:600}
+.r-score strong{font:normal clamp(3.2rem,6.4vw,5.4rem)/1 Georgia,serif;letter-spacing:-.045em}
+.r-score>span:first-child{font-size:1.05rem}
+.r-gain,.r-over,.r-badge{display:inline-block;font-weight:650;font-size:.8rem;border-radius:5px;background:var(--mint);color:#143d31;padding:4px 9px}
+.r-over{background:#ffcfac;color:#682f18}
+.r-status{gap:6px;justify-content:flex-end}
+.r-bars{position:relative}
+.r-bar{margin-top:12px}
+.r-data{font-size:.84rem;gap:4px;margin-bottom:5px}
+.r-data b{font-weight:650}
+.r-track{position:relative;height:11px;background:#365c50;border-radius:3px}
+.r-fill{height:100%;background:var(--mint);border-radius:3px}
+.r-before .r-fill{background:var(--accent)}
+.r-middle .r-fill{background:#bed8df}
+.r-tick{width:2px;position:absolute;top:-3px;bottom:-3px;background:#fffef8;box-shadow:0 0 0 1px #244539}
+#atlas-route .r-key{margin-top:12px;font-size:.8rem;color:#d0e9d8}
+.r-fail{padding-left:18px;font-size:.89rem}
+#atlas-route .r-editor .r-split{margin-bottom:12px}
+#r-input{border-bottom:1px solid var(--line);margin-bottom:16px}
+#r-input[open]{padding-bottom:12px}
+#atlas-route #r-file-msg,#atlas-route .r-error{color:#912e19}
+.r-time{gap:8px;font-size:.88rem}
+.r-time label{flex:1}
+#r-budget{width:6.2em}
+#r-filter{margin:14px 0}
+#r-filter input{margin-top:5px}
+.r-item{display:grid;align-items:center;gap:9px;grid-template-columns:minmax(0,1fr) 58px 94px;min-height:57px;font-size:.89rem;border-top:1px solid var(--line);padding:8px 0}
+.r-item.r-labels{min-height:24px;border:0;color:var(--sub);font-size:.76rem;font-weight:600;padding:6px 0}
+.r-labels span:nth-child(2){text-align:center}
+.r-item input,.r-item select{width:100%}
+.r-item select{cursor:pointer}
+.r-item .r-name{font-weight:580;line-height:1.36}
+#atlas-route .r-item[data-use=goal] select{background:#dcf2d3;color:#0a4b34;border-color:#7d9f7c;font-weight:650}
+#atlas-route .r-item[data-use=known] select{background:#e1edf8;color:#19416b;border-color:#829eb8}
+#atlas-route .r-item[data-use=avoid] select{background:#ffead8;color:#833617;border-color:#bc8a63}
+#r-list{border-bottom:1px solid var(--line)}
+#r-pager{margin-top:12px}
+#atlas-route #r-advice{font-size:.82rem;margin:16px 0}
+#r-variants{margin:14px 0 8px;font-size:.9rem}
+#r-variants label{margin-right:9px}
+#r-steps{list-style:none;margin:10px 0 18px;padding:0}
+.r-step{position:relative;display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 0 12px}
+.r-step+.r-step{border-top:1px dashed var(--edge)}
+.r-check{display:grid;justify-items:center;align-content:start;gap:8px;margin-top:2px;font:600 .77rem/1.2 ui-monospace,monospace;cursor:pointer}
+.r-check span{background:#e4ede2;color:#144735;border-radius:5px;display:grid;place-items:center;width:31px;height:26px}
+.r-step-main{min-width:0}
+.r-row-top{gap:5px;font-size:1rem}
+.r-dur{font-size:.84rem;color:#244d40;font-variant-numeric:tabular-nums}
+.r-badge{padding:2px 7px;margin-left:.65em;font-size:.73rem;background:#d8efcf}
+#atlas-route .r-step p{margin:.3em 0;font-size:.84rem}
+#atlas-route .r-step details{border:none}
+#atlas-route .r-step summary{font-size:.82rem;padding:.35em 0;min-height:28px}
+#atlas-route .r-raw{white-space:pre-wrap;background:#f2f1e8;padding:.6em .7em;border-radius:6px;max-height:18em;overflow:auto;color:var(--ink)}
+#atlas-route .r-alt{background:#f8e7d5;color:#743415}
+#atlas-route .r-small{padding:4px 0;min-height:29px;background:none;border:none;color:#73412c;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:.82rem}
+#atlas-route .r-impact{color:#693d21;background:#fcf1e2;border-radius:6px;padding:.7em .9em}
+#atlas-route .r-impact:empty{display:none}
+#atlas-route footer{margin:26px 0 0;border-top:1px solid var(--edge);padding:14px 0 28px}
+#atlas-route footer p{max-width:84ch;font-size:.8rem}
+@media(max-width:840px){
+  .r-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"score" "edit" "steps";grid-template-rows:auto;gap:14px}
+  .r-intro{gap:14px}
+  #atlas-route #r-edit,#r-go{display:inline-block}
+  #r-notes-title,#r-result{scroll-margin-top:18px}
+}
+@media(max-width:615px){
+  .r-mast{padding:13px 0}
+  .r-mast nav{gap:12px}
+  #atlas-route .r-mast a{font-size:.81rem}
+  .r-logo{font-size:1.08rem;gap:6px}
+  .r-logo span{width:28px;height:28px;font-size:1.15rem}
+  .r-labs{display:none}
+  #atlas-route #r-sub{font-size:.93rem}
+  .r-score{margin:14px 0}
+  .r-status{justify-content:flex-start}
+  .r-item{grid-template-columns:minmax(0,1fr) 53px 90px;gap:6px}
+  .r-intro h1:lang(zh){font-size:clamp(1.55rem,6.45vw,2rem)}
+  .r-step{gap:9px}
+}
+@media(max-width:380px){
+  .r-item{grid-template-columns:minmax(0,1fr) 52px 82px}
+  #atlas-route .r-item select{padding-left:4px;padding-right:0;font-size:.84rem}
+  .r-mast{gap:6px}
+  #atlas-route .r-mast nav{gap:8px}
+}
+@media print{
+  .r-grid{display:block}
+  .r-mast nav,.r-editor,#r-edit,#atlas-route button,#r-variants select,#r-calendar,.r-small,.r-labs{display:none!important}
+  .r-out,#atlas-route .r-out *{background:white;color:#111!important}
+  .r-track{display:none}
+  .r-step{break-inside:avoid}
+}
 </style>
 </head>
 <body>
+<div id="atlas-map">
 <a class="jump" href="#concepts">Skip to concept browser</a>
 <div class="shell">
 <header class="mast"><span class="brand"><span class="brandmark" aria-hidden="true">Φ</span> FIELDATLAS</span><span class="tag">Offline · No accounts</span></header>
@@ -28,6 +170,10 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
 <div class="kicker">Physics study desk / 01</div>
 <h1 id="hero">Map what you know.</h1>
 <p>Turn linked Markdown notes into a concept map. See what a topic depends on and find the missing notes before they interrupt your next study session.</p>
+<div class="actions map-actions">
+  <a class="open-planner" href="#route">Plan two labs <span aria-hidden="true">→</span></a>
+  <a class="planner-zh" href="#route-zh" lang="zh-Hans">中文学习规划</a>
+</div>
 </section>
 <div class="layout">
 <aside class="side" aria-label="Notes and checks">
@@ -37,6 +183,7 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
 <div class="actions"><button id="build" class="primary" type="button">Build map</button><input class="file-input" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" multiple id="files"><label for="files" class="file">Import files</label><button id="demo" type="button">Reset demo</button></div>
 <p id="source-help" class="hint">Use a level-one heading (<code># Topic</code>) per note. Write <code>[[Topic]]</code> for a link. Put explicit requirements on a line beginning <code>Prerequisites:</code> or <code lang="zh-Hans">先修：</code>. For Physics Notebook Atlas notes use <code>@needs Topic</code>, one title per line. Imported files are appended to your draft. Keep their boundary comments when editing to preserve file names and separate code fences.</p>
 <p role="status" id="status"></p>
+<button type="button" id="plan-map">Plan from the built map →</button>
 </section>
 <section class="panel"><div class="eyebrow">03 / Review queue</div><h2>Review notebook</h2><p class="hint">Import warnings and unresolved links, grouped by source note.</p><div id="issues"></div></section>
 </aside>
@@ -53,8 +200,126 @@ details > summary:focus-visible{outline:3px solid #356bb0;outline-offset:2px}
 </main>
 <footer class="footer small">No data leaves this page. Save a copy of your Markdown before reloading if you edited it here. FieldAtlas.</footer>
 </div>
+</div>
+<div id="atlas-route" hidden>
+  <a href="#r-result" class="jump" id="r-jump" data-zh="跳至规划结果">Skip to route</a>
+  <header class="r-mast">
+    <span class="r-logo"><span aria-hidden="true">Φ</span> FieldAtlas</span>
+    <nav><a href="#notebook" lang="en" id="r-map">Notebook map</a><a id="r-lang" href="#route-zh" lang="zh-Hans">中文</a></nav>
+  </header>
+  <main>
+    <section class="r-intro" aria-labelledby="r-title">
+      <div>
+        <div class="r-cap" data-zh="多目标学习规划 · 离线版">Study planner · Offline</div>
+        <h1 id="r-title" tabindex="-1" data-zh="两次实验，能共用哪节课？">Two labs. One study session.</h1>
+        <p id="r-sub" data-zh="先分别选最快的准备方法，再看一起学能省多少时间。">Compare the quickest route to each goal with one plan for both.</p>
+      </div>
+      <svg class="r-labs" aria-hidden="true" viewBox="0 0 290 126" width="290" height="126" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M12 13H277M21 9l-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4m14-4-4 4"/>
+        <path stroke-dasharray="3 4" d="M85 13v102M29 83a90 90 0 0 0 112 0M85 13l56 70M174 102h87M174 61h87" opacity=".65"/>
+        <path d="M85 13 37 90M215 13v9l-15 3 30 6-30 6 30 6-30 6 30 6-30 6 30 6-30 6 30 6-15 3v7" stroke-width="2"/>
+        <circle cx="85" cy="13" r="3.8" fill="currentColor"/><circle cx="215" cy="13" r="3.8" fill="currentColor"/>
+        <circle cx="37" cy="90" r="11" fill="#e28b55" stroke-width="1.5"/>
+        <path d="M83 45a32 32 0 0 1-14-4m-22 52a87 87 0 0 0 28 7m-7-5 7 5-8 3"/>
+        <rect x="197" y="89" width="36" height="25" rx="2" fill="#94c3a1" stroke-width="1.5"/>
+        <path d="M248 61v38m-3-4 3 5 3-5m-6-28 3-5 3 5"/>
+      </svg>
+    </section>
+    <div class="r-grid">
+      <aside class="r-card r-editor" aria-labelledby="r-notes-title">
+        <div class="r-split">
+          <h2 id="r-notes-title" tabindex="-1" data-zh="学习笔记">Notebook</h2>
+          <button id="r-demo" data-zh="重载示例">Reset example</button>
+        </div>
+        <details id="r-input">
+          <summary data-zh="导入或编辑 Markdown">Import or edit Markdown</summary>
+          <p data-zh="一个一级标题表示一节课。导入会替换此草稿，可选择最多 256 个 UTF-8 文件，总计 2 MB。应用草稿会清空原来的选择和学习记录。">Use a # heading for each topic. Import replaces the draft with up to 256 UTF-8 files, 2 MB total. Applying a draft clears selections and completion marks.</p>
+          <div class="actions">
+            <input class="file-input" type="file" id="r-files" accept=".md,.markdown,.txt,text/plain,text/markdown" multiple>
+            <label for="r-files" class="file" data-zh="选择文件">Choose files</label>
+          </div>
+          <label class="r-block" for="r-source" data-zh="Markdown 草稿">Markdown draft</label>
+          <textarea id="r-source" spellcheck="false" autocomplete="off"></textarea>
+          <div class="actions">
+            <button class="primary" id="r-apply" data-zh="应用草稿">Apply draft</button>
+            <button id="r-revert" data-zh="撤销草稿修改">Undo draft edits</button>
+          </div>
+          <p id="r-file-msg" role="status"></p>
+          <p data-zh="每个 @oneof 行至少选一项。@needs 表示必学。每节课默认 10 分钟，可用 @minutes 设置。">Pick at least one option from each @oneof line. @needs marks a required topic. @minutes sets the duration, ten minutes by default.</p>
+          <pre># Lab
+@minutes 8
+@oneof [[Model]] [[Formula]]
+@needs Basics</pre>
+        </details>
+        <div class="r-time">
+          <label for="r-budget" data-zh="时间上限">Time budget</label>
+          <input id="r-budget" type="text" pattern="[0-9]*" inputmode="numeric" value="40" size="5" maxlength="8">
+          <span data-zh="分钟">min</span>
+        </div>
+        <p id="r-guide" data-zh="选 1 至 8 个目标。已掌握的课不再计时，也不追溯它的先修课。">Choose 1–8 goals. Known topics are free and their own prerequisites are skipped.</p>
+        <div id="r-filter" hidden>
+          <label for="r-find" data-zh="筛选笔记">Find a topic</label>
+          <input type="search" id="r-find" autocomplete="off">
+        </div>
+        <div class="r-item r-labels" aria-hidden="true">
+          <span data-zh="笔记">Topic</span><span data-zh="分钟">Min</span><span data-zh="状态">Use</span>
+        </div>
+        <div id="r-list"></div>
+        <div class="r-split" id="r-pager" hidden>
+          <button id="r-prev" data-zh="上一页">Previous</button>
+          <span id="r-num"></span>
+          <button id="r-next" data-zh="下一页">Next</button>
+        </div>
+        <p id="r-advice"></p>
+        <div class="actions">
+          <button id="r-reset" data-zh="还原选择和时长">Reset choices and times</button>
+          <button id="r-go" class="primary" data-zh="查看路线 ↑">See route ↑</button>
+        </div>
+      </aside>
+      <section id="r-result" class="r-out" tabindex="-1" aria-labelledby="r-best">
+        <div class="r-split">
+          <h2 id="r-best" data-zh="合并规划">Joint plan</h2>
+          <button id="r-edit" data-zh="调整笔记 ↓">Edit topics ↓</button>
+        </div>
+        <div id="r-summary" role="status" aria-atomic="true"></div>
+        <div id="r-bars"></div>
+      </section>
+      <section id="r-walk" class="r-card" aria-labelledby="r-h-steps">
+        <div class="r-split">
+          <h2 id="r-h-steps" tabindex="-1" data-zh="学习顺序">Study order</h2>
+          <button id="r-save" data-zh="下载清单 ↓">Get checklist ↓</button>
+        </div>
+        <div id="r-variants"></div>
+        <p id="r-plan-hint"></p>
+        <ol id="r-steps"></ol>
+        <div class="r-split" id="r-more" hidden>
+          <button id="r-earlier" data-zh="上页步骤">Earlier steps</button>
+          <span id="r-current"></span>
+          <button id="r-later" data-zh="下页步骤">Later steps</button>
+        </div>
+        <details id="r-baseline"><summary data-zh="如果分开准备呢？">What if I study separately?</summary><div id="r-compare"></div></details>
+        <details id="r-calendar">
+          <summary data-zh="完成后安排复习">After studying · Schedule reviews</summary>
+          <p data-zh="勾选同一天确实学过的步骤，填入学习日。每次最多导出 24 项。更改路线条件或切换方案会清空勾选。">Mark up to 24 steps you actually studied on the same day. Enter that date. Changing the plan or switching routes clears the marks.</p>
+          <div class="actions">
+            <label for="r-date" data-zh="学习日">Study date</label>
+            <input type="date" id="r-date" min="0001-01-01" max="9999-12-23">
+            <button class="primary" id="r-roster" data-zh="下载学习记录">Save dates</button>
+          </div>
+          <p id="r-marked" role="status"></p>
+          <p data-zh="将 study-dates.json 导入 Review Calendar。文件只含步骤编号和学习日期，保存清单可在本机对照笔记名称。">Import study-dates.json into Review Calendar. It contains only step numbers and dates. Save the checklist to match steps to titles locally.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p data-zh="规划只使用给定的先修关系和用时估计。下载的清单包含笔记名称。本页不发送或保存笔记，刷新前请保留原稿。">Plans use your declared prerequisites and time estimates. Checklists include topic titles. No notes are sent or saved by this page. Keep the original before reloading.</p>
+  </footer>
+</div>
+
 <script>
 // CORE_START
+"use strict";
 function canonical(s) { return s.trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' '); }
 // Boundaries are visible in the editor so rebuilding or copying a notebook keeps its file scopes.
 const filePrefix = '<!-- fieldatlas:file ';
@@ -111,7 +376,7 @@ function withoutInlineCode(line) {
   return pieces.join('');
 }
 function parseNotebook(text) {
-  const notes = [], warnings = [], byAlias = new Map();
+  const notes = [], warnings = [], ruleErrors = [], byAlias = new Map();
   for (const document of splitDocuments(text)) {
     const {file,lines}=document;
     const alias=file?.replace(/\.(?:md|markdown|txt)$/i,'').replace(/[\r\n]/g,' ').trim();
@@ -119,7 +384,7 @@ function parseNotebook(text) {
     const preface=[],loose=[];
     const firstNote=notes.length, start=file===null ? 0 : documentMetaEnd(lines);
     function addNote(title, content=[]) {
-      const n={id:notes.length,title,lines:content,links:[]};
+      const n={id:notes.length,title,lines:content,links:[],groups:[],minutes:10,estimated:false};
       notes.push(n);
       return n;
     }
@@ -138,7 +403,7 @@ function parseNotebook(text) {
         if (title) {note=addNote(title);continue;}
       }
       (note ? note.lines : preface).push(line);
-      if (!fence && !/^(?: {4}|\t)/.test(line)) loose.push({note,line});
+      if (!fence && !/^(?: {4}|\t)/.test(line)) loose.push({note,line,lineNumber:i+1});
     }
     if (fence) warnings.push('Unclosed code fence in '+(file ?? 'the pasted draft')+'. Only this section’s tail is treated as code.');
     const noHeading=notes.length===firstNote;
@@ -150,19 +415,57 @@ function parseNotebook(text) {
     }
     for (const entry of loose) {
       const source=entry.note || (noHeading ? notes[firstNote] : null);
-      if (!source) continue;
-      const {line}=entry;
+      const {line,lineNumber}=entry;
+      const rule = line.match(/^ {0,3}@(minutes|oneof|needs)\b/i);
+      const problem = kind => ruleErrors.push({id:source?.id ?? null,line:lineNumber,kind});
+      if (!source) {
+        if (rule) problem('before');
+        continue;
+      }
+      if (rule && !/^ {0,3}@(minutes|oneof|needs)(?:[ \t]|$)/.test(line)) {
+        problem('directive');
+        continue;
+      }
+      if (rule?.[1] === 'minutes') {
+        const value = line.match(/^ {0,3}@minutes[ \t]+([1-9][0-9]{0,3})[ \t]*$/);
+        if (!value || +value[1]>1440 || source.estimated) problem('minutes');
+        else {source.minutes=+value[1];source.estimated=true;}
+        continue;
+      }
+      if (rule?.[1] === 'oneof') {
+        const raw = line.slice(rule[0].length);
+        const options = [];
+        let end = 0;
+        for (const link of raw.matchAll(/\[\[([^\[\]\n]+)\]\]/g)) {
+          const name=link[1].split('|')[0].split('#')[0].trim();
+          if (!name || !/^[ \t]+$/.test(raw.slice(end,link.index))) break;
+          end=link.index+link[0].length;
+          options.push(name);
+        }
+        if (options.length<2 || raw.slice(end).trim() || withoutInlineCode(line)!==line) {
+          problem('oneof');
+        } else {
+          source.groups.push({line:lineNumber,options});
+          for (const target of options) source.links.push({target,prerequisite:false});
+        }
+        continue;
+      }
       const needs=line.match(/^ {0,3}@needs[ \t]+(\S.*)$/);
+      if (rule?.[1]==='needs' && !needs) problem('needs');
       if(needs&&!needs[1].startsWith('[[')){
         source.links.push({target:needs[1].trim(),prerequisite:true});
         continue;
       }
       const prerequisite=Boolean(needs)||/^\s*(?:[-*+]\s+)?(?:prerequisites|先修(?:知识|知識)?)\s*[:：]/i.test(line);
       const content=withoutInlineCode(line);
+      const before = source.links.length;
       for (const match of content.matchAll(/(?<![\\!])\[\[([^\[\]\n]+)\]\]/g)) {
         const target=match[1].split('|')[0].split('#')[0].trim();
         if (target) source.links.push({target,prerequisite});
+        else if (prerequisite) problem('needs');
       }
+      if (prerequisite && (before===source.links.length ||
+          /(?:\[\[|\]\])/.test(content.replace(/\[\[[^\[\]\n]+\]\]/g,'')))) problem('needs');
     }
   }
   const byTitle = new Map();
@@ -174,15 +477,24 @@ function parseNotebook(text) {
     byTitle.get(key).push(n.id);
   }
   const issues = [];
+  function resolve(target) {
+    const name = canonical(target), stem = name.replace(/\.md$/,'');
+    const ids = byTitle.get(name) || byTitle.get(stem) || byAlias.get(name) || byAlias.get(stem) || [];
+    const issue = ids.length === 1 ? null : ids.length ? 'Ambiguous' : 'Missing';
+    return {target,to: issue ? null : ids[0],issue};
+  }
   for (const n of notes) {
+    n.groups=n.groups.map(({line,options})=>{
+      const choices=options.map(resolve);
+      if(new Set(choices.map(c=>c.to??canonical(c.target))).size<2) {
+        ruleErrors.push({id:n.id,line,kind:'oneof'});
+      }
+      return choices;
+    });
     const dedupe = new Map();
     for (const link of n.links) {
-      const targetName = canonical(link.target);
-      const simpleName = targetName.replace(/\.md$/,'');
-      const candidates = byTitle.get(targetName) || byTitle.get(simpleName) || byAlias.get(targetName) || byAlias.get(simpleName) || [];
-      const issue = candidates.length === 1 ? null : candidates.length ? 'Ambiguous' : 'Missing';
-      const to = candidates.length === 1 ? candidates[0] : null;
-      const key = to===null ? targetName : to;
+      const {to,issue}=resolve(link.target);
+      const key = to===null ? canonical(link.target) : to;
       const prior = dedupe.get(key);
       if (prior) prior.prerequisite ||= link.prerequisite;
       else dedupe.set(key,{...link,to,issue});
@@ -190,7 +502,7 @@ function parseNotebook(text) {
     n.links = [...dedupe.values()];
     for (const result of n.links) if (result.issue) issues.push({from:n.id,...result});
   }
-  return {notes,issues,byTitle,warnings};
+  return {notes,issues,byTitle,warnings,ruleErrors};
 }
 function neighborhood(model, id) {
   const note = model.notes[id];
@@ -254,6 +566,272 @@ function importedNote(name,text) {
   const escaped=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^(@*<!-- fieldatlas:file )/gm,'@$1');
   return header+'\n'+escaped;
 }
+if (typeof module!=='undefined' && module.exports) module.exports={canonical,parseNotebook,importedNote,studyOrder,neighborhood,dependents};
+"use strict";
+
+// Every line of alternatives is its own requirement. A known topic satisfies
+// its consumers even if its own notes are missing, incomplete or circular.
+const StudyRoutes = (() => {
+  const LIMIT = Object.freeze({
+    notes: 10000, edges: 50000, goals: 8, states: 24000, work: 6000000,
+    minutes: 1440, budget: 14400000, samples: 6
+  });
+  const stop = (code,data={}) => { throw Object.assign(new Error(code),{code,...data}); };
+  const integer = (v,a,b) => Number.isInteger(v) && v>=a && v<=b;
+  const byId = (a,b) => a-b;
+  const sorted = ids => [...ids].sort(byId);
+  const sum = (ids,cost) => ids.reduce((s,i)=>s+cost[i],0);
+
+  function prepare(model,options) {
+    const notes=model.notes, n=notes.length;
+    if (n>LIMIT.notes) stop('size');
+    if (model.ruleErrors.length) stop('rules',{errors:model.ruleErrors});
+    if (model.warnings.length) stop('fence');
+    const {goals,known=[],avoid=[],minutes=notes.map(t=>t.minutes),budget=null}=options;
+    const check = ids => Array.isArray(ids) && ids.every(id=>integer(id,0,n-1)) &&
+      ids.length===new Set(ids).size;
+    if (!check(goals) || !goals.length || goals.length>LIMIT.goals) stop('goals');
+    if (!check(known) || !check(avoid)) stop('selection');
+    const learned=new Set(known), blocked=new Set(avoid);
+    if (known.some(i=>blocked.has(i)) || goals.some(i=>blocked.has(i))) stop('selection');
+    if (!Array.isArray(minutes) || minutes.length!==n ||
+        !Array.from(minutes).every(v=>integer(v,1,LIMIT.minutes))) stop('minutes');
+    if (budget!==null && !integer(budget,0,LIMIT.budget)) stop('budget');
+    let edges=0;
+    const rules=notes.map(note=>{
+      const mandatory=note.links.filter(l=>l.prerequisite);
+      const lines=[...mandatory.map(l=>[l]),...note.groups];
+      edges+=lines.reduce((s,g)=>s+g.length,0);
+      if (edges>LIMIT.edges) stop('size');
+      return lines;
+    });
+    // Global forward pass over requirements. A group fires at most once.
+    // Its first learned member witnesses the dependency.
+    const queue=sorted(learned), reverse=notes.map(()=>[]);
+    const remaining=rules.map((lines,id)=>{
+      if (blocked.has(id) || learned.has(id)) return -1;
+      if (!lines.length) queue.push(id);
+      for (const group of lines) {
+        const gate={id,fired:false};
+        for (const {to} of group) if (to!==null) reverse[to].push(gate);
+      }
+      return lines.length;
+    });
+    for (let p=0;p<queue.length;p++) {
+      for (const gate of reverse[queue[p]]) {
+        if (gate.fired) continue;
+        gate.fired=true;
+        if (!--remaining[gate.id]) queue.push(gate.id);
+      }
+    }
+    const feasible=new Set(queue);
+    const stuck=goals.filter(id=>!feasible.has(id));
+    if (stuck.length) {
+      // For each stuck goal give a finite certificate. Each listed topic is
+      // excluded or needs a group with no resolved, permitted, reachable member.
+      const reached=new Set(stuck), reasons=[];
+      for (const id of reached) {
+        if (blocked.has(id)) {reasons.push({id,avoid:true}); continue;}
+        const group=rules[id].find(g=>g.every(l=>!feasible.has(l.to)));
+        reasons.push({id,options:group.map(l=>({...l}))});
+        for (const {to} of group) if (to!==null) reached.add(to);
+      }
+      return {status:'blocked',stuck,reasons};
+    }
+    const gates=rules.map((lines,id)=>{
+      const must=[], any=[];
+      if (feasible.has(id) && !learned.has(id)) for (const g of lines) {
+        if (g.some(l=>learned.has(l.to))) continue;
+        const ids=[...new Set(g.map(l=>l.to).filter(i=>feasible.has(i)))];
+        if (ids.length===1) must.push(ids[0]);
+        else any.push(ids);
+      }
+      return {must,any};
+    });
+    return {gates,goals:sorted(goals),learned,minutes,budget,rules};
+  }
+
+  // Return a valid study order, or a cut that every feasible extension must
+  // cross. Only run this after every group has a member in the candidate set.
+  function schedule(ids,gates,chosen,charge) {
+    const ready=[], wait=new Map(), counts=new Map();
+    for (const id of ids) {
+      const {must,any}=gates[id];
+      const count=must.length+any.length;
+      if (!count) ready.push(id);
+      else counts.set(id,count);
+      function listens(to,gate) {
+        charge();
+        if (!chosen.has(to)) return;
+        if (!wait.has(to)) wait.set(to,[]);
+        wait.get(to).push(gate);
+      }
+      for (const to of must) listens(to,{id,fired:false});
+      for (const group of any) {
+        const gate={id,fired:false};
+        for (const to of group) listens(to,gate);
+      }
+    }
+    for (let j=0;j<ready.length;j++) {
+      for (const gate of wait.get(ready[j])||[]) {
+        if (gate.fired) continue;
+        gate.fired=true;
+        const v=counts.get(gate.id)-1;
+        counts.set(gate.id,v);
+        if (!v) ready.push(gate.id);
+      }
+    }
+    if (ready.length===ids.length) return {order:ready};
+    // Let v be the first still-stuck topic learned in a feasible superset.
+    // It cannot need any other stuck topic. Every unsatisfied group of v must
+    // have an outside option, so branching on just one such group per v is safe.
+    const done=new Set(ready), cut=new Set();
+    for (const id of ids) {
+      if (done.has(id)) continue;
+      const {must,any}=gates[id];
+      if (!must.every(i=>done.has(i))) continue;
+      let best;
+      for (const group of any) {
+        charge(group.length);
+        if (group.some(i=>done.has(i))) continue;
+        const outside=group.filter(i=>!chosen.has(i));
+        if (!outside.length) {best=null;break;}
+        if (!best || outside.length<best.length) best=outside;
+      }
+      if (best) for (const i of best) cut.add(i);
+    }
+    return {cut:[...cut]};
+  }
+
+  function search(graph,goals,meter) {
+    const {gates,learned,minutes}=graph;
+    function charge(amount=1) {
+      meter.work+=amount;
+      if (meter.work>LIMIT.work) stop('complexity');
+    }
+    let best=Infinity, count=0, common, union, routes=[];
+    const stack=[{base:[],add:goals}], seen=new Set();
+    while (stack.length) {
+      const {base,add}=stack.pop();
+      charge(base.length+1);
+      const chosen=new Set(base), newIds=[];
+      function include(i) {
+        if (!(learned.has(i)||chosen.has(i))) {chosen.add(i);newIds.push(i);}
+      }
+      for (const i of add) include(i);
+      for (const i of newIds) {
+        charge(gates[i].must.length+1);
+        for (const next of gates[i].must) include(next);
+      }
+      const ids=sorted(chosen), cost=sum(ids,minutes);
+      if (cost>best) continue;
+      const key=ids.join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (++meter.states>LIMIT.states) stop('complexity');
+      // Branch first on a small uncovered group. Ordering the cheapest
+      // candidates first helps establish an upper bound early.
+      let cut;
+      for (const i of ids) for (const group of gates[i].any) {
+        charge(group.length);
+        if (!group.some(t=>chosen.has(t)) && (!cut || group.length<cut.length)) cut=group;
+      }
+      let order;
+      if (!cut) ({order,cut}=schedule(ids,gates,chosen,charge));
+      if (cut) {
+        if (cost>=best) continue;
+        const next=[...cut].sort((i,j)=>minutes[j]-minutes[i] || j-i);
+        for (const i of next) {
+          charge();
+          if (cost+minutes[i]<=best) stack.push({base:ids,add:[i]});
+        }
+        continue;
+      }
+      if (cost<best) {
+        best=cost; count=0; routes=[]; common=new Set(ids); union=new Set();
+      }
+      count++;
+      for (const i of common) if (!chosen.has(i)) common.delete(i);
+      for (const i of ids) union.add(i);
+      if (routes.length<LIMIT.samples) routes.push(order);
+    }
+    if (!count) throw Error('Planner invariant failed');
+    return {total:best,count,common:sorted(common),union:sorted(union),routes};
+  }
+
+  function plan(model,options) {
+    const meter={states:0,work:0};
+    try {
+      const graph=prepare(model,options);
+      if (graph.status==='blocked') return graph;
+      const {goals,budget,minutes,learned}=graph;
+      const best=search(graph,goals,meter);
+      const separate=goals.map(goal=>{
+        const s=goals.length===1 ? best : search(graph,[goal],meter);
+        return {goal,total:s.total,count:s.count,order:s.routes[0]};
+      });
+      const sumAlone=separate.reduce((s,r)=>s+r.total,0);
+      const merged=sum(sorted(new Set(separate.flatMap(r=>r.order))),minutes);
+      return {status:'ok',goals,known:sorted(learned),minutes:minutes.slice(),budget,...best,
+        separate,sumAlone,merged,duplicate:sumAlone-merged,rerouted:merged-best.total,
+        slack:budget===null ? null : budget-best.total,states:meter.states};
+    } catch (err) {
+      if (!err.code) throw err;
+      return {status:err.code==='complexity'?'limit':'invalid',code:err.code,
+        ...(err.errors ? {errors:err.errors} : {})};
+    }
+  }
+
+  function steps(model,plan,variant=0) {
+    const order=plan.routes[variant], where=new Map(plan.known.map(i=>[i,0]));
+    const common=new Set(plan.common);
+    let elapsed=0;
+    return order.map((id,index)=>{
+      const note=model.notes[id];
+      const needs=note.links.filter(l=>l.prerequisite).map(l=>l.to);
+      for (const group of note.groups) {
+        const hit=group.map(l=>l.to).filter(i=>where.has(i)).sort((i,j)=>where.get(i)-where.get(j))[0];
+        needs.push(hit);
+      }
+      if (!needs.every(i=>where.has(i))) throw Error('Invalid prerequisite order');
+      const from=elapsed;
+      elapsed+=plan.minutes[id];
+      where.set(id,index+1);
+      return {id,from,until:elapsed,minutes:plan.minutes[id],common:common.has(id),
+        goal:plan.goals.includes(id),needs:[...new Set(needs)]};
+    });
+  }
+
+  function roster(size,positions,studied) {
+    if (!integer(size,1,LIMIT.notes) || !Array.isArray(positions) ||
+        !integer(positions.length,1,24) || positions.length!==new Set(positions).size ||
+        positions.some(i=>!integer(i,0,size-1))) stop('completed');
+    const ms=Date.parse(studied+'T00:00:00Z');
+    if (typeof studied!=='string' || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(studied) ||
+        !Number.isFinite(ms) || new Date(ms).toISOString().slice(0,10)!==studied ||
+        ms>Date.parse('9999-12-23T00:00:00Z')) stop('date');
+    const topics=sorted(positions).map(i=>({topic:'Step '+String(i+1).padStart(2,'0'),studied}));
+    return {format:'study-dates/1',topics};
+  }
+
+  function checklist(model,plan,variant=0,zh=false) {
+    const tr=(a,b)=>zh?b:a;
+    const lines=[tr('# FieldAtlas study plan','# FieldAtlas 学习计划'),'',
+      plan.total+tr(' min · ',' 分钟 · ')+plan.count+tr(plan.count===1?' fastest set':' fastest sets',' 种最短组合'),''];
+    const safe=title=>title.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g,' ')
+      .replace(/[!-/:-@[-\x60{-~]/g,'\\$&');
+    const label=id=>safe(model.notes[id].title)+tr(' (note ','（笔记 ')+(id+1)+tr(')','）');
+    const rowList=steps(model,plan,variant);
+    const done=new Set(rowList.flatMap(row=>row.needs).concat(plan.goals).filter(i=>plan.known.includes(i)));
+    if (done.size) lines.push(tr('Assumed known — ','已掌握 · ')+sorted(done).map(label).join(', '),'');
+    for (const [pos,row] of rowList.entries()) lines.push(
+      '- [ ] Step '+String(pos+1).padStart(2,'0')+' · '+label(row.id)+' · '+row.minutes+
+      tr(' min',' 分钟')+(row.goal?tr(' · goal',' · 目标'):''));
+    return lines.join('\n')+'\n';
+  }
+  return {plan,steps,roster,checklist,LIMIT};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=StudyRoutes;
 // CORE_END
 const demo = `# Harmonic oscillator
 Prerequisites: [[Newton's second law]], [[Differential equations]]
@@ -404,6 +982,9 @@ function renderDetail(note,edges) {
   d.append(node('div',note.body||'This topic has no note text yet.','text'));
   const loop=[],plan=studyOrder(model,note.id,loop);
   d.append(node('h3','Study order'));
+  if (model.ruleErrors.length || [note.id,...plan.order].some(i=>model.notes[i].groups.length)) {
+    d.append(node('p','Only mandatory links appear here. Use Plan from the built map to check planning rules and alternative paths.','issue'));
+  }
   if (plan.cycle) {
     const description=loop.slice(0,24).map(topicLabel).join(' → ');
     d.append(node('p','There is a cycle in the prerequisite graph. Check this chain before using the order.','small'));
@@ -458,13 +1039,14 @@ function renderDetail(note,edges) {
     d.append(details);
   }
 }
-let importVersion=0;
+let importVersion=0, builtSource='';
 function build(preferred) {
   importVersion++;
   if (el('source').value.length>1000000) {
     el('status').textContent='The notebook is over the 1,000,000-character limit. The current map is unchanged.';return;
   }
-  model=parseNotebook(el('source').value);
+  builtSource=el('source').value;
+  model=parseNotebook(builtSource);
   const preferredId=model.notes.findIndex(n=>n.title===preferred);
   selected=preferredId<0?0:preferredId;
   render();
@@ -506,6 +1088,8 @@ el('export').onclick=()=>{
   if(model.notes[selected]) {
     const loop=[],plan=studyOrder(model,selected,loop);
     md.push('','## Prerequisites for '+escape(topicLabel(selected)),'');
+    if(model.ruleErrors.length || [selected,...plan.order].some(i=>model.notes[i].groups.length))
+      md.push('Mandatory links only. Open the planner to check rules and alternative paths.','');
     if(plan.cycle)md.push('A prerequisite cycle was detected. Verify the following chain.','',
       loop.map(id=>escape(topicLabel(id))).join(' → '),'');
     if(plan.gaps.length) md.push('This study path is incomplete. Resolve the study path gaps below to see the full order.','');
@@ -528,6 +1112,444 @@ el('export').onclick=()=>{
 window.addEventListener('resize',drawLines);
 const demoTitle='Harmonic oscillator';
 el('source').value=demo;build(demoTitle);
+</script>
+<script>
+(() => {
+  "use strict";
+  const demos={"en":"# Pendulum lab\n@minutes 8\n@oneof [[Pendulum formula]] [[Oscillator model]]\n\nTime ten swings at a small angle. Divide by ten and compare the period with the prediction for your length.\n\n# Spring lab\n@minutes 10\n@oneof [[Spring formula]] [[Oscillator model]]\n\nDouble the mass without changing the spring. Does the period grow by a factor of √2?\n\n# Pendulum formula\n@minutes 14\n\nFor small angles in radians, T ≈ 2π√(L/g). Predict T for lengths of 0.25 m and 1 m at the same location.\n\n# Spring formula\n@minutes 16\n\nA mass m on an ideal spring of stiffness k has period T = 2π√(m/k). Check the units before substituting.\n\n# Oscillator model\n@minutes 14\n@needs Acceleration\n\nA coordinate with acceleration −ω² times displacement has period 2π/ω. Compare ω² = g/L for small swings with ω² = k/m for the ideal spring.\n\n# Acceleration\n@minutes 6\n\nSketch the acceleration of a mass at each end of a swing and at equilibrium along its path. Distinguish tangential and radial acceleration.\n","zh":"# 单摆实验\n@minutes 8\n@oneof [[单摆公式]] [[简谐振动模型]]\n\n让摆球以小角度摆动，记录十个周期的总时间。除以十，再和根据摆长预测的周期比较。\n\n# 弹簧实验\n@minutes 10\n@oneof [[弹簧公式]] [[简谐振动模型]]\n\n把振子质量加倍，保持弹簧不变。周期是否变成原来的 √2 倍？\n\n# 单摆公式\n@minutes 14\n\n摆角用弧度表示且足够小时，T ≈ 2π√(L/g)。分别预测同一地点摆长为 0.25 米和 1 米时的周期。\n\n# 弹簧公式\n@minutes 16\n\n在劲度系数为 k 的理想弹簧上挂质量为 m 的物体，振动周期为 T = 2π√(m/k)。代入前先核对单位。\n\n# 简谐振动模型\n@minutes 14\n@needs 加速度\n\n如果加速度等于位移的 −ω² 倍，周期就是 2π/ω。小角度单摆的 ω² 近似为 g/L，理想弹簧振子的 ω² 为 k/m。\n\n# 加速度\n@minutes 6\n\n画出摆球到达两端和经过平衡位置时的加速度。沿轨迹切线方向的分量和径向分量各是多少？\n"};
+  const root=el('atlas-route'), map=el('atlas-map');
+  const bilingual=new Map([...root.querySelectorAll('[data-zh]')].map(e=>[e,e.textContent]));
+  const lang=(en,cn)=>zh?cn:en;
+  const m=v=>v+lang(' min',' 分钟');
+  const list=ids=>ids.slice(0,80).map(nameAt).join(' → ')+(ids.length>80?lang(' … (first 80)',' …（前 80 步）'):'');
+  const title=i=>{
+    const name=book.notes[i].title;
+    return book.byTitle.get(canonical(name)).length===1?name:name+' (#'+(i+1)+')';
+  };
+  const nameAt=i=>{const s=title(i);return s.length>120?[...s.slice(0,115)].slice(0,110).join('')+'… (#'+(i+1)+')':s;};
+  const byRole=role=>uses.flatMap((x,i)=>x===role?[i]:[]);
+  const sampleName=()=>zh?'zh':'en';
+  const val=s=>/^(?:0|[1-9]\d{0,7})$/.test(s.trim())?Number(s):NaN;
+  const pageSize=12, stepPageSize=48;
+  let zh=false, source='', book, example=false, originalGoals=[], chosen, uses, costs;
+  let stepPage=0, page=0, route=0, completed=new Set(), ticket=0, reading=false, dirty=false;
+  let lastError=null, lastLang='', loaded=false;
+  function focus(id) {
+    const element=el(id);
+    element.focus({preventScroll:true});
+    element.scrollIntoView({block:'start'});
+  }
+  function changeText() {
+    document.documentElement.lang=lang('en','zh-Hans');
+    document.title=lang('FieldAtlas · Plan shared prerequisites','FieldAtlas · 多目标学习规划');
+    for (const [e,en] of bilingual) e.textContent=lang(en,e.dataset.zh);
+    el('r-lang').href=lang('#route-zh','#route');
+    el('r-lang').textContent=lang('中文','English');
+    el('r-lang').lang=lang('zh-Hans','en');
+    el('r-map').textContent=lang('Notebook map','笔记地图 EN');
+    el('r-map').lang=document.documentElement.lang;
+    if (!example) {
+      el('r-title').textContent=lang('Plan your study session.','安排一次学习。');
+      el('r-sub').textContent=lang('Combine goals, share preparation and check your time budget.',
+        '合并多个学习目标，找出可以共用的先修课，再看时间够不够。');
+    }
+  }
+  function display() {
+    const active=['#route','#route-zh'].includes(location.hash);
+    map.hidden=active;
+    root.hidden=!active;
+    if (!active) {
+      document.documentElement.lang='en';
+      document.title='FieldAtlas · Study planner for Markdown';
+      if (loaded) {drawLines(); if (location.hash==='#notebook') window.scrollTo(0,0);}
+      return;
+    }
+    zh=location.hash==='#route-zh';
+    if (!loaded) loadBook(demos[sampleName()],[0,1],true);
+    else if (lastLang!==sampleName()) {
+      // Translate built-in names without losing a selection, estimate or mark.
+      if (example && !dirty && !reading) {
+        el('r-source').value=source=demos[sampleName()];
+        book=parseNotebook(source);
+      }
+      changeText(); showFileMessage(); renderItems(); run(false);
+    }
+    lastLang=sampleName();
+    window.scrollTo(0,0);
+  }
+  function loadBook(raw,goals,isExample=false) {
+    ticket++; reading=false; dirty=false; lastError=null; loaded=true;
+    source=raw; book=parseNotebook(raw);
+    example=isExample;
+    originalGoals=goals.filter(i=>i>=0&&i<book.notes.length);
+    el('r-source').value=raw;
+    el('r-input').open=false;
+    el('r-budget').value=isExample?'40':'';
+    el('r-calendar').open=false;
+    el('r-baseline').open=false;
+    if (!root.hidden) changeText();
+    showFileMessage(); reset();
+  }
+  function reset() {
+    uses=book.notes.map(n=>originalGoals.includes(n.id)?'goal':'open');
+    costs=book.notes.map(n=>String(n.minutes));
+    el('r-find').value=''; page=0;
+    renderItems(); run();
+  }
+  function renderItems() {
+    const q=canonical(el('r-find').value);
+    const visible=book.notes.filter(n=>!q||canonical(n.title).includes(q));
+    const pages=Math.max(1,Math.ceil(visible.length/pageSize));
+    page=Math.min(Math.max(page,0),pages-1);
+    const box=el('r-list'); box.replaceChildren();
+    el('r-filter').hidden=book.notes.length<=pageSize;
+    el('r-pager').hidden=pages<=1;
+    el('r-num').textContent=(page+1)+' / '+pages;
+    el('r-prev').disabled=page===0; el('r-next').disabled=page>=pages-1;
+    if (!visible.length) box.append(node('p',lang('No matching topics.','没有匹配的笔记。')));
+    for (const {id} of visible.slice(page*pageSize,(page+1)*pageSize)) {
+      const row=node('div',undefined,'r-item'), label=nameAt(id);
+      const name=node('span',label,'r-name');
+      name.title=title(id);
+      const time=node('input'), select=node('select');
+      time.type='text'; time.inputMode='numeric'; time.maxLength=4;
+      time.value=costs[id]; time.id='r-cost-'+id;
+      time.setAttribute('aria-label',lang('Minutes for ','分钟数 · ')+label);
+      const applyValidity=()=>{
+        const v=val(time.value);
+        time.setAttribute('aria-invalid',String(!(v>=1&&v<=StudyRoutes.LIMIT.minutes)));
+      };
+      applyValidity();
+      time.addEventListener('input',()=>{costs[id]=time.value;applyValidity();run();});
+      select.id='r-use-'+id;
+      select.setAttribute('aria-label',lang('Role of ','学习状态 · ')+label);
+      const labels=[['open','Option','可选'],['goal','Goal','目标'],['known','Known','已掌握'],['avoid','Skip','跳过']];
+      for (const [value,en,cn] of labels) select.add(new Option(lang(en,cn),value));
+      select.value=row.dataset.use=uses[id];
+      select.addEventListener('change',()=>{uses[id]=row.dataset.use=select.value;run();});
+      row.append(name,time,select); box.append(row);
+    }
+  }
+  function settings() {
+    const raw=el('r-budget').value.trim();
+    const budget=raw?val(raw):null;
+    el('r-budget').setAttribute('aria-invalid',String(budget!==null&&!(budget>=0&&budget<=StudyRoutes.LIMIT.budget)));
+    return {goals:byRole('goal'),known:byRole('known'),avoid:byRole('avoid'),minutes:costs.map(val),budget};
+  }
+  function explain(code) {
+    const errors={
+      size:['Try at most 10,000 notes and 50,000 dependency links.','请减少至 10,000 篇笔记、50,000 条先修链接以内。'],
+      goals:['Choose between 1 and 8 goals.','请选择 1 至 8 个目标。'],
+      selection:['Check the selected topics.','请核对所选笔记。'],
+      minutes:['Use whole minutes from 1 to 1,440 for every topic.','每节课请填写 1 至 1,440 之间的整数分钟。'],
+      budget:['Use a whole budget from 0 to 14,400,000 minutes, or leave it blank.','时间上限可以留空，或填写 0 至 14,400,000 之间的整数分钟。'],
+      complexity:['Too many alternatives to prove a minimum. Narrow the goals or rule out some options.','方案太多，无法确定最短用时。请减少目标或排除部分选项。'],
+      fence:['Close unfinished code fences before planning.','请先补齐未闭合的代码块。'],
+      rules:['Check these lines in your draft. Line numbers restart in each imported file.','请检查草稿中这些行。每个导入文件分别从第一行开始计数。'],
+      dirty:['Apply the draft or undo your edits to see a fresh plan.','请应用草稿或撤销修改，再查看路线。'],
+      reading:['Reading files locally…','正在本地读取文件…'],
+      blocked:['No study order reaches every goal.','当前条件下无法依次完成所有目标。'],
+      date:['Use a real study date through 9999-12-23.','请填写有效学习日期，最晚到 9999-12-23。'],
+      completed:['Mark 1–24 completed steps.','请勾选 1 至 24 个已完成步骤。']
+    };
+    return lang(...errors[code]);
+  }
+  function problem(e) {
+    const ul=node('ul',undefined,'r-fail');
+    if (e.status==='blocked') {
+      for (const row of e.reasons.slice(0,24)) {
+        const more=row.avoid?lang('skipped','已跳过'):row.options.slice(0,8).map(l=>{
+          if (l.to!==null) return nameAt(l.to);
+          const issue=l.issue==='Missing'?lang('missing','缺少'):lang('ambiguous','重名');
+          return l.target.slice(0,90)+' ('+issue+')';
+        }).join(lang(' or ',' 或 '))+(row.options.length>8?' …':'');
+        ul.append(node('li',nameAt(row.id)+(row.avoid?' · ':lang(' needs ',' 需要 '))+more));
+      }
+      if (e.reasons.length>24) ul.append(node('li',lang('Showing 24 blocked topics.','仅显示前 24 个受阻主题。')));
+      if (e.reasons.every(row=>!row.avoid && row.options.every(o=>o.to!==null))) {
+        ul.append(node('li',lang('These topics form a loop. Check the requirements or mark prior knowledge.','这里存在相互依赖。请核对先修条件，或标记已经掌握的内容。')));
+      }
+    } else if (e.errors) {
+      for (const {id,line,kind} of e.errors.slice(0,12)) {
+        const note=id===null?'':nameAt(id)+' · ';
+        const info={
+          oneof:'@oneof [[A]] [[B]]',minutes:'@minutes 1–1440',needs:'@needs [[A]]',
+          before:lang('place rules under a heading','规则放在标题下方'),
+          directive:'@minutes / @oneof / @needs'
+        }[kind];
+        ul.append(node('li',note+lang('line '+line,'第 '+line+' 行')+' · '+info));
+      }
+      if (e.errors.length>12) ul.append(node('li',lang('Showing 12 errors.','仅显示前 12 处问题。')));
+    }
+    el('r-summary').textContent=explain(e.code||e.status);
+    if (ul.childNodes.length) el('r-bars').append(ul);
+  }
+  function score(r) {
+    const total=node('span'), marks=node('span',undefined,'r-status');
+    total.append(node('strong',String(r.total)),lang(' min',' 分钟'));
+    if (r.sumAlone>r.total) marks.append(node('span',lang('Save ','节省 ')+m(r.sumAlone-r.total),'r-gain'));
+    if (r.slack!==null) {
+      const text=r.slack<0 ? lang('Over by ','超出 ')+m(-r.slack) :
+        r.slack===0 ? lang('Exactly on budget','刚好用完') : lang('Spare ','剩余 ')+m(r.slack);
+      marks.append(node('span',text,r.slack<0?'r-over':'r-gain'));
+    }
+    const wrap=node('div',undefined,'r-score');
+    wrap.append(total,marks);
+    el('r-summary').replaceChildren(wrap);
+    const bars=el('r-bars'), max=Math.max(r.sumAlone,r.budget||0,1);
+    function bar(label,value,cls) {
+      const outer=node('div',undefined,'r-bar '+cls), data=node('div',undefined,'r-data');
+      data.append(node('span',label),node('b',m(value)));
+      const track=node('div',undefined,'r-track'), fill=node('div',undefined,'r-fill');
+      track.setAttribute('aria-hidden','true');
+      fill.style.width=(100*value/max)+'%'; track.append(fill);
+      if (r.budget!==null) {
+        const mark=node('div',undefined,'r-tick');
+        mark.style.left='calc('+(100*r.budget/max)+'% - 1px)'; track.append(mark);
+      }
+      outer.append(data,track); bars.append(outer);
+    }
+    if (r.goals.length>1) {
+      bar(lang('Study each goal alone','分开准备'),r.sumAlone,'r-before');
+      if (r.duplicate) bar(lang('Keep those routes, count shared topics once','原路线去重'),r.merged,'r-middle');
+    }
+    bar(lang('Shortest combined route','合并后的最短路线'),r.total,'r-after');
+    if (r.budget!==null) bars.append(node('p',lang('White mark · budget ','白线 · 时间上限 ')+m(r.budget),'r-key'));
+    if (r.goals.length>1) {
+      let s='';
+      if (r.duplicate) s+=lang('Studying shared topics once saves ','共用的课只学一次，省下 ')+m(r.duplicate)+lang('. ','。');
+      if (r.rerouted) s+=r.duplicate?
+        lang('Changing routes saves another ','更换路线又省下 ')+m(r.rerouted)+lang('.','。'):
+        lang('No repeated topics in the individual routes. Switching paths saves ','原来的路线没有重复课程。换一种学法，省下 ')+m(r.rerouted)+lang('.','。');
+      if (!s) s=lang('The individual routes already reach the same minimum.','逐项准备也能达到同样的最短用时。');
+      const keyPoint=node('p',s);
+      keyPoint.id='r-why';
+      keyPoint.dataset.explanation=s;
+      bars.append(keyPoint);
+    }
+  }
+  function impact(step) {
+    const opts=settings();
+    opts.avoid.push(step.id);
+    const other=StudyRoutes.plan(book,opts);
+    if (other.status!=='ok') return explain(other.code||other.status);
+    const penalty=other.total-chosen.total;
+    const text=penalty ? lang('Extra time ','多花 ')+m(penalty) : lang('Same total','总用时不变');
+    const order=other.routes[0];
+    return text+' · '+m(other.total)+lang(' in all. ','。')+
+      order.slice(0,18).map(nameAt).join(' → ')+(order.length>18?' …':'');
+  }
+  function renderSteps() {
+    const r=chosen;
+    const rows=StudyRoutes.steps(book,r,route);
+    const why=el('r-why');
+    if (why) {
+      const counts=new Map();
+      for (const row of rows) for (const i of row.needs) if (uses[i]!=='known')
+        counts.set(i,1+(counts.get(i)||0));
+      const shared=[...counts].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1])[0];
+      const summary=shared ? lang(
+        shared[1]+' steps build on '+nameAt(shared[0])+'. ',
+        shared[1]+' 个步骤共用「'+nameAt(shared[0])+'」。'):'';
+      why.textContent=summary+why.dataset.explanation;
+    }
+    const box=el('r-steps');
+    box.replaceChildren();
+    const hints=[rows.length+lang(rows.length===1?' step':' steps',' 步'),m(r.total)];
+    if (r.count>1) hints.push(lang(r.common.length+' in every fastest set','所有最短组合中都有 '+r.common.length+' 步'));
+    el('r-plan-hint').textContent=hints.join(' · ');
+    const pages=Math.ceil(rows.length/stepPageSize);
+    stepPage=Math.max(0,Math.min(stepPage,pages-1));
+    el('r-more').hidden=pages<=1;
+    el('r-earlier').disabled=stepPage===0;
+    el('r-later').disabled=stepPage+1>=pages;
+    el('r-current').textContent=(stepPage+1)+' / '+pages;
+    const start=stepPage*stepPageSize;
+    for (let pos=start;pos<Math.min(start+stepPageSize,rows.length);pos++) {
+      const step=rows[pos];
+      const i=step.id;
+      const item=node('li',undefined,'r-step');
+      const label=node('label',undefined,'r-check'), check=node('input');
+      check.type='checkbox'; check.checked=completed.has(pos);
+      const num=String(pos+1).padStart(2,'0');
+      check.setAttribute('aria-label',lang('Completed ','已完成 ')+num+' · '+nameAt(i));
+      check.addEventListener('change',()=>{
+        if (check.checked) completed.add(pos);
+        else completed.delete(pos);
+        showMarked();
+      });
+      label.append(node('span',num),check);
+      const body=node('div',undefined,'r-step-main'), top=node('div',undefined,'r-row-top');
+      const titleNode=node('strong',nameAt(i));
+      titleNode.title=title(i);
+      if (step.goal) titleNode.append(node('span',lang('Goal','目标'),'r-badge'));
+      if (r.count>1 && !step.common) titleNode.append(node('span',lang('Varies','可替换'),'r-badge r-alt'));
+      top.append(titleNode,node('span',m(step.minutes)+' · '+step.from+'–'+step.until,'r-dur'));
+      body.append(top);
+      if (step.needs.length) {
+        const witnesses=step.needs.slice(0,40).map(id=>nameAt(id)+(uses[id]==='known'?lang(' (known)','（已掌握）'):''));
+        body.append(node('p',lang('Uses ','先用到 ')+witnesses.join(lang(', ','、'))+(step.needs.length>40?lang(' … (first 40)',' …（前 40 项）'):'')));
+      }
+      if (book.notes[i].body) {
+        const note=node('details');
+        note.append(node('summary',lang('Read note','读笔记')));
+        note.addEventListener('toggle',()=>{
+          if (note.open && note.childElementCount===1) {
+            const text=node('div',book.notes[i].body,'r-raw');
+            text.tabIndex=0;
+            note.append(text);
+          }
+        });
+        body.append(note);
+      }
+      if (!step.goal) {
+        const btn=node('button',lang('What if I skip this?','跳过这节会怎样？'),'r-small');
+        btn.setAttribute('aria-label',btn.textContent+' · '+nameAt(i));
+        btn.setAttribute('aria-expanded','false');
+        const answer=node('p',undefined,'r-impact');
+        answer.setAttribute('role','status');
+        btn.onclick=()=>{
+          const expand=btn.getAttribute('aria-expanded')!=='true';
+          btn.setAttribute('aria-expanded',String(expand));
+          answer.textContent=expand?impact(step):'';
+        };
+        body.append(btn,answer);
+      }
+      item.append(label,body); box.append(item);
+    }
+    showMarked();
+  }
+  function compare(r) {
+    const area=el('r-compare');
+    area.replaceChildren();
+    el('r-baseline').hidden=r.goals.length<2;
+    for (const row of r.separate) {
+      area.append(node('h3',nameAt(row.goal)+' · '+m(row.total)),node('p',list(row.order)));
+    }
+    area.append(node('p',lang('Sum ','逐项相加 ')+m(r.sumAlone)+lang(' · after removing duplicates ',' · 去重后 ')+m(r.merged)+
+      lang(' · after replanning ',' · 重新规划后 ')+m(r.total)));
+    if (r.separate.some(row=>row.count>1)) area.append(node('p',lang(
+      'At least one goal has tied fastest routes. The comparison uses the first one found. Other ties may share different topics.',
+      '个别目标有并列最快的方案。这里取搜索遇到的第一个，换另一种并列方案时，共享的课程可能不同。')));
+  }
+  function clearMarks() {
+    completed.clear(); stepPage=0;
+    el('r-date').value='';
+  }
+  function run(clear=true) {
+    if (clear) {clearMarks();route=0;}
+    const opts=settings();
+    const info=[''+book.notes.length+lang(' topics',' 篇笔记'),
+      byRole('goal').length+lang(' goals',' 个目标'),
+      byRole('known').length+lang(' known',' 篇已掌握'),
+      byRole('avoid').length+lang(' skipped',' 篇跳过')];
+    el('r-advice').textContent=info.join(' · ')+lang('. Time changes here leave your Markdown untouched.',
+      '。在这里修改时间不会改动原文。');
+    const r=chosen=(reading||dirty)?{status:'invalid',code:reading?'reading':'dirty'}:StudyRoutes.plan(book,opts);
+    el('r-bars').replaceChildren(); el('r-steps').replaceChildren(); el('r-compare').replaceChildren();
+    el('r-walk').hidden=r.status!=='ok';
+    if (r.status!=='ok') { problem(r);return; }
+    if (route>=r.routes.length) {route=0;clearMarks();}
+    score(r);
+    const variants=el('r-variants');
+    variants.replaceChildren();
+    if (r.count>1) {
+      const label=node('label',lang(r.count+' fastest sets','共有 '+r.count+' 种最短组合')), choices=node('select');
+      choices.id=label.htmlFor='r-variant';
+      for (const [k] of r.routes.entries()) choices.add(new Option(lang('Route ','方案 ')+(k+1),k));
+      choices.value=String(route);
+      choices.onchange=()=>{route=Number(choices.value);clearMarks();renderSteps();};
+      variants.append(label,choices);
+      if (r.count>r.routes.length) variants.append(node('p',lang('Showing the first 6 sets.','显示前 6 种方案。')));
+    }
+    compare(r); renderSteps();
+  }
+  function save(name,contents,type) {
+    const a=node('a');
+    a.href=URL.createObjectURL(new Blob([contents],{type}));
+    a.download=name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  }
+  function showMarked() {
+    el('r-marked').textContent=completed.size+lang(' completed',' 步已完成');
+  }
+  el('r-save').onclick=()=>{
+    if (chosen.status==='ok') save('fieldatlas-plan.md',StudyRoutes.checklist(book,chosen,route,zh),'text/markdown;charset=utf-8');
+  };
+  el('r-date').oninput=showMarked;
+  el('r-roster').onclick=()=>{
+    if (chosen.status!=='ok') return;
+    try {
+      const entry=StudyRoutes.roster(chosen.routes[route].length,[...completed],el('r-date').value);
+      save('study-dates.json',JSON.stringify(entry,null,2)+'\n','application/json');
+      showMarked();
+    } catch (err) { el('r-marked').textContent=explain(err.code); }
+  };
+  function showFileMessage() {
+    const table={
+      size:['Use up to 256 files, 2 MB in total and 1,000,000 characters.','最多 256 个文件、2 MB、100 万个字符。'],
+      utf:['Could not read a file. Use UTF-8 text. Draft unchanged.','读取失败，请使用 UTF-8 文本。草稿未改变。'],
+      empty:['Start with a nonempty note.','请先填写笔记内容。']
+    };
+    el('r-file-msg').textContent=lastError?lang(...table[lastError]):'';
+  }
+  function draft(value,error=null) {
+    ticket++;
+    reading=false; lastError=error; showFileMessage();
+    if (value!==undefined) el('r-source').value=value;
+    dirty=el('r-source').value!==source;
+    run(false);
+  }
+  el('r-source').oninput=()=>draft();
+  el('r-revert').onclick=()=>draft(source);
+  el('r-files').onchange=async e=>{
+    const files=[...e.target.files]; e.target.value='';
+    if (!files.length) return;
+    if (files.length>256||files.reduce((sum,f)=>sum+f.size,0)>2000000) {draft(undefined,'size');return;}
+    const stamp=++ticket;
+    reading=true;run(false);
+    try {
+      const result=await Promise.all(files.map(async f=>{
+        const value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+        if (value.includes('\0')) throw Error();
+        return importedNote(f.name,value);
+      }));
+      if (stamp!==ticket) return;
+      const joined=result.join('\n\n');
+      if (joined.length>1000000) draft(undefined,'size');
+      else draft(joined);
+    } catch {if (stamp===ticket) draft(undefined,'utf');}
+  };
+  el('r-apply').onclick=()=>{
+    const value=el('r-source').value;
+    if (value.length>1000000) {draft(undefined,'size');return;}
+    if (!value.trim()) {draft(undefined,'empty');return;}
+    if (value.includes('\0')) {draft(undefined,'utf');return;}
+    loadBook(value,[0]);
+    if (chosen.status!=='ok') el('r-input').open=true;
+    focus('r-result');
+  };
+  el('r-demo').onclick=()=>{loadBook(demos[sampleName()],[0,1],true); focus('r-result');};
+  el('r-find').oninput=()=>{page=0;renderItems();};
+  el('r-prev').onclick=()=>{page--;renderItems();focus('r-find');};
+  el('r-next').onclick=()=>{page++;renderItems();focus('r-find');};
+  el('r-earlier').onclick=()=>{stepPage--;renderSteps();focus('r-h-steps');};
+  el('r-later').onclick=()=>{stepPage++;renderSteps();focus('r-h-steps');};
+  el('r-edit').onclick=()=>focus('r-notes-title');
+  el('r-go').onclick=()=>focus('r-result');
+  el('r-reset').onclick=reset;
+  el('r-budget').oninput=()=>run();
+  el('r-jump').onclick=e=>{e.preventDefault();focus('r-result');};
+  el('plan-map').onclick=()=>{
+    if (!model.notes.length) {el('status').textContent='Build a nonempty map first.';return;}
+    lastLang='';
+    loadBook(builtSource,[selected]);
+    location.hash='#route';
+  };
+  window.addEventListener('hashchange',display);
+  display();
+})();
 </script>
 </body>
 </html>
