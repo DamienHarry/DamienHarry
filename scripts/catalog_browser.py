@@ -109,6 +109,10 @@ def check(browser, engine, lang):
     expect(report).to_have_count(1)
     expected = "https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html" + ("#en" if zh else "#zh")
     expect(report).to_have_attribute("href", expected)
+    page.locator("#q").fill("wrong step" if zh else "矩阵 倍数")
+    expect(report).to_have_count(1)
+    expect(report).to_have_text("Try worksheet" if zh else "试算例题")
+    expect(report).to_have_attribute("href", "https://damienharry.github.io/DamienHarry/projects/matrix-witness/examples/trace.html" + ("#en" if zh else "#zh"))
     page.locator("#q").fill("Anki GUID" if zh else "修订学习卡")
     base = "https://damienharry.github.io/bilingual-subtitle-weaver/"
     dest = base + "updates.html"

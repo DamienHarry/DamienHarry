@@ -794,10 +794,34 @@ test("the independent script checker pins the same downloads and local commands 
   }
 });
 
+test("a two-reading worksheet distinguishes the four possible multiplier changes",()=>{
+  const app=catalog.find(p=>p.id==="matrix-witness-check");
+  const file="projects/matrix-witness/examples/trace.html";
+  assert.equal(app.report,"https://damienharry.github.io/DamienHarry/"+file);
+  assert.equal(app.file,"");
+  assert.equal(app.cli,null);
+  for(const term of ["row operations","wrong step","Gaussian elimination","行变换","矩阵 倍数"]){
+    assert.equal(ids(term)[0],app.id,term);
+  }
+  const page=readFileSync(join(__dirname,file),"utf8");
+  const data=JSON.parse(page.split('<script id="data" type="application/json">')[1].split("</script>")[0]);
+  assert.ok(data.example);
+  assert.equal(data.verified,false);
+  assert.deepEqual(data.tree.steps,[1,2,3,4]);
+  const choose=(node,value)=>node.question.choices.find(c=>c.value===value).next;
+  const second=choose(data.tree,"4");
+  assert.deepEqual(second.steps,[1,2]);
+  assert.deepEqual(choose(second,"6").steps,[2]);
+  assert.equal(data.candidates[1].replacement,"2/3");
+  for(const [file,lang] of [["README.md","en"],["README.zh-CN.md","zh"]]){
+    assert.ok(readFileSync(join(__dirname,file),"utf8").includes("]("+app.report+"#"+lang+")"));
+  }
+});
+
 test("the Python research tool links to a bilingual report with fictional inputs",()=>{
   const reports=catalog.filter(p=>p.report);
-  assert.equal(reports.length,1);
-  const app=reports[0];
+  assert.deepEqual(Array.from(reports,p=>p.id).sort(),["deep-brain-research","matrix-witness-check"]);
+  const app=reports.find(p=>p.id==="deep-brain-research");
   assert.equal(app.id,"deep-brain-research");
   assert.equal(app.file,"");
   assert.equal(app.cli,null);

@@ -535,7 +535,7 @@ const collection=[
   ["data","closecast","CloseCast","Which missing price changes the best baseline? Find exact ties at 102 and 108.","找回一条价格，三种基线都可能领先。查看 102 和 108 两处分界点。","time series forecasts error price MAE sensitivity baseline session-lens.plan.json 交易日 时间序列 预测误差 排名"],
   ["study","source-shelf-browser","Source Shelf Browser","Find a real quote attached to the wrong experiment. Compare original notes and export reviewed references.","原话引对了，实验组却写错了。对照本机笔记追溯出处，导出选中的参考文献。","research read browser bookmarks citations quotes Zotero CSL JSON Pandoc 书签 阅读 摘录 引语 参考文献 对照文件","demo"],
   ["ai","papertrail-bridge","PaperTrail Bridge","Trace swapped citations across drafts, check notices and restore five sources after a library update.","对照两版稿件，找出编号不变却互换的论文。复原文献库，检查更正和撤稿记录。","compare drafts draft comparison repeated paragraphs swapped citations rekey move identical numbers citation positions 稿件对照 重复段落 编号没变 论文调序 改键 论文出处 互换引文 引用位置 citations references bibliography zotero csl json doi llm evidence papers review pandoc bibtex biblatex notice updates 手稿 文献库 论文 引用键 参考文献 草稿 互审","demo"],
-  ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
+  ["research","matrix-witness-check","Matrix Witness Check","Check exact row operations. Four multiplier changes could fix the trace. Use two notes to narrow them to one.","核对矩阵行变换。四种倍数改法都能对上结果，用两条记录逐步排除。","matrix algebra maths linear equations row operations multiplier rational fractions wrong step trace diagnosis gaussian elimination row reduction rref worksheet 线性代数 矩阵 行变换 乘数 倍数 消元 分数 错误步骤 线性方程组"],
   ["research","strain-ledger","Strain Ledger","Find the longest sets of increasing strain readings in acquisition order. Check one line across all sets.","应变回退 11 次，为什么有 16 条读数无法同时保留？按原采样顺序核对每一行。","strain stress material tensile increasing subsequence precision csv strain-order 应力 应变 采样顺序 递增序列 精度"],
   ["research","quadrat-lens","Quadrat Lens","Compare exact richness means and variances under two sampling designs.","精确比较两种抽样方案下物种丰富度的均值和方差。","species sampling ecology biodiversity 生态 采样 多样性"],
   ["study","rehearsal-delta","Rehearsal Delta","Move 3 of 38 weekly meetings across clock changes. Pin revised rehearsals and preview the calendar.","夏令时切换，38 场周会只需移动 3 场。锁定排练日并导出预览日历。","calendar diff weekly ics meeting timezone time zone daylight saving DST shift RRULE rehearsal schedule 日程 比较 时区 跨时区 会议 调钟 夏令时 排期","demo"],
@@ -620,7 +620,8 @@ function prepare(row,position){
   // The release notes stay available, but the download is the current page.
   const file=slug==="phase-loom"?"https://damienharry.github.io/DamienHarry/demos/phase-loom/index.html":
     live&&slug!=="antigravity-family-pulse"?live+"index.html":"";
-  const report=slug==="deep-brain-research"?"https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html":"";
+  const report=slug==="deep-brain-research"?"https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html":
+    slug==="matrix-witness-check"?"https://damienharry.github.io/DamienHarry/projects/matrix-witness/examples/trace.html":"";
   const cli=cliFor(slug,repo);
   const extra=cli?"CLI terminal command line 命令行 "+cli.file+" "+cli.engine:"";
   const companion=companions.find(([parent])=>parent===slug);
@@ -1065,7 +1066,7 @@ function card(p){
   }
   if(p.release)links.append(link(p.release,p.version,p,"version"));
   if(p.cli)links.append(link(p.cli.notes,label("CLI","命令行"),p,"cli-notes"));
-  if(p.report)links.append(link(p.report+label("#en","#zh"),label("Example report","查看示例报告"),p,"go"));
+  if(p.report)links.append(link(p.report+label("#en","#zh"),p.slug==="matrix-witness-check"?label("Try worksheet","试算例题"):label("Example report","查看示例报告"),p,"go"));
   if(!p.live&&!p.cli&&!p.report)links.append(el("span","nb",p.embedded?label("Project folder","项目目录"):label("Repository","独立仓库")));
   links.append(link(p.repo,label("Source","源码"),p));
   const desc=merging?label("See which cell moves conflict across two branches. Keep the edits you want and save a clean notebook without running it.",

@@ -99,7 +99,7 @@ I build offline tools for comparing data, reviewing code and editing subtitles. 
 | --- | --- |
 | [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | [Two papers swap places](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts) while every printed sentence stays the same. [Restore five citations](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/) after a library change. |
 | [StreamLoom](https://github.com/DamienHarry/streamloom) | [Check whether parcels changed lockers](https://damienharry.github.io/DamienHarry/demos/streamloom/#compare), or [trace a tool-call fragment](https://damienharry.github.io/DamienHarry/demos/streamloom/). |
-| [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
+| [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | [Four changes could fix the calculation](https://damienharry.github.io/DamienHarry/projects/matrix-witness/examples/trace.html#en). Choose **4**, then **6**, to identify one multiplier. |
 | [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Find out why [11 drops in measured strain](https://github.com/DamienHarry/strain-ledger#check-how-far-the-reversals-reach) put 16 readings outside the longest increasing sequence. |
 | [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
 | [Session Lens](https://github.com/DamienHarry/session-lens) | Request one missing price or two. The best pair skips the best single date. Export a plan for CloseCast and Close Price Lab. |
