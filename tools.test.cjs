@@ -671,6 +671,11 @@ test("both profile guides link to the current CLI assets and matched ZIP source"
     }
     const tag=guide.match(/\/releases\/tag\/(tool-finder-v\d+\.\d+\.\d+)\)/)[1];
     assert.ok(guide.includes("](https://github.com/DamienHarry/DamienHarry/blob/"+tag+"/scripts/portable/README.md#"));
+    const kit="https://github.com/DamienHarry/DamienHarry/releases/download/"+tag+"/Offline-CLI.zip";
+    assert.ok(guide.includes("]("+kit+")"));
+    assert.ok(guide.includes("](https://github.com/DamienHarry/DamienHarry/blob/"+tag+"/scripts/commands/README.md#check-or-rebuild-the-kit)"));
+    assert.ok(html.includes('id="kitArchive" href="'+kit+'"'));
+    assert.ok(guide.includes("](https://damienharry.github.io/DamienHarry/commands.html#reader"+(language==="zh"?"-zh":"")+")"));
   }
 });
 

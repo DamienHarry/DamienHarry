@@ -42,6 +42,9 @@ def check(browser, engine, lang):
     page.goto(URL + "#all/cli/" + lang)
     expect(page.locator("html")).to_have_attribute("lang", lang)
     guide = "https://damienharry.github.io/DamienHarry/commands.html#reader"
+    kit = "https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/Offline-CLI.zip"
+    expect(page.locator("#kitArchive")).to_have_attribute("href", kit)
+    expect(page.locator("#kitArchive")).to_be_visible()
     expect(page.locator("#commandGuide")).to_be_visible()
     expect(page.locator("#commandGuide")).to_have_attribute("href", guide + ("-zh" if lang == "zh" else ""))
     cards = page.locator(".cli-card")
@@ -89,6 +92,7 @@ def check(browser, engine, lang):
     for mode, count in (("offline", 31), ("browser", 32), ("any", 46)):
         page.locator("#mode").select_option(mode)
         expect(page.locator("article")).to_have_count(count)
+        expect(page.locator("#commandLinks")).to_be_hidden()
         expect(pair).to_be_hidden()
     ctx.close()
     assert not problems, problems
