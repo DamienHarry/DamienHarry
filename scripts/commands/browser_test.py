@@ -69,18 +69,18 @@ def checks(page, inputs):
     page.goto("about:blank")
     page.goto(URL + "#reader")
     get("#show").click()
-    expect(get("#proofs code")).to_have_count(4)
+    expect(get("#proofs code")).to_have_count(len(pack.SCRIPTS))
     get("#files").set_input_files(fake("private-name.cjs", b"tiny"))
     expect(get("#checks")).to_contain_text("Size differs")
     assert "private-name" not in get("body").inner_text() + page.url
-    get("#files").set_input_files([fake(f"sample-{i}.cjs", b"tiny") for i in range(5)])
-    expect(get("#checks")).to_contain_text("one to four")
+    get("#files").set_input_files([fake(f"sample-{i}.cjs", b"tiny") for i in range(len(pack.SCRIPTS)+1)])
+    expect(get("#checks")).to_contain_text("one to six")
     get("#files").set_input_files(fake("compare.cjs", bytes(pack.sources()[1]["compare.cjs"][0])))
     expect(get("#checks")).to_contain_text("No checksum matches")
     if inputs:
         files = [fake(k, v) for k, v in sorted(inputs.items())]
         get("#files").set_input_files(files)
-        expect(get("#checks li:not(.warn)")).to_have_count(4)
+        expect(get("#checks li:not(.warn)")).to_have_count(len(pack.SCRIPTS))
         get("#files").set_input_files(files[:1] * 2)
         expect(get("#checks li.warn")).to_have_count(1)
         expect(get("#checks li.warn")).to_contain_text("Repeated")
@@ -96,7 +96,7 @@ def checks(page, inputs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-dir", type=Path, help="also test the four pinned release files")
+    parser.add_argument("--from-dir", type=Path, help="also test the six pinned release files")
     opts = parser.parse_args()
     base, pins = pack.sources()
     _, assets, scenes = pack.manifest(base["index.html"])
@@ -127,7 +127,7 @@ def main():
         checks(page, inputs)
         assert not errors, errors
         browser.close()
-        print(engine, "seven examples, both languages, layout, copying and local verification passed")
+        print(engine, "nine examples, both languages, layout, copying and local verification passed")
 
 
 if __name__ == "__main__":

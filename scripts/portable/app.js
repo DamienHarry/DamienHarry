@@ -6,9 +6,9 @@
   const presets = [
     ["Review a build","构建审查","rowtrail har-silhouette maskpair suite-delta buildslip omitmap lagproof pluraldeck",
      "M9 4h6m-3 0v3M5 8h14v12H5zM2 11h3m-3 5h3m14-5h3m-3 5h3M9 12h6m-6 4h4"],
-    ["Review data","数据审阅","rowtrail lagproof csv-markdown-workbench ipynb-diff-desk json-pointer-diff",
+    ["Review data","数据审阅","rowtrail lagproof csv-markdown-workbench ipynb-diff-desk notebook-merge json-pointer-diff",
      "M3 4h18v16H3zM3 10h18m-12 0v10m6-10v10"],
-    ["Edit subtitles","字幕整理","cueharbor subtitle-offset-studio bilingual-subtitle-weaver",
+    ["Edit subtitles","字幕整理","cueharbor subtitle-offset-studio bilingual-subtitle-weaver anki-updates",
      "M2 5h20v14H2zM6 14h3m3 0h6m-12-4h7m3 0h2"],
     ["Study physics","物理学习","fieldatlas physics-notebook-atlas phase-loom yieldtrace study-session-ledger review-calendar-ics",
      "M12 6Q7 3 2 6v13q5-3 10 0 5-3 10 0V6q-5-3-10 0v13"],

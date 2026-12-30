@@ -1,22 +1,24 @@
 # DamienHarry 的开源工具
 
-[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [**下载四个命令行工具**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/Offline-CLI.zip) · [**下载全部 31 款**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/DamienHarry-Tools.zip) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
+[打开工具目录](https://damienharry.github.io/DamienHarry/tools.html#zh) · [可在线试用](https://damienharry.github.io/DamienHarry/tools.html#all/browser/zh) · [单文件下载](https://damienharry.github.io/DamienHarry/tools.html#all/offline/zh) · [**下载六个命令行工具**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.3.0/Offline-CLI.zip) · [**下载全部 33 款**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.3.0/DamienHarry-Tools.zip) · [自选离线包](https://damienharry.github.io/DamienHarry/offline.html#zh) · [English](README.md)
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类、使用方式和语言。
 
-[**下载完整工具包**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/DamienHarry-Tools.zip)（4.2 MB）。解压整个文件夹，打开 `index.html`，在右上角选「中文」，即可按类别浏览。[发行说明与校验值](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.2.0) · [用该版本源码核对整个 ZIP](https://github.com/DamienHarry/DamienHarry/blob/tool-finder-v1.2.0/scripts/portable/README.md#中文使用)
+[**下载完整工具包**](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.3.0/DamienHarry-Tools.zip)（4.4 MB）。解压整个文件夹，打开 `index.html`，在右上角选「中文」，即可按类别浏览。[发行说明与校验值](https://github.com/DamienHarry/DamienHarry/releases/tag/tool-finder-v1.3.0) · [用该版本源码核对整个 ZIP](https://github.com/DamienHarry/DamienHarry/blob/tool-finder-v1.3.0/scripts/portable/README.md#中文使用)
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html#zh)　从 31 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用，可离线切换中英文目录。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html#zh)　从 33 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用，可离线切换中英文目录。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
-[**试用七个命令行示例**](https://damienharry.github.io/DamienHarry/commands.html#reader-zh)　[下载四个脚本](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/Offline-CLI.zip)（402 KB），完整解压后打开其中的 `index.html`，可在本机核对脚本。[校验整个压缩包](https://github.com/DamienHarry/DamienHarry/blob/tool-finder-v1.2.0/scripts/commands/README.md#check-or-rebuild-the-kit) · [命令行目录](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh)
+[**试用九个命令行示例**](https://damienharry.github.io/DamienHarry/commands.html#reader-zh)　[下载六个脚本](https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.3.0/Offline-CLI.zip)（462 KB），完整解压后打开其中的 `index.html`，可在本机核对脚本。[校验整个压缩包](https://github.com/DamienHarry/DamienHarry/blob/tool-finder-v1.3.0/scripts/commands/README.md#check-or-rebuild-the-kit) · [命令行目录](https://damienharry.github.io/DamienHarry/tools.html#all/cli/zh)
 
-- [对话分支阅读器](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/compare.cjs)能按应用配对两条同标识的对话。运行 `node compare.cjs --demo --rows` 查看结果。
+- [对话分支阅读器](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.3.0/compare.cjs)能按应用配对两条同标识的对话。运行 `node compare.cjs --demo --rows` 查看结果。
 - [RowTrail](https://github.com/DamienHarry/rowtrail/releases/download/v0.1.0/rowtrail.cjs) 和 [BuildSlip](https://github.com/DamienHarry/buildslip/releases/download/v0.1.0/buildslip.cjs) 联合[核对排班](https://damienharry.github.io/DamienHarry/commands.html#both-zh)，查看为什么两笔预约都优先时无法通过。
+- [笔记本合并](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.cjs)演示单元格内容没有冲突时，[为什么两次移动仍会形成循环](https://damienharry.github.io/DamienHarry/commands.html#merge-zh)。
+- [Anki 笔记核对](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.3.0/updates.cjs)能在两次导出的数量相同时，[找出被替换的笔记](https://damienharry.github.io/DamienHarry/commands.html#anki-zh)。
 - [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner/releases/download/v0.1.0/notebook-clean.pyz) 找出文件大小没变、暂存内容却已不同的笔记本。
 
-**下载单文件**　[对话分支阅读器 v1.2.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.2.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.2.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/bilingual-subtitle-weaver.html) · [修订 Anki 卡片](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.2.0/updates.html) · [笔记本对比 v1.2.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/ipynb-diff-desk.html) · [笔记本合并](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.html)
+**下载单文件**　[对话分支阅读器 v1.3.0](https://github.com/DamienHarry/chat-export-branch-reader/releases/download/v1.3.0/chat-export-branch-reader.html) · [双语字幕与制卡 v1.3.0](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.3.0/bilingual-subtitle-weaver.html) · [修订 Anki 卡片](https://github.com/DamienHarry/bilingual-subtitle-weaver/releases/download/v1.3.0/updates.html) · [笔记本对比 v1.2.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/ipynb-diff-desk.html) · [笔记本合并](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.html)
 
-修订 Anki 卡片和合并笔记本的两个页面需单独下载，31 款工具压缩包内提供的是制卡与对比工具。
+33 款工具压缩包已包含修订 Anki 卡片和合并笔记本的页面，文件名分别为 `anki-updates.html` 和 `notebook-merge.html`。
 
 ## 先用示例试一遍
 
@@ -68,7 +70,7 @@
 
 [对比两次导出](https://damienharry.github.io/chat-export-branch-reader/#rewind-zh) · [定位一个改动的数字](https://damienharry.github.io/chat-export-branch-reader/#rewritten-zh) · [核对相同文字](https://damienharry.github.io/chat-export-branch-reader/#echo-zh)
 
-[同时试用 ChatGPT 和 Claude](https://damienharry.github.io/chat-export-branch-reader/#claude-zh)。两条对话的标题、标识恰好相同，位置也变了。只有 Claude 的取件柜从 17 号变成 42 号，在 B 中打开原消息即可找回 17 号。
+[同时试用 ChatGPT 和 Claude](https://damienharry.github.io/chat-export-branch-reader/#claude-zh)。两条对话的标题、标识恰好相同，位置也变了。只有 Claude 的取件柜从 17 号变成 42 号，在 B 中打开原消息即可找回 17 号。分享摘录前，试试[找出按原文遮盖时遗漏的三处变体](https://damienharry.github.io/chat-export-branch-reader/#mask-zh)。
 
 上面的列车示例中，两份记录各有 11 条可见消息。点「在 B 中打开原消息」，会从默认的松谷 23:10 跳到路径 2 上的灯塔湾 23:40。新版里某句话已经改写时，勾选「追踪旧词」可以用旧版记得的文字找回同一段对话。
 
@@ -84,7 +86,7 @@
 
 [用五秒钟的借车对话做 Anki 卡片](https://damienharry.github.io/bilingual-subtitle-weaver/#cards-zh)。虽然双语全程同屏，“Sure.” 分到前句或后句都能得到同样的重叠分数。移动 1 毫秒，领先的分组就会反转。锁定 A2+A3/B2，再试背整句回答。
 
-[修订已经学过的卡片](https://damienharry.github.io/bilingual-subtitle-weaver/updates.html#zh)。两次都说了“谢谢”，只改第 13 秒的正面，保留第 17 秒的个人笔记。先备份，再用 Anki 的最新导出[核对修订和导入结果](https://github.com/DamienHarry/bilingual-subtitle-weaver/blob/main/docs/updates.md#chinese-updates)。
+[修订已经学过的卡片](https://damienharry.github.io/bilingual-subtitle-weaver/updates.html#zh)。两次都说了“谢谢”，只改第 13 秒的正面，保留第 17 秒的个人笔记。[看看两次数量相同，笔记为什么可能已被替换](https://damienharry.github.io/bilingual-subtitle-weaver/updates.html#identity-zh)。先备份，再用 Anki 的最新导出[核对修订和导入结果](https://github.com/DamienHarry/bilingual-subtitle-weaver/blob/main/docs/updates.md#chinese-updates)。
 
 ### 8. Jupyter 代码没改，输出为什么变了？
 

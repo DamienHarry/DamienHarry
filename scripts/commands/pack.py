@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_STORED
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/DamienHarry/"
 FOLDER = "Offline-CLI/"
-SCRIPTS = {"buildslip.cjs", "notebook-clean.pyz", "compare.cjs", "rowtrail.cjs"}
+SCRIPTS = {"buildslip.cjs", "notebook-clean.pyz", "compare.cjs", "rowtrail.cjs", "merge.cjs", "updates.cjs"}
 
 
 def digest(data):
@@ -60,9 +60,9 @@ def documentation(assets, scenes, zh):
         return tr(*pair)
 
     blocks = [
-        "# " + tr("Four command-line tools", "四个本地命令行工具"),
-        tr("Open index.html for the interactive guide or run these examples here after checking the scripts. All seven use built-in data. No package installation or internet connection is required.",
-           "请打开 index.html 查看交互指南，或在核对脚本后，在本目录运行以下示例。七个示例均使用内置数据，无需安装额外依赖或联网。"),
+        "# " + tr("Six command-line tools", "六个本地命令行工具"),
+        tr("Open index.html for the interactive guide or run these examples here after checking the scripts. All nine use built-in data. No package installation or internet connection is required.",
+           "请打开 index.html 查看交互指南，或在核对脚本后，在本目录运行以下示例。九个示例均使用内置数据，无需安装额外依赖或联网。"),
         tr("Use Node.js 22 or 24 for the .cjs files. Notebook Output Cleaner needs Python 3.8+ and Git 2.30+. Substitute python3 or py for python if needed. Each pipeline runs in one folder. Its final status comes from BuildSlip.",
            "运行 .cjs 需要 Node.js 22 或 24。Notebook Output Cleaner 需要 Python 3.8+ 和 Git 2.30+。可按需将 python 替换为 python3 或 py。联合示例需在同一文件夹运行，末尾的退出码来自 BuildSlip。"),
     ]
@@ -78,8 +78,8 @@ def documentation(assets, scenes, zh):
     for key, (tag, filename, _, checksum) in sorted(assets.items()):
         url = REPO + key + "/releases/tag/" + tag
         blocks.append(f"- [{filename} · {tag}]({url}) · SHA-256 `{checksum}`")
-    blocks.append(tr("SHA256SUMS.txt covers the other files here. Check against the original releases as well. LICENSE covers the four projects and this guide. RowTrail includes saxes and xmlchars. See their full license notices in notices/.",
-                     "SHA256SUMS.txt 列出本包内其余文件的校验值。请同时核对各上游发行页。LICENSE 适用于这四个项目和本指南。RowTrail 中 saxes 与 xmlchars 的完整许可声明见 notices/。"))
+    blocks.append(tr("SHA256SUMS.txt covers the other files here. Check against the original releases as well. LICENSE covers the six projects and this guide. RowTrail includes saxes and xmlchars. See their full license notices in notices/.",
+                     "SHA256SUMS.txt 列出本包内其余文件的校验值。请同时核对各上游发行页。LICENSE 适用于这六个项目和本指南。RowTrail 中 saxes 与 xmlchars 的完整许可声明见 notices/。"))
     return ("\n\n".join(blocks) + "\n").encode("utf-8")
 
 
@@ -130,7 +130,7 @@ def verified(base, pins, scripts):
 
 
 def check(path, base, pins):
-    # No ZIP parser reads the candidate. Locate the four expected byte ranges
+    # No ZIP parser reads the candidate. Locate the six expected byte ranges
     # using a placeholder archive with the same lengths, then compare every byte.
     model, slots = package(base, {name: bytes(size) for name, (size, _) in pins.items()})
     candidate = checked_read(path, len(model))
@@ -143,10 +143,10 @@ def check(path, base, pins):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ops = parser.add_mutually_exclusive_group(required=True)
-    ops.add_argument("--list", action="store_true", help="print the four pinned downloads")
+    ops.add_argument("--list", action="store_true", help="print the six pinned downloads")
     ops.add_argument("--out", type=Path, help="create a new ZIP without replacing a file")
     ops.add_argument("--check", type=Path, help="check the complete ZIP against this checkout")
-    parser.add_argument("--from-dir", type=Path, help="directory containing the four release scripts")
+    parser.add_argument("--from-dir", type=Path, help="directory containing the six release scripts")
     opts = parser.parse_args(argv)
     if bool(opts.out) != bool(opts.from_dir):
         parser.error("use --out and --from-dir together")

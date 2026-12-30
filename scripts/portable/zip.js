@@ -64,6 +64,8 @@ const PortableZip = (() => {
     return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   }
   function demo(id, zh) {
+    if (id==="anki-updates") return zh ? "#identity-zh" : "#identity";
+    if (id==="notebook-merge") return zh ? "#loop-zh" : "#loop";
     if (id==="streamloom") return zh ? "#sdk-zh" : "#sdk";
     if (id==="cueharbor") return zh ? "#padding-zh" : "#padding-en";
     if (id==="json-pointer-diff") return zh ? "#drift-zh" : "#drift-en";

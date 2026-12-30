@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Four command-line tools · DamienHarry</title>
+<title>Six command-line tools · DamienHarry</title>
 <style>
 :root{color-scheme:light;--ink:#142826;--sub:#4c6261;--bg:#f5f8f5;--paper:#fff;--rule:#d4dfda;--line:#9fb4ae;--link:#005d51;--mint:#d9f1e4;--warn:#863e0a;--warnbg:#fff1dc;--focus:#1362c9;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 *{box-sizing:border-box}
@@ -136,8 +136,8 @@ dd{font-size:20px}
 </header>
 <main class="wrap">
   <section class="intro">
-    <h1 id="title">Four local commands</h1>
-    <p id="sub">Try seven examples with built-in data. Open a terminal in the folder with the scripts. This page never runs them.</p>
+    <h1 id="title">Six local commands</h1>
+    <p id="sub">Try nine examples with built-in data. Open a terminal in the folder with the scripts. This page never runs them.</p>
     <noscript>Enable JavaScript to use the local examples, or read README.md in the extracted kit. 离线包内也有 README.zh-CN.md。</noscript>
   </section>
   <div class="shell">
@@ -159,7 +159,7 @@ dd{font-size:20px}
       <h3 id="what">What to look for</h3>
       <dl class="flow" id="metrics"></dl>
       <p id="meaning"></p>
-      <div class="how"><div id="sources" class="links"></div><a id="jump" href="#checkArea">Check a download</a></div>
+      <div class="how"><div id="sources" class="links"></div><a id="tryBrowser" rel="noreferrer" hidden></a><a id="jump" href="#checkArea">Check a download</a></div>
     </article>
   </div>
   <section class="checker" id="checkArea" aria-labelledby="verifyTitle" tabindex="-1">
@@ -193,8 +193,20 @@ dd{font-size:20px}
     173532,
     "24e8988516bdce61dc4ca10df823da75e98dfcef191a75d44afca57874218528"
   ],
-  "chat-export-branch-reader": [
+  "bilingual-subtitle-weaver": [
+    "v1.3.0",
+    "updates.cjs",
+    17178,
+    "ff5eaff1e80595adb6563c7be7dde293494d8f3fc1e9e87c3bd43b630b1a5176"
+  ],
+  "ipynb-diff-desk": [
     "v1.2.0",
+    "merge.cjs",
+    37605,
+    "2605436ee2bb97e608c7ae67eb15d25db7f3821f9cd0251a6db96fda2ab03a83"
+  ],
+  "chat-export-branch-reader": [
+    "v1.3.0",
     "compare.cjs",
     65691,
     "27a2ae9e53259f84b9eee86fdbf6b7c3faeb376d3a31cd010b9f37f28bd9cf5a"
@@ -240,6 +252,24 @@ dd{font-size:20px}
     "meaning":["The stale review fails. After restoring the reviewed input, the staged copy has gain = 2 and the working file keeps gain = 3. The demo removes its temporary repository.","过期的复核无法通过。恢复已核对的输入后，暂存区的 gain = 2，工作文件仍是 gain = 3。示例会清理临时仓库。"]
   },
   {
+    "id":"merge", "tools":["ipynb-diff-desk"],
+    "label":["Notebook merge","笔记本合并"],
+    "title":["Can you keep both cell moves?","两次移动能同时保留吗？"],
+    "command":"node merge.cjs --demo loop --witness",
+    "detail":["Two branches edited different cells. Each also moved a cell. Read the three arrows in witnesses in the JSON report.","两个分支编辑了不同的单元格，也各自移动了一次。查看 JSON 报告里 witnesses 的三条顺序要求。"],
+    "values":[["conflicts","0"],["loops","1"],["canMerge","false"]],
+    "meaning":["Cell 2 must precede 1, 1 precedes 3 and 3 precedes 2. Keep both edits by choosing which order to override. The check never runs a cell.","第 2 个单元格要在第 1 个之前，1 又要在 3 之前，3 又要在 2 之前。选择放弃哪条顺序要求，即可保留两边的内容。核对时不运行代码。"]
+  },
+  {
+    "id":"anki", "tools":["bilingual-subtitle-weaver"],
+    "label":["Anki corrections","学习卡修订"],
+    "title":["The counts agree. Is this the same note?","数量相同，还是原来那条笔记吗？"],
+    "command":"node updates.cjs --demo",
+    "detail":["The two Anki exports show identical words and totals. Check the identity of the one note eligible for a correction.","两次导出的文字和数量都相同。检查唯一一条待修订笔记的标识是否变了。"],
+    "values":[["checked","1"],["stable","0"],["changed","1"]],
+    "meaning":["The 13-second note was recreated. Look for differentId in the reasons. This script only reports counts. Back up and compare new exports before importing anything.","第 13 秒的笔记被删掉后重建。报告中 differentId 为 1。脚本只报告数量，导入前请先备份并核对新导出。"]
+  },
+  {
     "id":"pass", "tools":["rowtrail","buildslip"],
     "label":["Allow two holds","允许暂缓两项"],
     "title":["Would the booking merge pass?","预约合并能通过检查吗？"],
@@ -274,15 +304,15 @@ const $ = id=>document.getElementById(id);
 const assets=JSON.parse($("assets").textContent);
 const scenes=JSON.parse($("examples").textContent);
 const tools=Object.keys(assets);
-const names={"chat-export-branch-reader":"Branch Reader",rowtrail:"RowTrail",buildslip:"BuildSlip","notebook-output-cleaner":"Notebook Output Cleaner"};
+const names={"ipynb-diff-desk":"Notebook Diff Desk","bilingual-subtitle-weaver":"Subtitle Weaver","chat-export-branch-reader":"Branch Reader",rowtrail:"RowTrail",buildslip:"BuildSlip","notebook-output-cleaner":"Notebook Output Cleaner"};
 const strings={
-  title:["Four command-line tools","四个本地命令行工具"],
-  sub:["Seven examples use built-in data. Run them in the scripts folder. This page never executes code from your files.","七个示例都用内置数据。请在脚本所在文件夹打开终端。此网页不会执行你所选文件中的代码。"],
+  title:["Six command-line tools","六个本地命令行工具"],
+  sub:["Nine examples use built-in data. Run them in the scripts folder. This page never executes code from your files.","九个示例都用内置数据。请在脚本所在文件夹打开终端。此网页不会执行你所选文件中的代码。"],
   catalog:["Tool Finder","工具目录"], verifyLink:["Check files","校验文件"],
   alone:["One tool","单个工具"],paired:["Two tools together","两个工具一起用"],
   runLabel:["Terminal","终端"],copy:["Copy command","复制命令"],what:["What to look for","如何读结果"],
   verifyTitle:["Check your scripts","校验脚本"],pick:["Choose files","选择文件"],jump:["Check a download","核对下载文件"],
-  privacy:["Drop up to four extracted scripts here. This page compares the file bytes with the SHA-256 values below, entirely on your device. A match depends on your trust in this guide. Check the original releases before running code.","把解压后的脚本拖到这里，每次最多四个。页面只在本机对照下方 SHA-256 校验文件。匹配结果依赖这份指南本身的可信度。运行脚本前，请核对原始发行页。"],
+  privacy:["Drop up to six extracted scripts here. This page compares the file bytes with the SHA-256 values below, entirely on your device. A match depends on your trust in this guide. Check the original releases before running code.","把解压后的脚本拖到这里，每次最多六个。页面只在本机对照下方 SHA-256 校验文件。匹配结果依赖这份指南本身的可信度。运行脚本前，请核对原始发行页。"],
   show:["Expected SHA-256 checksums","发行文件的 SHA-256 校验值"],
   note:["Keep the scripts together. GitHub links need an internet connection.","请将脚本放在同一个目录。访问 GitHub 链接需要联网。"],
   project:["Source and license","源码与许可"]
@@ -354,6 +384,21 @@ function renderCase(){
     return link(say("↓  Download ","↓  下载 ")+file,repo(key)+"/releases/download/"+tag+"/"+file,"get");
   }));
   $("sources").replaceChildren(...scene.tools.map(key=>link(names[key]+" "+assets[key][0],release(key))));
+  const examples={
+    reader:"chat-export-branch-reader/#claude",
+    merge:"ipynb-diff-desk/merge.html#loop",
+    anki:"bilingual-subtitle-weaver/updates.html#identity",
+    booking:"DamienHarry/projects/rowtrail/#merge",
+    pass:"DamienHarry/demos/buildslip/#merge",
+    build:"DamienHarry/demos/buildslip/"
+  };
+  const url=examples[scene.id],alternate=$("tryBrowser");
+  alternate.hidden=!url;
+  alternate.removeAttribute("href");
+  if(url){
+    alternate.href="https://damienharry.github.io/"+url+(zh&&url.includes("#")?"-zh":"");
+    alternate.textContent=say("Try in browser ↗","在线试用 ↗");
+  }
   $("metrics").replaceChildren(...scene.values.map(([k,v])=>{
     const group=node("div"),flag=k==="exit"&&v==="1";
     group.append(node("dt",k),node("dd",v,flag?"flag":""));return group;
@@ -383,7 +428,7 @@ function renderChecks(){
     const file=key?assets[key][1]:"";
     const ordinal=say("File ","文件 ")+(i+1)+" · ";
     const states={
-      empty:say("Select one to four scripts.","每次请选择一到四个脚本。"),
+      empty:say("Select one to six scripts.","每次请选择一到六个脚本。"),
       pending:say("Checking on this device…","正在本机校验…"),
       api:say("SHA-256 is unavailable here. Use a local checksum tool and compare with the list below.","此处无法使用 SHA-256。请用本地工具计算后与下方清单对照。"),
       size:say("Size differs from every listed script. Check the extracted file.","大小与所有已列脚本均不相符。请先解压再选择脚本。"),

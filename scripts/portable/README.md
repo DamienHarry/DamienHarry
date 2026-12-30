@@ -6,6 +6,8 @@ Prepare tools for a class, a build review or a long journey. Choose a set, adjus
 
 The picker holds the tool files in memory. It never receives what you import into a tool. It does not send searches or selections to a server. Launch links open original HTML bytes in a new tab without an opener. Source links go to GitHub. Saving notes depends on the browser and the way it scopes storage for local files. Keep a backup and use the same extracted file to reopen saved notes. Review screenshots, reports and text before sharing them.
 
+Two projects each offer a second page that you can select separately. **Review data** includes the notebook comparison and `notebook-merge`. **Edit subtitles** includes both the card maker and `anki-updates`. In the extracted folder try `notebook-merge.html#loop` and `anki-updates.html#identity`. Both examples use fictional files. In Branch Reader you can also open `chat-export-branch-reader.html#mask` to see why three spellings survive a literal mask.
+
 ## Rebuild or check a ZIP
 
 Run the packer from a trusted checkout with Node.js 22 or later. Use the same revision as the browser page or release you want to check. The packer uses the HTML, licenses and manifest in this checkout. It works offline and needs no package install.
@@ -18,11 +20,11 @@ node scripts/portable/pack.cjs --check DamienHarry-Tools.zip
 
 If you already have a ZIP, skip the `--out` command. The packer never replaces a file. A successful check compares all bytes of the ZIP, including its directory, without extracting anything. It verifies a match to your checkout. It cannot establish whether the checkout itself is trustworthy.
 
-To take only the three subtitle tools with a Chinese index, use the IDs in the first column of `--list`. The ZIP follows catalog order regardless of argument order. You can still switch languages after extracting it.
+To take all four subtitle and study tools with a Chinese index, use the IDs in the first column of `--list`. The ZIP follows catalog order regardless of argument order. You can still switch languages after extracting it.
 
 ```sh
-node scripts/portable/pack.cjs --out subtitles.zip --lang zh cueharbor subtitle-offset-studio bilingual-subtitle-weaver
-node scripts/portable/pack.cjs --check subtitles.zip --lang zh cueharbor subtitle-offset-studio bilingual-subtitle-weaver
+node scripts/portable/pack.cjs --out subtitles.zip --lang zh cueharbor subtitle-offset-studio bilingual-subtitle-weaver anki-updates
+node scripts/portable/pack.cjs --check subtitles.zip --lang zh cueharbor subtitle-offset-studio bilingual-subtitle-weaver anki-updates
 ```
 
 The exit code is 0 on success, 1 for a different ZIP and 2 for a file or input error. A different revision, an extra tool, a different starting language or recompressing the archive can all change its bytes.
@@ -54,6 +56,8 @@ No source is fetched during the build. The builder normalizes line endings to LF
 Install Python Playwright and its browser engines. Run `python3 scripts/portable/browser_test.py`. The default is Chromium. Set `TEST_ENGINE=firefox` or `TEST_ENGINE=webkit` to run the same checks with other Playwright engines. The test serves only the local fixture and fails if a tool makes an unexpected external request.
 
 ## 中文使用
+
+「数据审阅」包含笔记本对比和合并工具。「字幕整理」包含制卡与修订工具。两个附加工具的编号分别是 `notebook-merge` 和 `anki-updates`，也可以单独打包。
 
 勾选想带走的工具，也可以选择一组预设后增减。点击「只看已选」复核，再下载 ZIP。先解压，再打开 `index.html`。中英文目录可随时切换，无需重新打包。文件夹里包含原版工具、来源与许可，以及逐个工具的 SHA-256 校验清单。生成压缩包时不会加入你在其他页面导入的资料。需要长期保留笔记时请使用固定路径并另做备份。
 

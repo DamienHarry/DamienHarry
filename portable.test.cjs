@@ -13,7 +13,9 @@ const html=read("offline.html"), tools=read("tools.html");
 const lock=JSON.parse(read("scripts/portable/manifest.json"));
 const data=JSON.parse(html.split('<script type="application/json" id="payload">')[1].split("</script>")[0]);
 const table=tools.split('<script id="catalog">')[1].split("</script>")[0];
-const offered=JSON.parse(vm.runInNewContext(table+";JSON.stringify(catalog.filter(t=>t.file))",{}, {timeout:1500}));
+const downloads=JSON.parse(vm.runInNewContext(table+";JSON.stringify({apps:catalog.filter(t=>t.file),companions})",{}, {timeout:1500}));
+const offered=downloads.apps.flatMap(app=>[app,...downloads.companions.filter(row=>row[0]===app.slug)
+  .map(([,slug,file,name,en,cn])=>({slug,file,name,en,cn,repo:app.repo}))]);
 const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
 
 test("every standalone download appears once, with its exact source, size and license",()=>{
@@ -35,6 +37,23 @@ test("every standalone download appears once, with its exact source, size and li
       for(const notice of ["Dan Flettre","Ivan Nikulin","Marijn Haverbeke","Felix Böhm"])assert.ok(text.includes(notice));
     }
     if(p.id==="maskpair")assert.match(Buffer.from(raw).toString("utf8"),/ISC License[\s\S]+Mapbox/);
+  }
+});
+
+test("select either companion independently with an English and a Chinese example",()=>{
+  const tools=data.apps.filter(p=>p.id==="anki-updates"||p.id==="notebook-merge");
+  assert.equal(tools.length,2);
+  const landing=zip.landing(tools,false);
+  for(const [id,frag,owner,source,control] of [
+    ["anki-updates","identity","bilingual-subtitle-weaver","updates.html",'id="trialCounts"'],
+    ["notebook-merge","loop","ipynb-diff-desk","merge.html",'id="preferB"']
+  ]){
+    const parent=downloads.apps.find(item=>item.slug===owner),app=tools.find(item=>item.id===id);
+    assert.equal(parent.updates||parent.merge,parent.live+source);
+    assert.equal(app.repo,parent.repo);
+    assert.ok(Buffer.from(zip.unpackBase64(app.data)).toString("utf8").includes(control));
+    for(const language of ["","-zh"])assert.ok(landing.includes('href="'+id+'.html#'+frag+language+'"'));
+    assert.ok(!landing.includes('href="'+owner+'.html'));
   }
 });
 

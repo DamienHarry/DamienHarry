@@ -646,7 +646,7 @@ test("release links lead to tested versions of the three HTML tools",()=>{
   const releases=catalog.filter(p=>p.release);
   assert.equal(releases.length,3);
   for(const p of releases){
-    assert.equal(p.version,"v1.2.0");
+    assert.equal(p.version,p.slug==="ipynb-diff-desk"?"v1.2.0":"v1.3.0");
     assert.equal(p.release,p.repo+"/releases/tag/"+p.version);
   }
 });
@@ -690,24 +690,46 @@ test("both profile guides offer the same standalone releases as the catalog",()=
   }
 });
 
-test("the CLI filter offers four pinned downloads and fixed local examples",()=>{
+test("the privacy and replacement examples are directly searchable in both languages",()=>{
+  for(const [slug,page,route,phrases] of [
+    ["chat-export-branch-reader","live","mask",["mask variants","hidden space","missed name","摘录","全半角","零宽空格"]],
+    ["bilingual-subtitle-weaver","updates","identity",["same counts","Anki replacement","recheck","笔记重建","标识变化"]]
+  ]){
+    const p=catalog.find(app=>app.slug===slug);
+    for(const q of phrases){
+      assert.ok(ids(q).includes(p.id),q);
+      for(const zh of [false,true])assert.equal(demoTarget(p,[],zh,q),p[page]+"#"+route+(zh?"-zh":""));
+    }
+  }
+});
+test("the CLI filter offers six pinned downloads and fixed local examples",()=>{
   const entries=catalog.filter(p=>p.cli);
-  assert.deepEqual(Array.from(entries,p=>p.slug),["rowtrail","buildslip","chat-export-branch-reader","notebook-output-cleaner"]);
+  assert.deepEqual(Array.from(entries,p=>p.slug),["rowtrail","buildslip","chat-export-branch-reader","bilingual-subtitle-weaver","ipynb-diff-desk","notebook-output-cleaner"]);
   for(const p of entries){
-    const reader=p.slug==="chat-export-branch-reader";
-    const expected=reader?"compare.cjs":p.slug==="notebook-output-cleaner"?"notebook-clean.pyz":p.slug+".cjs";
-    const version=reader?"v1.2.0":"v0.1.0";
+    const scripts={"chat-export-branch-reader":"compare.cjs","notebook-output-cleaner":"notebook-clean.pyz",
+      "bilingual-subtitle-weaver":"updates.cjs","ipynb-diff-desk":"merge.cjs"};
+    const expected=scripts[p.slug]||p.slug+".cjs";
+    const version=p.release?p.version:"v0.1.0";
     assert.equal(p.cli.file,expected);
     assert.equal(p.cli.download,p.repo+"/releases/download/"+version+"/"+expected);
     assert.equal(p.cli.notes,p.repo+"/releases/tag/"+version);
     assert.ok(ids(expected,"all","cli").includes(p.id));
-    assert.match(firstCommand(p,false),/^(node|python) [a-z.-]+ (demo|--demo|--demo --rows|--merge --example --probe 5)$/);
-    assert.equal(firstCommand(p,true),firstCommand(p,false)+(reader||p.slug==="rowtrail"?"":" --zh"));
+    assert.match(firstCommand(p,false),/^(node|python) [a-z.-]+ (demo|--demo|--demo --rows|--demo loop --witness|--merge --example --probe 5)$/);
+    assert.equal(firstCommand(p,true),firstCommand(p,false)+(["buildslip","notebook-output-cleaner"].includes(p.slug)?" --zh":""));
   }
   assert.deepEqual(ids("claude","all","cli"),["chat-export-branch-reader"]);
   assert.equal(firstCommand(entries[2],true),"node compare.cjs --demo --rows");
   assert.deepEqual(ids("apply-reviewed","all","cli"),["notebook-output-cleaner"]);
-  assert.equal(ids("命令行","all","cli").length,4);
+  assert.equal(ids("命令行","all","cli").length,6);
+  for(const p of catalog.filter(app=>app.cli)){
+    assert.deepEqual(ids(p.cli.file.toUpperCase(),"all","cli"),[p.id]);
+    assert.deepEqual(ids(p.cli.file),[p.id]);
+  }
+  assert.deepEqual(ids("merge.cjs","media","cli"),[]);
+  assert.ok(ids("merge","all","cli").length>1);
+  assert.ok(ids("recheck").includes("article-heading-map"));
+  assert.deepEqual(ids("Anki recheck"),["bilingual-subtitle-weaver"]);
+  assert.deepEqual(ids("updates.cjs","all","cli"),["bilingual-subtitle-weaver"]);
   assert.ok(!ids("notebook","all","offline").includes("notebook-output-cleaner"));
 });
 
@@ -752,6 +774,8 @@ test("the independent script checker pins the same downloads and local commands 
   assert.equal(scenes.length,tools.length+3);
   const sums=new Set();
   for(const p of tools){
+    const example=scenes.find(item=>item.id===p.cli.scene);
+    assert.deepEqual(example.tools,[p.slug]);
     const [version,file,size,sum]=assets[p.slug];
     assert.equal(version,p.cli.tag);
     assert.equal(file,p.cli.file);

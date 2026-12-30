@@ -11,6 +11,10 @@ ROOT = HERE.parents[1]
 OUTPUT = ROOT / "offline.html"
 LOCK = HERE / "manifest.json"
 GITHUB = "https://github.com/DamienHarry/"
+COMPANIONS = {
+    "anki-updates": ("bilingual-subtitle-weaver", "updates.html"),
+    "notebook-merge": ("ipynb-diff-desk", "merge.html"),
+}
 
 
 def text(path):
@@ -24,7 +28,11 @@ def digest(raw):
 def catalog():
     # Keep all product text in the main directory. The table uses one JSON
     # array per line. Production builds and CI never evaluate JavaScript.
-    raw = text(ROOT / "tools.html").split("const collection=[", 1)[1].split("\n];", 1)[0]
+    page = text(ROOT / "tools.html")
+    extras = json.loads("[" + page.split("const companions=[", 1)[1].split("\n];", 1)[0] + "]")
+    if [(p[1], (p[0], p[2])) for p in extras] != list(COMPANIONS.items()):
+        raise ValueError("Unexpected extra HTML files")
+    raw = page.split("const collection=[", 1)[1].split("\n];", 1)[0]
     lines = (line.strip() for line in raw.splitlines())
     rows = [json.loads(line.removesuffix(",")) for line in lines if line and not line.startswith("//")]
     items = {}
@@ -42,6 +50,14 @@ def catalog():
                 ("rowtrail", "har-silhouette") else "") + slug
         items[slug] = dict(id=slug, name=name, en=en, zh=zh, tags=tags,
                            section=section, repo=GITHUB+repo)
+        for parent, child, _, label, task, chinese, keywords in extras:
+            if parent == slug:
+                if child in items:
+                    raise ValueError(f"Duplicate app: {child}")
+                items[child] = dict(id=child, name=label, en=task, zh=chinese, tags=keywords,
+                                    section=section, repo=GITHUB+repo)
+    if not set(COMPANIONS).issubset(items):
+        raise ValueError("Missing companion app")
     return items
 
 
@@ -58,15 +74,16 @@ def load_inputs(items, sources):
     existing = extract() if not sources else {}
     gallery = json.loads(text(ROOT / "demos/manifest.json"))
     for slug in items:
-        folder = ROOT / "projects" / slug
-        if slug in gallery:
-            folder = ROOT / "demos" / slug
+        project, filename = COMPANIONS.get(slug, (slug, "index.html"))
+        folder = ROOT / "projects" / project
+        if project in gallery:
+            folder = ROOT / "demos" / project
         elif not folder.is_dir():
             if not sources:
                 yield slug, *existing[slug]
                 continue
-            folder = sources / slug
-        yield slug, text(folder / "index.html").encode(), text(folder / "LICENSE").encode()
+            folder = sources / project
+        yield slug, text(folder / filename).encode(), text(folder / "LICENSE").encode()
 
 
 def build(sources):

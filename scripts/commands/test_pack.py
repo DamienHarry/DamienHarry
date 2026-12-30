@@ -23,9 +23,9 @@ class CommandKit(unittest.TestCase):
 
     def test_both_languages_and_the_standalone_page(self):
         _, assets, examples = pack.manifest(self.base["index.html"])
-        self.assertEqual(len(examples), 7)
-        self.assertEqual(len(assets), 4)
-        self.assertEqual(len({item["id"] for item in examples}), 7)
+        self.assertEqual(len(examples), 9)
+        self.assertEqual(len(assets), 6)
+        self.assertEqual(len({item["id"] for item in examples}), 9)
         for case in examples:
             for key in case["tools"]:
                 self.assertIn(assets[key][1], case["command"])

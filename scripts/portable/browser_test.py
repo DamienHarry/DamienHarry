@@ -60,6 +60,10 @@ def main():
                         for locale in ("en", "zh"):
                             link = f'{slug}.html#{key}-{locale}"'.encode()
                             assert link in z.read("index.html")
+                for name, fragment in [("anki-updates","identity"), ("notebook-merge","loop")]:
+                    if name in expected:
+                        for lang in ("","-zh"):
+                            assert f'href="{name}.html#{fragment}{lang}"'.encode() in z.read("index.html")
                 if "streamloom" in expected:
                     link=b"streamloom.html#sdk-zh" if get("html").get_attribute("lang")=="zh-CN" else b"streamloom.html#sdk"
                     assert link+b'"' in z.read("index.html")
@@ -103,6 +107,17 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="anki-updates":
+                assert tool.url.endswith("#identity")
+                assert "different ID" in tool.locator("#verdict").inner_text()
+                tool.locator("[data-case=same]").click()
+                assert "same ID" in tool.locator("#verdict").inner_text()
+            if name=="notebook-merge":
+                assert tool.url.endswith("#loop")
+                assert tool.locator("#proof li").count()==3
+                assert tool.locator("#save").is_disabled()
+                tool.locator("#preferB").click()
+                assert tool.locator("#save").is_enabled()
             if name=="streamloom":
                 assert tool.url.endswith("#sdk")
                 assert "last digit" in tool.locator("#sdkTitle").inner_text()

@@ -9,6 +9,8 @@ SHIPPED = [
     ("rowtrail", "rowtrail.cjs", "node rowtrail.cjs --merge --example --probe 5"),
     ("buildslip", "buildslip.cjs", "node buildslip.cjs --demo"),
     ("chat-export-branch-reader", "compare.cjs", "node compare.cjs --demo --rows"),
+    ("bilingual-subtitle-weaver", "updates.cjs", "node updates.cjs --demo"),
+    ("ipynb-diff-desk", "merge.cjs", "node merge.cjs --demo loop --witness"),
     ("notebook-output-cleaner", "notebook-clean.pyz", "python notebook-clean.pyz demo"),
 ]
 CLIPBOARD = """
@@ -42,7 +44,7 @@ def check(browser, engine, lang):
     page.goto(URL + "#all/cli/" + lang)
     expect(page.locator("html")).to_have_attribute("lang", lang)
     guide = "https://damienharry.github.io/DamienHarry/commands.html#reader"
-    kit = "https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/Offline-CLI.zip"
+    kit = "https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.3.0/Offline-CLI.zip"
     expect(page.locator("#kitArchive")).to_have_attribute("href", kit)
     expect(page.locator("#kitArchive")).to_be_visible()
     expect(page.locator("#commandGuide")).to_be_visible()
@@ -55,12 +57,15 @@ def check(browser, engine, lang):
     for index, (slug, filename, command) in enumerate(SHIPPED):
         item = cards.nth(index)
         base = "https://github.com/DamienHarry/" + slug + "/releases/"
-        tag = "v1.2.0" if slug == "chat-export-branch-reader" else "v0.1.0"
+        tag = {"chat-export-branch-reader":"v1.3.0", "bilingual-subtitle-weaver":"v1.3.0",
+               "ipynb-diff-desk":"v1.2.0"}.get(slug, "v0.1.0")
         expect(item.locator(".go")).to_have_attribute("href", base + "download/" + tag + "/" + filename)
         expect(item.locator(".version")).to_have_attribute("href", base + "tag/" + tag)
+        scene = ["booking", "build", "reader", "anki", "merge", "notebook"][index]
+        expect(item.locator(".guide")).to_have_attribute("href", guide.split("#")[0] + "#" + scene + ("-zh" if zh else ""))
         item.locator(".terminal button").click()
         expect(item.locator(".copy-status")).not_to_be_empty()
-        expected = command if slug in ("rowtrail", "chat-export-branch-reader") else command + suffix
+        expected = command + suffix if slug in ("buildslip", "notebook-output-cleaner") else command
         assert page.evaluate("window.copied.at(-1)") == expected
         assert item.locator("code").inner_text() == expected
 
@@ -82,6 +87,10 @@ def check(browser, engine, lang):
     page.locator("#q").fill("no-public-match")
     expect(page.locator("#empty")).to_be_visible()
     assert "no-public-match" not in page.url
+    page.locator("#q").fill("MERGE.CJS")
+    expect(cards).to_have_count(1)
+    expect(cards.locator(".go")).to_contain_text("merge.cjs")
+    expect(page.locator("#summary")).to_contain_text("1 / 6" if zh else "1 of 6")
     page.locator("#q").fill("pyz")
     expect(cards).to_have_count(1)
     expect(pair).to_be_hidden()
@@ -94,6 +103,7 @@ def check(browser, engine, lang):
         expect(page.locator("article")).to_have_count(count)
         expect(page.locator("#commandLinks")).to_be_hidden()
         expect(pair).to_be_hidden()
+    expect(page.locator("#summary")).to_contain_text("33 offline pages" if zh else "33 个离线页面")
     page.locator("#q").fill("shared sources" if zh else "共同引用")
     report = page.locator("article .go")
     expect(report).to_have_count(1)
@@ -135,6 +145,12 @@ def check(browser, engine, lang):
     page.locator("#clearFormats").click()
     page.locator("#q").fill("run order")
     expect(page.locator("article .companion")).to_have_attribute("href", dest + ("#loop" if zh else "#loop-zh"))
+    for term, title, url in [("mask variants", "漏遮", "chat-export-branch-reader/#mask"),
+                             ("Anki recheck", "笔记重建", "bilingual-subtitle-weaver/updates.html#identity")]:
+        page.locator("#q").fill(term if zh else title)
+        expect(page.locator("article")).to_have_count(1)
+        expect(report).to_have_attribute("href", "https://damienharry.github.io/" + url + ("" if zh else "-zh"))
+        assert term not in page.url
     ctx.close()
     assert not problems, problems
     print(engine, lang, "passed")

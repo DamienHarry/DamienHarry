@@ -141,7 +141,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 .terminal button:hover{border-color:#9bd6c5;background:#32645d}
 .terminal button:focus-visible{outline-color:#afffde}
 .copy-status{font-size:13px;color:#a4e8d3}
-@media(min-width:1021px){.grid.four-commands{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1021px){.grid.command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cli-card .terminal{margin-top:auto}
 .cli-card.feature .actions{margin-top:0;gap:12px}
 .cli-card .actions a.go{width:100%;justify-content:center}
@@ -171,7 +171,7 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 <main class="frame">
 <section class="hero"><h1 id="intro">Find a tool for your task</h1>
 <p id="desc">Search by task or file type. Try a demo with sample data or open the source on GitHub.</p>
-<p id="commandLinks" hidden><a id="kitArchive" href="https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.2.0/Offline-CLI.zip">Download all four scripts</a> · <a id="commandGuide" href="https://damienharry.github.io/DamienHarry/commands.html">Seven examples and a local file check</a></p></section>
+<p id="commandLinks" hidden><a id="kitArchive" href="https://github.com/DamienHarry/DamienHarry/releases/download/tool-finder-v1.3.0/Offline-CLI.zip">Download all six scripts</a> · <a id="commandGuide" href="https://damienharry.github.io/DamienHarry/commands.html">Nine examples and a local file check</a></p></section>
 <noscript><p>Search requires JavaScript. <a href="https://github.com/DamienHarry/DamienHarry">Browse the plain project index on GitHub · 查看项目清单</a></p></noscript>
 <div class="find">
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search tools" maxlength="160" placeholder="Search for SRT, notebook, citations…"><kbd aria-hidden="true">/</kbd></label>
@@ -494,6 +494,12 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
 </svg>
 </template>
 <script id="catalog">
+// Extra HTML downloads live next to their parent apps in the ZIP.
+// Project, local ID, source, title, descriptions and search terms.
+const companions=[
+  ["bilingual-subtitle-weaver","anki-updates","updates.html","Anki Note Review","Check subtitle corrections against Anki notes. See how unchanged counts can hide a replacement.","用 Anki 笔记复核字幕修订。两次统计一样，也可能出现了替换的笔记。","anki guid corrections flashcards update same counts identity tsv 修订学习卡 复习记录 笔记重建"],
+  ["ipynb-diff-desk","notebook-merge","merge.html","Notebook Merge","Resolve cell moves across two Git branches. Keep both edits and clear outdated output.","合并两个分支的笔记本，找出矛盾的单元格移动。保留双方修改，清除旧输出。","ipynb merge jupyter git conflict order loop three way nbmerge notebook 三方合并 合并笔记本 顺序循环"]
+];
 const collection=[
   // Category, repository or bundled directory, display name, English and Chinese task, aliases, online example or downloadable version.
   ["code","@rowtrail","RowTrail","Compare or merge Excel sheets and CSVs by key. Catch a double booking across different rows.","按主键对比或合并 Excel 和 CSV。两个版本改了不同行，合并后仍能找出重复预约。","csv tsv xlsx excel workbook worksheet sheets 工作簿 工作表 diff spreadsheet comparison rows keys merge join replay structural case three-way merge double booking uniqueness conflict assignment 预约 排班 合并 三方合并 唯一组合 表格对比 数据差异 对账 主键 复合键 排序 结构复现 样例","demo"],
@@ -505,8 +511,8 @@ const collection=[
   ["code","buildslip","BuildSlip","Find untested lines in a Git diff. Check npm arrivals, performance and test changes together.","找出改动中没测到的行，同时核对 npm 依赖变化、性能和回归检查。","coverage-summary coverage-final patch lcov diff coverage.py 新增行覆盖率 改动行 行覆盖率 未覆盖 lighthouse json istanbul ci github actions report build limits code coverage performance buildslip omitmap-counts lagproof-counts pluraldeck-counts pluraldeck-delta maxUnseenMessages 未见文案变化 对比文案 maxMissedBranches minReachableBranches rowtrail-assignment maxHeldEdits numerical proof 合并证明 数值证明 npm arrivals 构建报告 阈值 覆盖率 持续集成 汇总 审查 预算","demo"],
   ["code","omitmap","OmitMap","Dropping either tool saves one package. Dropping both saves ten. Trace shared npm dependencies.","单独移除一个模块少装 1 个包，一起移除却能少装 10 个。追踪共享依赖和开发依赖转入。","npm package-lock.json package lock lockfile node_modules npm-shrinkwrap json dependencies owners bundle file size promote installs cli github actions dev optional peer workspace lockfiles 锁文件 可达 组合移除 依赖关系 依赖分析 共享依赖 包大小 开发依赖 保护","demo"],
   ["code","heading-bridge","Heading Bridge","Does a Markdown link land on the same heading everywhere? Compare three renderers and check a saved HTML page.","核对 Markdown 页内链接在三种渲染器中跳到哪个标题。修订后还能用生成的 HTML 复查。","markdown md html htm heading slug fragment anchor readme docs github links pandoc python toc markdownlint 修复 文档 锚点 跳转 链接检查 章节","demo"],
-  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare ChatGPT and Claude account exports. Find an old reply on another branch or follow a line through edits.","对比 ChatGPT 和 Claude 账号导出。在另一条分支上找回旧回复，追踪被改写的句子。","conversation history chat archive json zip streaming anthropic chat_messages claude export account backup 混合导出 账号导出 compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包","v1.2.0"],
-  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.2.0"],
+  ["ai","chat-export-branch-reader","Chat Export Branch Reader","Compare ChatGPT and Claude account exports. Find an old reply on another branch or follow a line through edits.","对比 ChatGPT 和 Claude 账号导出。在另一条分支上找回旧回复，追踪被改写的句子。","conversation history chat archive json zip streaming anthropic chat_messages claude export account backup 混合导出 账号导出 compare two exports old answer earlier reply follow a phrase rewritten message same words repeated text two clues three clues compare branches default path changed 旧回答 旧回复 追踪旧词 对比两次导出 改写的消息 相同文字 两条线索 三条线索 默认路径切换 markdown md txt export html hide mask excerpt privacy clues path same branch split conflict multi-clue 多线索 同一路径 最短片段 摘录 隐私 遮盖 对话 跨分支 导出 对话记录 聊天记录 分卷 备份 压缩包 hide names missed name spellings redact excerpt mask variants hidden space 漏遮 同名变体 隐藏地名 全半角 零宽空格","v1.3.0"],
+  ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.3.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.2.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
   ["ai","duet-evidence","Duet Evidence","Restore omitted words, find repeated quotes and check highlights after an edit.","找回引文省略的内容，核对两版原文里的数值和重复引文，重新定位标注。","ellipsis ellipses gaps abridged two gaps two readings omissions missing words restore quotes 删节 省略号 两处匹配 两处省略 断章取义 更换电机 deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
@@ -559,9 +565,15 @@ const cliFiles=Object.freeze({
   buildslip:["buildslip.cjs","v0.1.0","Node.js 22 / 24","node buildslip.cjs --demo",
     "Four checks pass. Test losses and the extra 430 ms exceed their limits.",
     "四项检查通过。通过的测试减少，额外耗时 430 毫秒，两项超限。"],
-  "chat-export-branch-reader":["compare.cjs","v1.2.0","Node.js 22 / 24","node compare.cjs --demo --rows",
+  "chat-export-branch-reader":["compare.cjs","v1.3.0","Node.js 22 / 24","node compare.cjs --demo --rows",
     "Two chats share an ID across apps. Both match their earlier copies. One switches branches.",
     "两个应用里的对话用了同一标识。两条都能正确配对，只有一条切换了默认路径。"],
+  "bilingual-subtitle-weaver":["updates.cjs","v1.3.0","Node.js 22 / 24","node updates.cjs --demo",
+    "Both exports show the same totals. The note at 13 seconds has a different ID.",
+    "两次导出的数量相同，但第 13 秒的笔记换了标识。"],
+  "ipynb-diff-desk":["merge.cjs","v1.2.0","Node.js 22 / 24","node merge.cjs --demo loop --witness",
+    "No cell edits conflict. The two moves still require a cell to come before itself.",
+    "没有单元格内容冲突，但两次移动叠加产生了顺序循环。"],
   "notebook-output-cleaner":["notebook-clean.pyz","v0.1.0","Python 3.8+ · Git 2.30+","python notebook-clean.pyz demo",
     "Two clean notebooks are 1,369 bytes each. Only one keeps the reviewed gain.",
     "两个清理版都是 1,369 字节。只有一个保留已核对的系数。"]
@@ -571,7 +583,9 @@ function cliFor(slug,repo){
   const [file,tag,engine,command,en,cn]=cliFiles[slug];
   const notes=repo+"/releases/tag/"+tag;
   const download=repo+"/releases/download/"+tag+"/"+file;
-  return {file,tag,engine,command,notes,download,en,cn};
+  const scene={rowtrail:"booking",buildslip:"build","chat-export-branch-reader":"reader",
+    "bilingual-subtitle-weaver":"anki","ipynb-diff-desk":"merge","notebook-output-cleaner":"notebook"}[slug];
+  return {file,tag,engine,command,notes,download,en,cn,scene};
 }
 function bookingExample(index,zh){
   const choices=[
@@ -609,9 +623,11 @@ function prepare(row,position){
   const report=slug==="deep-brain-research"?"https://damienharry.github.io/DamienHarry/projects/deep-brain-research/examples/overlap.html":"";
   const cli=cliFor(slug,repo);
   const extra=cli?"CLI terminal command line 命令行 "+cli.file+" "+cli.engine:"";
-  const updates=slug==="bilingual-subtitle-weaver"&&live?live+"updates.html":"";
-  const notes=updates?"update Anki cards review flashcard corrections correct a card guid study baseline edited notes card edits 修订学习卡 修改卡片 保留个人笔记 复习记录 修订 Anki 卡片":"";
-  const merge=slug==="ipynb-diff-desk"&&live?live+"merge.html":"";
+  const companion=companions.find(([parent])=>parent===slug);
+  const second=companion&&live?live+companion[2]:"";
+  const updates=slug==="bilingual-subtitle-weaver"?second:"";
+  const notes=updates?"update Anki cards review flashcard corrections correct a card guid study baseline edited notes card edits 修订学习卡 修改卡片 保留个人笔记 复习记录 修订 Anki 卡片 recheck note replacement identity same counts recreated note 笔记重建 重新核对 标识变化 同样数量":"";
+  const merge=slug==="ipynb-diff-desk"?second:"";
   const mergeTerms=merge?"merge notebooks Jupyter notebook order loop git conflict cell three way merge stages .nbmerge.json two insertions edit or delete 笔记本合并 合并笔记本 顺序循环 三方合并 同处插入 修改与删除 合并冲突":"";
   const index=normalize([slug,name,en,cn,terms,extra,notes,mergeTerms,...categories[section]].join(" "));
   return {section,id,slug,name,en,cn,position,embedded,repo,live,release,file,cli,report,updates,merge,index,version,keyword:normalize(terms).split(" ")[0]};
@@ -782,6 +798,10 @@ function search(text,section="all",kind="any"){
     (section==="all"||p.section===section) &&
     (kind!=="browser"||p.live) && (kind!=="offline"||p.file) && (kind!=="cli"||p.cli) &&
     terms.every(term=>shortTags.has(term)?(" "+p.index+" ").includes(" "+term+" "):p.index.includes(term)));
+  // A complete release filename identifies a single script even when the words
+  // "merge" and "cjs" also describe other projects.
+  const script=catalog.find(p=>p.cli&&normalize(p.cli.file)===phrase);
+  if(script)return found.filter(p=>p===script);
   const score=p=>Number(normalize(p.name).includes(phrase))*3+Number(p.keyword===phrase)*2+Number(p.index.includes(phrase));
   if(terms.length)found.sort((a,b)=>score(b)-score(a)||a.position-b.position);
   return found;
@@ -799,7 +819,8 @@ function demoTarget(p,types,zh,query="") {
   }
   if(p.slug==="chat-export-branch-reader"){
     const q=normalize(query);
-    const task=/(?:claude|anthropic|chat messages|chat_messages|混合导出)/.test(q)?"claude":
+    const task=/(?:mask|excerpt|hidden space|hide names|spellings|missed name|redact|摘录|遮盖|漏遮|同名变体|隐藏地名|全半角|零宽空格)/.test(q)?"mask":
+      /(?:claude|anthropic|chat messages|chat_messages|混合导出)/.test(q)?"claude":
       /(?:three clues|三条线索)/.test(q)?"three":
       /(?:two clues|same path|多线索|两条线索)/.test(q)?"clues":
       /(?:same words|repeated text|相同文字)/.test(q)?"echo":
@@ -833,6 +854,7 @@ function demoTarget(p,types,zh,query="") {
   }
   if(p.slug==="bilingual-subtitle-weaver"){
     const q=normalize(query);
+    if(/recheck|replacement|identity|same counts|recreated|笔记重建|标识变化|重新核对|同样数量/.test(q))return p.updates+(zh?"#identity-zh":"#identity");
     if(types.includes("weaveupdate")||/(?:\b(?:baseline|guid|edits?|edited|update|correct|corrections?)\b|修订|修改|复习记录|个人笔记)/.test(q))
       return p.updates+(zh?"#zh":"#en");
     const task=types.includes("weavethanks")?"thanks":types.includes("weavelake")?"joined":
@@ -966,9 +988,15 @@ function cliCard(p){
   const command=firstCommand(p,zh);
   const links=el("div","actions");
   links.append(link(cli.download,label("Download","下载")+" "+cli.file,p,"go"),
+    link("https://damienharry.github.io/DamienHarry/commands.html#"+cli.scene+(zh?"-zh":""),
+      label("Guided example","示例讲解"),p,"guide"),
     link(cli.notes,label("Release","发行版")+" "+cli.tag,p,"version"),
     link(p.repo,label("Source","源码"),p));
-  outer.append(info,title,el("p",null,zh?p.cn:p.en),terminal(command,p.name),
+  const desc=p.merge?label("Check a three-way Jupyter merge for conflicting cell moves without running code.",
+    "检查三方合并后的 Jupyter 单元格顺序，找出冲突，全程不执行代码。"):
+    p.updates?label("Check whether a correction still targets the same Anki note. Print counts only.",
+      "检查修订是否仍指向同一条 Anki 笔记，只输出数量。"):zh?p.cn:p.en;
+  outer.append(info,title,el("p",null,desc),terminal(command,p.name),
     el("p","expected",label(cli.en,cli.cn)),links);
   return outer;
 }
@@ -1059,15 +1087,17 @@ function draw(){
     if(selected.length)details.push(label("Possible tools by format. Check each input schema.","按格式推荐，请核对各工具的输入要求。"));
     $("routing").textContent=details.join(" · ");
   }else $("routing").textContent="";
-  const total=records.length, examples=records.filter(p=>p.live).length, files=records.filter(p=>p.file).length;
-  $("summary").textContent=zh?
-    "匹配 "+total+" / "+catalog.length+" 项  ·  "+examples+" 个演示  ·  "+files+" 个离线版":
-    total+" of "+catalog.length+" tools  ·  "+examples+(examples===1?" demo":" demos")+"  ·  "+files+(files===1?" download":" downloads");
+  const total=records.length, examples=records.filter(p=>p.live).length;
+  const files=records.reduce((n,p)=>n+Number(!!p.file)+Number(!!(p.updates||p.merge)),0);
   const commandMode=kind==="cli";
+  $("summary").textContent=commandMode?
+    label(total+" of "+Object.keys(cliFiles).length+" scripts","匹配 "+total+" / "+Object.keys(cliFiles).length+" 个脚本"):
+    zh?"匹配 "+total+" / "+catalog.length+" 项  ·  "+examples+" 个演示  ·  "+files+" 个离线页面":
+    total+" of "+catalog.length+" tools  ·  "+examples+(examples===1?" demo":" demos")+"  ·  "+files+(files===1?" offline page":" offline pages");
   $("commandLinks").hidden=!commandMode;
-  $("kitArchive").textContent=label("Download all four scripts (402 KB)","下载四个脚本（402 KB）");
+  $("kitArchive").textContent=label("Download all six scripts","下载全部 6 个脚本");
   $("commandGuide").href="https://damienharry.github.io/DamienHarry/commands.html"+label("#reader","#reader-zh");
-  $("commandGuide").textContent=label("Seven examples and a local file check","七个示例与本地文件校验");
+  $("commandGuide").textContent=label("Nine examples and a local file check","九个示例与本地文件校验");
   $("route").hidden=commandMode&&!routing;
   $("chips").hidden=commandMode&&section==="all";
   $("pair").hidden=!(commandMode&&["rowtrail","buildslip"].every(id=>records.some(p=>p.slug===id)));
@@ -1079,12 +1109,11 @@ function draw(){
     label("Preview an example, download an offline tool or read the source on GitHub.","试用示例、下载离线工具，或在 GitHub 上查看源码。");
   $("q").placeholder=commandMode?label("Search for Excel, CI, Claude, Python…","搜索 Excel、构建、Claude、Python…"):
     label("Search for SRT, notebook, citations…","搜索字幕、笔记本、引用…");
-  if(commandMode)$("summary").textContent=label(total+(total===1?" CLI download":" CLI downloads"),total+" 个命令行下载");
   $("mode").value=kind;
   for(const b of $("chips").children)b.setAttribute("aria-pressed",String(b.dataset.id===section));
   $("reset").hidden=section==="all"&&kind==="any"&&!$("q").value&&!routing;
   $("empty").hidden=total>0;
-  $("tools").classList.toggle("four-commands",commandMode&&total===4);
+  $("tools").classList.toggle("command-grid",commandMode&&total>=4);
   $("tools").replaceChildren(...records.map(card));
 }
 function choose(cat,mode){
