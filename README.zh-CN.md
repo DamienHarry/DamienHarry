@@ -68,7 +68,9 @@
 
 [打开笔记本输出对比](https://damienharry.github.io/ipynb-diff-desk/#outputs) · [源码与审阅方法](https://github.com/DamienHarry/ipynb-diff-desk#中文说明)
 
-选「新增错误」，跳到 A7 → B5。断言没有改，但后一个文件保存了报错。也可以搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。再[核对两份 1,369 字节的清理版](https://damienharry.github.io/ipynb-diff-desk/#clean)，找出被误改的校准系数。
+[试试执行顺序](https://damienharry.github.io/ipynb-diff-desk/#order-zh)。总额都是 200，费用和余额却分别差了 20。点「只看总额」，再勾选 C5，观察能解释结果的过程如何从 3 种减少到 1 种。[积分案例](https://damienharry.github.io/ipynb-diff-desk/#points-zh)里，两种顺序生成完全相同的文件。初值改成 11 后，试算分别得到 62 和 64。
+
+在输出对比里选「新增错误」，跳到 A7 → B5。断言没有改，但后一个文件保存了报错。也可以搜 `head()`，按 **R** 标记看过的改动，导出不含源码的审阅清单。再[核对两份 1,369 字节的清理版](https://damienharry.github.io/ipynb-diff-desk/#clean)，找出被误改的校准系数。
 
 ### 9. 日志里有结束标记，为什么浏览器还在等？
 

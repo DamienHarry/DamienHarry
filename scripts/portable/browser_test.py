@@ -175,6 +175,17 @@ def main():
                 tool.locator("#compareCopy").click()
                 tool.locator("#savedBody").wait_for()
                 assert tool.locator("#resultList .resItem").count()==2
+                tool.locator("#toOrder").click()
+                tool.locator("#oFare").click()
+                assert "160 → 140" in tool.locator("#oFallout").inner_text()
+                tool.locator("#oLast").click()
+                assert tool.locator("#oStep3 b").inner_text()=="—"
+                tool.locator("#evidence5").click()
+                assert tool.locator("#oStep3 b").inner_text()=="C3"
+                tool.locator("#oPoints").click()
+                assert tool.locator("#oResult tbody td").all_text_contents()==["C4","62","64"]
+                tool.locator("#oNextPath").click()
+                assert tool.locator("#oResult tbody td").all_text_contents()==["C4","64","62"]
             if name=="llm-stream-inspector":
                 assert tool.locator("#sent").inner_text()=="2"
                 assert tool.locator("#intact").inner_text()=="🌊"

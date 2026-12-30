@@ -437,3 +437,29 @@ test("StreamLoom separates UI messages, native tool calls and generic SSE by pub
   assert.equal(classify("private.toolstream"),null);
   assert.ok(html.includes('id="art-streamloom"'));
 });
+
+test("notebook history searches and public examples link to the relevant state",()=>{
+  const app=catalog.find(p=>p.slug==="ipynb-diff-desk");
+  for(const [path,kind,route,query] of [
+    ["fare-saved.ipynb","nbmissing","order","Jupyter 执行顺序"],
+    ["fare-fresh (3).IPYNB","nbfresh","fresh","fresh run"],
+    ["points.ipynb","nbpoints","points","two histories"],
+    ["tax.IPYNB","nbtax","tax","Jupyter 逆序"]
+  ]){
+    const summary=inspectNames([{name:"private/"+path,get text(){throw Error("read notebook");}}]);
+    assert.equal(summary.types.join(","),kind);
+    assert.doesNotMatch(JSON.stringify(summary),/private|ipynb/);
+    assert.equal(rankFormats(catalog,summary.types)[0].id,app.id);
+    assert.equal(ids(query)[0],app.id,query);
+    assert.equal(demoTarget(app,summary.types,true),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,summary.types,false),app.live+"#"+route);
+  }
+  assert.equal(demoTarget(app,[],true,"Ｊｕｐｙｔｅｒ 执行顺序"),app.live+"#order-zh");
+  assert.equal(demoTarget(app,[],false,"Jupyter counter"),app.live+"#order");
+  assert.equal(demoTarget(app,["nbmissing","nbfresh"],false),app.live+"#order");
+  assert.equal(demoTarget(app,["ipynb"],true),app.live);
+  assert.equal(demoTarget(app,[],false,"Jupyter saved results"),app.live);
+  assert.equal(classify("notebook-order (3).json"),"nbstats");
+  assert.equal(classify("private-points.ipynb"),"ipynb");
+  assert.equal(classify("secret.nbpoints"),null);
+});
