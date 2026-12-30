@@ -36,7 +36,7 @@
   },
   "pluraldeck": {
     "source": "https://github.com/DamienHarry/pluraldeck",
-    "html_sha256": "87d676dc1c9d75b494aa70fd0db5439863744a55ea707136f5a97e9d3f290cb0",
+    "html_sha256": "ac34ff1d33f655ea62a3e17e119c66a88560654837b86e2d80d64dd534cd0c5c",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
   },
   "papertrail-bridge": {

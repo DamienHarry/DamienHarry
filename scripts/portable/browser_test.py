@@ -184,6 +184,14 @@ def main():
                 assert tool.locator("#branch-18").get_attribute("aria-pressed")=="true"
                 tool.locator("#restoreScope").click()
                 assert tool.locator(".denominator").inner_text()=="33"
+                tool.locator("#nav-compare").click()
+                assert tool.locator(".deltaStat .score strong").inner_text()=="6"
+                assert tool.locator(".deltaRow").count()==8
+                tool.locator("#addTests").click()
+                assert tool.locator("#addTests").count()==0
+                assert tool.locator(".deltaStat .score strong").inner_text()=="6"
+                tool.locator("#fixDemo").click()
+                assert tool.locator(".deltaStat .score strong").inner_text()=="0"
             if name=="lagproof":
                 assert tool.locator("#live strong").inner_text()=="4 / 6"
                 tool.locator("#demo-values").click()

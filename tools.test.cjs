@@ -389,7 +389,9 @@ test("historical replay and ordinary spreadsheet comparison remain separate reco
 test("ICU projects and replay fixtures open in PluralDeck, counts route to BuildSlip",()=>{
   const entries={
     pluralproject:["pluraldeck.json","C:\\Personal\\pluraldeck-compact-project.json","locker.pinned.json",
-      "locker.narrow.json","locker.compact.json","PLURALDECK-SAVED-PROJECT (4).JSON","messages.pluraldeck.json"],
+      "locker.narrow.json","locker.compact.json","PLURALDECK-SAVED-PROJECT (4).JSON","messages.pluraldeck.json",
+      "pluraldeck-before.json","pluraldeck-after.json","PluralDeck-review (3).JSON",
+      "alerts.before.json","alerts.after.json","alerts.review.json"],
     pluralfixtures:["pluraldeck-compact-fixtures.json","pluraldeck-saved-fixtures.json","locker.expected.json",
       "ＰｌｕｒａｌＤｅｃｋ－ＡＰＰＥＮＤ－ＦＩＸＴＵＲＥＳ．ＪＳＯＮ"],
     pluralcounts:["locker.counts.json","pluraldeck-counts.json","pluraldeck-counts (3).JSON",
@@ -404,7 +406,7 @@ test("ICU projects and replay fixtures open in PluralDeck, counts route to Build
   for(const key of Object.keys(entries))assert.equal(classify("test."+key),null);
   for(const key of ["pluraldeck-report.json","report.pluraldeck-counts.json","en.json","it.json","locker.json"])
     assert.equal(classify(key),"json");
-  for(const q of ["ＩＣＵ","i18n","ICU MessageFormat","FormatJS","波兰语","复数","本地化","多语言"])
+  for(const q of ["ＩＣＵ","i18n","ICU MessageFormat","FormatJS","波兰语","复数","本地化","多语言","通知偏好","compare versions"])
     assert.equal(ids(q)[0],"pluraldeck",q);
   for(const q of ["pluraldeck-counts","minReachableBranches","maxMissedBranches"])assert.equal(ids(q)[0],"buildslip");
   assert.ok(html.includes('id="art-pluraldeck"'));

@@ -168,6 +168,8 @@
 
 [同样六条测试，怎么又变成 32/32？](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#scope-zh) 点「查看被排除的分支」，再恢复 96 种取书状态。将「统计」交给 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#icu-zh)，同时检查漏测数和可达分支总数。
 
+[两个版本都达到 18/18，用户看到的文字会一样吗？](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#compare-zh) 选输入 03，只有收据应该发短信，新版中文物流提示却也改成了短信。两条补测用例就能看见三处错接。再点「接回正确开关」，8 种设置的文字才都一致。
+
 ## 可以组合使用的项目
 
 - **核查历史价格**　[Session Lens](https://github.com/DamienHarry/session-lens/blob/main/README.zh-CN.md) 查找缺口，计算先补哪几条价格能恢复最多评分窗口。把日期计划交给 [CloseCast](projects/closecast/README.zh-CN.md)，看看[三种方法在什么价格会并列](projects/closecast/docs/mae.svg)。再用 [Close Price Lab](https://github.com/DamienHarry/close-price-lab) 对照可能的回撤。
