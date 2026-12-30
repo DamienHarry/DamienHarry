@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","lagproof","papertrail-bridge","rehearsal-delta"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","lagproof","papertrail-bridge","rehearsal-delta","yieldtrace"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -191,7 +191,7 @@ test("suggestions have real targets, favor multi-format matches and respect othe
   assert.ok(recommend(["csv"],"signal").includes("@close-to-close-audit"));
   assert.ok(recommend(["json"],"标签").includes("@cc-switch-inventory"));
   assert.deepEqual(recommend(["ipynb"],"","all","browser"),["ipynb-diff-desk"]);
-  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","lagproof","close-price-lab","subtitle-offset-studio"]);
+  assert.deepEqual(recommend(["csv"],"","all","offline"),["@rowtrail","csv-markdown-workbench","lagproof","close-price-lab","yieldtrace","subtitle-offset-studio"]);
   assert.deepEqual(recommend(["csv"],"","media","offline"),["subtitle-offset-studio"]);
   assert.equal(classify("two-cameras.OTIO"),"otio");
   assert.equal(classify("two-cameras.otioz"),null);
@@ -315,6 +315,25 @@ test("recognize an explicit Session Lens handoff and keep generic plans generic"
   assert.equal(classify("plan.json"),"json");
   assert.equal(classify("close-proof.json"),"json");
   for(const term of ["drawdown","回撤","收盘价","单日上限"])assert.equal(ids(term)[0],"close-price-lab");
+});
+
+test("review cases and raw stress-strain samples recommend the right viewer",()=>{
+  for(const raw of ["strain-order.json","YIELDTRACE.case (5).json","C:\\private\\Strain_Order.JSON",
+    "yieldtrace-branches.csv","yieldtrace-contacts (7).CSV","stress-strain.csv"]){
+    const file={name:raw,get text(){throw Error("no reading of measurements");}};
+    const found=inspectNames([file]);
+    assert.deepEqual(Array.from(found.types),[raw.toLowerCase().endsWith(".csv")?"tensilecsv":"straincase"]);
+    assert.equal(rankFormats(search("","all","offline"),found.types)[0].id,"yieldtrace");
+    assert.ok(!JSON.stringify(found).includes(raw));
+  }
+  for(const q of ["330 MPa","proof stress","规定塑性延伸强度"])assert.equal(ids(q)[0],"yieldtrace");
+  assert.equal(ids("采样顺序")[0],"strain-ledger");
+  assert.equal(classify("curve.straincase"),null);
+  assert.equal(classify("curve.tensilecsv"),null);
+  assert.equal(classify("review.json"),"json");
+  assert.equal(classify("yieldtrace-counts.json"),"json");
+  assert.equal(classify("notes-strain-order.json"),"json");
+  assert.ok(formats.json.includes("yieldtrace"));
 });
 
 test("historical replay and ordinary spreadsheet comparison remain separate recommendations",()=>{

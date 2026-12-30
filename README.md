@@ -2,7 +2,7 @@
 
 I make offline tools for reviewing data, tests and media. Try a demo with its built-in sample.
 
-[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [30 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
+[**Find a tool**](https://damienharry.github.io/DamienHarry/tools.html) · [31 demos](https://damienharry.github.io/DamienHarry/tools.html#all/browser) · [Offline ZIP](https://damienharry.github.io/DamienHarry/offline.html) · [中文指南](./README.zh-CN.md)
 
 | [**RowTrail** · Excel and CSV](https://damienharry.github.io/DamienHarry/projects/rowtrail/) | [**HAR Silhouette** · Network timing](https://damienharry.github.io/DamienHarry/projects/har-silhouette/) |
 | --- | --- |
@@ -18,7 +18,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 **[BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/)** combines the four tools above with Lighthouse and Istanbul coverage. Raise the time limit from 250 to 430 ms. Which of the six checks still fails? [Look at a separate patch](https://damienharry.github.io/DamienHarry/demos/buildslip/#patch) to find two untested surcharges. [Source](https://github.com/DamienHarry/buildslip) · [GitHub Action](https://github.com/DamienHarry/buildslip#github-action) · [中文](https://github.com/DamienHarry/buildslip/blob/main/README.zh-CN.md)
 
-**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 29 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
+**[Make an offline toolbox](https://damienharry.github.io/DamienHarry/offline.html)** · Choose from 30 single-file apps. Extract the ZIP and open `index.html`. The [picker](./offline.html) includes the apps, licenses and checksums.
 
 ## Quick experiments
 
@@ -40,7 +40,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | Project | What you can reproduce |
 | --- | --- |
 | [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
-| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | [Plot a proof stress and locate its measurement bracket](./projects/yieldtrace/docs/example.svg). |
+| [YieldTrace](https://github.com/DamienHarry/yieldtrace) | [Test a 330 MPa reference](https://damienharry.github.io/DamienHarry/demos/yieldtrace/#branches). Two paths through line 8 reach it. The path without that reading falls short. |
 | [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | [The trial changed to 18 ms. Why does a search still find 15 ms?](https://damienharry.github.io/DamienHarry/demos/duet-evidence/) Check quotes across editions. |
 | [CloseCast](https://github.com/DamienHarry/closecast) | [One missing close, three possible winners.](./projects/closecast/docs/mae.svg) Check the two ties at 102 and 108. |
 | [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
@@ -85,7 +85,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | [Five citations changed papers](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/), even with no missing keys. Restore them and review saved corrections. |
 | [StreamLoom](https://github.com/DamienHarry/streamloom) | [Jump from a tool-call fragment to its original data line](https://damienharry.github.io/DamienHarry/demos/streamloom/). |
 | [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
-| [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Locate out-of-order samples in tensile-test data without rearranging them. |
+| [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Find out why [11 drops in measured strain](https://github.com/DamienHarry/strain-ledger#check-how-far-the-reversals-reach) put 16 readings outside the longest increasing sequence. |
 | [Quadrat Lens](https://github.com/DamienHarry/quadrat-lens) | Compare species richness under two sampling designs. |
 | [Session Lens](https://github.com/DamienHarry/session-lens) | Request one missing price or two. The best pair skips the best single date. Export a plan for CloseCast and Close Price Lab. |
 | [CueHarbor](https://github.com/DamienHarry/cueharbor) | [Select a role and export subtitle cuts](https://damienharry.github.io/DamienHarry/demos/cueharbor/). |

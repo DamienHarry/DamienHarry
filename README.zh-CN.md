@@ -4,7 +4,7 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 29 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 30 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
@@ -161,6 +161,8 @@
 - **核查历史价格**　[Session Lens](https://github.com/DamienHarry/session-lens/blob/main/README.zh-CN.md) 查找缺口，计算先补哪几条价格能恢复最多评分窗口。把日期计划交给 [CloseCast](projects/closecast/README.zh-CN.md)，看看[三种方法在什么价格会并列](projects/closecast/docs/mae.svg)。再用 [Close Price Lab](https://github.com/DamienHarry/close-price-lab) 对照可能的回撤。
 
 - **文档核对**　用 [CSV Markdown Workbench](https://github.com/DamienHarry/csv-markdown-workbench) 核对公开表格，用 [Duet Evidence](https://github.com/DamienHarry/duet-evidence) 复核引文，最后用 [Heading Bridge](https://github.com/DamienHarry/heading-bridge) 检查发布页面的章节链接。
+
+- **第 8 行怎样改变判断**　[打开拉伸曲线](https://damienharry.github.io/DamienHarry/demos/yieldtrace/#branches-zh)。含第 8 行的两条路径都超过 330 MPa。缺少这一行时只有 315.94 MPa。再看 [Strain Ledger 的实测例子](https://github.com/DamienHarry/strain-ledger/blob/main/README.zh-CN.md)，核对应变回退次数与未纳入的读数为什么不同。
 
 - **共学一节课，能省几分钟**　[两次实验只有 40 分钟](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route-zh)。分开准备共需 48 分钟，改学一套共用模型只需 38 分钟。学完后，把勾选的步骤和日期交给[复习日历](https://damienharry.github.io/review-calendar-ics/#balance)。
 

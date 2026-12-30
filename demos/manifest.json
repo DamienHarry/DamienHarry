@@ -14,6 +14,11 @@
     "html_sha256": "59d966969356cf8abb6b12620ec830297d1bce0e2b758355b3606de09e192684",
     "license_sha256": "3d666bfac86c4b5ea27de93cb0fde611a607ce9b97aa0bd8627c5a9fd53a56b5"
   },
+  "yieldtrace": {
+    "source": "https://github.com/DamienHarry/yieldtrace",
+    "html_sha256": "af1e1105322be8902b829db2b0ce023052d6a9600477f46619db3b8baf627e6d",
+    "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704"
+  },
   "heading-bridge": {
     "source": "https://github.com/DamienHarry/heading-bridge",
     "html_sha256": "32c773805cbb628db390ef3c5ee696a26083222411b596c9c7911ccf0a78c7d8",

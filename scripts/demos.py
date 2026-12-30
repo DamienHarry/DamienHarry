@@ -12,6 +12,7 @@ ASSETS = {
     "cueharbor": ["cueharbor.js", "app.js"],
     "duet-evidence": [],
     "fieldatlas": [],
+    "yieldtrace": [],
     "heading-bridge": [],
     "omitmap": [],
     "lagproof": [],
@@ -74,7 +75,7 @@ def check(name, raw):
                      "Marijn Haverbeke", "Dan Flettre", "Felix Böhm", "Ivan Nikulin"):
             if text not in raw:
                 raise ValueError("Keep the Markdown and HTML parser notices in the app")
-    if ASSETS[name] or name in ("fieldatlas", "duet-evidence", "heading-bridge", "omitmap", "lagproof", "papertrail-bridge", "rehearsal-delta"):
+    if ASSETS[name] or name in ("fieldatlas", "yieldtrace", "duet-evidence", "heading-bridge", "omitmap", "lagproof", "papertrail-bridge", "rehearsal-delta"):
         for tag in ("style", "script"):
             blocks = re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S)
             if not blocks:

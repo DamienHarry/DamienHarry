@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; style-src 'sha256-EMG+5gY3GpfLVNhOEjPwBELHWL0OS6I45IFwywumCgc='; script-src 'sha256-/LYj1QpkioroS8NgRRd+8AW6QYaDSlaG3VrHJo1sPwE='; img-src data: blob:; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="description" content="Compare proof stress across every longest increasing subsequence of a tensile curve. Inspect the original CSV lines that change the comparison. Works offline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234943b5'/%3E%3Cpath d='M5 26 13 12 26 6M13 26 20 13' fill='none' stroke='%23fff' stroke-width='2.8'/%3E%3Ccircle cx='21' cy='9' r='3.5' fill='%23ffb987'/%3E%3C/svg%3E">
+<title>YieldTrace · Order sensitivity</title>
+<style>
+:root{--ink:#1b263b;--muted:#505e73;--line:#d8dfec;--paper:#f4f6fb;--purple:#4d43ba;--plum:#3d3395;--lilac:#efedff;--orange:#a23a12;--pale:#ffeedf;--teal:#105e58;--pad:clamp(16px,2vw,25px);color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;overflow-wrap:anywhere}
+button,input,select,.btn{border:1px solid #adb8ce;background:white;color:var(--ink);border-radius:9px;min-height:40px;line-height:1.3;max-width:100%;min-width:0;font:inherit;font-size:.88rem}
+button,.btn,select{font-weight:600;cursor:pointer;padding:8px 13px}
+input{padding:7px 10px;color:#172244}
+button:hover,.btn:hover,select:hover{background:#efedff;border-color:#9b90ea}
+.solid{background:var(--purple);border-color:var(--purple);color:white}
+.solid:hover{background:var(--plum);border-color:var(--plum)}
+button[aria-pressed=true]{color:var(--plum);background:var(--lilac);border-color:#a7a1e0}
+button:disabled,select:disabled,button:disabled:hover{background:#f7f8fa;border-color:#d5dbe7;color:#59677d;cursor:default}
+:focus-visible,input[type=file]:focus-visible+.btn{outline:3px solid #9e3b16;outline-offset:3px}
+#analysis:focus,#inspect:focus{outline:none}
+.sr,.jump:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;padding:0;margin:-1px;border:0;pointer-events:none}
+.jump{background:white;padding:6px;display:inline-block;color:var(--plum);margin:4px}
+.frame{width:min(1240px,100%);padding-inline:clamp(14px,4vw,44px);margin-inline:auto}
+.top,.intro,.spread,.tools,.summary,.output,footer,.controls,.logo,.local,.legend,.parameters,.parameters label,.leg,#filters,.resultline,.ruler,.badge,.probe-value{display:flex;align-items:center;gap:10px}
+.top,.intro,.spread,.tools,.summary,.output,footer,.resultline,.probe-value{justify-content:space-between}
+.top,.intro,.controls,.tools,.spread,.summary,.output,footer,.legend,.parameters,.parameters label,#filters,.resultline,.probe-value{flex-wrap:wrap}
+header{background:white;border-bottom:1px solid var(--line)}
+.top{min-height:72px;padding-block:12px}
+.logo{color:#19213a;font-size:1.3rem;letter-spacing:-.045em;font-weight:780;line-height:1.2}
+.subbrand{display:inline-block;border-left:1px solid var(--line);padding-left:16px;margin-left:6px;font-size:.9rem;font-weight:550;color:var(--muted);letter-spacing:-.01em}
+.local{font-size:.84rem;gap:7px;color:var(--teal);margin-right:8px}
+.local:before{content:"";width:8px;height:8px;background:#228478;border-radius:50%;box-shadow:0 0 0 4px #e4f6f2}
+.intro{padding-block:clamp(20px,3vw,30px);gap:18px}
+h1,h2,h3,p{margin:0}
+h1{font:720 clamp(1.9rem,3.3vw,2.65rem)/1.16 system-ui;letter-spacing:-.048em;text-wrap:balance}
+h2{font-size:1.1rem;font-weight:680;line-height:1.28;letter-spacing:-.022em}
+h3{font-size:.98rem}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) .big{letter-spacing:0}
+p{font-size:.9rem;line-height:1.55;color:var(--muted)}
+.intro p{font-size:.98rem;margin-top:8px;max-width:70ch}
+.files{gap:8px}
+.pane{background:#fff;border-radius:16px;border:1px solid var(--line);padding:var(--pad);min-width:0;box-shadow:0 2px 3px #25314a04}
+.tools{padding:12px clamp(14px,1.8vw,22px);gap:12px}
+.parameters{gap:clamp(9px,1.6vw,23px)}
+label{font-weight:600;font-size:.86rem;color:#344058}
+.parameters label{gap:8px}
+.parameters input{width:6.3rem;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;min-height:38px}
+#reference{width:5.1rem}
+#guide,#clear{background:transparent;color:var(--plum);border-color:transparent;font-weight:670}
+#guide:after{content:"  +"}
+#guide[aria-expanded=true]:after{content:"  −"}
+#guide:hover,#clear:hover{background:var(--lilac)}
+#help{width:100%;display:grid;gap:8px;justify-items:start;border-top:1px solid var(--line);padding:16px 0 6px}
+#help p{max-width:95ch}
+#help h2:not(:first-child){margin-top:8px}
+#notice{font-size:.95rem;color:var(--orange)}
+#notice:not(:empty){padding:15px;background:#ffedda;border:1px solid #efc8a7;margin:20px 0;border-radius:11px}
+.summary{margin:16px 2px;font-size:.9rem;color:var(--muted);gap:8px}
+#population strong{color:var(--ink);font-weight:710}
+#order{font-size:.82rem}
+#filters{padding:8px 12px;background:var(--lilac);border:1px solid #d8d5ff;margin-bottom:15px;border-radius:9px;font-size:.89rem}
+#chosen{font-weight:680}
+.workspace{display:grid;grid-template-columns:minmax(0,1.91fr) minmax(332px,1fr);align-items:stretch;gap:16px}
+.chart,.right{min-width:0}
+.right{display:flex;flex-direction:column;gap:16px}
+.chart{padding-bottom:0}
+#estimate{font-size:clamp(1.8rem,3.2vw,2.7rem);line-height:1.18;letter-spacing:-.047em;font-weight:710;margin:10px 0 8px}
+#estimate .unit{font-weight:560;color:var(--muted);letter-spacing:0;font-size:1.1rem;white-space:nowrap}
+#estimate small{display:block;font-size:.87rem;color:var(--muted);margin:6px 0;font-weight:430;line-height:1.5;letter-spacing:0}
+#estimate .empty{font-size:1rem;letter-spacing:0;font-weight:600}
+#graph{padding:10px 0 2px}
+#graph img{display:block;width:100%;max-width:100%;height:auto}
+#graph .nodraw{padding:20px;background:var(--paper);border-radius:10px}
+.legend{justify-content:center;gap:7px 18px;line-height:1.5;font-size:.8rem;color:#46536b;margin:10px 0 18px}
+.leg{gap:7px}
+.leg:before{content:"";display:block;width:10px;height:10px;background:#99a6bc;border-radius:100%}
+.orange:before{background:#bd4a1a}
+.violet:before{background:var(--purple);border-radius:0;transform:rotate(45deg)}
+.offset:before{background:transparent;border-radius:0;border-top:2px dashed #596675;height:0;width:18px}
+#scenarios{border-top:1px solid var(--line);padding:14px 0 12px}
+#values{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 6px}
+#values button{flex:1 1 105px;padding:8px;display:grid;gap:4px;text-align:center}
+#values button span{font-size:.77rem;font-weight:500}
+#scenarios p{font-size:.78rem}
+#brackets{margin-top:12px}
+#brackets summary{color:var(--plum);padding:8px 0}
+#bracket-cases{padding:3px 0 8px;max-height:18rem;overflow:auto}
+#bracket-cases p{border-bottom:1px solid var(--line);padding:7px 0;font-variant-numeric:tabular-nums}
+#fit-summary{border-top:1px solid var(--line);padding:15px 0;color:var(--muted);font-size:.85rem}
+.eyebrow,.badge{font-weight:700;font-size:.73rem;letter-spacing:.06em;text-transform:uppercase}
+.result{background:#292450;color:#fff;border-color:#292450}
+.result .eyebrow{color:#d7d2ff;text-transform:none;font-size:.83rem;letter-spacing:.02em}
+.result h2{font-size:clamp(1.4rem,1.95vw,1.65rem);font-weight:680;line-height:1.18;letter-spacing:-.03em;margin-top:9px}
+.result h2:lang(zh){letter-spacing:.02em}
+.resultline{font-size:.87rem;gap:6px;margin-top:5px}
+.resultline b{font-variant-numeric:tabular-nums}
+.ruler{gap:3px;overflow:hidden;border-radius:5px;background:#45426a;margin:19px 0 13px;height:13px}
+.ruler span{display:block;height:100%}
+.ruler .na{background:repeating-linear-gradient(45deg,#b6bfda,#b6bfda 3px,#747d9e 3px,#747d9e 5px)}
+.resultline .label:before{content:"";display:inline-block;margin-right:8px;width:9px;height:9px;border-radius:2px;background:#ffac7c}
+.resultline .meets:before,.ruler .meets{background:#b2acff}
+.resultline .na:before{background:#b6bfda}
+.ruler .under{background:#ffac7c}
+.result p{color:#dedbf3;font-size:.86rem;margin-top:13px}
+.badge{border-radius:6px;letter-spacing:.02em;padding:4px 8px;color:var(--teal);background:#dcf3ef}
+.decisions{flex:1}
+.query{margin:15px 0 12px;gap:8px}
+#line{flex:1 1 60px;width:5.5em}
+.query label{margin-right:auto}
+#impact{display:grid;gap:9px}
+#impact button{border:1px solid #c9cfe2;padding:12px 13px;display:block;text-align:left;border-radius:10px;width:100%;white-space:normal}
+#impact button:hover{border-color:#8d83e5;background:#f6f5ff}
+#impact button:disabled{border-color:var(--line)}
+#impact .probe-value{font-size:.96rem;line-height:1.4}
+#impact small{display:block;font-size:.81rem;color:#526176;font-weight:450;margin-top:4px}
+.probe-value .yes{color:var(--plum)}
+.probe-value .no{color:var(--orange)}
+#advice,#table-note{margin-top:12px;font-size:.82rem}
+.details,.output{margin-top:16px}
+#witnesses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px}
+#witnesses:empty{display:none}
+.witness{padding:14px 15px;border-radius:10px;background:#fff5ed;align-self:start}
+.witness.hi{background:#f2f1ff}
+.witness:only-child{grid-column:1/-1}
+.witness b{color:var(--orange)}
+.witness.hi b{color:var(--plum)}
+.witness p{font-size:.85rem;margin-top:4px}
+summary{cursor:pointer;padding:7px 0 2px;font-size:.84rem;font-weight:640}
+.source-lines{max-height:14rem;overflow:auto;font-family:ui-monospace,monospace;line-height:1.7;padding:8px}
+.tablebar{margin:19px 0 13px}
+#pager{font-size:.84rem}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.88rem;line-height:1.42}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+thead{color:var(--muted);background:var(--paper)}
+td{font-variant-numeric:tabular-nums}
+td button{font-size:.82rem;min-height:34px;padding:6px 10px}
+.current{background:#f8f7ff}
+.output p{margin-top:6px;max-width:70ch;font-size:.85rem}
+footer{padding-block:22px 28px;font-size:.8rem;color:var(--muted)}
+@media(max-width:1030px){
+  .intro{padding-block:20px}
+  .parameters{gap:10px}
+  .workspace{gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr)}
+  .right{gap:14px}
+}
+@media(max-width:860px){
+  .workspace{display:flex;flex-direction:column}
+  .right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:-1}
+  .result,.decisions{align-self:stretch}
+  .summary{font-size:.85rem}
+  .parameters{flex:1}
+  .parameters label{flex:1;min-width:95px}
+  .parameters label input,#reference{width:100%}
+  #apply,#guide{align-self:flex-end}
+}
+@media(max-width:635px){
+  .subbrand,.local{display:none}
+  .logo{font-size:1.15rem;gap:8px}
+  .logo svg{width:31px;height:31px}
+  .top{min-height:58px;padding-block:10px}
+  h1{font-size:clamp(1.63rem,6.5vw,2rem)}
+  .intro p{font-size:.9rem}
+  .intro{gap:12px}
+  .files{width:100%;gap:7px}
+  .files select,.files label{flex:1 1 auto;padding:8px 6px;font-size:.84rem;text-align:center}
+  .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+  .parameters{display:contents}
+  #help{grid-column:1/-1}
+  .parameters label{min-width:0;display:flex;align-self:stretch;justify-content:space-between;flex-direction:column;align-items:flex-start;gap:5px;font-size:.78rem}
+  .parameters input{padding:5px 6px;font-size:.85rem}
+  #apply{grid-column:1/3}
+  #guide{font-size:.78rem;padding:7px 0;align-self:stretch}
+  .parameters label span{line-height:1.32}
+  .tablebar select{flex:1;min-width:0}
+  .summary{gap:5px;margin-block:14px}
+  .right{display:contents}
+  .result{order:-1}
+  .decisions{order:1}
+  .chart{order:0}
+  .chart .spread{gap:5px}
+  #estimate{font-size:1.8rem}
+  #zoom{font-size:.82rem;padding:6px 9px;min-height:34px}
+  #witnesses{grid-template-columns:minmax(0,1fr)}
+  .tablebar .controls{gap:7px}
+  .tablebar button,.tablebar select{font-size:.8rem;padding:7px}
+  th,td{padding:8px 3px;font-size:.78rem}
+  td button{padding:6px 4px;font-size:.75rem}
+  th:first-child,td:first-child{width:15%}
+  th:last-child,td:last-child{width:20%}
+  .legend{font-size:.76rem;gap:5px 12px}
+  .output button{font-size:.8rem}
+  .output .controls{gap:6px}
+}
+@media(max-width:380px){
+  .files select,.files label{flex-basis:100%}
+  .tablebar .controls{justify-content:space-between;width:100%}
+  .chart #curve-heading{font-size:.97rem}
+  #estimate{font-size:1.62rem}
+  #estimate .unit{font-size:.91rem}
+}
+@media print{
+  .tools,.top .controls,.files,.decisions,.output,.tablebar,button,.details table,#table-note,.local{display:none!important}
+  .workspace{display:block}
+  .pane{border-color:#bbc0d3;box-shadow:none}
+  .right{display:block;margin-top:12px}
+  .result,.result p,.result .eyebrow{color:#1c2741;background:white}
+  .chart,.witness{break-inside:avoid}
+}
+
+</style>
+</head>
+<body>
+<a class="jump" href="#analysis" id="jump" data-cn="跳到结果">Skip to results</a>
+<header><div class="frame top">
+  <div class="logo">
+    <svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true" fill="none">
+      <rect width="38" height="38" rx="10" fill="#4d43ba"/>
+      <path d="M7 30 16 14 31 8M16 30 25 13" stroke="#fff" stroke-width="2.8"/>
+      <circle cx="25" cy="10.4" r="3.8" fill="#ffb987"/>
+    </svg>YieldTrace
+    <span class="subbrand" data-cn="拉伸曲线复核">Tensile review</span>
+  </div>
+  <div class="controls"><span class="local" data-cn="仅在本机运行">Runs locally</span><button id="language" lang="zh-Hans">中文</button></div>
+</div></header>
+<main class="frame">
+  <div class="intro">
+    <div>
+      <h1 id="h1" data-cn="哪一行会改变判断？">Which reading changes the result?</h1>
+      <p data-cn="不调整采样顺序，比较所有最长的应变严格递增序列。">Compare every longest strictly increasing strain sequence in acquisition order.</p>
+    </div>
+    <div class="controls files">
+      <label class="sr" for="example" data-cn="选择示例">Choose example</label>
+      <select id="example">
+        <option value="branches" data-cn="示例 · 三条路径">Demo · Three paths</option>
+        <option value="contacts" data-cn="示例 · 交点个数">Demo · Crossings</option>
+        <option value="fit" data-cn="示例 · 拟合分歧">Demo · Fit choices</option>
+        <option value="clean" data-cn="示例 · 正常曲线">Demo · Ordered</option>
+        <option id="own-file" value="own" disabled hidden data-cn="本地文件">Local file</option>
+      </select>
+      <input type="file" class="sr" id="file" accept=".csv,.json,text/csv,application/json">
+      <label class="btn solid" for="file" data-cn="打开 CSV / JSON">Open CSV / JSON</label>
+    </div>
+  </div>
+  <div class="tools pane">
+    <div class="parameters">
+      <label><span data-cn="弹性拟合上限">Fit end</span><input autocomplete="off" id="end" inputmode="decimal" type="text" maxlength="96" value="0.0015"></label>
+      <label><span data-cn="应变偏移量">Offset</span><input autocomplete="off" id="offset" type="text" inputmode="decimal" maxlength="96" value="0.002"></label>
+      <label><span data-cn="参考值 · MPa">Reference · MPa</span><input autocomplete="off" id="reference" inputmode="decimal" type="text" maxlength="96" value="330"></label>
+      <button id="apply" class="solid" data-cn="重新计算">Recalculate</button>
+    </div>
+    <button id="guide" aria-expanded="false" aria-controls="help" data-cn="格式与方法">Format &amp; method</button>
+    <div id="help" hidden>
+      <h2 data-cn="从单条曲线开始">Start with one curve</h2>
+      <p data-cn="读入 UTF-8 CSV，列名为 strain 和 stress_mpa。可加递增的整数 source_line 列保留原始行号。也支持 Strain Ledger 导出的 strain-order/1 JSON。上限为 8 MiB 和 50,000 条读数。请使用工程应变小数与工程应力 MPa，0.002 表示 0.2%。">Use UTF-8 CSV with strain and stress_mpa. Add an optional source_line column of strictly increasing integers to preserve original lines. A strain-order/1 JSON case from Strain Ledger also works. Up to 8 MiB and 50,000 readings. Use engineering strain fractions and engineering stress in MPa. Enter 0.002 for 0.2%.</p>
+      <button id="save-case" data-cn="下载当前示例">Download this example</button>
+      <h2 data-cn="为什么会有不同结果">Why results differ</h2>
+      <p data-cn="一条路径是在原采集顺序中选出的一组读数，要求应变严格递增。先找出能保留最多读数的全部路径，再比较它们。每次指定保留或不含某一行，只会缩小原来的路径集合。无论如何设置，原始文件保持不变。">A path is a subsequence in acquisition order with strictly increasing strain. First find every path that retains the largest possible number of readings. Including or excluding a line then filters that original family. Your source file stays intact.</p>
+      <p data-cn="用 0 到拟合上限之间的所有选中点做带截距的最小二乘直线拟合。各路径在该区间必须采用相同坐标，且至少有三点。拟合线向右平移指定偏移量，只统计拟合上限及其后从正间隙变为非正间隙的交点。判定使用精确分数，图中的数值会四舍五入。">Fit a line with intercept to the selected points from zero to the fit end, inclusive. All paths must use identical coordinates in that interval, with at least three points. Shift the fitted line to the right by the offset. Count positive-to-nonpositive gap crossings at or after the fit end. Comparisons use exact fractions. Chart labels are rounded.</p>
+      <p data-cn="最低与最高值只包括恰有一个交点的路径。参考值用于比较，不能据此判定材料合格。先检查卸载、传感器和标定问题，再决定实际采用哪段数据。路径条数不代表概率。">Extremes cover paths with exactly one crossing. The reference is a comparison value. It cannot establish material quality. Check unloading, instrumentation and calibration before deciding which data belong to a physical loading branch. Path counts are not probabilities.</p>
+    </div>
+  </div>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="analysis" tabindex="-1">
+    <div class="summary">
+      <div id="population"></div>
+      <div id="order"></div>
+    </div>
+    <div id="filters" hidden>
+      <span data-cn="当前假设">Assumptions</span>
+      <span id="chosen"></span>
+      <button id="clear" data-cn="清空假设">Clear choices</button>
+    </div>
+    <div class="workspace">
+      <section class="pane chart" aria-labelledby="curve-heading">
+        <div class="spread">
+          <h2 id="curve-heading" data-cn="规定塑性延伸强度">Offset proof stress</h2>
+          <button id="zoom" aria-pressed="true" data-cn="交点放大">Zoom to crossings</button>
+        </div>
+        <div id="estimate"></div>
+        <div id="graph"></div>
+        <div class="legend" id="legend">
+          <span class="leg orange" data-cn="最低值">Lowest</span>
+          <span class="leg violet" data-cn="最高值">Highest</span>
+          <span class="leg offset" data-cn="偏移直线">Offset line</span>
+          <span class="leg input" data-cn="原读数">Raw readings</span>
+        </div>
+        <div id="scenarios" hidden>
+          <h3 data-cn="改变参考值，看看哪些路径达到它">Try another reference value</h3>
+          <div id="values"></div>
+          <p data-cn="这里的分母只计算恰有一个交点的路径。">Only paths with one crossing are counted here.</p>
+        </div>
+        <div id="fit-summary"></div>
+      </section>
+      <div class="right">
+        <section class="pane result" aria-labelledby="verdict">
+          <div class="eyebrow" id="scale"></div>
+          <h2 id="verdict"></h2>
+          <div id="scores"></div>
+          <div id="interpretation"></div>
+        </section>
+        <section class="pane decisions" aria-labelledby="inspect">
+          <div class="spread">
+            <h2 id="inspect" tabindex="-1" data-cn="核对原始行">Check a reading</h2>
+            <span id="pivot"></span>
+          </div>
+          <div class="controls query">
+            <label for="line" data-cn="原行号">Source line</label>
+            <input id="line" inputmode="numeric" type="text" maxlength="16" autocomplete="off">
+            <button id="inspect-line" data-cn="比较">Compare</button>
+          </div>
+          <div id="impact" role="status"></div>
+          <p id="advice"></p>
+        </section>
+      </div>
+    </div>
+    <section class="pane details" aria-labelledby="trace">
+      <h2 id="trace" data-cn="追溯到实测点">Trace back to the readings</h2>
+      <div id="witnesses"></div>
+      <details id="brackets"><summary id="bracket-list"></summary><div id="bracket-cases"></div></details>
+      <div class="spread tablebar">
+        <div class="controls">
+          <label for="filter" data-cn="显示">Show</label>
+          <select id="filter">
+            <option value="varies" data-cn="仅在部分路径中">In some paths</option>
+            <option value="pivots" data-cn="能区分结果的行">Deciding lines</option>
+            <option value="fixed" data-cn="所有路径都有">In every path</option>
+            <option value="never" data-cn="所有路径都不含">In no path</option>
+            <option value="all" data-cn="全部读数">All readings</option>
+          </select>
+        </div>
+        <div class="controls"><button id="back" data-cn="上页">Previous</button><span id="pager"></span><button id="next" data-cn="下页">Next</button></div>
+      </div>
+      <table>
+        <caption class="sr" data-cn="原始读数与当前路径的关系">Source readings and membership in the current paths</caption>
+        <thead><tr>
+          <th scope="col" data-cn="原行号">Line</th><th scope="col" data-cn="应变">Strain</th>
+          <th scope="col" data-cn="MPa">MPa</th><th scope="col" data-cn="路径">Paths</th>
+          <th scope="col" data-cn="核对">Inspect</th>
+        </tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+      <p id="table-note"></p>
+    </section>
+    <section class="pane output" aria-labelledby="share-title">
+      <div>
+        <h2 id="share-title" data-cn="保存本次复核">Save this review</h2>
+        <p data-cn="计数文件只保存数量和分类。完整报告包含参数、原行号和分析值。图像会显示原始测量点。分享前请核对。">Counts contain totals and categories only. Full reports include settings, line numbers and results. Plots show raw measurements. Check before sharing.</p>
+      </div>
+      <div class="controls">
+        <button id="counts" class="solid" data-cn="计数 JSON">Counts JSON</button>
+        <button id="report" data-cn="完整报告">Full JSON</button>
+        <button id="svg" data-cn="曲线 SVG">Plot SVG</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="frame"><span data-cn="仅用于教学和数据复核。此分析不能代替材料测试或验收。">For teaching and data review. This analysis cannot certify a material or validate a test.</span><span data-cn="离线运行 · 本页不保存文件">Offline · No files stored by this page</span></footer>
+<script>
+"use strict";
+const MeasurementFile = (() => {
+  const MAX_BYTES=8*1024*1024, MAX_ROWS=50000;
+  const unit=10n**36n;
+  function fail(code,line) {
+    throw Object.assign(new Error(code+(line?' · '+line:'')),{code,line});
+  }
+  const record=(value,names)=>value && typeof value==='object' && !Array.isArray(value) &&
+    Object.keys(value).length===names.length && names.every(k=>Object.hasOwn(value,k));
+
+  // Parse the source literal before using it in any comparison. The fixed
+  // unit also lets the planner compare interpolants by integer arithmetic.
+  function decimal(raw,line) {
+    if (typeof raw!=='string'||raw.length>96||raw.trim()!==raw) fail('decimal',line);
+    const m=/^([+-]?)([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?$/.exec(raw);
+    if (!m||(!m[2]&&!m[3])) fail('decimal',line);
+    const digits=(m[2]+(m[3]||'')).replace(/^0+/,'')||'0';
+    const exp=Number(m[4]||0)-(m[3]||'').length;
+    if (Math.abs(exp)>36||digits.length>48) fail('precision',line);
+    return (m[1]==='-'?-1n:1n)*BigInt(digits)*10n**BigInt(36+exp);
+  }
+
+  function csv(input) {
+    const out=[];
+    let start=1, line=1, row=[], value='', quoted=false, closed=false;
+    let x,y,from,width;
+    function finish() {
+      if (row.length||value||closed) {
+        row.push(value);
+        if (!width) {
+          const h=row.map(s=>s.trim());
+          width=h.length; x=h.indexOf('strain'); y=h.indexOf('stress_mpa'); from=h.indexOf('source_line');
+          if (x<0 || y<0 || width!==(from<0?2:3)) fail('columns',start);
+        } else {
+          if (row.length!==width) fail('width',start);
+          if (out.length>=MAX_ROWS) fail('size');
+          const id=from<0 ? String(start) : row[from].trim();
+          if (!/^[1-9]\d{0,15}$/.test(id)) fail('source',start);
+          out.push([Number(id),row[x].trim(),row[y].trim()]);
+        }
+      }
+      start=++line;row=[];value='';closed=false;
+    }
+    for (let i=0;i<input.length;i++) {
+      const c=input[i];
+      if (quoted) {
+        if (c==='"') {
+          if (input[i+1]==='"') {value+='"';i++;}
+          else {quoted=false;closed=true;}
+        } else if (c==='\r'||c==='\n') {
+          if (c==='\r'&&input[i+1]==='\n') i++;
+          value+='\n';line++;
+        } else value+=c;
+      } else if (c==='\r'||c==='\n') {
+        if (c==='\r'&&input[i+1]==='\n') i++;
+        finish();
+      } else if (c===',') {
+        if (row.length>=2) fail('columns',start);
+        row.push(value);value='';closed=false;
+      } else if (closed) fail('quotes',start);
+      else if (c==='"') {
+        if (value) fail('quotes',start);
+        quoted=true;
+      } else value+=c;
+      if (value.length>256) fail('decimal',start);
+    }
+    if (quoted) fail('quotes',start);
+    finish();
+    return {rows:out};
+  }
+
+  function json(input) {
+    let value;
+    try { value=JSON.parse(input); }
+    catch { fail('json'); }
+    // JSON.parse silently accepts duplicate names and rounds numbers.
+    // In this format only row numbers and counts may be numeric tokens.
+    const stack=[];
+    for (const tok of input.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)) {
+      const token=tok[0];
+      if (token==='{'||token==='[') {
+        stack.push(token==='{'?new Set():null);
+        if (stack.length>4) fail('json');
+      } else if (token==='}'||token===']') stack.pop();
+      else if (token[0]==='"') {
+        let j=tok.index+token.length;
+        while (/\s/.test(input[j])) j++;
+        if (input[j]!==':') continue;
+        const key=JSON.parse(token),keys=stack.at(-1);
+        if (keys.has(key)) fail('duplicate');
+        keys.add(key);
+      } else if (!/^\d{1,16}$/.test(token)||!Number.isSafeInteger(Number(token))) fail('json');
+    }
+    if (!record(value,['format','rows','summary'])||value.format!=='strain-order/1' ||
+        !record(value.summary,['samples','retained','outside','paths','always','sometimes','never'])) fail('json');
+    return value;
+  }
+
+  function read(input) {
+    if (typeof input!=='string'||input.length>MAX_BYTES || new TextEncoder().encode(input).length>MAX_BYTES)
+      fail('size');
+    if (input.includes('\0')) fail('columns');
+    const text=input.replace(/^\uFEFF/,'');
+    const data=text.trimStart().startsWith('{')?json(text):csv(text);
+    if (!Array.isArray(data.rows)||!data.rows.length||data.rows.length>MAX_ROWS) fail('size');
+    let last=0;
+    const rows=data.rows.map(row=>{
+      if (!Array.isArray(row)||row.length!==3) fail('json');
+      const [line,rawX,rawY]=row;
+      if (!Number.isSafeInteger(line)||line<=last) fail('source');
+      last=line;
+      return {line,rawX,rawY,x:decimal(rawX,line),y:decimal(rawY,line)};
+    });
+    return {rows,summary:data.summary||null};
+  }
+  return {read,decimal,unit,fail,MAX_ROWS,MAX_BYTES};
+})();
+if (typeof module!=='undefined'&&module.exports) module.exports=MeasurementFile;
+
+"use strict";
+// Equal strain readings can be alternatives at one position but cannot
+// both appear on a strictly increasing path. A path is an input index set.
+const CurveOrders=(({read,unit,decimal,fail})=>{
+  const MAX_EDGES=600000, MAX_WAYS=1n<<4096n;
+  const decimalCount=n=>n>=MAX_WAYS?null:String(n);
+  const sum=xs=>xs.reduce((s,x)=>s+x,0n);
+
+  function lowerBound(n,ok) {
+    let low=0;
+    while (low<n) {
+      const mid=(low+n)>>1;
+      if (ok(mid)) n=mid;
+      else low=mid+1;
+    }
+    return low;
+  }
+
+  function lengths(rows,reverse) {
+    const tails=[], ranks=new Uint32Array(rows.length);
+    for (let k=0;k<rows.length;k++) {
+      const i=reverse?rows.length-1-k:k, value=reverse?-rows[i].x:rows[i].x;
+      const pos=lowerBound(tails.length,j=>tails[j]>=value);
+      tails[pos]=value;
+      ranks[i]=pos+1;
+    }
+    return {ranks,length:tails.length};
+  }
+
+  function graph(input) {
+    const {rows,summary:declared}=read(input);
+    const {ranks:left,length}=lengths(rows,false);
+    const {ranks:right}=lengths(rows,true);
+    const layers=Array.from({length},()=>[]);
+    const excluded=[];
+    rows.forEach((row,i)=>{
+      if (left[i]+right[i]-1===length) layers[left[i]-1].push(i);
+      else excluded.push(i);
+    });
+    // Within a layer, indices increase and strains do not increase. Legal
+    // predecessors in the preceding layer therefore form a single interval.
+    const incoming=new Array(rows.length), prefix=rows.map(()=>0n);
+    let edges=0;
+    for (const [rank,layer] of layers.entries()) {
+      const previous=layers[rank-1]||[];
+      for (const i of layer) {
+        const a=lowerBound(previous.length,j=>rows[previous[j]].x<rows[i].x);
+        const b=lowerBound(previous.length,j=>previous[j]>=i);
+        if ((edges+=b-a)>MAX_EDGES) fail('edges');
+        const parents=incoming[i]=previous.slice(a,b);
+        prefix[i]=rank?sum(parents.map(k=>prefix[k])):1n;
+        if (prefix[i]>=MAX_WAYS) fail('paths');
+      }
+    }
+    const ways=sum(layers.at(-1).map(i=>prefix[i]));
+    if (ways>=MAX_WAYS) fail('paths');
+    const fixed=layers.filter(g=>g.length===1).length;
+    const summary={samples:rows.length,retained:length,outside:rows.length-length,
+      paths:decimalCount(ways),always:fixed,sometimes:rows.length-excluded.length-fixed,never:excluded.length};
+    if (declared && Object.keys(summary).some(k=>summary[k]!==declared[k])) fail('mismatch');
+    return {rows,layers,left,right,incoming,excluded,summary,edges,verified:Boolean(declared)};
+  }
+
+  function condition(net,keep,drop) {
+    const {rows,layers,left,incoming}=net, forced=new Map();
+    const byLine=new Map(rows.map((r,i)=>[r.line,i]));
+    if (!Array.isArray(keep)||!Array.isArray(drop)) fail('pins');
+    const banned=new Set(drop);
+    if (banned.size!==drop.length || drop.some(n=>!byLine.has(n))) fail('pins');
+    for (const line of keep) {
+      const i=byLine.get(line),rank=left[i]-1;
+      if (i===undefined||forced.has(rank)||banned.has(line)) fail('pins');
+      forced.set(rank,i);
+    }
+    // Filter both directions. An apparently eligible row can lead to a
+    // dead end because a later required observation takes precedence.
+    const seen=new Uint8Array(rows.length);
+    for (let k=0;k<layers.length;k++) {
+      for (const i of layers[k]) {
+        if ((forced.has(k)&&forced.get(k)!==i) || banned.has(rows[i].line)) continue;
+        if (!k||incoming[i].some(p=>seen[p])) seen[i]=1;
+      }
+    }
+    const active=new Uint8Array(rows.length);
+    const live=new Array(layers.length);
+    const last=layers.length-1;
+    for (let k=last;k>=0;k--) {
+      live[k]=layers[k].filter(i=>seen[i]&&(k===last||active[i]));
+      if (!live[k].length) fail('incompatible');
+      for (const i of live[k]) {
+        active[i]=1;
+        for (const p of incoming[i]) if (seen[p]) active[p]=1;
+      }
+    }
+    const count=rows.map(()=>0n);
+    for (const [k,group] of live.entries()) for (const i of group)
+      count[i]=k?sum(incoming[i].map(p=>count[p])):1n;
+    return {live,active,paths:sum(live[last].map(i=>count[i]))};
+  }
+
+  function ratio(num,den) {
+    if (den<=0n) fail('math');
+    let a=num<0n?-num:num,b=den;
+    while (b) [a,b]=[b,a%b];
+    return [String(num/a),String(den/a)];
+  }
+  function display([n,d],digits=2) {
+    if (!Number.isInteger(digits)||digits<0||digits>36) fail('digits');
+    const num=BigInt(n),den=BigInt(d);
+    const value=((num<0n?-num:num)*10n**BigInt(digits)*2n+den)/(2n*den);
+    const s=String(value).padStart(digits+1,'0');
+    return (num<0n&&value?'-':'')+(digits?s.slice(0,-digits)+'.'+s.slice(-digits):s);
+  }
+
+  function fit(rows,groups,end) {
+    let n=0n,sx=0n,sy=0n,sxx=0n,sxy=0n;
+    for (const group of groups) {
+      const inBand=i=>rows[i].x>=0n&&rows[i].x<=end;
+      const i=group.find(inBand);
+      if (i===undefined) continue;
+      const {x,y}=rows[i];
+      if (group.some(j=>rows[j].x!==x||rows[j].y!==y))
+        return {reason:'fitChanges',position:groups.indexOf(group)+1};
+      n++;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;
+    }
+    if (n<3n) return {reason:'fitShort'};
+    const a=n*sxy-sx*sy,d=n*sxx-sx*sx;
+    if (a<=0n||d<=0n) return {reason:'fitSlope'};
+    const b=sy*d-a*sx;
+    const denominator=n*d;
+    return {
+      info:{points:Number(n),modulusGPa:ratio(a,1000n*d),interceptMPa:ratio(b,denominator*unit)},
+      gap:(row,offset)=>denominator*row.y-(n*a*(row.x-offset)+b)
+    };
+  }
+
+  // A state is a count vector for no crossings, a single below/at/above
+  // crossing, or multiple crossings. Concatenating two nonempty histories
+  // puts them in the multiple bucket, regardless of their individual values.
+  const zero=()=>[0n,0n,0n,0n,0n];
+  const total=h=>h[0]+h[1]+h[2]+h[3]+h[4];
+  function extend(dest,src,event) {
+    if (event===0) {
+      for (let i=0;i<5;i++) dest[i]+=src[i];
+    } else {
+      dest[event]+=src[0];
+      dest[4]+=src[1]+src[2]+src[3]+src[4];
+    }
+  }
+  function product(left,right) {
+    const result=zero();
+    result[0]=left[0]*right[0];
+    for (let k=1;k<=3;k++) result[k]=left[0]*right[k]+left[k]*right[0];
+    result[4]=total(left)*total(right)-result[0]-result[1]-result[2]-result[3];
+    return result;
+  }
+  function counts(vector) {
+    const [none,below,equal,above,multiple]=vector.map(String);
+    return {none,below,equal,above,multiple};
+  }
+  const outcome=h=>h[0]||h[4]?null:h[1]?(h[2]||h[3]?null:'below'):(h[2]||h[3]?'atOrAbove':null);
+
+  // Use one short decimal in each attainable comparison band. Points at
+  // the threshold are included. Some very narrow bands have no short sample.
+  function referenceExamples(entries,reference,paths) {
+    if (!entries || !entries.length) return [];
+    const groups=[];
+    for (const {stressMPa,paths:weight} of entries) {
+      const [n,d]=stressMPa.map(BigInt);
+      const last=groups.at(-1);
+      if (last && n*last.d===last.n*d) last.count+=BigInt(weight);
+      else groups.push({n,d,count:BigInt(weight)});
+    }
+    const floor=(n,d)=>n/d-(n<0n && n%d?1n:0n);
+    const current=decimal(reference);
+    const bounded=(a,b,n,d)=>(!a||a.n*d<n*a.d)&&(!b||n*b.d<=b.n*d);
+    const records=[];
+    let meets=paths;
+    for (let i=0;i<=groups.length;i++) {
+      const a=groups[i-1],b=groups[i];
+      const selected=bounded(a,b,current,unit);
+      let candidate=selected?reference:null;
+      if (!selected) {
+        if (!a) candidate=String(floor(b.n,b.d));
+        else if (!b) candidate=String(floor(a.n,a.d)+1n);
+        else {
+          // Try a round value near the middle, then the first representable
+          // decimal above the lower edge. Verify before using either.
+          for (let digits=-1;digits<=9&&!candidate;digits++) {
+            const multiple=digits===-1?10n:1n, scale=digits===-1?1n:10n**BigInt(digits);
+            const s=a.d*b.d*multiple;
+            const center=floor((a.n*b.d+b.n*a.d)*scale+s,2n*s)*multiple;
+            const first=(floor(a.n*scale,a.d*multiple)+1n)*multiple;
+            for (const n of [center,first]) if (bounded(a,b,n,scale)) {
+              candidate=display([n,scale],Math.max(digits,0));break;
+            }
+          }
+        }
+      }
+      if (candidate && (selected || candidate.replace(/[-.]/g,'').length<=48))
+        records.push({reference:candidate,atOrAbove:String(meets),selected});
+      if (b) meets-=b.count;
+    }
+    if (records.length<=7) return records;
+    const first=Math.max(1,Math.min(records.length-6,records.findIndex(r=>r.selected)-2));
+    return [records[0],...records.slice(first,first+5),records.at(-1)];
+  }
+
+  // Repeated readings can have identical outcome counts, some with over
+  // 1,000 digits. Index equal vectors on large cases. Compare BigInts before
+  // converting them to decimal strings, so even tiny differences survive.
+  function alternativesTable(compact) {
+    const alternatives=[],patterns=[],numbers=new Map(),vectors=new Map();
+    function numberId(n) {
+      if (!numbers.has(n)) numbers.set(n,numbers.size);
+      return numbers.get(n);
+    }
+    function insert(position,line,vector) {
+      if (!compact) {
+        alternatives.push({position,line,paths:String(total(vector)),with:counts(vector)});
+        return;
+      }
+      const key=vector.map(numberId).join('/');
+      if (!vectors.has(key)) {
+        vectors.set(key,patterns.length);
+        patterns.push({paths:String(total(vector)),with:counts(vector)});
+      }
+      alternatives.push({position,line,pattern:vectors.get(key)});
+    }
+    return {insert,result:compact?{alternatives,patterns}:{alternatives}};
+  }
+  function membership(report,item) {
+    return item.pattern===undefined ? item : report.patterns[item.pattern];
+  }
+
+  function analyze(net,options={}, {preview=false}={}) {
+    const {fitEnd='0.0015',offset='0.002',reference='330',keep=[],drop=[]}=options;
+    const end=decimal(fitEnd), shift=decimal(offset), threshold=decimal(reference);
+    if (end<=0n||shift<=0n) fail('parameters');
+    const {live,active,paths}=condition(net,keep,drop);
+    const {rows,layers,incoming}=net;
+    const base={format:'yield-order/1',summary:net.summary,settings:{fitEnd,offset,reference,keep,drop},
+      paths:String(paths),checkedSummary:net.verified};
+    const fitted=fit(rows,live,end);
+    if (fitted.reason) return {...base,status:'unresolved',...fitted};
+    const gaps=rows.map((row,i)=>active[i]?fitted.gap(row,shift):0n);
+    const prefix=new Array(rows.length), suffix=new Array(rows.length);
+    const backward=new Int32Array(rows.length).fill(-1), forward=new Int32Array(rows.length).fill(-1);
+    const events=new Array(rows.length);
+    const all=zero();
+    for (const [k,group] of live.entries()) for (const i of group) {
+      const vec=prefix[i]=zero();
+      suffix[i]=zero();
+      if (k===0) vec[0]=1n;
+      if (k===live.length-1) suffix[i][0]=1n;
+      const links=incoming[i], state=events[i]=new Uint8Array(links.length);
+      for (let e=0;e<links.length;e++) {
+        const p=links[e];
+        if (!active[p]) continue;
+        if (gaps[p]>0n&&gaps[i]<=0n) {
+          const q=intersection(p,i);
+          if (q.x>=end*q.d) {
+            const diff=q.y-threshold*q.d;
+            state[e]=diff<0n?1:diff===0n?2:3;
+          }
+        }
+        extend(vec,prefix[p],state[e]);
+        if (state[e]===0 && prefix[p][0] && backward[i]<0) backward[i]=p;
+      }
+      if (k===live.length-1) extend(all,vec,0);
+    }
+    if (total(all)!==paths) fail('math');
+    function intersection(p,i) {
+      return {p,i,d:gaps[p]-gaps[i],x:rows[i].x*gaps[p]-rows[p].x*gaps[i],
+        y:rows[i].y*gaps[p]-rows[p].y*gaps[i]};
+    }
+    let low=null,high=null,brackets=0,unique=0n,details=preview?null:[];
+    for (let k=live.length-1;k>=1;k--) for (const i of live[k]) {
+      for (let e=0;e<incoming[i].length;e++) {
+        const p=incoming[i][e],state=events[i][e];
+        if (!active[p]) continue;
+        extend(suffix[p],suffix[i],state);
+        if (!state && suffix[i][0] && forward[p]<0) forward[p]=i;
+        if (state && suffix[i][0] && prefix[p][0]) {
+          const q=intersection(p,i);
+          q.ways=prefix[p][0]*suffix[i][0];
+          unique+=q.ways; brackets++;
+          if (brackets>2000) details=null;
+          else if (details) details.push({bracket:[rows[p].line,rows[i].line],strain:ratio(q.x,unit*q.d),
+            stressMPa:ratio(q.y,unit*q.d),paths:String(q.ways)});
+          if (!low||q.y*low.d<low.y*q.d) low=q;
+          if (!high||q.y*high.d>high.y*q.d) high=q;
+        }
+      }
+    }
+    if (unique!==all[1]+all[2]+all[3]) fail('math');
+    function witness(q) {
+      if (!q) return null;
+      const lines=[];
+      for (let i=q.p;i!==-1;i=backward[i]) lines.push(rows[i].line);
+      lines.reverse();
+      for (let i=q.i;i!==-1;i=forward[i]) lines.push(rows[i].line);
+      if (lines.length!==layers.length) fail('math');
+      return {lines,bracket:[rows[q.p].line,rows[q.i].line],bracketPaths:String(q.ways),
+        strain:ratio(q.x,unit*q.d),stressMPa:ratio(q.y,unit*q.d)};
+    }
+    // Multiplying prefix and suffix states at a vertex gives the exact
+    // outcome partition if that reading belongs to the path. The complement
+    // answers the same question if the reading is absent.
+    const verdict=all[0]||all[4]?'unresolved':outcome(all)||'split';
+    const result={...base,status:'computed',fit:fitted.info,counts:counts(all),
+      uniquePaths:String(unique),verdict,brackets,low:witness(low),high:witness(high)};
+    if (preview) return result;
+    const pivots=[],table=alternativesTable(net.summary.sometimes*base.paths.length>1000000);
+    for (const [k,group] of live.entries()) {
+      if (group.length<2) continue;
+      for (const i of group) {
+        const yes=product(prefix[i],suffix[i]), no=all.map((n,j)=>n-yes[j]);
+        const a=outcome(yes),b=outcome(no),line=rows[i].line;
+        if (a&&b&&a!==b) pivots.push({line,with:a,without:b});
+        table.insert(k+1,line,yes);
+      }
+    }
+    if (details) details.sort((a,b)=>{
+      const [x,y]=a.stressMPa.map(BigInt),[u,v]=b.stressMPa.map(BigInt);
+      const diff=x*v-u*y;
+      return diff<0n?-1:diff>0n?1:a.bracket[0]-b.bracket[0]||a.bracket[1]-b.bracket[1];
+    });
+    return {...result,details,referenceExamples:referenceExamples(details,reference,unique),
+      pivots,...table.result};
+  }
+
+  function statistics(report) {
+    return {format:'yield-order-counts/1',summary:report.summary,paths:report.paths,
+      status:report.status,...(report.status==='computed'?
+        {verdict:report.verdict,counts:report.counts,brackets:report.brackets,pivots:report.pivots.length}:
+        {reason:report.reason})};
+  }
+  return {graph,condition,analyze,display,membership,statistics,MAX_EDGES};
+})(typeof module!=='undefined'&&module.exports?require('./read.cjs'):MeasurementFile);
+if (typeof module!=='undefined'&&module.exports) module.exports=CurveOrders;
+
+"use strict";
+const CurveFigure=(()=>{
+  const low='#bd4a1a', high='#4d43ba', ink='#233146';
+  const val=pair=>Number(pair[0])/Number(pair[1]);
+  const xy=(pair)=>[val(pair.strain)*100,val(pair.stressMPa)];
+  const r=v=>Math.round(v*100)/100;
+  function numeric(v,n=5) {
+    const a=Math.abs(v);
+    if (a&&(a>=1e6||a<1e-4)) return v.toExponential(2);
+    return String(Number(v.toPrecision(n)));
+  }
+  function ticks(start,span,n) {
+    const step=10**Math.floor(Math.log10(span/n));
+    const delta=[1,2,2.5,5,10].find(m=>m*step>=span/n)*step;
+    const first=Math.ceil(start/delta)*delta;
+    const xs=[];
+    for (let i=0;i<=n+1;i++) if (first+i*delta<start+span) xs.push(first+i*delta);
+    if (new Set(xs.map(x=>numeric(x))).size!==xs.length) return [];
+    return xs;
+  }
+  function bounds(values) {
+    let a=Infinity,b=-Infinity;
+    for (const x of values) {a=Math.min(a,x);b=Math.max(b,x);}
+    const span=(b-a)||Math.abs(a)||1;
+    return [a-span*.09,b+span*.09];
+  }
+
+  // No strings from notes, filenames, or imported labels are inserted in
+  // the figure. Units in this drawing are percent strain and stress in MPa.
+  function svg(graph,report,{zoom=true,narrow=false,zh=false}={}) {
+    const tr=(en,cn)=>zh?cn:en;
+    const rows=graph.rows.map(row=>[Number(row.rawX)*100,Number(row.rawY)]);
+    const byLine=new Map(graph.rows.map((row,i)=>[row.line,rows[i]]));
+    const mappedX=new Map(),mappedY=new Map();
+    for (const [i,{x,y}] of graph.rows.entries()) {
+      const [a,b]=rows[i];
+      if ((mappedX.has(a)&&mappedX.get(a)!==x)||(mappedY.has(b)&&mappedY.get(b)!==y)) return null;
+      mappedX.set(a,x);mappedY.set(b,y);
+    }
+    const W=narrow?390:760,H=narrow?326:366;
+    const L=narrow?57:66,R=W-30,T=24,B=H-50;
+    const outerX=bounds(rows.map(p=>p[0])),outerY=bounds(rows.map(p=>p[1]));
+    let [x0,x1]=outerX,[y0,y1]=outerY;
+    const roots=report.low ? [report.low,report.high].map(xy) : [];
+    const similar=roots.length&&Math.abs(roots[1][1]-roots[0][1])<1e-12*Math.max(1,Math.abs(roots[0][1]));
+    if (roots.length&&zoom) {
+      const xc=(roots[0][0]+roots[1][0])/2,yc=(roots[0][1]+roots[1][1])/2;
+      const dx=Math.max((x1-x0)*.13,Math.abs(roots[0][0]-roots[1][0])*1.6);
+      const dy=Math.max((y1-y0)*.105,Math.abs(roots[0][1]-roots[1][1])*1.98);
+      x0=xc-dx;x1=xc+dx;y0=yc-dy;y1=yc+dy;
+    }
+    const dx=x1-x0,dy=y1-y0;
+    if (!(dx>0&&dy>0&&Number.isFinite(dx+dy))) return null;
+    const fx=x=>L+(x-x0)/dx*(R-L),fy=y=>B-(y-y0)/dy*(B-T);
+    const xt=ticks(x0,dx,narrow?4:7),yt=ticks(y0,dy,6);
+    if (!xt.length||!yt.length) return null;
+    const title=tr('Order sensitivity, engineering stress against strain','顺序敏感性 · 工程应力与应变');
+    const out=[
+      '<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="system-ui, sans-serif">',
+      '<title>'+title+'</title><rect width="100%" height="100%" fill="#fff"/>',
+      '<defs><clipPath id="chart"><rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'"/></clipPath></defs>'];
+    function text(x,y,label,anchor='start',color='#49566d',size=13,extra='') {
+      out.push('<text x="'+r(x)+'" y="'+r(y)+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" '+extra+'>'+label+'</text>');
+    }
+    function line(x,y,u,v,stroke,w=1,style='') {
+      out.push('<path d="M'+r(x)+' '+r(y)+'L'+r(u)+' '+r(v)+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" '+style+'/>');
+    }
+    const grid='#e8eaf2';
+    for (const x of xt) {
+      line(fx(x),T,fx(x),B,grid);
+      text(fx(x),B+19,numeric(x),'middle','#526075',narrow?12:13);
+    }
+    for (const y of yt) {
+      line(L,fy(y),R,fy(y),grid);
+      text(L-9,fy(y)+4,numeric(y),'end','#526075',narrow?12:13);
+    }
+    text(L,14,tr('Stress · MPa','应力 · MPa'),'start',ink,13,'font-weight="600"');
+    text((R+L)/2,H-6,tr('Engineering strain · %','工程应变 · %'),'middle',ink,14,'font-weight="600"');
+    line(L,B,R,B,'#9ba4b6');line(L,T,L,B,'#9ba4b6');
+    out.push('<g clip-path="url(#chart)">');
+    const threshold=Number(report.settings.reference);
+    const refY=fy(threshold);
+    if (threshold>=y0&&threshold<=y1) {
+      line(L,refY,R,refY,'#176b67',1.7,'stroke-dasharray="3 4"');
+      text(R-6,Math.min(B-5,Math.max(T+14,refY+((narrow||!zoom)?18:-7))),tr('Ref. ','参考 ')+numeric(threshold,6),'end','#105e58',13,
+        'paint-order="stroke" stroke="white" stroke-width="5" font-weight="650"');
+    }
+    if (report.fit) {
+      // Clip in data coordinates before scaling to avoid extreme SVG points.
+      const slope=val(report.fit.modulusGPa)*10, intercept=val(report.fit.interceptMPa);
+      const off=Number(report.settings.offset)*100;
+      const xlo=Math.max(x0,(y0-intercept)/slope+off),xhi=Math.min(x1,(y1-intercept)/slope+off);
+      if (xlo<xhi && Number.isFinite(slope+intercept)) {
+        const yy=x=>Math.max(T,Math.min(B,fy((x-off)*slope+intercept)));
+        line(fx(xlo),yy(xlo),fx(xhi),yy(xhi),'#596675',2,'stroke-dasharray="8 6"');
+      }
+    }
+    const marker=(x,y)=>'M'+r(fx(x))+' '+r(fy(y))+'h.01';
+    const shown=rows.filter(([x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1);
+    out.push('<path d="'+shown.map(p=>marker(...p)).join('')+'" stroke="#99a6bc" stroke-linecap="round" stroke-width="'+(shown.length>500?3:7)+'" fill="none"/>');
+    function drawPath(source,color,dashed) {
+      const points=source.lines.map(i=>byLine.get(i));
+      const trace=points.map(([x,y],j)=>(j?'L':'M')+r(fx(x))+' '+r(fy(y))).join('');
+      out.push('<path d="'+trace+'" fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="3.2" '+(dashed?'stroke-dasharray="9 4"':'')+'/>');
+      if (points.length<120) for (const [x,y] of points)
+        out.push('<circle cx="'+r(fx(x))+'" cy="'+r(fy(y))+'" r="4.4" stroke="'+color+'" fill="#fff" stroke-width="2"/>');
+    }
+    if (roots.length) {
+      drawPath(report.high,high,false);
+      if (report.low.lines.some((v,i)=>v!==report.high.lines[i])) drawPath(report.low,low,true);
+      for (let i=0;i<roots.length;i++) {
+        if (similar&&!i) continue;
+        const [x,y]=roots[i],a=r(fx(x)),b=r(fy(y)),color=i?high:low;
+        out.push(i?'<path d="M'+a+' '+(b-9)+'l9 9-9 9-9-9Z" fill="'+color+'" stroke="white" stroke-width="2"/>':
+          '<circle cx="'+a+'" cy="'+b+'" r="7.8" fill="'+color+'" stroke="#fff" stroke-width="2"/>');
+        const left=(i&&a>R-96)||(!i&&a>L+96);
+        const labelX=a+(left?-15:15),labelY=Math.min(B-5,Math.max(T+17,b+(i?-19:27)));
+        text(labelX,labelY,numeric(y,5),left?'end':'start',color,16,'font-weight="750" paint-order="stroke" stroke="#fff" stroke-width="5"');
+      }
+    }
+    out.push('</g></svg>');
+    const picture=out.join('');
+    if (/(?:NaN|Infinity)/.test(picture)) return null;
+    return picture;
+  }
+  return {svg};
+})();
+if (typeof module!=='undefined'&&module.exports) module.exports=CurveFigure;
+
+(() => {
+  "use strict";
+  const samples={"branches":"strain,stress_mpa\n0,0\n0.0005,100\n0.001,200\n0.0015,300\n0.003,330\n0.002,310\n0.004,340\n0.003,300\n0.005,355\n0.006,360\n","contacts":"strain,stress_mpa\n0,0\n0.0005,100\n0.001,200\n0.0015,300\n0.0036,328\n0.0037,333\n0.0037,344\n0.0038,366\n0.0039,371\n0.0039,386\n","fit":"strain,stress_mpa\n0,0\n0.0005,100\n0.001,200\n0.001,210\n0.0015,300\n0.003,330\n0.004,340\n0.005,355\n","clean":"strain,stress_mpa\n0,0\n0.0005,100\n0.001,200\n0.0015,300\n0.002,320\n0.003,330\n0.004,340\n0.005,350\n0.006,360\n0.008,376\n"};
+  const $=id=>document.getElementById(id);
+  const lang=new Map([...document.querySelectorAll('[data-cn]')].map(el=>[el,el.textContent]));
+  const fragment=location.hash.slice(1).replace(/-zh$/,'');
+  let zh=/(?:#|-)zh$/.test(location.hash)||(!location.hash&&/^zh\b/i.test(navigator.language));
+  const tr=(a,b)=>zh?b:a;
+  const make=(tag,text,cls)=>{
+    const el=document.createElement(tag);
+    if (text!==undefined) el.textContent=text;
+    if (cls) el.className=cls;
+    return el;
+  };
+  const add=(id,...nodes)=>$(id).append(...nodes);
+  const required=[],removed=[];
+  const pageSize=12;
+  let graph=null,report=null,mode='branches',revision=0,zoom=true,issue=null;
+  let probe=null,filterPage=0,membership=[],imageURL='',lastNarrow=false;
+  const short=(n)=>String(n).length<=12?String(n):String(n)[0]+'.'+String(n).slice(1,4)+' × 10^'+(String(n).length-1);
+  const pathLabel=n=>short(n)+tr(n==='1'?' path':' paths',' 条路径');
+  const stress=q=>CurveOrders.display(q.stressMPa);
+  const withUnit=v=>v+' MPa';
+  const take=()=>({fitEnd:$('end').value.trim(),offset:$('offset').value.trim(),
+    reference:$('reference').value.trim(),keep:required.slice(),drop:removed.slice()});
+  const printable=(v)=>v.length>15?Number(v).toExponential(4):v;
+  const reference=r=>withUnit(printable(r.settings.reference));
+  const mapping=new Map();
+  function failure(err) {
+    const messages={
+      size:['Use a nonempty file with up to 50,000 readings and 8 MiB.','请选择非空文件，最多 50,000 条读数、8 MiB。'],
+      columns:['Use strain and stress_mpa only, plus optional source_line. Split specimens first.','请仅保留 strain 和 stress_mpa 列，可另加 source_line。请先拆分试样。'],
+      source:['Source lines must be strictly increasing positive safe integers.','原始行号须为安全范围内严格递增的正整数。'],
+      decimal:['Use finite decimal numbers. Check the file and all three settings.','请核对文件及三个参数，填写有限十进制数。'],
+      quotes:['Check the CSV quotation marks.','请检查 CSV 引号。'],
+      width:['A row has the wrong number of fields.','某一行的字段数量与表头不符。'],
+      precision:['Use at most 48 significant digits and a decimal exponent from −36 to 36.','最多支持 48 位有效数字，小数指数范围为 −36 至 36。'],
+      json:['Use a complete strain-order/1 case from Strain Ledger.','请导入 Strain Ledger 生成的完整 strain-order/1 文件。'],
+      duplicate:['The JSON repeats a property.','JSON 存在重复字段。'],
+      mismatch:['The supplied path summary differs from the readings. Re-export the case.','文件内的顺序统计与读数不符，请重新导出。'],
+      edges:['Over 600,000 links between readings. Choose a smaller measurement window.','读数之间有超过 600,000 条可用连接。请选取更小的测量区间。'],
+      paths:['The path count exceeds the supported 4,096 bits. Narrow the input.','路径总数超过 4,096 位二进制计数上限，请缩小分析范围。'],
+      parameters:['Fit end and offset must both be positive strain fractions.','拟合上限和应变偏移量都需要是正数。'],
+      pins:['Choose a source line from this curve.','请填写当前曲线里的原始行号。'],
+      incompatible:['No longest path matches this combination.','没有符合这组条件的最长路径。'],
+      edit:['Parameters changed. Recalculate before using the results.','参数已修改。请重新计算，再使用结果。'],
+      loading:['Reading locally…','正在本机读取文件…'],
+      utf:['Could not read this UTF-8 file. Choose a new file or sample.','请检查文件是否为 UTF-8 编码，重新选择文件或示例。'],
+      fitChanges:['The paths use different fit points. Inspect position ','不同路径采用了不同的拟合点。请核对第 '],
+      fitShort:['At least three points must lie in the elastic interval.','弹性拟合区间内至少需要三个点。'],
+      fitSlope:['The elastic slope must be positive.','拟合直线的斜率需要为正数。']
+    };
+    const key=err.reason||err.code;
+    const base=tr(...(messages[key]||['Calculation unavailable. Check the input.','无法计算，请检查输入。']));
+    if (err.position) return base+err.position+tr(' before comparing.',' 个位置再比较。');
+    return base+(err.line?tr(' Line ',' 第 ')+err.line+tr('.',' 行。'):'');
+  }
+  function translate() {
+    document.documentElement.lang=tr('en','zh-Hans');
+    document.title=tr('YieldTrace · Order sensitivity','YieldTrace · 拉伸曲线复核');
+    for (const [el,label] of lang) el.textContent=tr(label,el.dataset.cn);
+    $('language').lang=tr('zh-Hans','en');$('language').textContent=tr('中文','English');
+    $('notice').textContent=issue?failure(issue):'';
+    if (report) render();
+  }
+  function stop(error) {
+    report=null;issue=error;probe=null;
+    $('analysis').hidden=true;
+    $('notice').textContent=failure(error);
+    for (const id of ['body','graph','witnesses','scores','impact','chosen','values','bracket-cases']) $(id).replaceChildren();
+    if (imageURL) URL.revokeObjectURL(imageURL);
+    imageURL='';
+    $('apply').disabled=!graph;
+  }
+  function compute(restart=false) {
+    if (!graph) return;
+    try {report=CurveOrders.analyze(graph,take());}
+    catch(err){stop(err);return;}
+    issue=null;
+    $('analysis').hidden=false;$('notice').textContent='';
+    $('apply').disabled=false;
+    if (restart) {
+      filterPage=0;
+      $('filter').value=graph.summary.sometimes?'varies':'all';
+    }
+    const pinned=new Set([...required,...removed]);
+    const first=report.pivots?.[0]?.line??report.alternatives?.[0]?.line;
+    const active=CurveOrders.condition(graph,required,removed);
+    const step=report.position?active.live[report.position-1]:active.live.find(group=>group.length>1);
+    probe=first??step?.map(i=>graph.rows[i].line).find(n=>!pinned.has(n))??
+      graph.rows.find(v=>!pinned.has(v.line))?.line??graph.rows[0].line;
+    render(active);
+  }
+  function load(text,name) {
+    graph=null;mode=name;
+    $('own-file').hidden=name!=='own';
+    $('example').value=name;
+    $('save-case').hidden=name==='own';
+    $('end').value='0.0015';$('offset').value='0.002';$('reference').value=name==='contacts'?'350':'330';
+    required.length=removed.length=0;zoom=true;mapping.clear();
+    try {graph=CurveOrders.graph(text);}
+    catch(err){stop(err);return;}
+    graph.rows.forEach((row,i)=>mapping.set(row.line,i));
+    compute(true);
+  }
+  function summary() {
+    const s=graph.summary;
+    $('population').replaceChildren();
+    add('population',make('strong',String(s.samples)),tr(' readings  ·  ',' 条读数  ·  '),
+      make('strong',String(s.retained)),tr(' per longest path  ·  ',' 条组成最长路径  ·  '),
+      make('strong',short(report.paths)),tr(report.paths==='1'?' path':' paths',' 条路径'));
+    const ordered=s.outside===0?tr('Strictly increasing','应变严格递增'):
+      tr('Order conflict · original data unchanged','应变出现回退或重复 · 原数据未改动');
+    $('order').textContent=(graph.verified?tr('Summary verified · ','顺序统计已复核 · '):'')+ordered;
+    $('filters').hidden=!(required.length||removed.length);
+    $('chosen').textContent=[
+      required.length?tr('With ','含 ')+required.join(', '):'',
+      removed.length?tr('Without ','不含 ')+removed.join(', '):''
+    ].filter(Boolean).join(' · ');
+  }
+  function verdict(r) {
+    if (r.verdict==='split') return tr('Paths disagree','不同路径结论相反');
+    if (r.verdict==='below') return tr('All below reference','全部低于参考值');
+    if (r.verdict==='atOrAbove') return tr('All at or above','全部达到参考值');
+    return tr('Needs review','需要复核');
+  }
+  function tally() {
+    const r=report;
+    $('scale').textContent=tr('Compared with ','对比参考值 ')+reference(r);
+    $('verdict').textContent=verdict(r);
+    $('scores').replaceChildren();$('interpretation').replaceChildren();
+    if (r.status!=='computed') {
+      add('interpretation',make('p',failure(r)));return;
+    }
+    const n=r.counts;
+    const levels=[
+      [BigInt(n.below),tr('Below','低于'),'under'],
+      [BigInt(n.equal)+BigInt(n.above),tr('At or above','达到或高于'),'meets'],
+      [BigInt(n.none),tr('No crossing','没有交点'),'na'],
+      [BigInt(n.multiple),tr('Multiple crossings','多个交点'),'na']
+    ];
+    const ruler=make('div',undefined,'ruler');ruler.setAttribute('aria-hidden','true');
+    add('scores',ruler);
+    for (const [count,label,cls] of levels) {
+      if (!count && cls==='na') continue;
+      if (count) {
+        const span=make('span',undefined,cls);
+        span.style.flexGrow=String(Number(100000n*count/BigInt(r.paths)));
+        span.style.minWidth='2px';
+        ruler.append(span);
+      }
+      const item=make('div',undefined,'resultline');
+      item.append(make('span',label,'label '+cls),make('b',pathLabel(String(count))));
+      add('scores',item);
+    }
+    const caution=r.verdict==='unresolved'?
+      tr('Extremes include only paths with one crossing. Check the other paths separately.',
+        '极值只统计恰有一个交点的路径。其余路径需另行复核。'):
+      r.pivots.length?
+        tr('Check line '+r.pivots[0].line+' to separate the two outcomes.',
+          '核对第 '+r.pivots[0].line+' 行是否在路径中，就能区分两种结果。'):
+        tr('Counts describe possible paths. They are not probabilities.','路径条数不能换算成测量结果的概率。');
+    add('interpretation',make('p',caution));
+  }
+  function range(r) {
+    if (!r.low) return tr('No path with one crossing','没有恰好一个交点的路径');
+    const a=stress(r.low),b=stress(r.high);
+    if (a!==b) return a+' – '+b;
+    if (r.low.stressMPa.join('/')===r.high.stressMPa.join('/')) return a;
+    return tr('≈ ','约 ')+a;
+  }
+  function plot() {
+    if (!report) return;
+    const narrow=$('graph').clientWidth<530;
+    lastNarrow=narrow;
+    const r=report;
+    $('zoom').disabled=!r.low;
+    $('zoom').setAttribute('aria-pressed',String(zoom&&!!r.low));
+    $('estimate').replaceChildren();
+    if (r.low) {
+      add('estimate',range(r),make('span',' MPa','unit'),
+        make('small',pathLabel(r.uniquePaths)+tr(' with exactly one crossing','各有一个交点')));
+    } else add('estimate',make('span',r.status==='computed'?range(r):failure(r),'empty'));
+    const figure=CurveFigure.svg(graph,r,{zoom,narrow,zh});
+    $('graph').replaceChildren();
+    if (imageURL) URL.revokeObjectURL(imageURL);
+    imageURL='';$('svg').disabled=!figure;
+    $('legend').hidden=!figure;
+    document.querySelector('.leg.orange').hidden=!r.low||r.low.lines.every((v,i)=>v===r.high.lines[i]);
+    document.querySelector('.leg.violet').hidden=!r.high;
+    document.querySelector('.leg.offset').hidden=!r.fit;
+    if (figure) {
+      const img=make('img');
+      img.alt=tr('Stress against strain. ','应力与应变。')+(r.low?withUnit(range(r)):tr('Measured points.','原始测量点。'));
+      imageURL=URL.createObjectURL(new Blob([figure],{type:'image/svg+xml'}));img.src=imageURL;
+      add('graph',img);
+    } else add('graph',make('p',tr('The plot would hide distinct coordinates at screen precision. Use the numeric report.',
+      '屏幕精度无法区分部分读数。请使用数值报告。'),'nodraw'));
+    $('fit-summary').textContent=r.fit?
+      tr('Elastic fit · ','弹性拟合 · ')+r.fit.points+tr(' points  /  ',' 点  /  ')+
+        CurveOrders.display(r.fit.modulusGPa,2)+' GPa  /  '+tr('Intercept ','截距 ')+
+        withUnit(CurveOrders.display(r.fit.interceptMPa,3)):
+      tr('Original readings only. Resolve the fit before comparing paths.','仅展示原始读数，请先核对拟合条件。');
+  }
+  function scenarios() {
+    const r=report;
+    const area=$('values');
+    area.replaceChildren();
+    $('scenarios').hidden=!r.referenceExamples?.length;
+    for (const s of r.referenceExamples||[]) {
+      const button=make('button');
+      button.append(make('b',withUnit(printable(s.reference))),
+        make('span',short(s.atOrAbove)+' / '+short(r.uniquePaths)+tr(' meet',' 达到')));
+      button.setAttribute('aria-pressed',String(s.selected));
+      button.onclick=()=>{
+        $('reference').value=s.reference;
+        compute(true);
+        focusOn('analysis');
+      };
+      area.append(button);
+    }
+    $('brackets').hidden=!r.brackets;
+    $('bracket-list').textContent=tr('See the '+(r.brackets===1?'single bracket':r.brackets+' different brackets'),
+      '查看全部 '+r.brackets+' 个交点区间');
+    const list=$('bracket-cases');
+    list.replaceChildren();
+    list.tabIndex=0;
+    if (!r.brackets) return;
+    if (!r.details) {
+      $('bracket-list').textContent=tr(r.brackets+' different brackets',r.brackets+' 个交点区间');
+      list.append(make('p',tr('Above 2,000 brackets only the extremes and totals are shown. Narrow the paths to inspect more.',
+        '超过 2,000 个交点区间时只展示极值和总数。请缩小路径范围。')));
+      return;
+    }
+    for (const d of r.details) {
+      const [a,b]=d.bracket;
+      const p=make('p');
+      p.append(make('strong',withUnit(CurveOrders.display(d.stressMPa,4))),
+        tr(' · Lines '+a+' and '+b,' · 第 '+a+' 和 '+b+' 行')+' · '+pathLabel(d.paths));
+      list.append(p);
+    }
+  }
+  function evidence() {
+    const box=$('witnesses');
+    box.replaceChildren();
+    const r=report;
+    if (!r.low) return;
+    const same=r.low.lines.every((v,i)=>v===r.high.lines[i]);
+    for (const [point,isHigh] of [[r.low,false],[r.high,true]]) {
+      if (same&&!isHigh) continue;
+      const block=make('div',undefined,'witness'+(isHigh?' hi':''));
+      const label=same?tr('One example','示例路径'):isHigh?tr('Highest','最高值'):tr('Lowest','最低值');
+      const [a,b]=point.bracket;
+      block.append(make('b',label+' · '+withUnit(stress(point))),
+        make('p',tr('Bracketed by lines '+a+' and '+b,'由原始第 '+a+' 和 '+b+' 行夹定')+
+          ' · '+tr('strain ','应变 ')+CurveOrders.display(point.strain,8)));
+      const detail=make('details');
+      const data=make('div',undefined,'source-lines');
+      data.tabIndex=0;
+      detail.append(make('summary',tr('Exact value and one path','精确值与一条对应路径')),data);
+      detail.ontoggle=()=>{
+        if (detail.open&&!data.hasChildNodes()) {
+          data.append(make('p',point.stressMPa.join(' / ')+' MPa'),
+            make('p',tr('Strain ','应变 ')+point.strain.join(' / ')),
+            make('p',pathLabel(point.bracketPaths)+tr(' with this single bracket','使用这一对测量点作为唯一交点的区间')),
+            make('p',tr('Source lines · ','原行号 · ')+point.lines.join(' → ')));
+        }
+      };
+      block.append(detail);
+      box.append(block);
+    }
+  }
+  function preview() {
+    $('impact').replaceChildren();
+    $('pivot').replaceChildren();
+    $('advice').textContent='';
+    if (probe===null||!mapping.has(probe)) {
+      add('impact',make('p',failure({code:'pins'})));
+      return;
+    }
+    const here=membership[mapping.get(probe)];
+    if (here.pivot) add('pivot',make('span',tr('Deciding line','关键行'),'badge'));
+    if (here.kind!=='varies') {
+      const label=here.kind==='fixed'?tr('Every remaining path uses this reading.','剩下的每条路径都包含这一行。'):
+        tr('No remaining path uses this reading.','剩下的路径都不含这一行。');
+      add('impact',make('p',label));
+      if (report.paths==='1') $('advice').textContent=tr('One path remains. See its source lines below.','只剩一条路径。可在下表核对原行号。');
+      return;
+    }
+    for (const keep of [true,false]) {
+      const opts=take(),line=probe;
+      opts[keep?'keep':'drop'].push(line);
+      const other=CurveOrders.analyze(graph,opts,{preview:true});
+      const button=make('button'),header=make('span',undefined,'probe-value');
+      header.append(make('b',keep?tr('With '+line,'包含第 '+line+' 行'):tr('Without '+line,'不含第 '+line+' 行')),
+        make('span',other.low?withUnit(range(other)):tr('Review','待复核'),
+          other.verdict==='atOrAbove'?'yes':other.verdict==='below'?'no':''));
+      button.id=keep?'keep':'drop';
+      button.append(header,make('small',pathLabel(other.paths)+' · '+verdict(other)+' →'));
+      button.onclick=()=>{
+        (keep?required:removed).push(line);
+        compute(true);focusOn('analysis');
+      };
+      add('impact',button);
+    }
+    $('advice').textContent=tr('Select a scenario to narrow the paths. The comparison never edits your file.',
+      '点选一种假设，只查看符合条件的路径。文件内容不会改变。');
+  }
+  function inspect(line) {
+    probe=line;
+    $('line').value=String(line);
+    preview();
+    table();
+  }
+  function table() {
+    const filter=$('filter').value;
+    const selected=membership.filter(r=>filter==='all'||filter===r.kind||(filter==='pivots'&&r.pivot));
+    const n=Math.max(1,Math.ceil(selected.length/pageSize));
+    filterPage=Math.min(filterPage,n-1);
+    $('pager').textContent=(filterPage+1)+' / '+n;
+    $('back').disabled=filterPage<=0;$('next').disabled=filterPage>=n-1;
+    const body=$('body');
+    body.replaceChildren();
+    for (const rec of selected.slice(filterPage*pageSize,(filterPage+1)*pageSize)) {
+      const {row,kind,num}=rec;
+      const trEl=make('tr');
+      if (probe===row.line) trEl.className='current';
+      const line=make('th',String(row.line));line.scope='row';
+      const paths=kind==='fixed'?tr('All','全部'):kind==='never'?tr('None','无'):
+        num?short(num)+' / '+short(report.paths):tr('Some','部分');
+      const cell=make('td');
+      const btn=make('button',tr('Check','比较'));
+      btn.setAttribute('aria-label',tr('Check line ','比较第 ')+row.line+tr('',' 行'));
+      btn.onclick=()=>{inspect(row.line);focusOn('inspect');};
+      cell.append(btn);
+      trEl.append(line,make('td',row.rawX),make('td',row.rawY),make('td',paths),cell);
+      body.append(trEl);
+    }
+    $('table-note').textContent=selected.length?
+      tr(selected.length+' matching rows. Membership refers to the current longest paths. A missing row is not necessarily erroneous.',
+        '共 '+selected.length+' 条。归属按当前最长路径统计。未出现的读数也可能有效。'):
+      tr('No readings in this group.','这组没有读数。');
+  }
+  function render(active=CurveOrders.condition(graph,required,removed)) {
+    const alternatives=new Map((report.alternatives||[]).map(r=>[r.line,CurveOrders.membership(report,r).paths]));
+    const decisions=new Set((report.pivots||[]).map(r=>r.line));
+    membership=graph.rows.map((row,i)=>{
+      const kind=!active.active[i]?'never':active.live[graph.left[i]-1].length===1?'fixed':'varies';
+      return {row,kind,pivot:decisions.has(row.line),num:alternatives.get(row.line)};
+    });
+    summary();tally();plot();scenarios();evidence();inspect(probe);
+  }
+
+  function focusOn(id) {
+    $(id).focus({preventScroll:true});
+    $(id).scrollIntoView({block:'start'});
+  }
+  function save(name,value,type) {
+    const link=make('a'),url=URL.createObjectURL(new Blob([value],{type}));
+    link.href=url;link.download=name;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  $('example').onchange=e=>{
+    revision++;
+    const key=e.target.value;
+    if (Object.hasOwn(samples,key)) load(samples[key],key);
+  };
+  $('file').onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if (!file) return;
+    const stamp=++revision;
+    mode='own';graph=null;mapping.clear();membership=[];
+    $('own-file').hidden=false;$('example').value='own';$('save-case').hidden=true;
+    stop({code:'loading'});
+    if (file.size>MeasurementFile.MAX_BYTES) {stop({code:'size'});return;}
+    try {
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if (stamp===revision) load(text,'own');
+    } catch {if (stamp===revision) stop({code:'utf'});}
+  };
+  $('language').onclick=()=>{zh=!zh;translate();};
+  $('guide').onclick=()=>{
+    $('help').hidden=!$('help').hidden;
+    $('guide').setAttribute('aria-expanded',String(!$('help').hidden));
+  };
+  $('jump').onclick=e=>{e.preventDefault();focusOn(report?'analysis':'end');};
+  $('save-case').onclick=()=>{
+    if (mode!=='own') save('yieldtrace-'+mode+'.csv',samples[mode],'text/csv;charset=utf-8');
+  };
+  $('zoom').onclick=()=>{zoom=!zoom;plot();};
+  for (const id of ['end','offset','reference']) {
+    $(id).oninput=()=>{
+      revision++;
+      if (graph) stop({code:'edit'});
+      else if (issue?.code==='loading') stop({code:'utf'});
+    };
+    $(id).onkeydown=e=>{if (e.key==='Enter'&&graph) compute(true);};
+  }
+  $('apply').onclick=()=>compute(true);
+  $('line').oninput=()=>{
+    probe=null;
+    $('impact').replaceChildren();
+    $('pivot').replaceChildren();
+    $('advice').textContent=tr('Select Compare to inspect this line.','点「比较」查看这行的影响。');
+  };
+  $('inspect-line').onclick=()=>{
+    const text=$('line').value.trim();
+    const line=/^[1-9]\d{0,15}$/.test(text)?Number(text):null;
+    if (line&&mapping.has(line)) inspect(line);
+    else {probe=null;preview();table();}
+  };
+  $('line').onkeydown=e=>{if(e.key==='Enter') $('inspect-line').click();};
+  $('clear').onclick=()=>{required.length=removed.length=0;compute(true);};
+  $('filter').onchange=()=>{filterPage=0;table();};
+  $('back').onclick=()=>{filterPage--;table();};
+  $('next').onclick=()=>{filterPage++;table();};
+  $('counts').onclick=()=>{if(report) save('yieldtrace-counts.json',JSON.stringify(CurveOrders.statistics(report),null,2)+'\n','application/json');};
+  $('report').onclick=()=>{if(report) save('yieldtrace-review.json',JSON.stringify(report,null,2)+'\n','application/json');};
+  $('svg').onclick=()=>{
+    if (!report) return;
+    const fig=CurveFigure.svg(graph,report,{zoom,zh})||CurveFigure.svg(graph,report,{zoom,zh,narrow:lastNarrow});
+    if (fig) save('yieldtrace-review.svg',fig,'image/svg+xml');
+  };
+  window.addEventListener('resize',()=>{if (report&&lastNarrow!==($('graph').clientWidth<530)) plot();});
+  translate();
+  const sample=Object.hasOwn(samples,fragment)?fragment:'branches';
+  load(samples[sample],sample);
+})();
+
+</script>
+</body>
+</html>

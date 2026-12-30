@@ -1,5 +1,7 @@
 # YieldTrace
 
+This directory contains the strict Python fit. For the complete project, visit [YieldTrace](https://github.com/DamienHarry/yieldtrace). [Try the order sensitivity viewer](../../demos/yieldtrace/index.html) to see how line 8 of a tensile curve changes the comparison with 330 MPa.
+
 Recover a 0.2% proof stress from a tensile curve and see exactly which measured points bracket it. 从工程应力–应变 CSV 找出偏移屈服点，同时保留拟合误差和插值所用的数据点。
 
 ![The proof point at 336.84 MPa lies between measured samples 6 and 7.](docs/example.svg)

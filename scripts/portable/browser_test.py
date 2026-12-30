@@ -86,6 +86,16 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="yieldtrace":
+                assert tool.locator("#line").input_value()=="8"
+                assert "315.94" in tool.locator("#estimate").inner_text()
+                tool.locator("#values button").filter(has_text="336 MPa").click()
+                assert tool.locator("#line").input_value()=="6"
+                tool.locator("#keep").click()
+                assert "336.84" in tool.locator("#estimate").inner_text()
+                assert "315.94" not in tool.locator("#estimate").inner_text()
+                tool.locator("#clear").click()
+                tool.locator("#graph img").evaluate("img=>img.decode()")
             if name=="fieldatlas":
                 tool.locator(".planner-zh").click()
                 tool.locator("#r-summary .r-score").wait_for()
