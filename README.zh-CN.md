@@ -112,6 +112,8 @@
 
 看第 3 条标注。试验组改成 18 毫秒，对照组仍写 15 毫秒。新版本有 3 条能定位，另 3 条需要核对。切到「已核对版」后 6 条都能定位，勾选「要求逐字一致」可找出换行变化。
 
+[还原省略号里藏着的文字](https://damienharry.github.io/DamienHarry/demos/duet-evidence/#gaps-zh)。修订稿中省电 18% 的是新电机。改成[两处匹配](https://damienharry.github.io/DamienHarry/demos/duet-evidence/#readings-zh)，将省略上限从 12 个字符调到 13 个，就能看到此前漏掉的一种解释。
+
 ### 15. 链接明明能打开，为什么读者看到了另一个章节？
 
 [打开 Heading Bridge](https://damienharry.github.io/DamienHarry/demos/heading-bridge/) · [原稿](https://github.com/DamienHarry/heading-bridge/blob/main/examples/guide.md) · [中文用法和 GitHub Action](https://github.com/DamienHarry/heading-bridge/blob/main/README.zh-CN.md)

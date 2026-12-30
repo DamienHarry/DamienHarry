@@ -48,8 +48,8 @@
     "project": "https://github.com/DamienHarry/cueharbor"
   },
   "duet-evidence": {
-    "bytes": 88457,
-    "html_sha256": "ec50baca7cd4968aadc71d313adcd0dfda14c18ee6ee398eb4429f564220e8f1",
+    "bytes": 138752,
+    "html_sha256": "009eec05e02af87d7247369af91fe34829f0e16a4d0f5d75d8d6af3965707dd0",
     "license_sha256": "3f9233bc64c6e8523cca843c1c8942428fac4bb073fc29bee06d00f14b97b704",
     "project": "https://github.com/DamienHarry/duet-evidence"
   },

@@ -488,3 +488,20 @@ test("subtitle review routes use only public example names and task words",()=>{
   assert.equal(classify("bike-en.vtt"),"vtt");
   assert.equal(classify("private-subtitle-pairs.json"),"json");
 });
+
+test("abridged quotations open their own review, separate from contiguous highlights",()=>{
+  const app=catalog.find(p=>p.slug==="duet-evidence");
+  for(const [query,route] of [["引文省略","gaps"],["ellipsis","gaps"],["two readings","readings"],
+    ["two gaps","multigap"],["两处省略","multigap"],["断章取义","gaps"],["missing words","gaps"]]){
+    assert.equal(ids(query)[0],app.id,query);
+    assert.equal(demoTarget(app,[],true,query),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,[],false,query),app.live+"#"+route);
+  }
+  assert.equal(classify("duet-omissions (2).JSON"),"duetcounts");
+  assert.equal(classify("private/READINGS-ZH.txt"),"duetgaps");
+  assert.equal(classify("notes.txt"),"txt");
+  assert.equal(classify("private.duetgaps"),null);
+  assert.equal(demoTarget(app,["duetcounts"],false),app.live+"#gaps");
+  assert.equal(demoTarget(app,["duetgaps"],true),app.live+"#gaps-zh");
+  assert.equal(demoTarget(app,["jsonld"],true),app.live);
+});

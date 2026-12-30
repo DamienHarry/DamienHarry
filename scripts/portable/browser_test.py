@@ -285,6 +285,14 @@ def main():
                 tool.locator("#savePage:enabled").wait_for()
                 tool.locator("#strict").check()
                 assert tool.locator("#savePage").is_disabled()
+                tool.locator("#showGaps").click()
+                assert tool.locator("#gEdition1 .gHit").count()==1
+                tool.locator('[data-demo-gap="mixed"]').click()
+                tool.locator("[data-cap]").first.click()
+                assert tool.locator("[data-control=mode]").count()==0
+                tool.locator("[data-cap]").last.click()
+                tool.locator("[data-control=mode]").select_option("hidden")
+                assert tool.locator(".gText .gHit").count()==1
             if name=="csv-markdown-workbench":
                 tool.locator('#verdict[data-state="stale"]').wait_for(timeout=9000)
                 assert tool.locator("#preview .hot").inner_text()=="5"

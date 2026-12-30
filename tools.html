@@ -481,7 +481,7 @@ const collection=[
   ["media","bilingual-subtitle-weaver","Bilingual Subtitle Weaver","Detect drift, merge two tracks or check ambiguous phrases before making Anki cards.","校准并合并双语字幕。试着移动 1 毫秒，核对分组，再做成 Anki 卡片。","srt webvtt vtt tsv align merge automatic sync subtitles drift fps 24 25 review clips cutline anki flashcards study cards thanks bike pairs borrow a bike repeated dialogue subtitle pairs 字幕合并 时间轴 校速 漂移 闪现 校准 中英 借自行车 两句谢谢 学习卡片 试背 制卡 字幕配对","v1.0.0"],
   ["code","ipynb-diff-desk","Notebook Diff Desk","Compare Jupyter results, check a cleaned copy or explain a missing step with two possible run histories.","对比 Jupyter 输出，核对清理版。检查缺失的执行编号，试算同一份文件的两种过程。","ipynb notebook diff compare code review output saved error same source saved results checklist verify clean byte digit execution order run order fresh rerun counter gap missing step hidden state Python notebook order two histories points fare tax 核对 清理 字节 单元格 对比 同源码 新增错误 已存输出 代码审查 笔记本比较 审阅清单 差异 执行顺序 运行顺序 重算 补算 重跑 积分 总额 两种过程 逆序 顺序颠倒 税率 out of order","v1.0.0"],
   ["research","phase-loom","Phase Loom","Play a spring orbit and compare numerical error at two time steps.","播放弹簧振子的相轨迹，比较三种算法在两个步长下的误差。","physics phase harmonic oscillator integration 谐振 简谐运动 物理 振子","demo"],
-  ["ai","duet-evidence","Duet Evidence","Check highlights against a new edition. Spot changed numbers and repeated quotes before moving annotations.","对比两版原文，核对数值和重复引文，重新定位标注。","deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
+  ["ai","duet-evidence","Duet Evidence","Restore omitted words, find repeated quotes and check highlights after an edit.","找回引文省略的内容，核对两版原文里的数值和重复引文，重新定位标注。","ellipsis ellipses gaps abridged two gaps two readings omissions missing words restore quotes 删节 省略号 两处匹配 两处省略 断章取义 更换电机 deepseek kimi llm evidence quotes citations python web annotation textquoteselector jsonld txt highlights 引用 引文 标注 证据核查 版本 高亮","demo"],
   ["code","json-pointer-diff","JSON Pointer Diff","Follow JSON records by ID, separate moves from edits and export a patch or its inverse.","按编号追踪 JSON 记录，区分调序和字段修改，生成正向和撤销补丁。","compare diff path json-patch rfc6902 reorder array unique id 比较 数据差异 唯一编号 数组 路径 位置","demo"],
   ["media","subtitle-offset-studio","Subtitle Offset Studio","Locate cuts from two subtitle versions, retime a translation or correct clock drift.","比较长短两版字幕，找出剪切范围，校准译文或修正时间漂移。","srt webvtt vtt csv losslesscut timing delay sync subtitle subtitles drift 剪辑后校时 保留清单 偏移 延迟 字幕校准","demo"],
   ["code","csv-markdown-workbench","CSV Markdown Workbench","Filter public rows and columns, then check a README table for changes and manual edits.","筛选 CSV 或 TSV 的公开行列，检查 README 表格变化和手动改动。","csv tsv md markdown table readme sync ci published columns filter rules 转换 表格 同步 核对 发布规则 公开列 筛选","demo"],
@@ -603,6 +603,8 @@ const formats={
   sse:["llm-stream-inspector","streamloom"],
   uistream:["streamloom"],
   toolstream:["streamloom","llm-stream-inspector"],
+  duetgaps:["duet-evidence"],
+  duetcounts:["json-pointer-diff","duet-evidence"],
   txt:["duet-evidence"],
   jsonld:["duet-evidence"],
   html:["heading-bridge"],
@@ -612,6 +614,8 @@ const formats={
 const extensions=new Set("csv xlsx tsv har png ipynb otio srt vtt ics patch lcov diff json webm mp4 ogv sse txt jsonld html md".split(" "));
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^duet-omissions(?: \(\d+\))?\.json$/.test(base))return "duetcounts";
+  if(/^(?:readings-zh|phrase-zh|multi-zh)(?: \(\d+\))?\.txt$/.test(base))return "duetgaps";
   const subtitles=/^(bike|thanks|lake)-(?:en(?: \(\d+\))?\.srt|zh(?: \(\d+\))?\.vtt)$/.exec(base);
   if(subtitles)return "weave"+subtitles[1];
   if(/^subtitle-pairs(?: \(\d+\))?\.json$/.test(base))return "weavepairs";
@@ -691,6 +695,14 @@ function search(text,section="all",kind="any"){
   return found;
 }
 function demoTarget(p,types,zh,query="") {
+  if(p.slug==="duet-evidence"){
+    const q=normalize(query);
+    const task=/(?:two gaps|两处省略)/.test(q)?"multigap":
+      /(?:two readings|两处匹配)/.test(q)?"readings":
+      types.some(t=>t==="duetgaps"||t==="duetcounts")||
+        /(?:omission|abridged|ellips|missing words|gap|省略|删节|更换电机|断章取义)/.test(q)?"gaps":"";
+    return task?p.live+"#"+task+(zh?"-zh":""):p.live;
+  }
   if(p.slug==="bilingual-subtitle-weaver"){
     const q=normalize(query);
     const task=types.includes("weavethanks")?"thanks":types.includes("weavelake")?"joined":
@@ -728,6 +740,7 @@ let zh=/^zh/i.test(navigator.language);
 let {section,kind}=readFilter(location.hash);
 const label=(en,cn)=>zh?cn:en;
 const formatNames={
+  duetgaps:["Abridged quote","省略引文"],duetcounts:["Omission counts","引文省略统计"],
   weavebike:["Subtitles · bike","字幕 · 借自行车"],weavethanks:["Subtitles · thanks","字幕 · 两句谢谢"],
   weavelake:["Subtitles · lake","字幕 · 湖边"],weavepairs:["Subtitle pairs","字幕配对记录"],
   nbmissing:["IPYNB · missing step","IPYNB · 缺失步骤"],nbfresh:["IPYNB · fresh run","IPYNB · 从头运行"],

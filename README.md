@@ -43,7 +43,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 | --- | --- |
 | [Phase Loom](https://github.com/DamienHarry/phase-loom) | Compare the phase orbit and energy drift of three integrators against an exact spring model. [Run the experiment](https://damienharry.github.io/phase-loom/). |
 | [YieldTrace](https://github.com/DamienHarry/yieldtrace) | [Test a 330 MPa reference](https://damienharry.github.io/DamienHarry/demos/yieldtrace/#branches). Two paths through line 8 reach it. The path without that reading falls short. |
-| [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | [The trial changed to 18 ms. Why does a search still find 15 ms?](https://damienharry.github.io/DamienHarry/demos/duet-evidence/) Check quotes across editions. |
+| [Duet Evidence](https://github.com/DamienHarry/duet-evidence) | [The trial changed to 18 ms. Why does a search still find 15 ms?](https://damienharry.github.io/DamienHarry/demos/duet-evidence/) [Check what an ellipsis left out.](https://damienharry.github.io/DamienHarry/demos/duet-evidence/#gaps) |
 | [CloseCast](https://github.com/DamienHarry/closecast) | [One missing close, three possible winners.](./projects/closecast/docs/mae.svg) Check the two ties at 102 and 108. |
 | [Canopy Census](https://github.com/DamienHarry/canopy-census) | Separate species replacement from nestedness and list exactly which taxa differ between sites. |
 | [Cutline Conform](https://github.com/DamienHarry/cutline-conform) | Follow a camera through an OpenTimelineIO or CSV edit. Audit every trimmed or repeated subtitle. |
