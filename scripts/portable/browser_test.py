@@ -49,6 +49,9 @@ def main():
                 assert set(z.namelist()) == {k+".html" for k in expected} | {
                     "index.html", "licenses.txt", "sha256sums.txt"}
                 assert b"<script" not in z.read("index.html")
+                if "streamloom" in expected:
+                    link=b"streamloom.html#sdk-zh" if get("html").get_attribute("lang")=="zh-CN" else b"streamloom.html#sdk"
+                    assert link+b'"' in z.read("index.html")
                 for k in expected:
                     rec = apps[k]
                     assert z.read(k+".html") == b64decode(rec["data"])
@@ -89,6 +92,19 @@ def main():
             tool.wait_for_function("document.body && document.body.innerText.trim().length > 20", polling=100, timeout=9000)
             assert tool.url.startswith("blob:") and tool.title(), name
             assert tool.evaluate("!window.opener")
+            if name=="streamloom":
+                assert tool.url.endswith("#sdk")
+                assert "last digit" in tool.locator("#sdkTitle").inner_text()
+                tool.locator("#lang").click()
+                assert "包裹编号" in tool.locator("#sdkTitle").inner_text()
+                tool.locator("#sdkDelta").click()
+                tool.locator(".originEvent").last.click()
+                assert tool.locator(".snippet mark").inner_text()=="993"
+                tool.locator("#close").click()
+                tool.locator("#strings").click()
+                assert "参数值一致" in tool.locator("#sdkOverview").inner_text()
+                tool.locator("#goCompare").click()
+                assert tool.locator("#outcome strong").inner_text()=="1"
             if name=="yieldtrace":
                 assert tool.locator("#line").input_value()=="8"
                 assert "315.94" in tool.locator("#estimate").inner_text()

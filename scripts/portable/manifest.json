@@ -156,8 +156,8 @@
     "project": "https://github.com/DamienHarry/source-shelf-browser"
   },
   "streamloom": {
-    "bytes": 24966,
-    "html_sha256": "e15eb3fc4e0e64a634453d3f70ad802e2178920270eeea193ede458ab2467ea9",
+    "bytes": 149391,
+    "html_sha256": "f4d82a7b807d76a0e5ed480a63e6b46c6ec5176a2f88ea3d226d9533efe6071e",
     "license_sha256": "416044054ecbac6a6a5a1bc3bef8706a8326ddd264e5b9bfb7f8642a87d200fa",
     "project": "https://github.com/DamienHarry/streamloom"
   },

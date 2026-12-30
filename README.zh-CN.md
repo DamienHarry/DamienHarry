@@ -8,7 +8,7 @@
 
 ## 先用示例试一遍
 
-以下二十三款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下二十四款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -169,6 +169,14 @@
 [同样六条测试，怎么又变成 32/32？](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#scope-zh) 点「查看被排除的分支」，再恢复 96 种取书状态。将「统计」交给 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#icu-zh)，同时检查漏测数和可达分支总数。
 
 [两个版本都达到 18/18，用户看到的文字会一样吗？](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#compare-zh) 选输入 03，只有收据应该发短信，新版中文物流提示却也改成了短信。两条补测用例就能看见三处错接。再点「接回正确开关」，8 种设置的文字才都一致。[在 BuildSlip 复核](https://damienharry.github.io/DamienHarry/demos/buildslip/#wording-zh)，区分补上测试和修好文案。
+
+### 24. 为什么两个包裹的编号变成了同一个？
+
+[试查丢失的末位](https://damienharry.github.io/DamienHarry/demos/streamloom/#sdk-zh) · [改用字符串编号](https://damienharry.github.io/DamienHarry/demos/streamloom/#strings-zh) · [StreamLoom 源码和复现步骤](https://github.com/DamienHarry/streamloom/blob/main/README.zh-CN.md)
+
+Vercel AI SDK 的模拟模型发出了两条编号。点「行 15 … 17」和「事件 9」，第二条编号以 `993` 结尾。再点「行 19」，最终输入变成了 `992`。换成字符串编号后两个值都能保留。
+
+再试[不同接口的工具调用](https://damienharry.github.io/DamienHarry/demos/streamloom/#compare-zh)。两边各有三个调用，编号、柜号分别看都能对上，搭配却变了。只剩查询营业时间的调用一致。[摄影棚预约](https://damienharry.github.io/DamienHarry/demos/streamloom/#studio-zh)需要同时核对三个字段，才能发现四次预约都有变化。
 
 ## 可以组合使用的项目
 

@@ -164,6 +164,7 @@
     }
     for (const {p,open,code,desc} of rows){
       desc.textContent=t(p.en,p.zh);
+      if(p.id==="streamloom")open.hash=t("sdk","sdk-zh");
       open.textContent=t("Try tool →","试用工具 →");
       open.setAttribute("aria-label",open.textContent+" "+p.name+t(" (new tab)","（新标签页）"));
       code.textContent=t("Source ↗","源码 ↗");

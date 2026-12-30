@@ -8,8 +8,8 @@ const vm=require("node:vm");
 const html=readFileSync(join(__dirname,"tools.html"),"utf8");
 const core=html.split('<script id="catalog">')[1].split("</script>")[0];
 new vm.Script(html.split("<script>")[1].split("</script>")[0]);
-const {catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats}=vm.runInNewContext(
-  core+";({catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats})"
+const {catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget}=vm.runInNewContext(
+  core+";({catalog,categories,readFilter,prepare,search,classify,inspectNames,rankFormats,formats,demoTarget})"
 );
 const ids=(...args)=>Array.from(search(...args),entry=>entry.id);
 test("catalog entries are unique and usable in both languages",()=>{
@@ -412,4 +412,28 @@ test("ICU projects and replay fixtures open in PluralDeck, counts route to Build
     assert.equal(ids(q)[0],"pluraldeck",q);
   for(const q of ["pluraldeck-counts","minReachableBranches","maxMissedBranches","maxUnseenMessages","pluraldeck-delta","对比文案"])assert.equal(ids(q)[0],"buildslip");
   assert.ok(html.includes('id="art-pluraldeck"'));
+});
+
+test("StreamLoom separates UI messages, native tool calls and generic SSE by public type only",()=>{
+  const app=catalog.find(p=>p.id==="streamloom");
+  for(const q of ["Vercel AI SDK","SSE tool calls","Anthropic 参数","数字精度","丢失 编号"])
+    assert.equal(ids(q)[0],app.id,q);
+  for(const [names,kind,route] of [
+    [["sdk-numbers.sse","sdk-strings.SSE","sdk-defaults (1).sse","ui-message-stream.sse","AI-sdk-ui.sse"],"uistream","sdk"],
+    [["interleaved.sse","parcel-chat.sse","studio-messages.sse","tool-calls (3).sse"],"toolstream","compare"],
+    [["private-sdk-numbers.sse","misc.sse","a.interleaved.sse"],"sse","inspect"]
+  ]) {
+    const r=inspectNames(names.map(name=>({name:"private/"+name,get data(){throw Error("contents");}})));
+    assert.equal(r.types.join(","),kind);
+    assert.ok(!JSON.stringify(r).includes("private"));
+    const matches=rankFormats(search("","ai","offline"),r.types).map(p=>p.id);
+    assert.equal(matches[0],kind==="sse"?"llm-stream-inspector":app.id);
+    assert.equal(demoTarget(app,r.types,true),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,r.types,false),app.live+"#"+route);
+  }
+  assert.equal(demoTarget(app,[],true),app.live+"#sdk-zh");
+  assert.equal(classify("sdk-numbers.sse.txt"),"txt");
+  assert.equal(classify("private.uistream"),null);
+  assert.equal(classify("private.toolstream"),null);
+  assert.ok(html.includes('id="art-streamloom"'));
 });

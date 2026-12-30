@@ -67,7 +67,7 @@ const PortableZip = (() => {
     const title=zh?"我的离线工具":"My offline tools";
     const help=zh?"解压整个文件夹，点击名称打开工具。工具内的 GitHub 等外部链接需要联网。分享前请检查导出内容。":
       "Extract the entire folder, then choose a tool. External links such as GitHub require a connection. Review every export before sharing.";
-    const rows=items.map(p=>'<li><a href="'+escapeText(p.id)+'.html">'+escapeText(p.name)+
+    const rows=items.map(p=>'<li><a href="'+escapeText(p.id)+'.html'+(p.id==="streamloom"?(zh?"#sdk-zh":"#sdk"):"")+'">'+escapeText(p.name)+
       '</a><p>'+escapeText(zh?p.zh:p.en)+'</p></li>').join("\n");
     return '<!doctype html><html lang="'+(zh?"zh-CN":"en")+'"><meta charset="utf-8">'+
       '<meta name="viewport" content="width=device-width,initial-scale=1">'+

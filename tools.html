@@ -326,6 +326,20 @@ article{padding:14px 18px}.cover{margin-bottom:11px}article.feature .info{margin
   </g>
 </svg>
 </template>
+<template id="art-streamloom">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
+  <rect width="312" height="114" fill="#143441"/>
+  <g fill="#225161"><rect x="14" y="16" width="132" height="34" rx="7"/><rect x="14" y="64" width="132" height="34" rx="7"/></g>
+  <path fill="none" stroke="#60ddbd" stroke-width="2.5" d="M146 33h13q11 0 11 11v26q0 11-11 11h-13m24-24h21m-6-6 6 6-6 6"/>
+  <rect x="196" y="37" width="102" height="40" rx="8" fill="#b3f8e5"/>
+  <g font-family="monospace" font-weight="bold" font-size="17" fill="#ecf9fa">
+    <text x="25" y="39">…4740992</text>
+    <text x="25" y="87">…474099<tspan fill="#ffc176">3</tspan></text>
+    <text x="205" y="63" fill="#173a45">…4740992</text>
+  </g>
+  <g fill="#aee6df"><circle cx="127" cy="33" r="4"/><circle cx="127" cy="81" r="4" fill="#ffc176"/></g>
+</svg>
+</template>
 <template id="art-pluraldeck">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 114" aria-hidden="true">
   <rect width="312" height="114" fill="#22194c"/>
@@ -481,7 +495,7 @@ const collection=[
   ["research","yieldtrace","YieldTrace","Do all three paths reach 330 MPa? Compare proof stress with and without line 8 of a tensile curve.","三条路径都能达到 330 MPa 吗？比较含第 8 行和不含它的拉伸曲线，追溯各个交点。","mechanics tensile materials proof stress strain offset strain-order csv json yield strength 拉伸试验 材料力学 规定塑性延伸强度 屈服强度 应力 应变","demo"],
   ["research","canopy-census","Canopy Census","Compare species lists and find which changes in counts or proportions explain the difference.","比较物种组成，定位数量和占比发生变化的物种。","ecology diversity species 生态学 多样性"],
   ["study","article-heading-map","Article Heading Map","Save a reading list on MDN, Wikipedia or the Python docs. Check moved links by parent heading.","在 MDN、维基百科和 Python 文档里按上级标题跳转，导出阅读清单，改版后复核失效链接。","userscript outline reading list recheck headings wiki toc browser tampermonkey mdn markdown anchors 导航 阅读 清单 链接 锚点 脚本","demo"],
-  ["ai","streamloom","StreamLoom","Reassemble tool calls and jump from any argument fragment to the event that supplied it.","从工具调用的参数片段跳回原始事件行，排查截断或冲突。","llm sse streaming event tool calls 模型 流式响应","demo"],
+  ["ai","streamloom","StreamLoom","Trace a lost digit in Vercel AI SDK. Compare tool calls across OpenAI and Anthropic streams.","查出 AI SDK 参数中消失的一位数字，对照不同模型的工具调用，追溯到原始事件。","llm sse ai sdk streaming tool calls arguments compare handoff precision model openai anthropic vercel 编号 数字精度 参数片段 丢失 流式响应 日志 模型","demo"],
   ["data","close-price-lab","Close Price Lab","Can a missing close hide a 25% drawdown? See both paths and test one recovered price.","收盘价少一行，能藏住 25% 的回撤吗？对照两条路径，试填缺失日的价格。","csv prices close price data session plan drawdown bounds missing dates moving averages holding returns 时间序列 历史价格 回撤 缺口 交易日 单日上限 收益 均线","demo"],
   ["data","session-lens","Session Lens","Choose which missing dates restore the most complete test windows. Export a date plan.","预算只够找回两天的价格，哪两天能恢复最多评分窗口？可导出日期计划。","trading sessions price data 交易日 缺口"],
   ["data","closecast","CloseCast","Which missing price changes the best baseline? Find exact ties at 102 and 108.","找回一条价格，三种基线都可能领先。查看 102 和 108 两处分界点。","time series forecasts error price MAE sensitivity baseline session-lens.plan.json 交易日 时间序列 预测误差 排名"],
@@ -578,6 +592,8 @@ const formats={
   mp4:["@vscode-video-margins"],
   ogv:["@vscode-video-margins"],
   sse:["llm-stream-inspector","streamloom"],
+  uistream:["streamloom"],
+  toolstream:["streamloom","llm-stream-inspector"],
   txt:["duet-evidence"],
   jsonld:["duet-evidence"],
   html:["heading-bridge"],
@@ -587,6 +603,8 @@ const formats={
 const extensions=new Set("csv xlsx tsv har png ipynb otio srt vtt ics patch lcov diff json webm mp4 ogv sse txt jsonld html md".split(" "));
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^(?:sdk-(?:numbers|strings|defaults)|ui-message(?:-stream)?|vercel-ai(?:-sdk)?|ai-sdk(?:-ui)?)(?: \(\d+\))?\.sse$/.test(base))return "uistream";
+  if(/^(?:interleaved|parcel-(?:chat|responses|messages|cut)|studio-(?:chat|messages)|tool-calls)(?: \(\d+\))?\.sse$/.test(base))return "toolstream";
   if(/^(?:rowtrail-decisions|studio)\.plan(?: \(\d+\))?\.json$/.test(base))return "rowplan";
   if(/^(?:rowtrail-assignment|studio|booking|pinned|blocked|desk)\.proof(?: \(\d+\))?\.json$/.test(base))return "rowproof";
   if(/^(?:lagproof[._-](?:shipping|events|history|values|changes|compatible)|shipping)(?: \(\d+\))?\.xlsx$/.test(base))return "lagdata";
@@ -657,6 +675,13 @@ function search(text,section="all",kind="any"){
   if(terms.length)found.sort((a,b)=>score(b)-score(a)||a.position-b.position);
   return found;
 }
+function demoTarget(p,types,zh) {
+  if(p.slug==="review-calendar-ics")return p.live+"#balance";
+  if(p.slug!=="streamloom")return p.live;
+  const task=types.includes("uistream")?"sdk":types.includes("toolstream")?"compare":
+    types.includes("sse")?"inspect":"sdk";
+  return p.live+"#"+task+(zh?"-zh":"");
+}
 function readFilter(hash) {
   const [key,mode]=hash.replace(/^#/,"").split("/");
   const section=Object.hasOwn(categories,key)?key:"all";
@@ -675,6 +700,7 @@ const formatNames={
   lagcounts:["LagProof counts","LagProof 计数"],lagdata:["Historical rates table","历史费率表"],
   pluralproject:["PluralDeck project","PluralDeck 项目"],pluralfixtures:["PluralDeck replay fixtures","PluralDeck 回放用例"],
   pluralcounts:["PluralDeck counts","PluralDeck 统计"],
+  uistream:["AI SDK UI stream","AI SDK 界面消息流"],toolstream:["Tool call SSE","工具调用 SSE"],
   csljson:["Bibliography or manuscript JSON","文献或稿件 JSON"],bibliography:["BibTeX via Pandoc CLI","BibTeX（Pandoc 命令行）"],
   npmlock:["npm lockfile","npm 锁文件"],npmsummary:["OmitMap counts","OmitMap 统计"],
   shelf:["Source Shelf JSON","阅读笔记或复核文件"],sessionplan:["Trading session plan","交易日期计划"],
@@ -717,8 +743,9 @@ function link(href,txt,item,cls){
 function card(p){
   const outer=el("article",p.file?"feature":"");
   const art=document.getElementById("art-"+p.slug);
+  const demo=demoTarget(p,routing?.types||[],zh);
   if(art&&p.live){
-    const cover=link(p.live,label("Open example","打开示例"),p,"cover");
+    const cover=link(demo,label("Open example","打开示例"),p,"cover");
     cover.replaceChildren(art.content.cloneNode(true));cover.tabIndex=-1;cover.setAttribute("aria-hidden","true");
     outer.append(cover);
   }
@@ -728,7 +755,7 @@ function card(p){
   const h2=el("h2");
   const title=el("a",null,p.name);title.href=p.repo;h2.append(title);
   const links=el("div","actions");
-  if(p.live)links.append(link(p.slug==="review-calendar-ics"?p.live+"#balance":p.live,label("Try demo","试用"),p,"go"));
+  if(p.live)links.append(link(demo,label("Try demo","试用"),p,"go"));
   if(p.file){
     const title=label("↓ HTML","↓ 下载");
     const download=link(p.file,title,p);
