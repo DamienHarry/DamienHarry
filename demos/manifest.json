@@ -41,7 +41,7 @@
   },
   "papertrail-bridge": {
     "source": "https://github.com/DamienHarry/papertrail-bridge",
-    "html_sha256": "662b336fc2a6c19e67014b42055f06f157aceb4eeaddd0adb03597ffb5b2b0ee",
+    "html_sha256": "7317fab4dc6e239f0b1f32cdeecbc0183096c1073aedca2b1c3cccfd8a317c28",
     "license_sha256": "9e603684b9a59a04dc0c21b5eaf6cfa80806ca322a8864fa03ce91deb33bf018"
   },
   "rehearsal-delta": {

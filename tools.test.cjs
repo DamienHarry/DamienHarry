@@ -505,3 +505,22 @@ test("abridged quotations open their own review, separate from contiguous highli
   assert.equal(demoTarget(app,["duetgaps"],true),app.live+"#gaps-zh");
   assert.equal(demoTarget(app,["jsonld"],true),app.live);
 });
+
+test("draft questions open the relevant example without treating reports as manuscripts",()=>{
+  const app=catalog.find(p=>p.slug==="papertrail-bridge");
+  for(const [query,route] of [["compare drafts","drafts"],["draft comparison","drafts"],["重复段落","copies"],
+    ["repeated paragraphs","copies"],["rekey","rekey"],["改键","rekey"],["论文出处","drafts"],["编号没变","drafts"]]){
+    assert.equal(ids(query)[0],app.id,query);
+    assert.equal(demoTarget(app,[],true,query),app.live+"#"+route+"-zh");
+    assert.equal(demoTarget(app,[],false,query),app.live+"#"+route);
+  }
+  const s=inspectNames([{name:"private/DRAFT-PAIRINGS (2).json",get text(){throw Error("no private data");}}]);
+  assert.doesNotMatch(JSON.stringify(s),/private|PAIRINGS/);
+  assert.equal(s.types.join(","),"draftreport");
+  assert.equal(classify("draft-counts.json"),"draftreport");
+  assert.equal(classify("private-draft-pairings.json"),"json");
+  assert.equal(classify("before.json"),"json");
+  assert.equal(demoTarget(app,s.types,false),app.live+"#drafts");
+  assert.equal(demoTarget(app,["csljson"],true),app.live);
+  assert.equal(rankFormats(catalog,s.types)[0].id,"json-pointer-diff");
+});

@@ -146,6 +146,8 @@
 
 新旧文献库里都有 `lin24a`，但风速仪论文换成了波浪研究。沿连线追踪到 `lin24c`，点「下一组」查看另一句受影响的文字。选择「预览复原」，6 处引用中错位的 5 处都能找回原文献。保存独立的 CSL JSON，再用本地快照检查更正与撤稿记录。
 
+再[对照两版稿件](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts-zh)。两版正文排出来逐字节相同，但 `[1]` 和 `[2]` 引用的论文互换了。试试[三段重复文字](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#copies-zh)，从 1 至 3 段可能变化，确认 A1 对应 B1 后，变化数缩至 1。
+
 ### 20. 夏令时一变，38 场周会要改几次？
 
 [对照三个方案](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/#zh) · [只允许连续调一段](https://damienharry.github.io/DamienHarry/demos/rehearsal-delta/#one-zh) · [中文指南](https://github.com/DamienHarry/rehearsal-delta/blob/main/README.zh-CN.md)

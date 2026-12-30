@@ -84,7 +84,7 @@ I make offline tools for reviewing data, tests and media. Try a demo with its bu
 
 | Project | What you can check |
 | --- | --- |
-| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | [Five citations changed papers](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/), even with no missing keys. Restore them and review saved corrections. |
+| [PaperTrail Bridge](https://github.com/DamienHarry/papertrail-bridge) | [Two papers swap places](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/#drafts) while every printed sentence stays the same. [Restore five citations](https://damienharry.github.io/DamienHarry/demos/papertrail-bridge/) after a library change. |
 | [StreamLoom](https://github.com/DamienHarry/streamloom) | [Check whether parcels changed lockers](https://damienharry.github.io/DamienHarry/demos/streamloom/#compare), or [trace a tool-call fragment](https://damienharry.github.io/DamienHarry/demos/streamloom/). |
 | [Matrix Witness Check](https://github.com/DamienHarry/matrix-witness-check) | Independently verify certificates for rational linear systems. |
 | [Strain Ledger](https://github.com/DamienHarry/strain-ledger) | Find out why [11 drops in measured strain](https://github.com/DamienHarry/strain-ledger#check-how-far-the-reversals-reach) put 16 readings outside the longest increasing sequence. |

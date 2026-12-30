@@ -357,6 +357,17 @@ def main():
                 assert tool.locator(".book.match .key").inner_text()=="lin24a"
                 tool.locator("#problem").click()
                 assert tool.locator("#save").is_disabled()
+                tool.locator("#dSwitch").click()
+                assert tool.locator(".dRow.alert").count()==2
+                assert tool.locator(".dProof").inner_text().find("[1, p. 8]")!=-1
+                tool.locator("#dCopies").click()
+                tool.locator("#dMax").click()
+                assert tool.locator(".dRow.alert").count()==3
+                tool.locator("#dPickB").fill("1")
+                tool.locator(".dConfirm button").click()
+                assert tool.locator(".dRow.alert").count()==1
+                tool.locator("#dSwitch").click()
+                assert tool.locator("#save").is_disabled()
             if name=="omitmap":
                 assert tool.locator("#gone").inner_text()=="10"
                 assert tool.locator("#joint").inner_text()=="8"

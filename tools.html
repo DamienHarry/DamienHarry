@@ -500,7 +500,7 @@ const collection=[
   ["data","session-lens","Session Lens","Choose which missing dates restore the most complete test windows. Export a date plan.","预算只够找回两天的价格，哪两天能恢复最多评分窗口？可导出日期计划。","trading sessions price data 交易日 缺口"],
   ["data","closecast","CloseCast","Which missing price changes the best baseline? Find exact ties at 102 and 108.","找回一条价格，三种基线都可能领先。查看 102 和 108 两处分界点。","time series forecasts error price MAE sensitivity baseline session-lens.plan.json 交易日 时间序列 预测误差 排名"],
   ["study","source-shelf-browser","Source Shelf Browser","Find a real quote attached to the wrong experiment. Compare original notes and export reviewed references.","原话引对了，实验组却写错了。对照本机笔记追溯出处，导出选中的参考文献。","research read browser bookmarks citations quotes Zotero CSL JSON Pandoc 书签 阅读 摘录 引语 参考文献 对照文件","demo"],
-  ["ai","papertrail-bridge","PaperTrail Bridge","All keys still resolve, yet five citations changed papers. Restore a CSL bibliography and check notices.","引用键都在，5 处引文却换了出处。复原文献库，检查更正和撤稿记录。","citations references bibliography zotero csl json doi llm evidence papers review pandoc bibtex biblatex notice updates 手稿 文献库 论文 引用键 参考文献 草稿 互审","demo"],
+  ["ai","papertrail-bridge","PaperTrail Bridge","Trace swapped citations across drafts, check notices and restore five sources after a library update.","对照两版稿件，找出编号不变却互换的论文。复原文献库，检查更正和撤稿记录。","compare drafts draft comparison repeated paragraphs swapped citations rekey move identical numbers citation positions 稿件对照 重复段落 编号没变 论文调序 改键 论文出处 互换引文 引用位置 citations references bibliography zotero csl json doi llm evidence papers review pandoc bibtex biblatex notice updates 手稿 文献库 论文 引用键 参考文献 草稿 互审","demo"],
   ["research","matrix-witness-check","Matrix Witness Check","Check an exact linear-system certificate and replay each recorded row operation.","验证精确线性方程组的证明，重放记录的行变换。","matrix algebra maths 线性代数 矩阵"],
   ["research","strain-ledger","Strain Ledger","Find the longest sets of increasing strain readings in acquisition order. Check one line across all sets.","应变回退 11 次，为什么有 16 条读数无法同时保留？按原采样顺序核对每一行。","strain stress material tensile increasing subsequence precision csv strain-order 应力 应变 采样顺序 递增序列 精度"],
   ["research","quadrat-lens","Quadrat Lens","Compare exact richness means and variances under two sampling designs.","精确比较两种抽样方案下物种丰富度的均值和方差。","species sampling ecology biodiversity 生态 采样 多样性"],
@@ -589,6 +589,7 @@ const formats={
   playwright:["suite-delta","json-pointer-diff"],
   junit:["suite-delta"],
   build:["buildslip","json-pointer-diff"],
+  draftreport:["json-pointer-diff","papertrail-bridge"],
   csljson:["papertrail-bridge","json-pointer-diff"],
   bibliography:["papertrail-bridge"],
   npmlock:["omitmap","json-pointer-diff"],
@@ -614,6 +615,7 @@ const formats={
 const extensions=new Set("csv xlsx tsv har png ipynb otio srt vtt ics patch lcov diff json webm mp4 ogv sse txt jsonld html md".split(" "));
 function classify(name){
   const base=String(name).normalize("NFKC").toLowerCase().split(/[\\/]/).pop();
+  if(/^draft-(?:pairings|counts)(?: \(\d+\))?\.json$/.test(base))return "draftreport";
   if(/^duet-omissions(?: \(\d+\))?\.json$/.test(base))return "duetcounts";
   if(/^(?:readings-zh|phrase-zh|multi-zh)(?: \(\d+\))?\.txt$/.test(base))return "duetgaps";
   const subtitles=/^(bike|thanks|lake)-(?:en(?: \(\d+\))?\.srt|zh(?: \(\d+\))?\.vtt)$/.exec(base);
@@ -695,6 +697,13 @@ function search(text,section="all",kind="any"){
   return found;
 }
 function demoTarget(p,types,zh,query="") {
+  if(p.slug==="papertrail-bridge"){
+    const q=normalize(query);
+    const task=/(?:repeated paragraphs|重复段落)/.test(q)?"copies":
+      /(?:rekey|改键|论文调序)/.test(q)?"rekey":
+      types.includes("draftreport")||/(?:drafts|draft comparison|swapped citations|identical numbers|citation positions|稿件|编号没变|论文出处|互换引文|引用位置)/.test(q)?"drafts":"";
+    return task?p.live+"#"+task+(zh?"-zh":""):p.live;
+  }
   if(p.slug==="duet-evidence"){
     const q=normalize(query);
     const task=/(?:two gaps|两处省略)/.test(q)?"multigap":
