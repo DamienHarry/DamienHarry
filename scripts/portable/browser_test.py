@@ -53,6 +53,9 @@ def main():
                     rec = apps[k]
                     assert z.read(k+".html") == b64decode(rec["data"])
                     assert payload["licenses"][rec["license"]].encode() in z.read("licenses.txt")
+                    if k=="pluraldeck":
+                        assert b"intl-messageformat (BSD-3-Clause)" in z.read("licenses.txt")
+                        assert b"Copyright (c) 2023, Oath Inc." in z.read(k+".html")
                     if k in ("rowtrail","suite-delta","lagproof"):
                         assert b"xmlchars 2.2.0" in z.read("licenses.txt")
                         assert b"saxes 6.0.0" in z.read(k+".html")
@@ -170,6 +173,17 @@ def main():
                 tool.locator("#compareTracks").click()
                 tool.locator("#comparison").wait_for()
                 assert tool.locator("#delta").inner_text()=="+430 ms"
+            if name=="pluraldeck":
+                assert tool.locator(".score strong").inner_text()=="32"
+                tool.locator("#applySwap").click()
+                assert tool.locator(".score strong").inner_text()=="33"
+                tool.locator("#samples").click()
+                tool.locator("#demo-scope").click()
+                assert tool.locator(".denominator").inner_text()=="32"
+                tool.locator("#seeExcluded").click()
+                assert tool.locator("#branch-18").get_attribute("aria-pressed")=="true"
+                tool.locator("#restoreScope").click()
+                assert tool.locator(".denominator").inner_text()=="33"
             if name=="lagproof":
                 assert tool.locator("#live strong").inner_text()=="4 / 6"
                 tool.locator("#demo-values").click()
@@ -324,6 +338,12 @@ def main():
                 tool.locator("#input-merge").fill("100000")
                 assert tool.locator("#track i.review").count()==1
                 assert tool.locator(".proofCounts strong").all_text_contents()==["2","1","1"]
+                tool.locator("#tryIcu").click()
+                assert tool.locator("#check-reach").get_attribute("data-state")=="over"
+                tool.locator("#icu-original").click()
+                assert tool.locator("#check-icu").get_attribute("data-state")=="over"
+                tool.locator("#icu-fixed").click()
+                assert tool.locator("#track i.passed").count()==2
             if name=="suite-delta":
                 assert tool.locator("#lost").inner_text()=="4"
                 tool.locator('#matrix [data-from="pass"][data-to="skip"]').click()

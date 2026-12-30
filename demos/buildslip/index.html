@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-YUjQ+0oyNJ+0CGct27lir48+keIikGS886o8UdHThVA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-qJwpuWiD39G5DVd48n+XSXD3eUKXMQGxa7uf21p1ONQ='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="description" content="Combine local CI reports into one pull request summary. Compare explicit limits, catch missing checks and export aggregate Markdown without input paths.">
 <title>BuildSlip · Local CI report review</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23123236' rx='10'/%3E%3Cpath fill='%23c6f491' d='M10 7h20v26l-5-3-5 3-5-3-5 3z'/%3E%3Cpath fill='none' d='m15 18 3 3 7-7' stroke='%23123236' stroke-width='3'/%3E%3C/svg%3E">
@@ -396,6 +396,25 @@ dialog::backdrop{background:#03282570}
   .pcReceipt,#pcTrack,#pcGuaranteed,#pcMaybe,#pcTick{border:1px solid CanvasText}
   #patchPage button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:1px}
 }
+.icuTrack{display:flex;gap:3px;margin:8px 0 12px}
+.icuTrack.dense{gap:1px}
+.icuTrack i{height:23px;flex:1 1 0;min-width:0;border-radius:3px}
+.icuSummary strong{font:640 26px/1.2 var(--mono);letter-spacing:-.05em}
+.icuSummary span{font-weight:650;color:#165647;font-size:15px}
+.icuLegend span{display:flex;gap:6px;align-items:center;line-height:1.3}
+.icuLegend i{width:12px;height:12px;border-radius:3px}
+.icuLegend.flex{gap:6px 20px}
+.icuTrack .hit,.icuLegend .hit i{background:#167564}
+.icuTrack .miss,.icuLegend .miss i{background:#da582f}
+.icuTrack .out,.icuLegend .out i{background:repeating-linear-gradient(-45deg,#93a59c,#93a59c 2px,#d7e0db 2px,#d7e0db 5px)}
+@media(max-width:638px){
+ .icuTrack{gap:2px}
+ .icuTrack i{height:18px}
+ .icuGraph .proofCases{display:flex;gap:4px}
+ .icuGraph .proofCases button{flex:1;padding:5px 3px;min-height:39px;align-self:stretch}
+ .icuSummary strong{font-size:22px}
+ .icuSummary span{font-size:13px}
+}
 .proofGraph{padding:3px 0 13px;margin-bottom:11px;border-bottom:1px solid #cadbd2}
 .proofCases{gap:6px;margin-bottom:13px}
 .proofCases button{min-width:0;min-height:34px;font-size:13px;padding:5px 11px;color:#235248}
@@ -436,6 +455,8 @@ padding:11px 5px;border-radius:9px;text-align:center;align-self:stretch;justify-
   <symbol id="i-performance" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4zm8-5 5-6M6 12h1m5-6v1m6 5h1"/><circle cx="12" cy="14" r="1.4"/></symbol>
   <symbol id="i-patch" viewBox="0 0 24 24"><path d="M4 4v6m-3-3h6m4 0h10M3 15h4m4 0h10m-10 5h6"/></symbol>
   <symbol id="i-merge" viewBox="0 0 24 24"><path d="M3 5h5c7 0 2 14 9 14h4m-4-4 4 4-4 4M3 19h4c7 0 3-14 10-14h4m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-icu" viewBox="0 0 24 24"><path d="M3 5h11M8 2v3m3 0C10 11 7 14 3 16m2-8 6 6m-1 7 5-13 5 13m-8-4h6"/></symbol>
+  <symbol id="i-reach" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M5 8v5q0 5 4 5h6M5 8h10"/></symbol>
   <symbol id="i-lag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
   <symbol id="i-npm" viewBox="0 0 24 24"><path d="M4 7v10l8 4 8-4V7l-8-4zM4 7l8 4 8-4m-8 4v10M8 5l8 4"/></symbol>
   <symbol id="i-coverage" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11zM15 3.5a9 9 0 0 1 5.5 5.5H15z"/></symbol>
@@ -505,7 +526,7 @@ padding:11px 5px;border-radius:9px;text-align:center;align-self:stretch;justify-
     <button id="formats" data-t="formats"></button>
   </section>
   <footer class="spread">
-    <div class="flex"><button id="example" class="plain" data-t="demo"></button><button id="tryNpm" class="plain" data-t="tryNpm" hidden></button><button id="tryLag" class="plain" data-t="tryLag" hidden></button><button id="tryMerge" class="plain" data-t="tryMerge" hidden></button><button class="plain" id="clear" data-t="clear"></button></div>
+    <div class="flex"><button id="example" class="plain" data-t="demo"></button><button id="tryNpm" class="plain" data-t="tryNpm" hidden></button><button id="tryLag" class="plain" data-t="tryLag" hidden></button><button id="tryMerge" class="plain" data-t="tryMerge" hidden></button><button id="tryIcu" class="plain" data-t="tryIcu" hidden></button><button class="plain" id="clear" data-t="clear"></button></div>
     <div class="flex"><span data-t="privacy"></span><a href="https://github.com/DamienHarry/buildslip" target="_blank" rel="noreferrer noopener">GitHub ↗</a></div>
   </footer>
 </main>
@@ -658,9 +679,9 @@ SOFTWARE.
 "use strict";
 const SlipInput=(()=>{
   const maxBytes=12*1024*1024;
-  const maxFiles=10;
+  const maxFiles=11;
   const messages={
-    size:["Use up to ten reports, 12 MiB each. A limits file may be up to 64 KiB.","最多十份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
+    size:["Use up to eleven reports, 12 MiB each. A limits file may be up to 64 KiB.","最多十一份报告，每份不超过 12 MiB。规则文件上限 64 KiB。"],
     mapSize:["Local line map is too large. Export patch counts instead.","本地逐行明细过大，请改用新增行统计。"],
     patchInput:["Check the unified Git patch, coverage report and path prefix.","请核对 Git 差异、覆盖率报告和路径前缀。"],
     file:["Choose readable local files.","请选择可读的本地文件。"],
@@ -672,6 +693,8 @@ const SlipInput=(()=>{
       "分配或数值证明无法通过验证，请从 RowTrail 重新导出。"],
     needProof:["Choose Numerical proof in RowTrail’s 3-way merge. Leave review, decisions and source data local.",
       "请在 RowTrail 三方合并中导出数值证明，明细、决定文件及原表留在本机。"],
+    icuDetails:["Use PluralDeck Counts only. Keep translations, fixtures and detailed reports local.",
+      "请只使用 PluralDeck 统计。文案、回放用例和明细报告请留在本机。"],
     lagDetails:["Use the LagProof counts export. Leave the detailed report and source tables local.",
       "请使用 LagProof 的统计 JSON。将逐行报告和原始表格留在本机。"],
     npmDetails:["Export counts from OmitMap without --details. Keep private package paths local.",
@@ -697,7 +720,7 @@ const SlipInput=(()=>{
   // JSON.parse accepts duplicate names. Check each object independently,
   // including escaped spellings, before using the normalized values.
   // Syntax was already validated, so a string followed by a colon is a key.
-  function uniqueKeys(text,integerProof){
+  function uniqueKeys(text,integerProof,counts,limits){
     const stack=[];
     let count=0;
     for(let i=0;i<text.length;i++){
@@ -706,6 +729,7 @@ const SlipInput=(()=>{
       // Match the independent Python verifier's integer tokens. Strings
       // (including escapes in the format name) are skipped below.
       if(integerProof&&(c==="."||c==="e"||c==="E"))throw new SlipError("proof");
+      if(counts&&(c==="."||(c==="e"||c==="E")&&/[0-9]/.test(text[i-1])))throw new SlipError("invalid");
       if(c==="{"||c==="["){
         need(stack.length<100,"depth");
         stack.push(c==="["?null:new Set());
@@ -718,6 +742,11 @@ const SlipInput=(()=>{
         if(text[i+1]!==":")continue;
         need(++count<=500_000&&end-start<=65536,"depth");
         const key=JSON.parse(text.slice(start,end)),keys=stack.at(-1);
+        if(limits&&stack.length===1&&["maxMissedBranches","minReachableBranches"].includes(key)){
+          // Preserve the integer token even when JSON.parse rounds a decimal.
+          const token=/:\s*[0-9]+\s*[,}]/y;
+          token.lastIndex=i+1;need(token.test(text),"policy");
+        }
         need(!keys.has(key),"repeated");
         keys.add(key);
       }
@@ -730,7 +759,7 @@ const SlipInput=(()=>{
       text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
       value=JSON.parse(text);
     }catch{throw new SlipError("json");}
-    uniqueKeys(text,value?.format==="rowtrail-assignment/1");
+    uniqueKeys(text,value?.format==="rowtrail-assignment/1",value?.format==="pluraldeck-counts/1",policy);
     return value;
   }
 
@@ -1033,6 +1062,47 @@ const SlipInput=(()=>{
     return {kind:"merge",value:cost,reasons:[],
       facts:{decisions:units.length,independent:base,competition:cost-base,lowerBound:bound}};
   }
+  // One PluralDeck counts export drives two independent checks. A test
+  // suite can lose reachability while still displaying 100% coverage.
+  function localization(v){
+    exact(v,"format languages messages variables combinations permitted groups patterns branches reachable outside saved pinned covered missed plans");
+    const positive=(x,max)=>integer(x,max)&&x>0;
+    const units=x=>{
+      need(typeof x==="string"&&/^[1-9][0-9]{0,44}$/.test(x));
+      return BigInt(x);
+    };
+    const {languages,messages,variables,patterns,groups,branches,reachable,covered,missed,outside,saved,pinned,plans}=v;
+    need(positive(languages,12)&&positive(messages,32)&&positive(variables,12)&&
+      positive(groups,50000)&&positive(patterns,4096)&&patterns<=groups&&
+      positive(branches,384)&&positive(reachable,branches)&&integer(covered,reachable)&&
+      integer(missed,reachable)&&covered+missed===reachable&&integer(saved,512)&&integer(pinned,saved)&&
+      (saved===0)===(covered===0));
+    const permitted=units(v.permitted),combinations=units(v.combinations);
+    need(combinations<=5001n**BigInt(variables)&&permitted<=combinations&&
+      BigInt(groups)<=combinations&&BigInt(Math.max(patterns,saved))<=permitted);
+    exact(outside,"domain parent excluded");
+    const {domain,parent,excluded}=outside;
+    need(integers(outside,"domain parent excluded",branches)&&
+      reachable+domain+parent+excluded===branches&&(!excluded||permitted<combinations));
+    exact(plans,"compact append");
+    for(const type of ["compact","append"]){
+      const p=plans[type],fixed=type==="compact"?pinned:saved;
+      exact(p,"cases kept added lower minimal reuseProven");
+      need(integers(p,"cases kept added lower",896)&&p.cases>0&&p.lower>0&&
+        p.lower>=fixed&&p.lower<=p.cases&&BigInt(p.cases)<=permitted&&p.added<=reachable&&
+        p.kept>=fixed&&p.kept<=saved&&p.kept+p.added===p.cases&&
+        (!missed||p.added>0)&&p.minimal===(p.lower===p.cases)&&
+        typeof p.reuseProven==="boolean"&&(!p.reuseProven||p.minimal));
+    }
+    const {compact,append}=plans;
+    need(append.added<=missed&&(!missed||append.lower>saved)&&
+      compact.cases<=append.cases&&compact.added>=append.lower-saved&&
+      append.added<=patterns&&compact.added<=patterns&&compact.lower<=pinned+patterns);
+    // Keep neither original argument names nor exact domain volumes.
+    return {kind:"icu",value:missed,reasons:[],
+      facts:{languages,messages,saved,covered,reachable,branches,domain,parent,excluded,
+        keep:append.added,keepMin:append.lower-saved,compact:compact.cases,compactMin:compact.lower}};
+  }
   function project(v){
     need(object(v),"unknown");
     if(typeof v.schema==="string"&&v.schema.startsWith("lagproof.")){
@@ -1044,6 +1114,10 @@ const SlipInput=(()=>{
       return npm(v);
     }
     if(has(v,"format")){
+      if(typeof v.format==="string"&&v.format.startsWith("pluraldeck")){
+        need(v.format==="pluraldeck-counts/1","icuDetails");
+        return localization(v);
+      }
       switch(v.format){
         case "suite-delta/1":return tests(v);
         case "har-silhouette-compare/1":return timing(v);
@@ -1069,6 +1143,10 @@ const SlipInput=(()=>{
     for(const item of items){
       need(!has(reports,item.kind),"duplicate");
       reports[item.kind]=item;
+      if(item.kind==="icu"){
+        const {branches,reachable,domain,parent,excluded}=item.facts;
+        reports.reach={kind:"reach",value:reachable,reasons:[],facts:{branches,domain,parent,excluded}};
+      }
     }
     return reports;
   }
@@ -1088,7 +1166,9 @@ const BuildSlip=(function(input){
     patch:{key:"minPatchCoverage",source:"BuildSlip",min:true,max:100},
     npm:{key:"maxNpmArrivals",source:"OmitMap",max:25000},
     lag:{key:"maxUnreproducibleRows",source:"LagProof",max:100000},
-    merge:{key:"maxHeldEdits",source:"RowTrail",max:100000}
+    merge:{key:"maxHeldEdits",source:"RowTrail",max:100000},
+    icu:{key:"maxMissedBranches",source:"PluralDeck",max:384},
+    reach:{key:"minReachableBranches",source:"PluralDeck",max:384,min:true,integer:true}
   };
   const kinds=Object.freeze(Object.keys(metrics));
   for(const m of Object.values(metrics))Object.freeze(m);
@@ -1099,12 +1179,12 @@ const BuildSlip=(function(input){
   function validate(kind,n){
     const m=metrics[kind];
     need(typeof n==="number"&&n>=0&&n<=m.max&&
-      (m.min?Math.round(n*100)/100===n:Number.isSafeInteger(n)),"policy");
+      (m.min&&!m.integer?Math.round(n*100)/100===n:Number.isSafeInteger(n)),"policy");
     return n;
   }
   function fromText(kind,text){
     need(typeof text==="string"&&text.length<=20&&
-      (metrics[kind].min?/^\d+(?:\.\d{1,2})?$/:/^\d+$/).test(text),"policy");
+      (metrics[kind].min&&!metrics[kind].integer?/^\d+(?:\.\d{1,2})?$/:/^\d+$/).test(text),"policy");
     return validate(kind,Number(text));
   }
   function limits(raw){
@@ -1179,6 +1259,8 @@ const SlipReport=(function(core){
     performance:["Performance","性能评分"],
     coverage:["Line coverage","行覆盖率"],
     patch:["Patch coverage","新增行覆盖率"],
+    icu:["Missed ICU branches","漏测的文案分支"],
+    reach:["Reachable branches","可达文案分支"],
     merge:["Minimum held edits","最少暂缓改动"],
     incompatible:["Resolve conflicting choices in the source review.","请回到原始复核中解除冲突的指定。"],
     lag:["Best replay misses","最少未复现笔数"],
@@ -1242,6 +1324,18 @@ const SlipReport=(function(core){
         case "rows":return zh?fmt(f.changed)+" 行修改，"+fmt(f.added)+" 行新增，"+fmt(f.removed)+" 行删除":
           fmt(f.changed)+" edited, "+fmt(f.added)+" added, "+fmt(f.removed)+" removed";
         case "performance":return zh?"Lighthouse 性能类别，满分 100":"Lighthouse performance out of 100";
+        case "icu":{
+          const bound=(low,high)=>low===high?fmt(high):fmt(low)+"–"+fmt(high);
+          const keep=bound(f.keepMin,f.keep),compact=bound(f.compactMin,f.compact);
+          return zh?fmt(f.languages)+" 种语言，"+fmt(f.messages)+" 条文案。已有 "+fmt(f.saved)+" 条用例覆盖 "+
+            fmt(f.covered)+"/"+fmt(f.reachable)+" 个分支。全部保留需增加 "+keep+" 条，精简后共 "+compact+" 条":
+            fmt(f.languages)+" locales, "+fmt(f.messages)+" messages. "+fmt(f.saved)+" cases reach "+
+            fmt(f.covered)+"/"+fmt(f.reachable)+". Add "+keep+" to keep all, or use "+compact+" total in compact mode";
+        }
+        case "reach":return zh?"共 "+fmt(f.branches)+" 个选项。范围外有 "+fmt(f.domain)+" 个没有取值，"+
+          fmt(f.parent)+" 个与上层冲突，"+fmt(f.excluded)+" 个被规则排除":
+          fmt(f.branches)+" options. Outside scope due to input values "+fmt(f.domain)+
+          ", parent conditions "+fmt(f.parent)+", exclusions "+fmt(f.excluded);
         case "merge":{
           if(f.required!==undefined)return zh?
             fmt(f.required)+" 组选择只剩 "+fmt(f.available)+" 个目标":
@@ -1770,6 +1864,7 @@ const PatchCover=((diff,reports)=>{
 if(typeof module!=="undefined"&&module.exports)module.exports=PatchCover;
 const sample={"files":[{"format":"suite-delta/1","before":{"total":22,"pass":18,"flaky":1,"unexpected":0,"known":1,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"current":{"total":26,"pass":21,"flaky":1,"unexpected":0,"known":2,"skip":2,"unclear":0,"projects":1,"errors":0,"sharded":false,"mismatch":false},"matched":21,"added":5,"removed":1,"retained":14,"lost":4,"gained":7,"ambiguous":{"groups":0,"before":0,"current":0,"beforePass":0,"currentPass":0},"projectsChanged":false,"states":["pass","flaky","unexpected","known","skip","unclear","absent"],"matrix":[[14,1,0,1,1,0,1],[1,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,1,0,0,0],[1,0,0,0,1,0,0],[0,0,0,0,0,0,0],[5,0,0,0,0,0,0]],"guard":"lost","cautions":[]},{"format":"har-silhouette-compare/1","unit":"ms","baseline":{"requests":15,"skipped":0,"span":2410,"peak":6,"idle":80,"alone":785,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":480,"soloWait":480,"soloOther":305,"soloUncertain":0},"current":{"requests":15,"skipped":0,"span":2840,"peak":6,"idle":280,"alone":1015,"overlap":1545,"errors":1,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":15,"p95Wait":710,"soloWait":710,"soloOther":305,"soloUncertain":0},"delta":{"requests":0,"skipped":0,"span":430,"peak":0,"idle":200,"alone":230,"overlap":0,"errors":0,"unknownStatus":0,"partial":0,"inconsistent":0,"measuredWaits":0,"p95Wait":230,"soloWait":230,"soloOther":0,"soloUncertain":0},"status":{"baseline":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"current":{"unknown":0,"1xx":0,"2xx":14,"3xx":0,"4xx":1,"5xx":0},"delta":{"unknown":0,"1xx":0,"2xx":0,"3xx":0,"4xx":0,"5xx":0}},"resources":[{"kind":"document","baseline":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":230,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"script","baseline":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":260,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"style","baseline":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"current":{"requests":2,"measuredWaits":2,"p95Wait":140,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"image","baseline":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"current":{"requests":6,"measuredWaits":6,"p95Wait":225,"errors":1},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"font","baseline":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":175,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}},{"kind":"data","baseline":{"requests":3,"measuredWaits":3,"p95Wait":480,"errors":0},"current":{"requests":3,"measuredWaits":3,"p95Wait":710,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":230,"errors":0}},{"kind":"media","baseline":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"current":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":null,"errors":0}},{"kind":"other","baseline":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"current":{"requests":1,"measuredWaits":1,"p95Wait":180,"errors":0},"delta":{"requests":0,"measuredWaits":0,"p95Wait":0,"errors":0}}]},{"format":"maskpair-counts/1","width":880,"height":540,"threshold":0.1,"includeAA":false,"rectangles":1,"hidden":15088,"visible":460112,"changed":540,"fraction":0.0011736272907466008,"regions":2},{"format":"rowtrail-counts/1","before":12,"after":13,"same":7,"changed":4,"added":2,"removed":1,"changedCells":7,"addedColumns":0,"removedColumns":0,"unresolvedGroups":0,"unresolvedBefore":0,"unresolvedAfter":0},{"lighthouseVersion":"13.9.1","requestedUrl":"https://example.invalid/fictional-store","categories":{"performance":{"id":"performance","score":0.93}}},{"total":{"lines":{"total":300,"covered":280,"skipped":0,"pct":93.33},"statements":{"total":344,"covered":320,"skipped":0,"pct":93.02},"functions":{"total":20,"covered":18,"skipped":0,"pct":90},"branches":{"total":67,"covered":58,"skipped":0,"pct":86.56}}}],"limits":{"format":"buildslip-limits/1","maxLostTests":0,"maxSpanIncreaseMs":250,"maxChangedPixels":600,"maxChangedRows":10,"minPerformance":90,"minLineCoverage":90}};
 const mergeSample={"cases":{"booking":{"format":"rowtrail-assignment/1","width":9,"units":[[[0,0],[1,1]],[[2,0],[0,1]],[[3,0],[3,1]],[[4,0],[5,1]],[[2,0],[4,1]],[[6,0],[6,1]],[[1,0],[7,1]],[[8,0]]],"status":"optimal","choice":[0,0,0,1,1,0,0,0],"loss":2,"prices":[1,0,2,0,1,0,0,0,0]},"pinned":{"format":"rowtrail-assignment/1","width":9,"units":[[[0,0],[1,1]],[[2,0],[0,1]],[[3,0],[3,1]],[[4,0],[5,1]],[[2,0]],[[6,0],[6,1]],[[1,0],[7,1]],[[8,0]]],"status":"optimal","choice":[1,1,0,0,0,0,1,0],"loss":3,"prices":[2,1,3,0,0,0,0,0,0]},"blocked":{"format":"rowtrail-assignment/1","width":9,"units":[[[0,0],[1,1]],[[2,0]],[[3,0],[3,1]],[[4,0],[5,1]],[[2,0]],[[6,0],[6,1]],[[1,0],[7,1]],[[8,0]]],"status":"blocked","shortage":{"units":[4,1],"slots":[2]}},"desk":{"format":"rowtrail-assignment/1","width":13,"units":[[[0,0]],[[1,0],[1,1]],[[2,1],[2,1],[2,2]],[[3,1],[4,1],[4,2]],[[5,0]],[[6,0],[6,1]],[[7,0],[8,1]],[[9,1],[10,1],[11,2]],[[4,0],[12,1]]],"status":"optimal","choice":[0,0,0,0,0,0,0,0,0],"loss":3,"prices":[0,0,0,0,0,0,0,0,0,0,0,0,0]}},"limits":{"format":"buildslip-limits/1","maxHeldEdits":2}};
+const icuSample={"cases":{"original":{"format":"pluraldeck-counts/1","languages":3,"messages":3,"variables":3,"combinations":"96","permitted":"96","groups":12,"patterns":12,"branches":36,"reachable":33,"outside":{"domain":3,"parent":0,"excluded":0},"saved":6,"pinned":0,"covered":32,"missed":1,"plans":{"append":{"cases":7,"kept":6,"added":1,"lower":7,"minimal":true,"reuseProven":true},"compact":{"cases":6,"kept":5,"added":1,"lower":6,"minimal":true,"reuseProven":true}}},"narrow":{"format":"pluraldeck-counts/1","languages":3,"messages":3,"variables":3,"combinations":"96","permitted":"84","groups":32,"patterns":10,"branches":36,"reachable":32,"outside":{"domain":3,"parent":0,"excluded":1},"saved":6,"pinned":0,"covered":32,"missed":0,"plans":{"append":{"cases":6,"kept":6,"added":0,"lower":6,"minimal":true,"reuseProven":true},"compact":{"cases":5,"kept":5,"added":0,"lower":5,"minimal":true,"reuseProven":true}}},"fixed":{"format":"pluraldeck-counts/1","languages":3,"messages":3,"variables":3,"combinations":"96","permitted":"96","groups":12,"patterns":12,"branches":36,"reachable":33,"outside":{"domain":3,"parent":0,"excluded":0},"saved":6,"pinned":0,"covered":33,"missed":0,"plans":{"append":{"cases":6,"kept":6,"added":0,"lower":6,"minimal":true,"reuseProven":true},"compact":{"cases":6,"kept":6,"added":0,"lower":6,"minimal":true,"reuseProven":true}}}},"limits":{"format":"buildslip-limits/1","maxMissedBranches":0,"minReachableBranches":33}};
 const npmSample={"report":{"schema":"omitmap.counts.v1","lockfileVersion":3,"target":"all","scope":"root","includeDev":false,"omitOptional":false,"ignorePeers":false,"locked":21,"direct":5,"reachable":{"count":19},"notes":{"platformSkipped":0,"absentOptional":0,"optionalPeers":0,"omittedOptional":0,"ignoredPeers":0,"conditional":0,"bundled":0,"linked":0,"overlapping":0},"comparison":{"before":19,"after":19,"lockedBefore":21,"lockedAfter":21,"entered":2,"promoted":2,"left":2,"retained":17,"changed":0,"redirected":1},"gate":null,"removal":{"kept":0,"selected":2,"gone":{"count":10},"solo":{"count":2},"joint":{"count":8},"held":{"count":1},"other":{"count":8},"remaining":{"count":9}},"best":{"metric":"count","capped":false,"rows":[{"removals":1,"count":4,"joint":0},{"removals":2,"count":10,"joint":8},{"removals":3,"count":14,"joint":8},{"removals":4,"count":16,"joint":8}]}},"limits":{"format":"buildslip-limits/1","maxNpmArrivals":0}};
 const lagSample={"report":{"schema":"lagproof.counts.v1","mode":"revision","decimal":true,"gridMs":60000,"delayMs":0,"events":6,"revisions":12,"saved":{"matched":4,"individuallyPossible":6,"maximumMatched":5,"bestWindows":2,"common":false,"conflictRows":2},"hindsight":{"missingAtReplay":0,"missingAtBoth":0,"lateFirstMatch":0,"valueChanged":2,"revisionOnly":2,"stable":false}},"limits":{"format":"buildslip-limits/1","maxUnreproducibleRows":0}};
 const patchSample={"diff":"diff --git a/app/delivery.py b/app/delivery.py\nindex cb10795..253e5d7 100644\n--- a/app/delivery.py\n+++ b/app/delivery.py\n@@ -2,3 +2,13 @@ def fee(weight, express=False, island=False):\n     if weight \u003c 0:\n         raise ValueError(\"negative weight\")\n-    return 4\n+    cost = 4\n+    if express:\n+        cost += 3\n+    else:\n+        cost += 1\n+    if island:\n+        cost += 6\n+    # Heavy parcels need a second label.\n+    if weight > 20:\n+        cost += 2\n+    return cost\n","report":"{\n  \"meta\": {\n    \"format\": 3,\n    \"version\": \"7.18.1\",\n    \"branch_coverage\": true,\n    \"show_contexts\": true\n  },\n  \"files\": {\n    \"app/delivery.py\": {\n      \"executed_lines\": [\n        1,\n        2,\n        3,\n        4,\n        5,\n        6,\n        8,\n        9,\n        12,\n        14\n      ],\n      \"summary\": {\n        \"covered_lines\": 10,\n        \"num_statements\": 12,\n        \"percent_covered\": 80.0,\n        \"percent_covered_display\": \"80\",\n        \"missing_lines\": 2,\n        \"excluded_lines\": 0,\n        \"percent_statements_covered\": 83.33333333333333,\n        \"percent_statements_covered_display\": \"83\",\n        \"num_branches\": 8,\n        \"num_partial_branches\": 2,\n        \"covered_branches\": 6,\n        \"missing_branches\": 2,\n        \"percent_branches_covered\": 75.0,\n        \"percent_branches_covered_display\": \"75\"\n      },\n      \"missing_lines\": [\n        10,\n        13\n      ],\n      \"excluded_lines\": [],\n      \"contexts\": {\n        \"1\": [\n          \"\"\n        ],\n        \"2\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\",\n          \"tests/test_fee.py::test_negative|run\"\n        ],\n        \"4\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"5\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"8\": [\n          \"tests/test_fee.py::test_economy|run\"\n        ],\n        \"9\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"12\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"14\": [\n          \"tests/test_fee.py::test_economy|run\",\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"6\": [\n          \"tests/test_fee.py::test_express|run\",\n          \"tests/test_fee.py::test_express_edge|run\"\n        ],\n        \"3\": [\n          \"tests/test_fee.py::test_negative|run\"\n        ]\n      },\n      \"executed_branches\": [\n        [\n          2,\n          3\n        ],\n        [\n          2,\n          4\n        ],\n        [\n          5,\n          6\n        ],\n        [\n          5,\n          8\n        ],\n        [\n          9,\n          12\n        ],\n        [\n          12,\n          14\n        ]\n      ],\n      \"missing_branches\": [\n        [\n          9,\n          10\n        ],\n        [\n          12,\n          13\n        ]\n      ]\n    }\n  },\n  \"totals\": {\n    \"covered_lines\": 10,\n    \"num_statements\": 12,\n    \"percent_covered\": 80.0,\n    \"percent_covered_display\": \"80\",\n    \"missing_lines\": 2,\n    \"excluded_lines\": 0,\n    \"percent_statements_covered\": 83.33333333333333,\n    \"percent_statements_covered_display\": \"83\",\n    \"num_branches\": 8,\n    \"num_partial_branches\": 2,\n    \"covered_branches\": 6,\n    \"missing_branches\": 2,\n    \"percent_branches_covered\": 75.0,\n    \"percent_branches_covered_display\": \"75\"\n  }\n}"};
@@ -1777,6 +1872,17 @@ const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelector
 const core=BuildSlip,src=SlipInput;
 const pristine="<!doctype html>\n"+document.documentElement.outerHTML+"\n";
 const words={
+  tryIcu:["Test translations","检查多语言"],
+  icuHeading:["Can 32 / 32 fail?","32 / 32 也会失败？"],
+  icuSub:["Narrowing the scope gives six unchanged tests a perfect score. Try editing one case.",
+    "缩小范围后，同样六条用例也能全部覆盖。再试试只改一个输入。"],
+  caseoriginal:["Original","原始用例"],casenarrow:["Less scope","缩小范围"],casefixed:["Fix one case","修改用例"],
+  icuHintoriginal:["A 12-book pickup at the locker misses the Polish few option. The desk case cannot cover it.",
+    "自助柜取 12 本书没走到波兰语 few 分支。在前台取书无法覆盖它。"],
+  icuHintnarrow:["Excluding 12 possible inputs hides the missed option. The suite still covers only 32 branches.",
+    "排除 12 种有效输入后，漏测的分支被移出范围。原用例仍然只覆盖 32 个分支。"],
+  icuHintfixed:["Restore all 96 states. Change 12 books to 22 on the second case. Both checks pass at the original limits.",
+    "恢复全部 96 种输入。把第 2 条的 12 本改成 22 本，按原阈值两项都达标。"],
   tryMerge:["Verify a merge","验证合并"],
   mergeHeadingbooking:["Why hold two edits?","为什么要暂缓两项？"],
   mergeHeadingpinned:["What if B4 comes first?","优先 B4 会怎样？"],
@@ -1826,8 +1932,8 @@ const words={
   copy:["Copy Markdown","复制 Markdown"],copied:["Copied","复制成功"],preview:["Preview & export","预览与导出"],
   safe:["Numbers and fixed labels only. Review before sharing.","只保留数值与固定标签，分享前请复核。"],
   privacy:["No uploads or saved inputs.","不上传或保存输入。"],
-  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to ten JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
-    "一起拖入最多十份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
+  emptyTitle:["Start a review","开始审查"],emptyBody:["Drop up to eleven JSON reports at once, or load a limits file first. Each import replaces the previous reports.",
+    "一起拖入最多十一份 JSON 报告，也可以先载入规则。每次导入会替换整组报告。"],
   formats:["Supported reports","支持的格式"],demo:["Load example","载入示例"],clear:["Clear","清空"],close:["Close","关闭"],
   maximum:["Maximum","上限"],minimum:["Minimum","下限"],invalid:["Check the limits","请核对阈值"],
   invalidTip:["Use a whole number from 0 to ","请输入整数，范围为 0 至 "],
@@ -1836,8 +1942,8 @@ const words={
   reportOnly:["Choose a report before exporting.","请先选择一份报告。"],
   loadingLabel:["Reading locally…","正在本机读取…"],preserved:["The previous view was kept.","已保留原有视图。"],
   first:["The first real import clears the example, including its limits.","首次载入真实文件会清除示例及其规则。"],
-  help1:["Choose one JSON report per check. A new batch replaces all reports and keeps your own limits. Load a trusted limits file separately. Input files have a 12 MiB limit each.",
-    "每个检查项限一份 JSON。一次载入整组报告，原报告全部替换，自定阈值保留。请单独载入可信的规则文件。每份报告不超过 12 MiB。"],
+  help1:["Choose one JSON report per source type. A new batch replaces all reports and keeps your own limits. Load a trusted limits file separately. Input files have a 12 MiB limit each.",
+    "每种来源限一份 JSON。一次载入整组报告，原报告全部替换，自定阈值保留。请单独载入可信的规则文件。每份报告不超过 12 MiB。"],
   help2:["Set limits directly in the list. A saved limit also requires that report next time. Fill blank limits uses the current measurements as a draft. Review it before using it in CI.",
     "直接在列表里设置阈值。保存了某项规则，下一次就会要求提供对应报告。「补齐空阈值」使用本次数值起草规则，接入持续集成前请复核。"],
   help3:["Select a check to see its basis. In the example, change the span limit from 250 to 430 ms. The timing passes at equality, but four clean tests are still lost.",
@@ -1854,6 +1960,7 @@ const words={
   exampleMode:["Sample limits","示例规则"],sourceGuide:["Report formats","报告格式"]
 };
 const helpFormats={
+  icu:["PluralDeck Counts checks both missed branches and the size of the reachable set","一份 PluralDeck 统计同时核对遗漏数量和可达分支总数"],
   merge:["RowTrail numerical proof from a three-way merge","RowTrail 三方合并导出的数值证明"],
   lag:["LagProof counts with saved versions or values","LagProof 带已保存版本或数值的统计 JSON"],
   npm:["OmitMap counts from two locks using the default scope","OmitMap 默认范围下的双锁文件统计"],
@@ -1866,6 +1973,10 @@ const helpFormats={
   coverage:["Istanbul / nyc coverage-summary.json","Istanbul / nyc 的 coverage-summary.json"]
 };
 const formulas={
+  icu:["Uses saved or replayed inputs before any suggested edits. Review the actual language and message in PluralDeck.",
+    "按当前用例计算，未采用的建议不计入覆盖。请在 PluralDeck 核对具体语言和文案。"],
+  reach:["Set a minimum from a trusted run. An unchanged size can hide different branches. Check the domain, messages and locale list in PluralDeck.",
+    "请按可信记录设置下限。数量相同仍可能对应不同分支，需在 PluralDeck 复核取值范围、文案和语言列表。"],
   merge:["Checks the assignment and its lower bound, or verifies a shortage. Confirm the private inputs, rules and pins in RowTrail.",
     "核对分配与下界，或验证位置不足。原始输入、规则及指定项请在 RowTrail 核对。"],
   lag:["Use one delay across all events. Subtract the best matching count on this grid from the total. Check the grid and match mode in LagProof. A fit does not prove which delay was used.",
@@ -1888,7 +1999,7 @@ const formulas={
   coverage:["Covered lines divided by total lines. The percentage is rounded down to two decimals.",
     "已覆盖行数除以总行数，百分数向下取两位小数。"]
 };
-let zh=["#npm-zh","#lag-zh","#merge-zh"].includes(location.hash)||/^zh/i.test(navigator.language),r=SlipReport.make(zh);
+let zh=["#icu-zh","#npm-zh","#lag-zh","#merge-zh"].includes(location.hash)||/^zh/i.test(navigator.language),r=SlipReport.make(zh);
 const t=k=>words[k]?words[k][+zh]:r.t(k);
 let reports={},limits={},saved={},editing={},demo=false,changed=false,data=null,loading=false;
 let generation=0,revision=0,copyReset;
@@ -1919,7 +2030,10 @@ function translate(){
   for(const node of all("[data-aria]")){
     node.title=t(node.dataset.aria);node.setAttribute("aria-label",node.title);
   }
-  if(demo&&reports.merge){
+  if(demo&&reports.icu){
+    document.querySelector('[data-t=headline]').textContent=t("icuHeading");
+    document.querySelector('[data-t=sub]').textContent=t("icuSub");
+  }else if(demo&&reports.merge){
     document.querySelector('[data-t=headline]').textContent=t("mergeHeading"+proofCase);
     document.querySelector('[data-t=sub]').textContent=t("mergeSub"+proofCase);
   }else if(demo&&reports.lag){
@@ -1948,17 +2062,17 @@ function measurement(kind){
   const screen=el("span","sr",t("reading")+" ");
   value.append(screen,el("strong","number"));
   const input=el("input");
-  input.type="text";input.inputMode=field.min?"decimal":"numeric";input.autocomplete="off";
+  input.type="text";input.inputMode=field.min&&!field.integer?"decimal":"numeric";input.autocomplete="off";
   input.maxLength=15;input.placeholder="—";input.id="input-"+kind;
   input.setAttribute("aria-label",name+" · "+t(field.min?"minimum":"maximum")+
-    (kind==="timing"?" ms":field.min?" %":""));
+    (kind==="timing"?" ms":field.min&&!field.integer?" %":""));
   input.value=editing[kind]??String(limits[kind]??"");
   input.readOnly=!reports[kind];input.disabled=loading;
   const limit=el("label","limit");
   limit.append(el("span","op",field.min?"≥":"≤"),input);
   const result=el("span","result");
   const reason=el("p","invalid");reason.id="warning-"+kind;reason.hidden=true;
-  reason.textContent=field.min?t("decimalTip"):t("invalidTip")+r.fmt(field.max)+(zh?"。":".");
+  reason.textContent=field.min&&!field.integer?t("decimalTip"):t("invalidTip")+r.fmt(field.max)+(zh?"。":".");
   input.setAttribute("aria-describedby",reason.id);
   input.oninput=()=>{
     editing[kind]=input.value;
@@ -2101,6 +2215,48 @@ function mergeGraph(f){
   if(demo)chart.append(el("p","proofHint",t("basis"+proofCase)));
   return chart;
 }
+let translationCase="narrow";
+function translationGraph(f){
+  const chart=el("div","proofGraph icuGraph");
+  if(demo){
+    const group=el("div","flex proofCases");
+    for(const key of Object.keys(icuSample.cases)){
+      const b=button("case"+key,"icu-"+key,()=>{
+        if(loading||!demo||!reports.icu||translationCase===key)return;
+        translationCase=key;
+        reports=src.group([src.project(icuSample.cases[key])]);
+        notice();translate();refresh();
+        $("icu-"+key).focus({preventScroll:true});
+      });
+      b.setAttribute("aria-pressed",String(key===translationCase));
+      b.disabled=loading;group.append(b);
+    }
+    chart.append(group);
+  }
+  const summary=el("div","spread icuSummary");
+  summary.append(el("strong",null,r.fmt(f.covered)+" / "+r.fmt(f.reachable)),
+    el("span",null,(zh?"覆盖率 ":"Coverage ")+r.fmt(f.covered/f.reachable*100)+"%"));
+  const bar=el("div","icuTrack"),legend=el("div","flex icuLegend");
+  bar.setAttribute("aria-hidden","true");
+  const segments=[
+    ["hit",f.covered,zh?"覆盖":"reached"],
+    ["miss",f.reachable-f.covered,zh?"漏测":"missed"],
+    ["out",f.branches-f.reachable,zh?"范围外":"out of scope"]
+  ];
+  for(const [cls,n,label] of segments){
+    const part=el("span",cls);part.append(el("i"),r.fmt(n)+" "+label);legend.append(part);
+    const cells=f.branches<=48?n:Number(n>0);
+    for(let i=0;i<cells;i++){
+      const block=el("i",cls);
+      if(f.branches>48)block.style.flexGrow=String(n);
+      bar.append(block);
+    }
+  }
+  if(f.branches>48)bar.classList.add("dense");
+  chart.append(summary,bar,legend);
+  if(demo)chart.append(el("p","proofHint",t("icuHint"+translationCase)));
+  return chart;
+}
 function updateCard(row,invalid){
   const panel=$("check-"+row.kind);
   const state=invalid?"invalid":row.state;
@@ -2112,9 +2268,10 @@ function updateCard(row,invalid){
   if(row.kind==="npm"&&row.facts.baseline!==undefined){
     tip.prepend(npmGraph(row.facts));
   }
+  if(row.kind==="icu"&&row.facts.branches!==undefined)tip.prepend(translationGraph(row.facts));
   if(row.kind==="lag"&&row.facts.best!==undefined)tip.prepend(lagGraph(row.facts));
   if(row.kind==="merge"&&row.facts.decisions!==undefined)tip.prepend(mergeGraph(row.facts));
-  if((row.reasons.length||["npm","lag","merge"].includes(row.kind)&&demo)&&tip.hidden&&!tip.dataset.seen){
+  if((row.reasons.length||["npm","lag","merge","icu"].includes(row.kind)&&demo)&&tip.hidden&&!tip.dataset.seen){
     tip.dataset.seen="1";tip.hidden=false;
     panel.querySelector(".more").setAttribute("aria-expanded","true");
   }
@@ -2134,7 +2291,8 @@ function refresh(){
   $("open").disabled=$("loadLimits").disabled=$("inspectPatch").disabled=loading;
   $("clear").disabled=empty&&!loading;
   $("stage").hidden=empty;$("empty").hidden=!empty;
-  $("sample").hidden=!demo;$("example").hidden=demo&&!changed&&!reports.patch&&!reports.npm&&!reports.lag&&!reports.merge;
+  $("sample").hidden=!demo;$("example").hidden=demo&&!changed&&!reports.patch&&!reports.npm&&!reports.lag&&!reports.merge&&!reports.icu;
+  $("tryIcu").hidden=loading||!!reports.icu||!demo&&!empty;
   $("tryMerge").hidden=loading||!!reports.merge||!demo&&!empty;
   $("tryLag").hidden=loading||!!reports.lag||!demo&&!empty;
   $("tryNpm").hidden=loading||!!reports.npm||!demo&&!empty;
@@ -2180,6 +2338,10 @@ function loadDemo(){
   setRun(src.group(sample.files.map(src.project)),core.limits(sample.limits),true);
 }
 
+function loadIcuDemo(){
+  generation++;translationCase="narrow";
+  setRun(src.group([src.project(icuSample.cases.narrow)]),core.limits(icuSample.limits),true);
+}
 function loadMergeDemo(){
   generation++;proofCase="booking";
   setRun(src.group([src.project(mergeSample.cases.booking)]),core.limits(mergeSample.limits),true);
@@ -2239,7 +2401,7 @@ function guide(){
   const root=modal("guide");
   root.append(el("p",null,t("help1")),el("p",null,t("first")),el("h3",null,t("sourceGuide")));
   const list=el("ul");
-  for(const key of core.kinds)list.append(el("li",null,helpFormats[key][+zh]));
+  for(const key of core.kinds)if(helpFormats[key])list.append(el("li",null,helpFormats[key][+zh]));
   root.append(list,el("p",null,t("help2")),el("p",null,t("help3")),el("p",null,t("help4")));
 }
 const json=data=>JSON.stringify(data,null,2)+"\n";
@@ -2281,6 +2443,11 @@ $("lang").onclick=()=>{
   if(loading)notice(t("loadingLabel"));
 };
 $("example").onclick=loadDemo;
+$("tryIcu").onclick=()=>{
+  if(loading||(!demo&&(Object.keys(reports).length||Object.keys(limits).length)))return;
+  loadIcuDemo();
+  const label=$("check-icu").querySelector(".more");label.focus();label.scrollIntoView({block:"center"});
+};
 $("tryMerge").onclick=()=>{
   if(loading||(!demo&&(Object.keys(reports).length||Object.keys(limits).length)))return;
   loadMergeDemo();
@@ -2328,6 +2495,7 @@ document.addEventListener("drop",event=>{
 });
 if(["#npm","#npm-zh"].includes(location.hash))loadNpmDemo();
 else if(["#merge","#merge-zh"].includes(location.hash))loadMergeDemo();
+else if(["#icu","#icu-zh"].includes(location.hash))loadIcuDemo();
 else if(["#lag","#lag-zh"].includes(location.hash))loadLagDemo();
 else loadDemo();
 // The patch view retains raw file data only while it is open. Transferring

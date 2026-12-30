@@ -37,7 +37,7 @@ test("only project or repository links are generated",()=>{
       } else assert.equal(p.file,"");
       continue;
     }
-    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","lagproof","papertrail-bridge","rehearsal-delta","yieldtrace"].includes(p.id);
+    const gallery=["fieldatlas","cueharbor","streamloom","maskpair","suite-delta","buildslip","duet-evidence","heading-bridge","omitmap","lagproof","pluraldeck","papertrail-bridge","rehearsal-delta","yieldtrace"].includes(p.id);
     if(p.live)assert.equal(p.live,"https://damienharry.github.io/"+(gallery?"DamienHarry/demos/":p.id==="source-shelf-browser"?"DamienHarry/projects/":"")+p.id+"/");
     if(gallery||p.id==="phase-loom"){
       assert.equal(p.file,"https://damienharry.github.io/DamienHarry/demos/"+p.id+"/index.html");
@@ -384,4 +384,28 @@ test("historical replay and ordinary spreadsheet comparison remain separate reco
   const app=catalog.find(x=>x.id==="lagproof");
   assert.equal(app.live,"https://damienharry.github.io/DamienHarry/demos/lagproof/");
   assert.ok(html.includes('id="art-lagproof"'));
+});
+
+test("ICU projects and replay fixtures open in PluralDeck, counts route to BuildSlip",()=>{
+  const entries={
+    pluralproject:["pluraldeck.json","C:\\Personal\\pluraldeck-compact-project.json","locker.pinned.json",
+      "locker.narrow.json","locker.compact.json","PLURALDECK-SAVED-PROJECT (4).JSON","messages.pluraldeck.json"],
+    pluralfixtures:["pluraldeck-compact-fixtures.json","pluraldeck-saved-fixtures.json","locker.expected.json",
+      "ＰｌｕｒａｌＤｅｃｋ－ＡＰＰＥＮＤ－ＦＩＸＴＵＲＥＳ．ＪＳＯＮ"],
+    pluralcounts:["locker.counts.json","pluraldeck-counts.json","pluraldeck-counts (3).JSON",
+      "pluraldeck-original.json","pluraldeck-fixed.json","pluraldeck-narrow.json"]
+  };
+  for(const [kind,files] of Object.entries(entries)){
+    const info=inspectNames(files.map(name=>({name,get size(){throw Error("metadata read");}})));
+    assert.deepEqual(Array.from(info.types),[kind]);
+    assert.doesNotMatch(JSON.stringify(info),/Personal|locker|\.json/i);
+    assert.equal(rankFormats(search("","code","offline"),info.types)[0].id,kind==="pluralcounts"?"buildslip":"pluraldeck");
+  }
+  for(const key of Object.keys(entries))assert.equal(classify("test."+key),null);
+  for(const key of ["pluraldeck-report.json","report.pluraldeck-counts.json","en.json","it.json","locker.json"])
+    assert.equal(classify(key),"json");
+  for(const q of ["ＩＣＵ","i18n","ICU MessageFormat","FormatJS","波兰语","复数","本地化","多语言"])
+    assert.equal(ids(q)[0],"pluraldeck",q);
+  for(const q of ["pluraldeck-counts","minReachableBranches","maxMissedBranches"])assert.equal(ids(q)[0],"buildslip");
+  assert.ok(html.includes('id="art-pluraldeck"'));
 });

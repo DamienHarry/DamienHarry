@@ -86,6 +86,9 @@ def build(sources):
         if slug in ("rowtrail","suite-delta","lagproof") and not ("saxes 6.0.0" in page and "xmlchars 2.2.0" in page and
                                         "Isaac Z. Schlueter and Contributors" in page):
             raise ValueError("Missing XML reader notices")
+        if slug == "pluraldeck" and not all(t in page for t in (
+                "FormatJS", "Oath Inc.", "@formatjs/icu-messageformat-parser", "intl-messageformat", "BSD-3-Clause")):
+            raise ValueError("Missing PluralDeck parser or runtime notices")
         if slug == "maskpair" and not ("pixelmatch 8.0.0" in page and "Mapbox" in page):
             raise ValueError("Missing pixelmatch notice")
         if slug == "heading-bridge" and not all(x in page for x in (

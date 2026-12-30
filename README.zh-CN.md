@@ -4,11 +4,11 @@
 
 在目录里按 **/** 搜索，也可以点格式按钮或拖入文件。目录只用文件名在本机推断格式，不读取正文，不上传文件，也不会把文件传给推荐的工具。匹配结果只代表可能合适，请核对各项目的输入要求。书签只保留分类和使用方式。
 
-[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 30 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
+[**自选离线工具包**](https://damienharry.github.io/DamienHarry/offline.html)　从 31 款工具里任选，或从构建审查、数据审阅、字幕整理、物理学习、文档核对和排练日程六组预设出发。下载 ZIP 后先解压，打开 `index.html` 使用。工具、示例和开源许可都已内置。[打包页面](offline.html)本身也能离线保存。工具不会把试用时导入的文件写进 ZIP。
 
 ## 先用示例试一遍
 
-以下二十二款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
+以下二十三款工具都能另存为一个 HTML 文件。下载的应用只包含程序和示例。在线试用会访问 GitHub Pages，处理私密数据时建议先下载再断网使用。
 
 ### 1. 表格重排后，哪件商品降价了？
 
@@ -159,6 +159,14 @@
 一笔涨 8，一笔降 8。`Q-104` 要在 2 小时内刷新，`Q-218` 至少要等 3 小时。把金线拖到 1 小时和 3 小时，看看是哪一笔对不上。再点「三张发票」，逐个略去一张。任意两张都能同时吻合，三张一起却不行。可从「导出」获取用代号和相对时间重放冲突的 SQL。
 
 点「导出 → 计数 JSON」把结果交给 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#lag-zh)。当前、最佳统一、逐笔自选三种延迟分别复现 4、5、6 笔。若要求所有报价按同一规则复现，至少差一笔。
+
+### 23. 六条测试全通过，哪句波兰语还会写错？
+
+[对照两个取书页面](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#pickup-zh) · [打开 PluralDeck](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#zh) · [项目源码](https://github.com/DamienHarry/pluraldeck) · [中文指南](https://github.com/DamienHarry/pluraldeck/blob/main/README.zh-CN.md)
+
+先看原用例 02 的 12 本，再看 22 本。波兰语自助柜提示需要从 `książek` 改成 `książki`。回到用例表，只改这一个数量，就能保持六条用例并覆盖 33 个可达分支。锁定 02 和 03，再看为什么至少需要七条。
+
+[同样六条测试，怎么又变成 32/32？](https://damienharry.github.io/DamienHarry/demos/pluraldeck/#scope-zh) 点「查看被排除的分支」，再恢复 96 种取书状态。将「统计」交给 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#icu-zh)，同时检查漏测数和可达分支总数。
 
 ## 可以组合使用的项目
 

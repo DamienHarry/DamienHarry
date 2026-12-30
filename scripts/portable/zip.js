@@ -88,6 +88,10 @@ const PortableZip = (() => {
       docs.push(p.name+" · "+p.repo,source.licenses[p.license]);
       if (p.id==="suite-delta" || p.id==="rowtrail" || p.id==="lagproof")
         docs.push("saxes 6.0.0 (ISC and upstream notices) and xmlchars 2.2.0 (MIT). Full notices are embedded in "+name+".");
+      if (p.id==="pluraldeck")
+        docs.push("FormatJS ICU and skeleton parsers, fast-memoize (MIT) and intl-messageformat (BSD-3-Clause). Full notices are embedded in pluraldeck.html.");
+      if (p.id==="heading-bridge")
+        docs.push("Markdown and HTML parsers and heading utilities. Full third-party notices are embedded in heading-bridge.html.");
       if (p.id==="maskpair") docs.push("pixelmatch 8.0.0 (ISC). Its full notice is embedded in maskpair.html.");
       hashes.push(p.sha256+"  "+name);
       return [name,bytes];

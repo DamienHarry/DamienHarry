@@ -104,3 +104,16 @@ test("LagProof can travel by itself with both XML notices and no other program",
   assert.match(files[2][1],/saxes 6\.0\.0.*xmlchars 2\.2\.0.*lagproof\.html/);
   assert.doesNotMatch(files[2][1],/RowTrail|MaskPair|pixelmatch/);
 });
+
+test("a PluralDeck-only ZIP retains all four runtime notices and the pickup screen",()=>{
+  const files=zip.makeFiles(data.apps.filter(p=>p.id==="pluraldeck"),data,true);
+  assert.deepEqual(files.map(([name])=>name),["index.html","pluraldeck.html","licenses.txt","sha256sums.txt"]);
+  const body=Buffer.from(files[1][1]).toString("utf8");
+  for(const text of ["@formatjs/icu-messageformat-parser 3.5.24","@formatjs/icu-skeleton-parser 2.2.0",
+      "@formatjs/fast-memoize 3.1.8","intl-messageformat 13.1.0 (BSD-3-Clause)",
+      "Copyright (c) 2023 FormatJS","Copyright (c) 2023, Oath Inc.",'<template id="trial">']){
+    assert.ok(body.includes(text),text);
+  }
+  assert.match(files[2][1],/FormatJS ICU.*BSD-3-Clause.*pluraldeck\.html/);
+  assert.doesNotMatch(files[2][1],/RowTrail|MaskPair|pixelmatch/);
+});

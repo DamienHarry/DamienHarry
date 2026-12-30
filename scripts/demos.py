@@ -16,6 +16,7 @@ ASSETS = {
     "heading-bridge": [],
     "omitmap": [],
     "lagproof": [],
+    "pluraldeck": [],
     "papertrail-bridge": [],
     "rehearsal-delta": [],
     "maskpair": [],
@@ -67,6 +68,13 @@ def check(name, raw):
     if name in ("suite-delta","lagproof"):
         if not all(t in raw for t in ("saxes 6.0.0","xmlchars 2.2.0","Isaac Z. Schlueter and Contributors")):
             raise ValueError("Keep the XML parser notices in the app")
+    if name == "pluraldeck":
+        if raw.count("<style>") != 2 or raw.count("<script>") != 1:
+            raise ValueError("Expected both PluralDeck screens and a shared runtime")
+        if not all(t in raw for t in ("@formatjs/icu-messageformat-parser 3.5.24", "@formatjs/icu-skeleton-parser 2.2.0",
+                                     "@formatjs/fast-memoize 3.1.8", "intl-messageformat 13.1.0 (BSD-3-Clause)",
+                                     "Copyright (c) 2023, Oath Inc.", "Copyright (c) 2023 FormatJS")):
+            raise ValueError("Keep the ICU parser and formatter notices in the app")
     if name=="maskpair":
         if "Copyright (c) 2025, Mapbox" not in raw or "ISC License" not in raw:
             raise ValueError("Keep the pixelmatch attribution in the app")
@@ -75,7 +83,7 @@ def check(name, raw):
                      "Marijn Haverbeke", "Dan Flettre", "Felix Böhm", "Ivan Nikulin"):
             if text not in raw:
                 raise ValueError("Keep the Markdown and HTML parser notices in the app")
-    if ASSETS[name] or name in ("fieldatlas", "yieldtrace", "duet-evidence", "heading-bridge", "omitmap", "lagproof", "papertrail-bridge", "rehearsal-delta"):
+    if ASSETS[name] or name in ("fieldatlas", "yieldtrace", "duet-evidence", "heading-bridge", "omitmap", "lagproof", "pluraldeck", "papertrail-bridge", "rehearsal-delta"):
         for tag in ("style", "script"):
             blocks = re.findall(f"<{tag}>(.*?)</{tag}>", raw, re.S)
             if not blocks:
